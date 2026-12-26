@@ -1,5 +1,6 @@
 "use client"
 
+import { compressCommunityImage } from "@/components/editor/upload"
 import * as React from "react"
 import { Image as ImageIcon, Plus, X } from "lucide-react"
 
@@ -18,7 +19,8 @@ export type TextEditorRef = {
 
 async function uploadImage(file: File) {
   const body = new FormData()
-  body.append("image", file, file.name)
+  const compressed = await compressCommunityImage(file)
+  body.append("image", compressed, compressed.name)
   return apiFetch<{ url: string }>("/api/upload", { method: "POST", body })
 }
 

@@ -1,15 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { Headphones, Mic, Square, Upload, X } from "lucide-react"
+import { Headphones, Play, Pause, Mic, Square, Upload, X } from "lucide-react"
 import { apiFetch } from "@/lib/api/client"
 
 export type Clip = { key: string; url: string }
+export const TeacherContext = React.createContext("")
 export const LessonContext = React.createContext("")
 
 const action = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium disabled:opacity-50"
 
-export function AudioInput({ lesson = false, value, onChange, onBusy }: {
+export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal }: {
+  onLocal?: (blob: Blob) => void
   lesson?: boolean
   value?: Clip
   onChange: (value?: Clip) => void
@@ -48,6 +50,7 @@ export function AudioInput({ lesson = false, value, onChange, onBusy }: {
   async function upload(blob: Blob) {
     if (!blob.size || blob.size > limit * 1024 * 1024) return finish("文件为空或超过 " + limit + " MB")
     setError("")
+    if (onLocal) { onLocal(blob); finish(); return }
     setStatus("uploading")
     onBusy(true)
     try {
@@ -67,13 +70,13 @@ export function AudioInput({ lesson = false, value, onChange, onBusy }: {
     onBusy(true)
     let stream: MediaStream | undefined
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true } })
       if (!mounted.current) {
         stream.getTracks().forEach(track => track.stop())
         return
       }
       const mimeType = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t))
-      const rec = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 48000 })
+      const rec = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 24000 })
       recorder.current = rec
       const chunks: Blob[] = []
       rec.ondataavailable = event => { if (event.data.size) chunks.push(event.data) }
@@ -110,8 +113,8 @@ export function AudioInput({ lesson = false, value, onChange, onBusy }: {
       <button type="button" className={action} onClick={() => onChange()}><X size={15}/>移除</button>
     </div> : <div className="flex flex-wrap items-center gap-2">
       {!lesson && (status === "recording" ?
-        <button type="button" className={action + " text-red-600"} onClick={() => recorder.current?.stop()}><Square size={15}/>停止并上传 · {seconds}s</button> :
-        <button type="button" disabled={status !== "idle"} className={action} onClick={record}><Mic size={16}/>录音回复</button>)}
+        <button type="button" className={action + " text-red-600"} onClick={() => recorder.current?.stop()}><Square size={15}/>{onLocal ? "停止并试听" : "停止并上传"} · {seconds}s</button> :
+        <button type="button" disabled={status !== "idle"} className={action} onClick={record}><Mic size={16}/>{onLocal ? "录音" : "录音回复"}</button>)}
       <input hidden ref={input} type="file" accept="audio/*" onChange={event => {
         const file = event.target.files?.[0]
         event.target.value = ""
@@ -172,4 +175,42 @@ export function LessonAssistant({ id, text }: { id: number; text: string }) {
       <p role="status">{hint}</p>
     </div>
   </details>
+}
+
+let playing: HTMLAudioElement | undefined
+export function VoiceBubble({src}: {src:string}) {
+  const audio = React.useRef<HTMLAudioElement>(null)
+  const [active,setActive] = React.useState(false)
+  const [at,setAt] = React.useState(0)
+  const [duration,setDuration] = React.useState(0)
+  const [failed,setFailed] = React.useState(false)
+  React.useEffect(() => {
+    const node = audio.current
+    return () => { node?.pause(); if (playing === node) playing = undefined }
+  }, [src])
+  return <div className="my-1">
+    <audio preload="none" ref={audio} src={src}
+      onPlay={() => setActive(true)} onPause={() => setActive(false)}
+      onEnded={() => { setActive(false); setAt(0) }}
+      onTimeUpdate={e => setAt(e.currentTarget.currentTime)}
+      onDurationChange={e => setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)} />
+    <button type="button" aria-label={active ? "暂停语音" : "播放语音"}
+      className="inline-flex max-w-full items-center gap-2 rounded-2xl bg-teal-50 px-3 py-2 text-sm font-medium text-teal-800 dark:bg-teal-950 dark:text-teal-100"
+      onClick={async () => {
+        const node = audio.current
+        if (!node) return
+        if (!node.paused) return node.pause()
+        if (playing !== node) playing?.pause()
+        playing = node
+        setFailed(false)
+        try { await node.play() } catch { setFailed(true) }
+      }}>
+      {active ? <Pause size={17}/> : <Play fill="currentColor" size={17}/>}
+      <span aria-hidden className="flex h-6 items-center gap-[3px]">
+        {[7,12,18,10,15,22,13,8,16,21,11,6,12,17,8,5].map((height,i) =>
+          <span key={i} className="w-[3px] rounded-full bg-current" style={{height,opacity:duration && at/duration > i/16 ? 1 : 0.45}}/>)}
+      </span>
+      {failed ? "重试" : at || duration ? Math.ceil(at || duration) + "″" : "语音"}
+    </button>
+  </div>
 }

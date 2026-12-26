@@ -193,12 +193,13 @@ func (s *commentService) onComment(tx *gorm.DB, comment *models.Comment) error {
 // }
 
 // GetComments 列表
-func (s *commentService) GetComments(entityType string, entityId int64, cursor int64) (comments []models.Comment, nextCursor int64, hasMore bool) {
+func (s *commentService) GetComments(entityType string, entityId int64, cursor int64, teacher ...int64) (comments []models.Comment, nextCursor int64, hasMore bool) {
 	limit := 20
 	var acceptedComment *models.Comment
 	var acceptedCommentId int64
 
-	if entityType == constants.EntityTopic {
+	onlyTeacher := len(teacher)>0 && teacher[0]>0
+	if !onlyTeacher && entityType == constants.EntityTopic {
 		if topic := TopicService.Get(entityId); topic != nil && topic.AcceptedCommentId > 0 {
 			acceptedCommentId = topic.AcceptedCommentId
 			if acceptedComment = repositories.CommentRepository.FindOne(sqls.DB(), sqls.NewCnd().
@@ -223,6 +224,7 @@ func (s *commentService) GetComments(entityType string, entityId int64, cursor i
 		Eq("status", constants.StatusOk).
 		Desc("id").
 		Limit(normalLimit)
+	if onlyTeacher {cnd.Eq("user_id",teacher[0])}
 	if cursor > 0 {
 		cnd.Lt("id", cursor)
 	}

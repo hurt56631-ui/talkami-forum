@@ -68,6 +68,7 @@ func doBuildComment(comment *models.Comment, currentUser *models.User, isBuildRe
 	}
 
 	if comment.Status == constants.StatusOk {
+		ret.Reviewed = comment.Reviewed
 		if comment.VoiceKey != "" {
 			ret.VoiceURL = services.UploadService.ObjectURL(comment.VoiceKey)
 		}

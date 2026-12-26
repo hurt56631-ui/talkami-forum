@@ -152,6 +152,7 @@ export interface TopicHideContent {
 }
 
 export interface Comment {
+  reviewed?: boolean
   voiceUrl?: string
   id: number
   user: UserSummary

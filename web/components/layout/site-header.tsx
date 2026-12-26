@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { DirectBadge } from "@/components/direct-badge"
 import Link from "@/components/common/link"
 import {
   usePathname,
@@ -615,6 +616,7 @@ export function SiteHeader() {
             <DesktopNav navs={navs} />
           </div>
 
+          {user && <DirectBadge key={user.id}/>}
           <div className="hidden items-center space-x-4 md:flex">
             <SearchInput
               className="hidden xl:block"

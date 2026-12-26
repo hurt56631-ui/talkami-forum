@@ -244,6 +244,7 @@ type VoteOptionResponse struct {
 
 // CommentResponse 评论返回数据
 type CommentResponse struct {
+	Reviewed bool `json:"reviewed,omitempty"`
 	VoiceURL string `json:"voiceUrl,omitempty"`
 	Id           int64                 `json:"id"`
 	User         *UserInfo             `json:"user"`

@@ -91,6 +91,7 @@ export function UserProfileCard({
           ) : null}
         </div>
         <div className="action-btns">
+          {currentUser && <Link href={isOwner ? "/direct" : "/direct?peer="+user.id} className="mr-2 inline-flex items-center rounded-full bg-teal-700 px-4 py-2 text-sm font-medium text-white">{isOwner ? "我的私信" : "发私信"}</Link>}
           {isOwner ? null : (
             <FollowButton userId={user.id} initialFollowed={user.followed} />
           )}

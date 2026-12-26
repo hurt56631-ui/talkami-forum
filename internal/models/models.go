@@ -7,7 +7,7 @@ import (
 )
 
 var Models = []interface{}{
-	&Migration{},
+	&Migration{}, &DirectNote{}, &DirectThread{},
 	&UserRole{}, &Role{}, &Permission{}, &RolePermission{}, &DictType{}, &Dict{},
 
 	&User{}, &UserToken{}, &ThirdUser{}, &OIDCIdentity{}, &Tag{}, &Article{}, &ArticleTag{}, &Comment{}, &Favorite{}, &Topic{}, &Category{},
@@ -205,6 +205,7 @@ type ArticleTag struct {
 
 // 评论
 type Comment struct {
+	Reviewed bool `gorm:"not null;default:false"`
 	VoiceKey string `gorm:"size:160" json:"-"`
 	Model
 	UserId       int64                 `gorm:"index:idx_comment_user_id;not null" json:"userId" form:"userId"`                     // 用户编号

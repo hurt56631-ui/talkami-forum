@@ -1,6 +1,6 @@
 "use client"
 
-import { AudioInput, LessonContext, LessonAssistant, type Clip } from "@/components/topic/lesson-audio"
+import { AudioInput, VoiceBubble, TeacherContext, LessonContext, LessonAssistant, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
 import Link from "@/components/common/link"
@@ -439,7 +439,7 @@ function CommentSubList({
               </div>
               <div>
                 {commentContent(comment, "small")}
-                {comment.voiceUrl && <audio controls preload="none" className="my-2 h-10 w-full max-w-sm" src={comment.voiceUrl}/>}
+                {comment.voiceUrl && <VoiceBubble src={comment.voiceUrl}/>}
                 {comment.content && comment.contentType === "text" && comment.content !== "语音回复" && <LessonAssistant id={comment.id} text={comment.content}/>}
                 <CommentImages images={comment.imageList} size="small" />
                 {comment.quote ? (
@@ -454,7 +454,7 @@ function CommentSubList({
                       className="content my-1 text-muted-foreground"
                       html={comment.quote.content || ""}
                     />
-                    {comment.quote.voiceUrl && <audio controls preload="none" className="my-2 h-10 w-full max-w-sm" src={comment.quote.voiceUrl}/>}
+                    {comment.quote.voiceUrl && <VoiceBubble src={comment.quote.voiceUrl}/>}
                     <CommentImages
                       images={comment.quote.imageList}
                       size="quote"
@@ -583,6 +583,15 @@ function CommentItem({
   onDeleted: (comment: Comment) => void
 }) {
   const { t, currentUser, catchError, msgSignIn } = useCommentActions()
+  const teacher = React.useContext(TeacherContext)
+  const [savingReview, setSavingReview] = React.useState(false)
+  async function review() {
+    setSavingReview(true)
+    try {
+      await apiFetch("/api/lesson/review?id=" + comment.id + "&done=" + (comment.reviewed ? "0":"1"), {method:"POST",headers:{"X-Direct":"1"}})
+      onChanged({...comment, reviewed: !comment.reviewed})
+    } catch (error) { catchError(error) } finally { setSavingReview(false) }
+  }
   const canDeleteComment =
     currentUser?.id === comment.user.id ||
     userHasPermission(currentUser, PERMISSIONS.DASHBOARD_COMMENT_DELETE)
@@ -760,8 +769,14 @@ function CommentItem({
             </div>
           </div>
           <div>
+            {teacher && <div className="my-2 flex flex-wrap items-center gap-3 text-xs">
+              {teacher === comment.user.id ? <strong className="text-teal-600">授课老师</strong> :
+                <span className={comment.reviewed ? "rounded-full bg-teal-100 px-2 py-1 text-teal-800" : "rounded-full bg-amber-50 px-2 py-1 text-amber-800"}>{comment.reviewed ? "已批改" : "待批改"}</span>}
+              {teacher === currentUser?.id && teacher !== comment.user.id && <button type="button" disabled={savingReview} onClick={review}>{comment.reviewed ? "撤销批改" : "标为已批改"}</button>}
+              {currentUser && currentUser.id !== comment.user.id && <Link href={"/direct?peer="+comment.user.id} className="text-teal-600">私聊</Link>}
+            </div>}
             {commentContent(comment)}
-            {comment.voiceUrl && <audio controls preload="none" className="my-2 h-10 w-full max-w-sm" src={comment.voiceUrl}/>}
+            {comment.voiceUrl && <VoiceBubble src={comment.voiceUrl}/>}
             {comment.content && comment.contentType === "text" && comment.content !== "语音回复" && <LessonAssistant id={comment.id} text={comment.content}/>}
             <CommentImages images={comment.imageList} />
           </div>
@@ -914,6 +929,9 @@ export function CommentSection({
   const pathname = usePathname()
   const config = useAppConfig()
   const currentUser = useCurrentUser()
+  const teacher = React.useContext(TeacherContext)
+  const [onlyTeacher,setOnlyTeacher] = React.useState(false)
+  const [filterError,setFilterError] = React.useState("")
   const [pageData, setPageData] = React.useState<PageData<Comment>>(
     initialData || { cursor: "", hasMore: true, results: [] }
   )
@@ -923,6 +941,7 @@ export function CommentSection({
 
   React.useEffect(() => {
     if (initialData) {
+      setOnlyTeacher(false)
       setPageData(initialData)
     }
   }, [initialData])
@@ -942,6 +961,7 @@ export function CommentSection({
         params: {
           entityType,
           entityId,
+          teacher: onlyTeacher ? 1 : 0,
           cursor: pageData.cursor || "",
         },
       })
@@ -955,7 +975,18 @@ export function CommentSection({
     }
   }
 
+  async function filterTeacher() {
+    setLoading(true)
+    setFilterError("")
+    try {
+      const ret = await apiFetch<PageData<Comment>>("/api/comment/comments", {params:{entityType,entityId,teacher:onlyTeacher ? 0 : 1}})
+      setPageData({...ret,results:ret.results || []})
+      setOnlyTeacher(!onlyTeacher)
+    } catch {setFilterError("加载失败，请重试")} finally {setLoading(false)}
+  }
+
   function onCommentCreated(comment: Comment) {
+    if (onlyTeacher && comment.user.id !== teacher) { onCreated?.(comment); void filterTeacher(); return }
     setPageData((current) => ({
       ...current,
       results: [comment, ...(current.results || [])],
@@ -996,6 +1027,8 @@ export function CommentSection({
     <section id="JComment" className="rounded-lg bg-background p-4">
       <div className="flex text-base font-medium text-foreground">
         <span>{title || t("component.comment.title")}</span>
+        {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? "全部跟帖" : "只看老师主楼"}</button>}
+        {filterError && <span role="alert">{filterError}</span>}
         {commentCount && commentCount > 0 ? (
           <span>&nbsp;{commentCount}</span>
         ) : null}

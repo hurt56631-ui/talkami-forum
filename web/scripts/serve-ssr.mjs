@@ -75,7 +75,11 @@ createServer(async (req, res) => {
   if (shouldProxyToServer(url.pathname)) {
     try {
       const upstream = new URL(`${url.pathname}${url.search}`, serverURL)
+      const live = url.pathname === "/api/direct/live"
+      const controller = live ? new AbortController() : null
+      if (controller) res.once("close", () => controller.abort())
       const response = await fetch(upstream, {
+        signal: controller?.signal,
         method: req.method,
         headers: req.headers,
         body:
@@ -97,6 +101,7 @@ createServer(async (req, res) => {
       }
       res.end()
     } catch (error) {
+      if (res.destroyed || res.headersSent) { res.end(); return }
       res.statusCode = 502
       res.end(error instanceof Error ? error.message : String(error))
     }

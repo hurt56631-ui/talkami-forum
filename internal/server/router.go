@@ -83,6 +83,8 @@ func newRouter() *gin.Engine {
 }
 
 func registerAPIRoutes(group *gin.RouterGroup) {
+	apiHandlers.RegisterDirect(group.Group("/direct"))
+	group.POST("/lesson/review", apiHandlers.ReviewLessonReply)
 	installGroup := group.Group("/install")
 	installGroup.GET("/status", apiHandlers.InstallStatus)
 	installGroup.POST("/test_db_connection", apiHandlers.InstallTestDbConnection)

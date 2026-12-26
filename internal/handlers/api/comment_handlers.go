@@ -23,7 +23,11 @@ func CommentComments(ctx *gin.Context) {
 		entityId      = common.GetID(ctx, "entityId")
 		currentUser   = common.GetCurrentUser(ctx)
 	)
-	comments, cursor, hasMore := services.CommentService.GetComments(entityType, entityId, cursor)
+	var teacher int64
+ if ctx.Query("teacher")=="1" && lessonThread(entityType,entityId) && entityType=="topic" {
+  if t:=services.TopicService.Get(entityId);t!=nil {teacher=t.UserId}
+ }
+ comments, cursor, hasMore := services.CommentService.GetComments(entityType, entityId, cursor, teacher)
 	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildComments(comments, currentUser, true, false), strconv.FormatInt(cursor, 10), hasMore))
 
 }

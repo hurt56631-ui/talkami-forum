@@ -1,5 +1,6 @@
 "use client"
 
+import { compressCommunityImage } from "@/components/editor/upload"
 import { AudioInput, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
@@ -266,7 +267,8 @@ function TopicAttachmentField({
 
 async function uploadTopicImage(file: File) {
   const body = new FormData()
-  body.append("image", file, file.name)
+  const compressed = await compressCommunityImage(file)
+  body.append("image", compressed, compressed.name)
   return apiFetch<{ url: string }>("/api/upload", { method: "POST", body })
 }
 

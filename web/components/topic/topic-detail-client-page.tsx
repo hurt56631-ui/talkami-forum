@@ -1,6 +1,6 @@
 "use client"
 
-import { LessonPanel, LessonContext } from "@/components/topic/lesson-audio"
+import { LessonPanel, TeacherContext, LessonContext } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
 
@@ -194,7 +194,7 @@ export function TopicDetailClientPage({
             </div>
           </TopicActionProvider>
         </article>
-        <LessonContext.Provider value={topic.lessonAudioUrl ? topic.title || "互动课" : ""}>
+        <TeacherContext.Provider value={topic.lessonAudioUrl ? topic.user?.id || "" : ""}><LessonContext.Provider value={topic.lessonAudioUrl ? topic.title || "互动课" : ""}>
         <TopicComments
           entityId={topic.id}
           commentCount={topic.commentCount}
@@ -203,7 +203,7 @@ export function TopicDetailClientPage({
           allowAcceptAnswer={canAcceptAnswer}
           initialData={comments}
         />
-        </LessonContext.Provider>
+        </LessonContext.Provider></TeacherContext.Provider>
       </div>
     </MainShell>
   )
