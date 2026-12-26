@@ -6,7 +6,7 @@ import * as React from "react"
 import Link from "@/components/common/link"
 import { usePathname } from "@/lib/router/navigation"
 import {
-  ChevronRight,
+  ChevronRight, ImagePlus, X,
   Flag,
   LogIn,
   MessageCircle, Send,
@@ -33,7 +33,8 @@ import {
 import { apiFetch, toFormData } from "@/lib/api/client"
 import type { Comment, EntityId, ImageInfo, PageData } from "@/lib/api/types"
 import { PERMISSIONS } from "@/lib/auth/permissions.generated"
-import { userHasPermission } from "@/lib/auth/roles"
+import { uploadCommunityImage } from "@/components/editor/upload"
+import { userCanTeach, userHasPermission } from "@/lib/auth/roles"
 import { prettyDate } from "@/lib/format"
 import { useI18n } from "@/lib/i18n/provider"
 import { useAppConfig, useCurrentUser } from "@/components/app/app-provider"
@@ -53,7 +54,7 @@ function imageSrc(image: ImageInfo) {
 }
 
 function commentContent(comment: Comment, size: "normal" | "small" = "normal") {
-  if (!comment.content || (comment.voiceUrl && comment.content === '语音回复')) {
+  if (!comment.content || (comment.voiceUrl && comment.content === '语音回复') || (comment.imageList?.length && comment.content === '图片回复')) {
     return null
   }
 
@@ -126,16 +127,34 @@ function useCommentActions() {
   }
 }
 
-function TopicReplyBar({value,onText,onVoice,busy,onBusy,onSubmit}:{value:ReplyValue;onText:(v:string)=>void;onVoice:(v?:Clip)=>void;busy:boolean;onBusy:(v:boolean)=>void;onSubmit:()=>void}) {
-  return <div className="rounded-2xl border bg-background p-2 shadow-sm">
+function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{value:ReplyValue;onText:(v:string)=>void;onVoice:(v?:Clip)=>void;onImages:(v:ImageInfo[])=>void;busy:boolean;onBusy:(v:boolean)=>void;onSubmit:()=>void}) {
+  const teacher=userCanTeach(useCurrentUser())
+  const {catchError}=useToastActions()
+  const imageInput=React.useRef<HTMLInputElement>(null)
+  const [uploading,setUploading]=React.useState(false)
+  async function addImages(files:FileList|null) {
+    if(!teacher||!files||uploading)return
+    setUploading(true)
+    try {
+      const next=[...value.imageList]
+      for(const file of Array.from(files).slice(0,Math.max(0,9-next.length))) {
+        next.push(await uploadCommunityImage(file,true))
+        onImages([...next])
+      }
+    } catch(error){catchError(error)} finally{setUploading(false)}
+  }
+  return <div className="rounded-[26px] border bg-background p-1.5">
+    {!!value.imageList.length && <div className="flex flex-wrap gap-2 px-2 py-2">{value.imageList.map((image,i)=><div key={i} className="relative"><img src={imageSrc(image)} alt="" className="size-14 rounded-lg object-cover"/><button type="button" disabled={uploading||busy} aria-label="移除图片" onClick={()=>onImages(value.imageList.filter((_,index)=>index!==i))} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-background border"><X size={13}/></button></div>)}</div>}
     <div className="flex flex-wrap items-end gap-1">
-      <AudioInput recordOnly compact value={value.voice} onChange={onVoice} onBusy={onBusy}/>
+      <AudioInput lesson={teacher} allowRecording recordOnly={!teacher} compact disabled={uploading} value={value.voice} onChange={onVoice} onBusy={onBusy}/>
+      {teacher && <><input hidden ref={imageInput} type="file" accept="image/*" multiple onChange={e=>{void addImages(e.target.files);e.target.value=""}}/><button type="button" disabled={busy||uploading||value.imageList.length>=9} aria-label="添加图片" title="添加图片" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-40" onClick={()=>imageInput.current?.click()}><ImagePlus size={20}/></button></>}
       <textarea aria-label="回复内容" placeholder="说点什么…" rows={1} value={value.content} maxLength={5000}
-        className="min-h-10 min-w-[110px] flex-1 resize-none rounded-2xl bg-muted px-3 py-2.5 text-base outline-none"
+        className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-muted px-3 py-2.5 text-base outline-none"
         onChange={e=>{onText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(112,e.target.scrollHeight)+"px"}}/>
-      <button type="button" aria-label="发送回复" disabled={busy||(!value.content.trim()&&!value.voice)} onClick={onSubmit}
+      <button type="button" aria-label="发送回复" disabled={busy||uploading||(!value.content.trim()&&!value.voice&&!value.imageList.length)} onClick={onSubmit}
         className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
     </div>
+    {uploading&&<p role="status" className="px-3 text-xs text-muted-foreground">正在上传图片…</p>}
   </div>
 }
 
@@ -167,7 +186,7 @@ function CommentInput({
     lastClickTimeRef.current = now
 
     if (busy) return
-    if (!content.trim() && !voice) {
+    if (!content.trim() && !voice && !imageList.length) {
       toast.error(t("component.comment.input.pleaseInput"))
       return
     }
@@ -182,7 +201,7 @@ function CommentInput({
         body: toFormData({
           entityType,
           entityId,
-          content: content.trim() || "语音回复",
+          content: content.trim() || (voice ? "语音回复" : "图片回复"),
           voiceKey: voice?.key || "",
           imageList: imageList.length ? JSON.stringify(imageList) : "",
         }),
@@ -200,7 +219,7 @@ function CommentInput({
     }
   }
 
-  if(topicVoice) return <div className="order-last sticky bottom-0 z-20 bg-background pt-2 pb-[max(8px,env(safe-area-inset-bottom))]"><TopicReplyBar value={{content,imageList,voice}} onText={setContent} onVoice={setVoice} busy={busy||sending} onBusy={setBusy} onSubmit={()=>void create()}/></div>
+  if(topicVoice) return <div className="order-last sticky bottom-0 z-20 bg-background pt-2 pb-[max(8px,env(safe-area-inset-bottom))]"><TopicReplyBar value={{content,imageList,voice}} onText={setContent} onVoice={setVoice} onImages={setImageList} busy={busy||sending} onBusy={setBusy} onSubmit={()=>void create()}/></div>
   return (
     <div className="my-2.5 bg-background">
       <div className="relative box-border overflow-hidden p-0">
@@ -239,7 +258,7 @@ function InlineReplyEditor({
 
   const topicVoice = React.useContext(TopicVoiceContext)
   const [busy, setBusy] = React.useState(false)
-  if(topicVoice) return <TopicReplyBar value={value} onText={content=>onChange(old=>({...old,content}))} onVoice={voice=>onChange(old=>({...old,voice}))} busy={busy} onBusy={setBusy} onSubmit={onSubmit}/>
+  if(topicVoice) return <TopicReplyBar value={value} onText={content=>onChange(old=>({...old,content}))} onVoice={voice=>onChange(old=>({...old,voice}))} onImages={imageList=>onChange(old=>({...old,imageList}))} busy={busy} onBusy={setBusy} onSubmit={onSubmit}/>
   return (
     <>
     {topicVoice && <AudioInput recordOnly value={value.voice} onChange={voice => onChange(old => ({ ...old, voice }))} onBusy={setBusy}/>}
@@ -365,7 +384,7 @@ function CommentSubList({
           entityType: "comment",
           entityId: commentId,
           quoteId: replyQuoteId,
-          content: replyValue.content.trim() || (replyValue.voice ? "语音回复" : ""),
+          content: replyValue.content.trim() || (replyValue.voice ? "语音回复" : replyValue.imageList.length ? "图片回复" : ""),
           voiceKey: replyValue.voice?.key || "",
           imageList: replyValue.imageList.length
             ? JSON.stringify(replyValue.imageList)
@@ -666,7 +685,7 @@ function CommentItem({
         body: toFormData({
           entityType: "comment",
           entityId: parent.id,
-          content: replyValue.content.trim() || (replyValue.voice ? "语音回复" : ""),
+          content: replyValue.content.trim() || (replyValue.voice ? "语音回复" : replyValue.imageList.length ? "图片回复" : ""),
           voiceKey: replyValue.voice?.key || "",
           imageList: replyValue.imageList.length
             ? JSON.stringify(replyValue.imageList)

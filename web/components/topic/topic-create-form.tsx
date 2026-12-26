@@ -935,7 +935,7 @@ export function TopicCreateForm({
               className="editor-mode-switch flex"
               aria-label={t("component.editorMode.switchLabel")}
             >
-              <span className="editor-mode-switch-label">
+              <span className="editor-mode-switch-label max-sm:hidden">
                 {t("component.editorMode.label")}
               </span>
               <Tabs
@@ -958,7 +958,6 @@ export function TopicCreateForm({
           ) : null}
         </div>
 
-        {form.type === 0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
         <div className="field">
           <CategoryQuickSelector
             value={effectiveCategoryId}
@@ -1000,12 +999,15 @@ export function TopicCreateForm({
               }
               value={form.content}
               placeholder={t("pages.topic.create.contentPlaceholder")}
-              height="400px"
+              height="220px"
               onChange={(content) => updateForm({ content })}
             />
           </div>
         )}
 
+        {form.type === 0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
+        <details className="mb-3 rounded-lg border px-3 py-2">
+          <summary className="cursor-pointer text-sm text-muted-foreground">更多设置</summary>
         {form.type !== 1 && form.type !== 2 && config?.enableHideContent ? (
           <div className="field">
             <ContentEditor topic allowImages={canTeach}
@@ -1120,6 +1122,7 @@ export function TopicCreateForm({
           </div>
         ) : null}
 
+        </details>
         <div className="form-footer">
           <Button
             type="button"

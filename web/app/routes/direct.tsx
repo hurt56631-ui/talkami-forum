@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, Mic, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, ChevronLeft } from "lucide-react"
+import { ArrowLeft, Mic, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react"
 import { useDirectUpdates, refreshDirect } from "@/components/direct-badge"
 import { useCurrentUser } from "@/components/app/app-provider"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
@@ -50,7 +50,7 @@ function stamp(ms:number) {
     d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false})
 }
 function Avatar({user,small=false}:{user:Person;small?:boolean}) {
-  return <span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-9":"size-12")}>
+  return <span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-10":"size-12")}>
     {user.avatar ? <img src={user.avatar} alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span>
 }
@@ -130,6 +130,7 @@ export default function Direct() {
 }
 
 function Conversation({peer,owner,version}:{peer:string;owner:string;version:number}) {
+  const me=useCurrentUser()
   const [page,setPage] = React.useState<HistoryPage>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
   const pageRef=React.useRef(page)
   const first=React.useRef(true)
@@ -207,13 +208,13 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
   }
   const latestReceived = page?.rows.slice().reverse().find(n=>!n.mine && !!n.text)?.id
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
-    <div className="relative flex items-center gap-2 border-b bg-background px-2 py-1.5">
+    <div className="relative flex min-h-12 items-center gap-2 border-b border-border/40 bg-[#f1f3f6] px-2 py-1 dark:bg-slate-950">
       <Link to="/direct" className={icon+" md:hidden"} aria-label="返回私信"><ChevronLeft size={24}/></Link>
       {page && <>
-        <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3"><Avatar user={page.user} small/>
+        <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3">
         <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong></div></Link>
         <button type="button" aria-label="会话选项" aria-expanded={menu} className={icon} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
-        {menu && <div className="absolute right-3 top-16 z-10 grid rounded-2xl border bg-background p-2 text-sm shadow-lg">
+        {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setReport(true)}}>举报用户</button>
           <button className="rounded-xl px-5 py-3 text-rose-600 hover:bg-muted" onClick={block}>{page.blocked?"解除拉黑":"拉黑用户"}</button>
         </div>}
@@ -227,14 +228,17 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       {page && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>和{page.user.name}打个招呼吧</div>}
       {page && groupNotes(page.rows).map(group=><VirtualGroup key={group.key}>{group.items.map(({note:n,index:i})=>{
         const url="/api/direct/media/"+n.id
+        const next=page.rows[i+1]
+        const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
+        const sender=n.mine ? {id:me?.id||"",name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""} : page.user
         return <div key={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
           {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
-          <div className={"my-1.5 flex items-end gap-1.5 "+(n.mine?"justify-end":"justify-start")}>
-            {!n.mine && <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-200 text-xs text-indigo-800">{page.user.avatar?<img loading="lazy" src={page.user.avatar} alt="" className="size-full object-cover"/>:page.user.name.slice(0,1)}</span>}
-            <div className={"max-w-[82%] rounded-[15px] px-3 py-1.5 text-[15px] leading-5 shadow-sm md:max-w-[70%] "+(n.mine?"rounded-br-sm bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"rounded-bl-sm bg-background")}>
+          <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
+            {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
+            <MessageText key={n.id} note={n} owner={owner} quick={n.id===latestReceived} lastInRun={lastInRun}>
               {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="私信图片" loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
-              {n.text && <MessageText key={n.id} note={n} owner={owner} quick={n.id===latestReceived}/>}
-            </div>
+            </MessageText>
+            {n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
           </div>
         </div>
       })}</VirtualGroup>)}
@@ -290,7 +294,7 @@ function Composer({peer}:{peer:string}) {
     </div>}
     {audio && !file && <AudioInput recordOnly onChange={()=>{}} onBusy={setBusy} onLocal={blob=>{setFile(blob);setAudio(false)}}/>}
     {draftMenu && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-background p-2"><label className="text-xs">将草稿翻译为</label><select aria-label="草稿目标语言" value={draftTarget} disabled={translating} onChange={e=>setDraftTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background p-1.5">{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><button type="button" disabled={translating||!text.trim()} onClick={()=>void translateDraft()} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs text-white disabled:opacity-40">{translating?"翻译中…":"翻译"}</button><button type="button" aria-label="关闭草稿翻译" onClick={()=>setDraftMenu(false)}><X size={18}/></button><p className="w-full text-[10px] text-muted-foreground">点击翻译才会发送草稿给翻译服务，不会自动发送消息。</p></div>}
-    <div className="flex items-end gap-1 rounded-[26px] border border-border bg-background p-1 shadow-lg text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+    <div className="flex items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
       {!file && <>
         <button className={icon} disabled={busy||sending} aria-label="录制语音" aria-pressed={audio} onClick={()=>setAudio(!audio)}>{audio?<X size={20}/>:<Mic size={20}/>}</button>
       </>}
@@ -309,11 +313,12 @@ const translations = new Map<string,string>()
 function preferredTarget(text:string){let saved="";try{saved=localStorage.getItem("talkami.translate.target")||""}catch{}return languages.some(([code])=>code===saved)?saved:/[\u1000-\u109f]/.test(text)?"zh-CN":"my"}
 function saveTarget(target:string){try{localStorage.setItem("talkami.translate.target",target)}catch{}}
 function translateText(text:string,target:string){return apiFetch<{text:string}>("/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text,target}})}
-function MessageText({note,owner,quick=false}:{note:Note;owner:string;quick?:boolean}) {
+function MessageText({note,owner,quick=false,lastInRun=false,children}:{note:Note;owner:string;quick?:boolean;lastInRun?:boolean;children?:React.ReactNode}) {
   const [open,setOpen]=React.useState(false)
   const [target,setTarget]=React.useState(()=>{try{return localStorage.getItem("talkami.translate.target")||""}catch{return ""}})
   const selected=languages.some(([code])=>code===target)?target:/[\u1000-\u109f]/.test(note.text)?"zh-CN":"my"
   const [result,setResult]=React.useState("")
+  const [expanded,setExpanded]=React.useState(false)
   const [error,setError]=React.useState("")
   const [busy,setBusy]=React.useState(false)
   const timer=React.useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
@@ -325,32 +330,36 @@ function MessageText({note,owner,quick=false}:{note:Note;owner:string;quick?:boo
     if(busy)return
     const key=owner+":"+note.id+":"+targetLanguage+":"+note.text
     const cached=translations.get(key)
-    if(cached){setResult(cached);setOpen(false);return}
+    if(cached){setResult(cached);setExpanded(true);setOpen(false);return}
     setBusy(true);setError("")
     try {
       const data=await translateText(note.text,targetLanguage)
       if(cacheOwner===owner){translations.set(key,data.text);while(translations.size>128)translations.delete(translations.keys().next().value!)}
-      setResult(data.text);setOpen(false)
+      setResult(data.text);setExpanded(true);setOpen(false)
     }catch{setError("翻译暂不可用，请稍后重试")}finally{setBusy(false)}
   }
-  return <div className="relative">
-    <p tabIndex={0} aria-label="消息，长按或按菜单键操作" className="whitespace-pre-wrap [overflow-wrap:anywhere] select-none"
+  return <div className="flex min-w-0 max-w-[calc(100%_-_48px)] items-end gap-1 md:max-w-[75%]">
+    <div className={"min-w-0 rounded-[16px] px-3 py-2 text-[15px] leading-5 "+(note.mine?"bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"bg-background")+(lastInRun?(note.mine?" rounded-br-sm":" rounded-bl-sm"):"")}>
+    {children}
+    {note.text && <p tabIndex={0} aria-label="消息，长按或按菜单键操作" className="whitespace-pre-wrap [overflow-wrap:anywhere] select-none"
       onPointerDown={e=>{if(e.button!==0)return;cancel();origin.current={x:e.clientX,y:e.clientY};timer.current=setTimeout(openMenu,450)}}
       onPointerMove={e=>{if(Math.hypot(e.clientX-origin.current.x,e.clientY-origin.current.y)>10)cancel()}}
       onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
-      onContextMenu={e=>{e.preventDefault();cancel();openMenu()}} onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")||e.key==="Enter"){e.preventDefault();openMenu()}}}>{note.text}</p>
-    {quick && !open && <button type="button" aria-label="翻译对方最后一条消息" className="mt-1 flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-300 disabled:opacity-50" disabled={busy} onClick={()=>{const target=preferredTarget(note.text);setTarget(target);void translate(target)}}><Languages size={14}/>{busy?"翻译中…":result?"重新翻译":"翻译"}</button>}
+      onContextMenu={e=>{e.preventDefault();cancel();openMenu()}} onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")||e.key==="Enter"){e.preventDefault();openMenu()}}}>{note.text}</p>}
     {!open && error && <p role="alert" className="mt-1 text-xs text-rose-600">{error}</p>}
-    {result && <div className="mt-2 border-t border-current/15 pt-1.5 text-sm"><span className="mb-1 block text-[10px] opacity-60">译文</span>{result}</div>}
-    {open && <div className="mt-2 grid min-w-[170px] gap-2 rounded-xl border bg-background p-2 text-xs text-foreground shadow-sm" onClick={e=>e.stopPropagation()}>
+    {result && <div className="mt-2 border-t border-current/15 pt-1.5 text-sm"><button type="button" aria-label={expanded?"折叠译文":"展开译文"} aria-expanded={expanded} className="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground" onClick={()=>setExpanded(v=>!v)}><span>译文</span>{expanded?<ChevronUp size={14}/>:<ChevronDown size={14}/>}</button>{expanded && <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{result}</p>}</div>}
+    {open && <div className="mt-2 grid min-w-[170px] gap-2 rounded-xl border bg-background p-2 text-xs text-foreground" onClick={e=>e.stopPropagation()}>
       <div className="flex items-center justify-between"><button onClick={()=>{void navigator.clipboard?.writeText(note.text);setOpen(false)}}>复制</button><button onClick={()=>setOpen(false)} aria-label="关闭菜单"><X size={16}/></button></div>
       <label className="flex items-center gap-1"><Languages size={15}/>目标语言</label>
       <select aria-label="目标语言" className="w-full rounded-md border bg-background p-1.5" value={selected} disabled={busy} onChange={e=>{setTarget(e.target.value);setResult("");try{localStorage.setItem("talkami.translate.target",e.target.value)}catch{}}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>
       <p className="text-[10px] text-muted-foreground">仅点击翻译时将本条文字发送到 Google 兼容接口。</p>
       <button className="rounded-lg bg-indigo-600 py-2 text-white" disabled={busy} onClick={()=>void translate()}>{busy?"翻译中…":"翻译"}</button>{error&&<p role="alert" className="text-rose-600">{error}</p>}
     </div>}
+    </div>
+    {quick && !open && <button type="button" aria-label={busy?"翻译中":result?(expanded?"折叠译文":"展开译文"):"翻译对方最后一条消息"} title="翻译" className="mb-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted disabled:opacity-40" disabled={busy} onClick={()=>{if(result){setExpanded(v=>!v);return}const target=preferredTarget(note.text);setTarget(target);void translate(target)}}><Languages size={18}/></button>}
   </div>
 }
+
 type NoteGroup = {key:number;items:{note:Note;index:number}[]}
 function groupNotes(rows:Note[]):NoteGroup[] {
   const groups:NoteGroup[]=[]

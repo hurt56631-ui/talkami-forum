@@ -31,6 +31,7 @@ import type {
 } from "@/lib/api/types"
 import { useI18n } from "@/lib/i18n/provider"
 import { useRouteData, useRouteSegment } from "@/lib/spa-route"
+import { markTopicRead } from "@/lib/topic-read"
 import { useDocumentTitle } from "@/lib/use-document-title"
 
 const emptyComments: PageData<Comment> = {
@@ -112,6 +113,7 @@ export function TopicDetailClientPage({
     initialData
   )
   useDocumentTitle(data?.topic.title)
+  React.useEffect(()=>{if(data?.topic.id)markTopicRead(String(currentUser?.id||'guest'),data.topic.id)},[currentUser?.id,data?.topic.id])
 
   if (loading && !data)
     return (

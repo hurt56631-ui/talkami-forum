@@ -54,12 +54,17 @@ func CommentCreate(ctx *gin.Context) {
 		ginx.WriteJSON(ctx, err)
 		return
 	}
-	if lessonThread(body.EntityType, body.DecodedEntityId()) && len(body.ParsedImageList())>0 {
-		ginx.WriteJSON(ctx, ginx.ErrorMessage("话题跟帖仅支持文字和录音"))
-		return
+	if lessonThread(body.EntityType, body.DecodedEntityId()) && len(body.ParsedImageList()) > 0 {
+		if !canTeach(user) {
+			ginx.WriteJSON(ctx, ginx.ErrorMessage("仅教师可在话题回复中发布图片"))
+			return
+		}
+		if body.Content == "" {
+			body.Content = "图片回复"
+		}
 	}
 	if body.VoiceKey != "" {
-		if !validAudioKey(body.VoiceKey, user.Id, "voice") || !lessonThread(body.EntityType, body.DecodedEntityId()) {
+		if !validReplyAudio(body.VoiceKey, user.Id, canTeach(user)) || !lessonThread(body.EntityType, body.DecodedEntityId()) {
 			ginx.WriteJSON(ctx, ginx.ErrorMessage("语音只能回复有效话题"))
 			return
 		}
@@ -82,6 +87,10 @@ func CommentCreate(ctx *gin.Context) {
 
 	ginx.WriteJSON(ctx, render.BuildComment(comment))
 
+}
+
+func validReplyAudio(key string, uid int64, teacher bool) bool {
+	return validAudioKey(key, uid, "voice") || (teacher && validAudioKey(key, uid, "lesson"))
 }
 
 func CommentRemove(ctx *gin.Context) {

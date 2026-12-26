@@ -9,7 +9,8 @@ import {
 } from "lucide-react"
 import Link from "@/components/common/link"
 
-import { useAppConfig } from "@/components/app/app-provider"
+import { useTopicRead } from "@/lib/topic-read"
+import { useAppConfig, useCurrentUser } from "@/components/app/app-provider"
 import { UserAvatar } from "@/components/common/avatar"
 import { TopicLikeButton } from "@/components/topic/topic-like-button"
 import { TopicVoteCard } from "@/components/topic/topic-vote-card"
@@ -29,11 +30,11 @@ function getTopicImageSizeClass(count: number) {
   return "aspect-square w-[calc(33.333%_-_6px)] sm:w-[120px]"
 }
 
-function formatCompactTopicViewCount(viewCount?: number) {
-  if (!viewCount || viewCount <= 0) {
+function formatCompactTopicCommentCount(commentCount?: number) {
+  if (!commentCount || commentCount <= 0) {
     return "0"
   }
-  return viewCount > 9999 ? "9999+" : String(viewCount)
+  return commentCount > 9999 ? "9999+" : String(commentCount)
 }
 
 function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
@@ -86,6 +87,8 @@ export function TopicListItem({
   variant?: TopicListVariant
 }) {
   const config = useAppConfig()
+  const currentUser=useCurrentUser()
+  const read=useTopicRead(String(currentUser?.id||'guest'),topic.id)
   const resolvedVariant: TopicListVariant =
     variant || (config?.topicListStyle === "compact" ? "compact" : "default")
   const displayName =
@@ -142,7 +145,7 @@ export function TopicListItem({
                 <Link
                   href={topicHref}
                   rel="noopener noreferrer"
-                  className="line-clamp-1 min-w-0 text-sm font-medium break-all text-foreground hover:text-primary"
+                  className={`line-clamp-1 min-w-0 text-sm font-medium break-all ${read?"text-muted-foreground":"text-foreground"} hover:text-primary`}
                 >
                   {compactTitle}
                 </Link>
@@ -181,9 +184,9 @@ export function TopicListItem({
           </div>
           <span
             className="inline-flex h-7 min-w-9 items-center justify-center rounded-full bg-muted px-2 text-sm leading-none font-medium text-muted-foreground"
-            aria-label="views"
+            aria-label="评论数"
           >
-            {formatCompactTopicViewCount(topic.viewCount)}
+            <MessageCircle size={14} className="mr-1"/>{formatCompactTopicCommentCount(topic.commentCount)}
           </span>
         </div>
       </li>
@@ -220,7 +223,7 @@ export function TopicListItem({
             <Link
               href={topicHref}
               rel="noopener noreferrer"
-              className="block text-[15px] leading-6 font-semibold break-all text-foreground sm:text-base"
+              className={`block text-[15px] leading-6 font-semibold break-all ${read?"text-muted-foreground":"text-foreground"} sm:text-base`}
             >
               {topic.lessonAudioUrl && <span title="含音频" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>音频</span>}
               {topic.type === 2 ? (
@@ -266,7 +269,7 @@ export function TopicListItem({
               <Link
                 href={topicHref}
                 rel="noopener noreferrer"
-                className="line-clamp-3 block text-[15px] leading-6 break-all whitespace-pre-line text-foreground sm:text-sm sm:leading-normal"
+                className={`line-clamp-3 block text-[15px] leading-6 break-all whitespace-pre-line ${read?"text-muted-foreground":"text-foreground"} sm:text-sm sm:leading-normal`}
               >
                 {topic.content}
               </Link>
@@ -333,7 +336,7 @@ export function TopicListItem({
           >
             <MessageCircle className="h-4 w-4" />
             <span className="min-w-[1ch] text-sm leading-none">
-              {topic.commentCount || ""}
+              {topic.commentCount || 0}
             </span>
           </Link>
         </div>
