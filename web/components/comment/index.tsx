@@ -53,7 +53,7 @@ function imageSrc(image: ImageInfo) {
 }
 
 function commentContent(comment: Comment, size: "normal" | "small" = "normal") {
-  if (!comment.content) {
+  if (!comment.content || (comment.voiceUrl && comment.content === '语音回复')) {
     return null
   }
 

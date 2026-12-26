@@ -308,6 +308,7 @@ function MessageText({note,owner}:{note:Note;owner:string}) {
   const origin=React.useRef({x:0,y:0})
   const cancel=()=>{if(timer.current){clearTimeout(timer.current);timer.current=undefined}}
   React.useEffect(()=>cancel,[])
+  function openMenu(){try{setTarget(localStorage.getItem('talkami.translate.target')||'')}catch{}setError('');setOpen(true)}
   async function translate(){
     if(busy)return
     const cached=translations.get(key)
@@ -321,10 +322,10 @@ function MessageText({note,owner}:{note:Note;owner:string}) {
   }
   return <div className="relative">
     <p tabIndex={0} aria-label="消息，长按或按菜单键操作" className="whitespace-pre-wrap [overflow-wrap:anywhere] select-none"
-      onPointerDown={e=>{if(e.button!==0)return;cancel();origin.current={x:e.clientX,y:e.clientY};timer.current=setTimeout(()=>setOpen(true),450)}}
+      onPointerDown={e=>{if(e.button!==0)return;cancel();origin.current={x:e.clientX,y:e.clientY};timer.current=setTimeout(openMenu,450)}}
       onPointerMove={e=>{if(Math.hypot(e.clientX-origin.current.x,e.clientY-origin.current.y)>10)cancel()}}
       onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
-      onContextMenu={e=>{e.preventDefault();cancel();setOpen(true)}} onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")||e.key==="Enter"){e.preventDefault();setOpen(true)}}}>{note.text}</p>
+      onContextMenu={e=>{e.preventDefault();cancel();openMenu()}} onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")||e.key==="Enter"){e.preventDefault();openMenu()}}}>{note.text}</p>
     {result && <div className="mt-2 border-t border-current/15 pt-1.5 text-sm"><span className="mb-1 block text-[10px] opacity-60">译文</span>{result}</div>}
     {open && <div className="mt-2 grid min-w-[170px] gap-2 rounded-xl border bg-background p-2 text-xs text-foreground shadow-sm" onClick={e=>e.stopPropagation()}>
       <div className="flex items-center justify-between"><button onClick={()=>{void navigator.clipboard?.writeText(note.text);setOpen(false)}}>复制</button><button onClick={()=>setOpen(false)} aria-label="关闭菜单"><X size={16}/></button></div>
