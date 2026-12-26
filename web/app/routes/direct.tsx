@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, Mic, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react"
+import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react"
 import { useDirectUpdates, refreshDirect } from "@/components/direct-badge"
 import { useCurrentUser } from "@/components/app/app-provider"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
@@ -253,7 +253,6 @@ function Composer({peer}:{peer:string}) {
   const [text,setText]=React.useState("")
   const [file,setFile]=React.useState<Blob>()
   const [preview,setPreview]=React.useState("")
-  const [audio,setAudio]=React.useState(false)
   const [busy,setBusy]=React.useState(false)
   const [sending,setSending]=React.useState(false)
   const [draftMenu,setDraftMenu]=React.useState(false)
@@ -282,7 +281,6 @@ function Composer({peer}:{peer:string}) {
       await post("send",peer,form)
       setText("")
       setFile(undefined)
-      setAudio(false)
       refreshDirect()
     } catch(e) {setError(e instanceof Error ? e.message : "发送失败，请重试")} finally {setSending(false)}
   }
@@ -292,18 +290,15 @@ function Composer({peer}:{peer:string}) {
       <VoiceBubble key={preview} src={preview}/>
       <button aria-label="移除附件" className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
-    {audio && !file && <AudioInput recordOnly onChange={()=>{}} onBusy={setBusy} onLocal={blob=>{setFile(blob);setAudio(false)}}/>}
     {draftMenu && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-background p-2"><label className="text-xs">将草稿翻译为</label><select aria-label="草稿目标语言" value={draftTarget} disabled={translating} onChange={e=>setDraftTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background p-1.5">{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><button type="button" disabled={translating||!text.trim()} onClick={()=>void translateDraft()} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs text-white disabled:opacity-40">{translating?"翻译中…":"翻译"}</button><button type="button" aria-label="关闭草稿翻译" onClick={()=>setDraftMenu(false)}><X size={18}/></button><p className="w-full text-[10px] text-muted-foreground">点击翻译才会发送草稿给翻译服务，不会自动发送消息。</p></div>}
-    <div className="flex items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
-      {!file && <>
-        <button className={icon} disabled={busy||sending} aria-label="录制语音" aria-pressed={audio} onClick={()=>setAudio(!audio)}>{audio?<X size={20}/>:<Mic size={20}/>}</button>
-      </>}
+    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+      {!file && <AudioInput compact recordOnly disabled={sending} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>} 
       <textarea rows={1} disabled={sending} maxLength={2000} placeholder="写消息…" aria-label="消息内容" value={text}
-        className="min-h-10 min-w-0 flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
+        className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
       <button type="button" aria-label="翻译草稿" className={icon} disabled={!text.trim()||sending||translating} onClick={()=>{setDraftTarget(preferredTarget(text));setDraftMenu(v=>!v)}}><Languages size={19}/></button>
-      <button aria-label="发送" onClick={send} disabled={busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white shadow-sm disabled:opacity-40"><Send size={18}/></button>
+      <button aria-label="发送" onClick={send} disabled={busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
     </div>
   </div>
 }

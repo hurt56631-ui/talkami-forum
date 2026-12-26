@@ -143,13 +143,13 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
       }
     } catch(error){catchError(error)} finally{setUploading(false)}
   }
-  return <div className="rounded-[26px] border bg-background p-1.5">
+  return <div className="rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
     {!!value.imageList.length && <div className="flex flex-wrap gap-2 px-2 py-2">{value.imageList.map((image,i)=><div key={i} className="relative"><img src={imageSrc(image)} alt="" className="size-14 rounded-lg object-cover"/><button type="button" disabled={uploading||busy} aria-label="移除图片" onClick={()=>onImages(value.imageList.filter((_,index)=>index!==i))} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-background border"><X size={13}/></button></div>)}</div>}
     <div className="flex flex-wrap items-end gap-1">
       <AudioInput lesson={teacher} allowRecording recordOnly={!teacher} compact disabled={uploading} value={value.voice} onChange={onVoice} onBusy={onBusy}/>
       {teacher && <><input hidden ref={imageInput} type="file" accept="image/*" multiple onChange={e=>{void addImages(e.target.files);e.target.value=""}}/><button type="button" disabled={busy||uploading||value.imageList.length>=9} aria-label="添加图片" title="添加图片" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-40" onClick={()=>imageInput.current?.click()}><ImagePlus size={20}/></button></>}
       <textarea aria-label="回复内容" placeholder="说点什么…" rows={1} value={value.content} maxLength={5000}
-        className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-muted px-3 py-2.5 text-base outline-none"
+        className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{onText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(112,e.target.scrollHeight)+"px"}}/>
       <button type="button" aria-label="发送回复" disabled={busy||uploading||(!value.content.trim()&&!value.voice&&!value.imageList.length)} onClick={onSubmit}
         className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
