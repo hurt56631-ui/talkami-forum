@@ -8,8 +8,8 @@ let live: EventSource | undefined
 let timer: number | undefined
 let fallback: number | undefined
 export function refreshDirect() {
-  window.clearTimeout(timer)
-  timer = window.setTimeout(() => listeners.forEach(fn => fn()), 120)
+  if (timer !== undefined) return
+  timer = window.setTimeout(() => { timer=undefined; listeners.forEach(fn => fn()) }, 120)
 }
 
 export function useDirectUpdates() {
@@ -34,6 +34,7 @@ export function useDirectUpdates() {
       if (!listeners.size) {
         window.clearInterval(fallback)
         window.clearTimeout(timer)
+        timer=undefined
         window.removeEventListener("online",refreshDirect)
         live?.close()
         live = undefined

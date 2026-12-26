@@ -153,7 +153,9 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       let next=await history(0,signal,cursor)
       let rows=next.rows
       let discarded=false
-      while(delta && next.more && !signal.aborted) {
+      let batches=1
+      while(delta && next.more && !signal.aborted && batches<4) {
+        batches++
         const end=next.rows.at(-1)?.id
         if(!end || end<=cursor)throw Error("cursor")
         cursor=end
@@ -161,6 +163,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
         rows=mergeNotes(rows,next.rows)
         if(rows.length>200){discarded=true;rows=rows.slice(-200)}
       }
+      if(delta && next.more && !signal.aborted){next=await history(0,signal);rows=next.rows;discarded=true}
       if(signal.aborted)return
       const el=box.current
       const stick=first.current || !el || el.scrollHeight-el.scrollTop-el.clientHeight<100
@@ -220,7 +223,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={older} onClick={earlier}>查看更早消息</button>}
       {!error && !page && <p className="text-center text-sm">正在打开会话…</p>}
       {page && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>和{page.user.name}打个招呼吧</div>}
-      {page?.rows.map((n,i)=>{
+      {page && groupNotes(page.rows).map(group=><VirtualGroup key={group.key}>{group.items.map(({note:n,index:i})=>{
         const url="/api/direct/media/"+n.id
         return <div key={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
           {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-4 text-center "+muted}>{stamp(n.time)}</p>}
@@ -234,7 +237,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
             </div>
           </div>
         </div>
-      })}
+      })}</VirtualGroup>)}
     </div>
     {pending && <button onClick={()=>{bottom();refreshDirect()}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white">新消息 ↓</button>}
     {error && <button className="p-2 text-sm text-rose-600" onClick={refreshDirect}>{error}</button>}
@@ -313,5 +316,50 @@ function Translate({text,mine}:{text:string;mine:boolean}) {
       <p className="mb-2 text-xs">继续后将这条消息发送给 Google 翻译。</p>
       <a className="font-medium text-indigo-600" target="_blank" rel="noreferrer" href={"https://translate.google.com/?sl=auto&tl="+target+"&text="+encodeURIComponent(text)+"&op=translate"}>{target==="my"?"翻译成缅语":"翻译成中文"}</a>
     </div>}
+  </div>
+}
+
+type NoteGroup = {key:number;items:{note:Note;index:number}[]}
+function groupNotes(rows:Note[]):NoteGroup[] {
+  const groups:NoteGroup[]=[]
+  for(const [index,note] of rows.entries()){
+    // Stable buckets prevent changes to older pagination from remounting existing rows.
+    const key=Math.floor(note.id/16)
+    const last=groups.at(-1)
+    if(last?.key===key)last.items.push({note,index})
+    else groups.push({key,items:[{note,index}]})
+  }
+  return groups
+}
+function VirtualGroup({children}:{children:React.ReactNode}) {
+  const node=React.useRef<HTMLDivElement>(null)
+  const height=React.useRef(0)
+  const [near,setNear]=React.useState(true)
+  const [playing,setPlaying]=React.useState(false)
+  const [focused,setFocused]=React.useState(false)
+  const visible=near||playing||focused
+  React.useEffect(()=>{
+    const el=node.current
+    if(!el||typeof IntersectionObserver==="undefined")return
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting && el.offsetHeight)height.current=el.offsetHeight
+      setNear(entry.isIntersecting)
+    },{rootMargin:"800px 0px 800px 0px"})
+    observer.observe(el)
+    return ()=>observer.disconnect()
+  },[])
+  React.useEffect(()=>{
+    const el=node.current
+    if(!visible||!el)return
+    height.current=el.offsetHeight
+    if(typeof ResizeObserver==="undefined")return
+    const resize=new ResizeObserver(()=>{if(el.offsetHeight)height.current=el.offsetHeight})
+    resize.observe(el)
+    return ()=>resize.disconnect()
+  },[visible])
+  return <div ref={node} className="flow-root" style={visible?undefined:{height:height.current}}
+    onPlayCapture={()=>setPlaying(true)} onPauseCapture={()=>setPlaying(false)} onEndedCapture={()=>setPlaying(false)}
+    onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
+    {visible?children:null}
   </div>
 }
