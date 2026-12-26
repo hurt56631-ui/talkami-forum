@@ -15,8 +15,18 @@ type DirectNote struct {
 // One row per participant, including an independent block setting.
 type DirectThread struct {
 	Owner int64 `gorm:"primaryKey;autoIncrement:false;index:idx_dm_inbox,priority:1"`
-	Peer int64 `gorm:"primaryKey;autoIncrement:false"`
+	Peer int64 `gorm:"primaryKey;autoIncrement:false;index:idx_dm_peer_block,priority:1"`
 	LastNote int64 `gorm:"index:idx_dm_inbox,priority:2"`
 	Unread int64 `gorm:"not null;default:0"`
-	Blocked bool `gorm:"not null;default:false"`
+	Blocked bool `gorm:"not null;default:false;index:idx_dm_peer_block,priority:2"`
+}
+
+ // PartnerProfile is an explicit opt-in directory entry, independent of account data.
+type PartnerProfile struct {
+ UserID int64 `gorm:"primaryKey;autoIncrement:false;index:idx_partner_visible,priority:2;index:idx_partner_native,priority:3;index:idx_partner_learning,priority:3" json:"-"`
+ Visible bool `gorm:"not null;default:false;index:idx_partner_visible,priority:1;index:idx_partner_native,priority:1;index:idx_partner_learning,priority:1" json:"visible"`
+ Native string `gorm:"size:12;index:idx_partner_native,priority:2" json:"native"`
+ Learning string `gorm:"size:12;index:idx_partner_learning,priority:2" json:"learning"`
+ HSK int `gorm:"not null;default:0" json:"hsk"`
+ Intro string `gorm:"size:280" json:"intro"`
 }

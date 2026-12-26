@@ -41,6 +41,9 @@ func RegisterDirect(g *gin.RouterGroup) {
   c.Next()
  })
  g.GET("/live", dmLive)
+ g.GET("/partners", dmPartners)
+ g.GET("/partner", dmPartner)
+ g.POST("/partner", dmSavePartner)
  g.GET("/inbox", dmInbox)
  g.GET("/history", dmHistory)
  g.GET("/media/:id", dmMedia)
@@ -99,6 +102,18 @@ func dmHistory(c *gin.Context) {
  var t models.DirectThread
  if sqls.DB().Where("owner = ? AND peer = ?",me,peer).Limit(1).Find(&t).Error!=nil { c.Status(500);return }
  q:=sqls.DB().Where("pair = ?",dmPair(me,peer))
+ after,_:=strconv.ParseInt(c.Query("after"),10,64)
+ if after>0 {
+  // Within a pair, sends serialize on both thread rows before allocating IDs.
+  var notes []models.DirectNote
+  if q.Where("id > ?",after).Order("id ASC").Limit(51).Find(&notes).Error!=nil {c.Status(500);return}
+  more:=len(notes)>50
+  if more {notes=notes[:50]}
+  rows:=[]gin.H{}
+  for _,n:=range notes {rows=append(rows,dmNote(n,me))}
+  ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more})
+  return
+ }
  if before,_:=strconv.ParseInt(c.Query("before"),10,64);before>0 {q=q.Where("id < ?",before)}
  var notes []models.DirectNote
  if q.Order("id DESC").Limit(21).Find(&notes).Error!=nil {c.Status(500);return}
@@ -106,7 +121,7 @@ func dmHistory(c *gin.Context) {
  if more { notes=notes[:20] }
  rows:=[]gin.H{}
  for i:=len(notes)-1;i>=0;i-- {rows=append(rows,dmNote(notes[i],me))}
- ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"rows":rows,"more":more})
+ ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more})
 }
 
 func dmRead(c *gin.Context) {
@@ -170,6 +185,7 @@ func dmWrite(c *gin.Context) {
   if sqls.DB().Model(&models.DirectNote{}).Where("sender = ? AND sent > ?",me,n.Sent-60000).Count(&count).Error!=nil || count>=40 {fail("发送过快，请稍后再试");return}
   c.Request.Body=http.MaxBytesReader(c.Writer,c.Request.Body,(4<<20)+(32<<10))
   if c.Request.ParseMultipartForm(4<<20)!=nil {fail("请发送文字或 4 MB 以内的文件");return}
+  defer c.Request.MultipartForm.RemoveAll()
   n.Body=strings.TrimSpace(c.PostForm("text"))
   if !utf8.ValidString(n.Body) || utf8.RuneCountInString(n.Body)>2000 {fail("最多 2000 字");return}
   if len(c.Request.MultipartForm.File["file"])>0 {
@@ -204,7 +220,7 @@ func dmWrite(c *gin.Context) {
   return
  }
  dmNotify(me)
- if !blocking {dmNotify(peer)}
+ dmNotify(peer)
  ginx.WriteJSON(c,gin.H{"ok":true})
 }
 

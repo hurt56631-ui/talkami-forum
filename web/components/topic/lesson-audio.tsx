@@ -40,6 +40,13 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal }:
     }
   }, [])
 
+  function cancelRecording() {
+    const rec=recorder.current
+    if(rec){rec.onstop=null;if(rec.state!=="inactive")rec.stop();rec.stream.getTracks().forEach(t=>t.stop());recorder.current=null}
+    window.clearInterval(timer.current)
+    finish()
+  }
+
   function finish(message = "") {
     if (!mounted.current) return
     setError(message)
@@ -113,7 +120,11 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal }:
       <button type="button" className={action} onClick={() => onChange()}><X size={15}/>移除</button>
     </div> : <div className="flex flex-wrap items-center gap-2">
       {!lesson && (status === "recording" ?
-        <button type="button" className={action + " text-red-600"} onClick={() => recorder.current?.stop()}><Square size={15}/>{onLocal ? "停止并试听" : "停止并上传"} · {seconds}s</button> :
+        <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-indigo-50 p-3 dark:bg-indigo-950">
+          <span className="size-2 animate-pulse rounded-full bg-red-500"/><span className="text-sm font-medium tabular-nums">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</span>
+          <button type="button" className={action} onClick={cancelRecording}>取消</button>
+          <button type="button" className={action+" ml-auto bg-indigo-600 text-white"} onClick={()=>recorder.current?.stop()}><Square size={15}/>{onLocal?"完成并试听":"停止并上传"}</button>
+        </div> :
         <button type="button" disabled={status !== "idle"} className={action} onClick={record}><Mic size={16}/>{onLocal ? "录音" : "录音回复"}</button>)}
       <input hidden ref={input} type="file" accept="audio/*" onChange={event => {
         const file = event.target.files?.[0]

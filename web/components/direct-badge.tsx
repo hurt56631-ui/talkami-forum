@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api/client"
 const listeners = new Set<() => void>()
 let live: EventSource | undefined
 let timer: number | undefined
+let fallback: number | undefined
 export function refreshDirect() {
   window.clearTimeout(timer)
   timer = window.setTimeout(() => listeners.forEach(fn => fn()), 120)
@@ -19,17 +20,21 @@ export function useDirectUpdates() {
       if ("EventSource" in window) {
         live = new EventSource("/api/direct/live")
         live.onmessage = refreshDirect
+        live.onopen = refreshDirect
       }
       window.addEventListener("focus",refreshDirect)
       document.addEventListener("visibilitychange",refreshDirect)
+      window.addEventListener("online",refreshDirect)
+      fallback = window.setInterval(() => {
+        if (!document.hidden) refreshDirect()
+      }, live ? 60000 : 30000)
     }
-    const fallback = window.setInterval(() => {
-      if (!document.hidden && live?.readyState !== 1) refreshDirect()
-    },45000)
     return () => {
       listeners.delete(update)
-      window.clearInterval(fallback)
       if (!listeners.size) {
+        window.clearInterval(fallback)
+        window.clearTimeout(timer)
+        window.removeEventListener("online",refreshDirect)
         live?.close()
         live = undefined
         window.removeEventListener("focus",refreshDirect)
@@ -49,7 +54,7 @@ export function DirectBadge() {
     return () => {current=false}
   },[version])
   return <Link href="/direct" aria-label={"私信，"+count+" 条未读"} title="私信"
-    className="relative ml-auto mr-3 grid size-10 place-items-center rounded-full text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-950">
+    className="relative ml-auto mr-3 grid size-10 place-items-center rounded-full text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950">
     <MessageCircle size={21}/>
     {count>0 && <span className="absolute -right-1 top-0 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[11px] leading-4 text-white">{count>99?"99+":count}</span>}
   </Link>

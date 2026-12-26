@@ -616,6 +616,7 @@ export function SiteHeader() {
             <DesktopNav navs={navs} />
           </div>
 
+          {user && <Link href="/partners" className="ml-auto flex shrink-0 items-center gap-1 rounded-full px-2 py-2 text-sm font-medium text-indigo-600 dark:text-indigo-300"><User size={18}/>语伴</Link>}
           {user && <DirectBadge key={user.id}/>}
           <div className="hidden items-center space-x-4 md:flex">
             <SearchInput

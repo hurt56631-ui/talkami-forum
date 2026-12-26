@@ -7,7 +7,7 @@ import (
 )
 
 var Models = []interface{}{
-	&Migration{}, &DirectNote{}, &DirectThread{},
+	&Migration{}, &DirectNote{}, &DirectThread{}, &PartnerProfile{},
 	&UserRole{}, &Role{}, &Permission{}, &RolePermission{}, &DictType{}, &Dict{},
 
 	&User{}, &UserToken{}, &ThirdUser{}, &OIDCIdentity{}, &Tag{}, &Article{}, &ArticleTag{}, &Comment{}, &Favorite{}, &Topic{}, &Category{},
