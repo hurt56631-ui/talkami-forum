@@ -85,18 +85,27 @@ func BuildSimpleTopics(ctx *gin.Context, topics []models.Topic) []resp.TopicResp
 		return nil
 	}
 
+	topicIds := make([]int64, 0, len(topics))
+	var categoryIds []int64
+	seen := make(map[int64]bool)
+	for _, topic := range topics {
+		topicIds = append(topicIds, topic.Id)
+		if topic.CategoryId > 0 && !seen[topic.CategoryId] {
+			seen[topic.CategoryId] = true
+			categoryIds = append(categoryIds, topic.CategoryId)
+		}
+	}
+	categories, tags := services.TopicService.LoadListMetadata(topicIds, categoryIds)
 	var likedTopicIds []int64
 	if currentUser := common.GetCurrentUser(ctx); currentUser != nil {
-		var topicIds []int64
-		for _, topic := range topics {
-			topicIds = append(topicIds, topic.Id)
-		}
 		likedTopicIds = services.UserLikeService.IsLiked(currentUser.Id, constants.EntityTopic, topicIds)
 	}
 
-	var responses []resp.TopicResponse
+	responses := make([]resp.TopicResponse, 0, len(topics))
 	for _, topic := range topics {
-		item := BuildSimpleTopic(&topic)
+		item := buildTopicFields(&topic, constants.IsTweetTopicType(topic.Type))
+		item.Category = BuildCategory(categories[topic.CategoryId])
+		item.Tags = BuildTags(tags[topic.Id])
 		item.Liked = arrays.Contains(topic.Id, likedTopicIds)
 		if vote := services.VoteService.Get(topic.VoteId); vote != nil {
 			item.Vote = BuildVote(ctx, vote)
@@ -111,6 +120,15 @@ func _buildTopic(topic *models.Topic, buildContent bool) *resp.TopicResponse {
 		return nil
 	}
 
+	rsp := buildTopicFields(topic, buildContent)
+	if topic.CategoryId > 0 {
+		rsp.Category = BuildCategory(services.CategoryService.Get(topic.CategoryId))
+	}
+	rsp.Tags = BuildTags(services.TopicService.GetTopicTags(topic.Id))
+	return rsp
+}
+
+func buildTopicFields(topic *models.Topic, buildContent bool) *resp.TopicResponse {
 	rsp := &resp.TopicResponse{}
 
 	rsp.Id = idcodec.Encode(topic.Id)
@@ -164,14 +182,6 @@ func _buildTopic(topic *models.Topic, buildContent bool) *resp.TopicResponse {
 		}
 		rsp.ImageList = BuildImageList(topic.ImageList)
 	}
-
-	if topic.CategoryId > 0 {
-		category := services.CategoryService.Get(topic.CategoryId)
-		rsp.Category = BuildCategory(category)
-	}
-
-	tags := services.TopicService.GetTopicTags(topic.Id)
-	rsp.Tags = BuildTags(tags)
 
 	return rsp
 }

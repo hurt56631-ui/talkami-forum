@@ -696,3 +696,28 @@ func (s *topicService) ForceSetQaStatus(topicId int64, qaStatus constants.QaStat
 	}
 	return s.Updates(topic.Id, columns)
 }
+
+// LoadListMetadata batches the two relations used on every topic card.
+// Keep tag lookups on the same cache as GetTopicTags.
+func (s *topicService) LoadListMetadata(topicIds, categoryIds []int64) (map[int64]*models.Category, map[int64][]models.Tag) {
+	categories := make(map[int64]*models.Category, len(categoryIds))
+	if len(categoryIds) > 0 {
+		var rows []models.Category
+		sqls.DB().Where("id IN ?", categoryIds).Find(&rows)
+		for i := range rows {
+			categories[rows[i].Id] = &rows[i]
+		}
+	}
+
+	tags := make(map[int64][]models.Tag)
+	if len(topicIds) > 0 {
+		var links []models.TopicTag
+		sqls.DB().Where("topic_id IN ?", topicIds).Order("id ASC").Find(&links)
+		for _, link := range links {
+			if tag := cache.TagCache.Get(link.TagId); tag != nil {
+				tags[link.TopicId] = append(tags[link.TopicId], *tag)
+			}
+		}
+	}
+	return categories, tags
+}
