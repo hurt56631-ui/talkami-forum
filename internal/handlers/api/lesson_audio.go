@@ -43,7 +43,7 @@ func audioURL(key string) string {
 	return services.UploadService.ObjectURL(key)
 }
 
-var audioFile = regexp.MustCompile(`^[A-Z2-7]{26}\.(mp3|wav|ogg|webm|m4a))
+var audioFile = regexp.MustCompile(`^[A-Z2-7]{26}\.(mp3|wav|ogg|webm|m4a)$`)
 
 func audioPrefix(uid int64, kind string) string {
 	return fmt.Sprintf("classroom/%s/%d/", kind, uid)
