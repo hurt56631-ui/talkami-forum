@@ -1,11 +1,10 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, ImagePlus, Mic, MoreHorizontal, Send, X, MessagesSquare, ShieldCheck, Languages, Users, Plus, Check, ChevronLeft } from "lucide-react"
+import { ArrowLeft, Mic, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, Check, ChevronLeft } from "lucide-react"
 import { useDirectUpdates, refreshDirect } from "@/components/direct-badge"
 import { useCurrentUser } from "@/components/app/app-provider"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
 import { UserReportDialog } from "@/components/common/user-report-dialog"
-import { compressCommunityImage } from "@/components/editor/upload"
 import { apiFetch } from "@/lib/api/client"
 import { noindexRouteMeta } from "@/lib/seo"
 
@@ -50,8 +49,8 @@ function stamp(ms:number) {
   return (d.toDateString()===new Date().toDateString() ? "" : (d.getMonth()+1)+"/"+d.getDate()+" ") +
     d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false})
 }
-function Avatar({user}:{user:Person}) {
-  return <span className="grid size-14 shrink-0 ring-2 ring-indigo-200 ring-offset-2 ring-offset-background place-items-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-100 to-pink-100 font-semibold text-indigo-900">
+function Avatar({user,small=false}:{user:Person;small?:boolean}) {
+  return <span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-9":"size-12")}>
     {user.avatar ? <img src={user.avatar} alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span>
 }
@@ -87,14 +86,14 @@ function InboxList({peer,version}:{peer:string;version:number}) {
   },[version])
   const rows = list?.rows.filter(t=>t.user.name.toLowerCase().includes(query.trim().toLowerCase()))
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
-    <div className="px-4 pb-3 pt-5">
-      <div className="mb-4 flex items-center gap-2"><Link to="/" aria-label="回首页" className={icon}><ArrowLeft size={20}/></Link><h1 className="text-2xl font-bold tracking-tight">消息</h1>
+    <div className="px-3 pb-2 pt-3">
+      <div className="mb-2 flex items-center gap-2"><Link to="/" aria-label="回首页" className={icon}><ArrowLeft size={20}/></Link><h1 className="text-xl font-semibold tracking-tight">消息</h1>
       <Link to="/partners" aria-label="寻找语伴" className={icon+" ml-auto text-indigo-600"}><Plus size={24}/></Link></div>
-      <input type="search" placeholder="搜索会话" aria-label="搜索会话" value={query} onChange={e=>setQuery(e.target.value)} className="w-full rounded-2xl bg-muted px-4 py-3 text-sm outline-teal-600"/>
+      <input type="search" placeholder="搜索会话" aria-label="搜索会话" value={query} onChange={e=>setQuery(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-teal-600"/>
     </div>
-    <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-5">
+    <div className="min-h-0 flex-1 overflow-y-auto pb-5">
       {rows?.map(({user,note,unread,blocked})=><Link to={"/direct?peer="+user.id} key={user.id}
-        className={"flex items-center gap-3 rounded-xl px-3 py-3.5 "+(peer===user.id?"bg-indigo-500/10":"hover:bg-muted")}>
+        className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(peer===user.id?"bg-indigo-500/10":"hover:bg-muted")}>
         <Avatar user={user}/>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong><time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
@@ -115,9 +114,11 @@ export default function Direct() {
   const peer = params.get("peer") || ""
   const me = useCurrentUser()
   const version = useDirectUpdates()
-  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();cacheOwner=me?.id||""}},[me?.id])
-  return <main key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-5">
-    <div className="mx-auto flex min-h-0 w-full max-w-5xl overflow-hidden bg-background shadow-xl shadow-slate-900/5 md:rounded-3xl md:border">
+  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();cacheOwner=me?.id||""}},[me?.id])
+  const [viewport,setViewport]=React.useState<{height:number;top:number}>()
+  React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
+  return <main style={viewport ? {height:viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-0">
+    <div className="mx-auto flex min-h-0 w-full max-w-6xl overflow-hidden bg-background md:border-x">
       <InboxList peer={peer} version={version}/>
       {peer ? <Conversation key={(me?.id||"")+":"+peer} peer={peer} owner={me?.id||""} version={version}/> :
         <div className="hidden flex-1 flex-col items-center justify-center bg-gradient-to-tr from-teal-500/10 to-cyan-500/5 md:flex">
@@ -204,12 +205,12 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       refreshDirect()
     } catch {setError("操作失败，请重试")}
   }
-  return <section className="relative flex min-w-0 flex-1 flex-col bg-gradient-to-br from-indigo-100/70 via-slate-50 to-pink-100/60 dark:from-indigo-950/50 dark:via-slate-950 dark:to-purple-950/40">
-    <div className="relative flex items-center gap-2 border-b bg-background px-3 py-2.5">
+  return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
+    <div className="relative flex items-center gap-2 border-b bg-background px-2 py-1.5">
       <Link to="/direct" className={icon+" md:hidden"} aria-label="返回私信"><ChevronLeft size={24}/></Link>
       {page && <>
-        <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3"><Avatar user={page.user}/>
-        <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong><span className={"flex items-center gap-1 "+muted}><ShieldCheck size={13}/>私信</span></div></Link>
+        <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3"><Avatar user={page.user} small/>
+        <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong></div></Link>
         <button type="button" aria-label="会话选项" aria-expanded={menu} className={icon} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-2xl border bg-background p-2 text-sm shadow-lg">
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setReport(true)}}>举报用户</button>
@@ -218,7 +219,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
         <UserReportDialog open={report} onOpenChange={setReport} dataId={page.user.id} dataType="user"/>
       </>}
     </div>
-    <div ref={box} role="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 [overflow-anchor:none] md:px-7" onClick={()=>setMenu(false)}
+    <div ref={box} role="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [overflow-anchor:none] md:px-7" onClick={()=>setMenu(false)}
       onScroll={e=>{const el=e.currentTarget;if((pending || page?.unread) && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshDirect()}}}>
       {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={older} onClick={earlier}>查看更早消息</button>}
       {!error && !page && <p className="text-center text-sm">正在打开会话…</p>}
@@ -226,14 +227,13 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       {page && groupNotes(page.rows).map(group=><VirtualGroup key={group.key}>{group.items.map(({note:n,index:i})=>{
         const url="/api/direct/media/"+n.id
         return <div key={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
-          {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-4 text-center "+muted}>{stamp(n.time)}</p>}
-          <div className={"my-2 flex items-end gap-2 "+(n.mine?"justify-end":"justify-start")}>
-            {!n.mine && <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-200 text-xs text-indigo-800">{page.user.avatar?<img loading="lazy" src={page.user.avatar} alt="" className="size-full object-cover"/>:page.user.name.slice(0,1)}</span>}
-            <div className={"max-w-[82%] rounded-[20px] px-3.5 py-2.5 text-[15px] leading-6 shadow-sm md:max-w-[70%] "+(n.mine?"rounded-br-md bg-indigo-600 text-white dark:bg-indigo-700":"rounded-bl-md bg-background")}>
+          {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
+          <div className={"my-1.5 flex items-end gap-1.5 "+(n.mine?"justify-end":"justify-start")}>
+            {!n.mine && <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-200 text-xs text-indigo-800">{page.user.avatar?<img loading="lazy" src={page.user.avatar} alt="" className="size-full object-cover"/>:page.user.name.slice(0,1)}</span>}
+            <div className={"max-w-[82%] rounded-[15px] px-3 py-1.5 text-[15px] leading-5 shadow-sm md:max-w-[70%] "+(n.mine?"rounded-br-sm bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"rounded-bl-sm bg-background")}>
               {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="私信图片" loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
-              {n.text && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{n.text}</p>}
-              <div className={"mt-1 flex items-center justify-end gap-1 text-[10px] "+(n.mine?"text-indigo-100":"text-muted-foreground")}>{stamp(n.time)} {n.mine && <Check size={12} aria-label="已发送"/>}</div>
-              {n.text && <Translate text={n.text} mine={n.mine}/>}
+              {n.text && <MessageText key={n.id} note={n} owner={owner}/>}
+              <div className={"mt-1 flex items-center justify-end gap-1 text-[10px] "+"text-muted-foreground"}>{stamp(n.time)} {n.mine && <Check size={12} aria-label="已发送"/>}</div>
             </div>
           </div>
         </div>
@@ -253,23 +253,12 @@ function Composer({peer}:{peer:string}) {
   const [busy,setBusy]=React.useState(false)
   const [sending,setSending]=React.useState(false)
   const [error,setError]=React.useState("")
-  const input=React.useRef<HTMLInputElement>(null)
   React.useEffect(()=>{
     if(!file){setPreview("");return}
     const url=URL.createObjectURL(file)
     setPreview(url)
     return ()=>URL.revokeObjectURL(url)
   },[file])
-  async function image(raw:File) {
-    setBusy(true)
-    setError("")
-    try {
-      const photo=await compressCommunityImage(raw)
-      if(photo.size>4194304)throw Error()
-      setFile(photo)
-      setAudio(false)
-    } catch {setError("图片处理失败，请更换图片")} finally {setBusy(false)}
-  }
   async function send() {
     if(busy || sending || (!text.trim()&&!file))return
     setSending(true)
@@ -285,17 +274,15 @@ function Composer({peer}:{peer:string}) {
       refreshDirect()
     } catch(e) {setError(e instanceof Error ? e.message : "发送失败，请重试")} finally {setSending(false)}
   }
-  return <div className="border-t bg-background px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
+  return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
     {error && <p role="alert" className="mb-2 text-sm text-rose-600">{error}</p>}
     {file && preview && <div className="mb-2 flex items-center gap-2">
-      {file.type.startsWith("image/") ? <img src={preview} alt="待发送图片" className="size-20 rounded-xl object-cover"/> : <VoiceBubble key={preview} src={preview}/>}
+      <VoiceBubble key={preview} src={preview}/>
       <button aria-label="移除附件" className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
-    {audio && !file && <AudioInput onChange={()=>{}} onBusy={setBusy} onLocal={blob=>{setFile(blob);setAudio(false)}}/>}
-    <div className="flex items-end gap-1 rounded-[26px] border border-indigo-100 bg-background p-1 shadow-sm text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
-      <input hidden type="file" ref={input} accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>{const raw=e.target.files?.[0];e.target.value="";if(raw)void image(raw)}}/>
+    {audio && !file && <AudioInput recordOnly onChange={()=>{}} onBusy={setBusy} onLocal={blob=>{setFile(blob);setAudio(false)}}/>}
+    <div className="flex items-end gap-1 rounded-[26px] border border-border bg-background p-1 shadow-lg text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
       {!file && <>
-        <button className={icon} disabled={busy||sending} aria-label="发送图片" onClick={()=>input.current?.click()}><ImagePlus size={20}/></button>
         <button className={icon} disabled={busy||sending} aria-label="录制语音" aria-pressed={audio} onClick={()=>setAudio(!audio)}>{audio?<X size={20}/>:<Mic size={20}/>}</button>
       </>}
       <textarea rows={1} disabled={sending} maxLength={2000} placeholder="写消息…" aria-label="消息内容" value={text}
@@ -307,18 +294,47 @@ function Composer({peer}:{peer:string}) {
   </div>
 }
 
-function Translate({text,mine}:{text:string;mine:boolean}) {
+const languages = [["zh-CN","简体中文"],["zh-TW","繁體中文"],["my","မြန်မာ"],["en","English"],["th","ไทย"],["vi","Tiếng Việt"],["ja","日本語"],["ko","한국어"],["id","Indonesia"],["ms","Melayu"],["fr","Français"],["es","Español"],["hi","हिन्दी"]]
+const translations = new Map<string,string>()
+function MessageText({note,owner}:{note:Note;owner:string}) {
   const [open,setOpen]=React.useState(false)
-  const target=/[\u1000-\u109f]/.test(text)?"zh-CN":"my"
-  return <div className="text-xs">
-    <button type="button" className={"mt-1 flex items-center gap-1 "+(mine?"text-indigo-100":"text-indigo-600 dark:text-indigo-300")} onClick={()=>setOpen(!open)}><Languages size={13}/>翻译</button>
-    {open && <div className="mt-2 rounded-lg bg-background p-2 text-foreground">
-      <p className="mb-2 text-xs">继续后将这条消息发送给 Google 翻译。</p>
-      <a className="font-medium text-indigo-600" target="_blank" rel="noreferrer" href={"https://translate.google.com/?sl=auto&tl="+target+"&text="+encodeURIComponent(text)+"&op=translate"}>{target==="my"?"翻译成缅语":"翻译成中文"}</a>
+  const [target,setTarget]=React.useState(()=>{try{return localStorage.getItem("talkami.translate.target")||""}catch{return ""}})
+  const selected=languages.some(([code])=>code===target)?target:/[\u1000-\u109f]/.test(note.text)?"zh-CN":"my"
+  const key=owner+":"+note.id+":"+selected+":"+note.text
+  const [result,setResult]=React.useState("")
+  const [error,setError]=React.useState("")
+  const [busy,setBusy]=React.useState(false)
+  const timer=React.useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
+  const origin=React.useRef({x:0,y:0})
+  const cancel=()=>{if(timer.current){clearTimeout(timer.current);timer.current=undefined}}
+  React.useEffect(()=>cancel,[])
+  async function translate(){
+    if(busy)return
+    const cached=translations.get(key)
+    if(cached){setResult(cached);setOpen(false);return}
+    setBusy(true);setError("")
+    try {
+      const data=await apiFetch<{text:string}>("/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text:note.text,target:selected}})
+      if(cacheOwner===owner){translations.set(key,data.text);while(translations.size>128)translations.delete(translations.keys().next().value!)}
+      setResult(data.text);setOpen(false)
+    }catch{setError("翻译暂不可用，请稍后重试")}finally{setBusy(false)}
+  }
+  return <div className="relative">
+    <p tabIndex={0} aria-label="消息，长按或按菜单键操作" className="whitespace-pre-wrap [overflow-wrap:anywhere] select-none"
+      onPointerDown={e=>{if(e.button!==0)return;cancel();origin.current={x:e.clientX,y:e.clientY};timer.current=setTimeout(()=>setOpen(true),450)}}
+      onPointerMove={e=>{if(Math.hypot(e.clientX-origin.current.x,e.clientY-origin.current.y)>10)cancel()}}
+      onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
+      onContextMenu={e=>{e.preventDefault();cancel();setOpen(true)}} onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")||e.key==="Enter"){e.preventDefault();setOpen(true)}}}>{note.text}</p>
+    {result && <div className="mt-2 border-t border-current/15 pt-1.5 text-sm"><span className="mb-1 block text-[10px] opacity-60">译文</span>{result}</div>}
+    {open && <div className="mt-2 grid min-w-[170px] gap-2 rounded-xl border bg-background p-2 text-xs text-foreground shadow-sm" onClick={e=>e.stopPropagation()}>
+      <div className="flex items-center justify-between"><button onClick={()=>{void navigator.clipboard?.writeText(note.text);setOpen(false)}}>复制</button><button onClick={()=>setOpen(false)} aria-label="关闭菜单"><X size={16}/></button></div>
+      <label className="flex items-center gap-1"><Languages size={15}/>目标语言</label>
+      <select aria-label="目标语言" className="w-full rounded-md border bg-background p-1.5" value={selected} disabled={busy} onChange={e=>{setTarget(e.target.value);setResult("");try{localStorage.setItem("talkami.translate.target",e.target.value)}catch{}}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>
+      <p className="text-[10px] text-muted-foreground">仅点击翻译时将本条文字发送到 Google 兼容接口。</p>
+      <button className="rounded-lg bg-indigo-600 py-2 text-white" disabled={busy} onClick={()=>void translate()}>{busy?"翻译中…":"翻译"}</button>{error&&<p role="alert" className="text-rose-600">{error}</p>}
     </div>}
   </div>
 }
-
 type NoteGroup = {key:number;items:{note:Note;index:number}[]}
 function groupNotes(rows:Note[]):NoteGroup[] {
   const groups:NoteGroup[]=[]

@@ -599,9 +599,11 @@ export function SiteHeader() {
   const title = config?.siteTitle || "BBS-GO"
   const logo = config?.siteLogo
   const showColorModeToggle = true
+  const pathname = usePathname()
+  if (pathname === '/direct' || pathname.startsWith('/direct/')) return null
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className={cn("sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60", /^\/topic\/[^/]+$/.test(pathname) && !['/topic/create','/topic/edit'].includes(pathname) && "max-md:hidden")}>
       <div className="container mx-auto px-4">
         <div className="flex h-14 items-center justify-between">
           <div className="flex items-center space-x-8">

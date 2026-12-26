@@ -178,6 +178,7 @@ type TopicTocItem struct {
 // 帖子列表返回实体
 type TopicResponse struct {
 	LessonAudioURL string `json:"lessonAudioUrl,omitempty"`
+	LessonAudioURLs []string `json:"lessonAudioUrls,omitempty"`
 	Id                string               `json:"id"`
 	Type              constants.TopicType  `json:"type"`
 	QaStatus          constants.QaStatus   `json:"qaStatus"`

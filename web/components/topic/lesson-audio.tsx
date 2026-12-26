@@ -7,10 +7,12 @@ import { apiFetch } from "@/lib/api/client"
 export type Clip = { key: string; url: string }
 export const TeacherContext = React.createContext("")
 export const LessonContext = React.createContext("")
+export const TopicVoiceContext = React.createContext(false)
 
 const action = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium disabled:opacity-50"
 
-export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal }: {
+export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal, recordOnly = false }: {
+  recordOnly?: boolean
   onLocal?: (blob: Blob) => void
   lesson?: boolean
   value?: Clip
@@ -91,7 +93,7 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal }:
         rec.onstop = null
         window.clearInterval(timer.current)
         rec.stream.getTracks().forEach(track => track.stop())
-        finish("录音失败，请选择音频文件")
+        finish("录音失败，请重试")
       }
       rec.onstop = () => {
         window.clearInterval(timer.current)
@@ -110,11 +112,11 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal }:
       }, 500)
     } catch {
       stream?.getTracks().forEach(track => track.stop())
-      finish("请在 HTTPS 页面允许麦克风，或直接上传音频")
+      finish("请在 HTTPS 页面允许麦克风权限")
     }
   }
 
-  return <div className="my-3 space-y-2">
+  return <div className="my-1 space-y-2">
     {value ? <div className="flex items-center gap-2">
       <audio controls preload="none" className="h-10 min-w-0 flex-1" src={value.url} />
       <button type="button" className={action} onClick={() => onChange()}><X size={15}/>移除</button>
@@ -126,26 +128,30 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal }:
           <button type="button" className={action+" ml-auto bg-indigo-600 text-white"} onClick={()=>recorder.current?.stop()}><Square size={15}/>{onLocal?"完成并试听":"停止并上传"}</button>
         </div> :
         <button type="button" disabled={status !== "idle"} className={action} onClick={record}><Mic size={16}/>{onLocal ? "录音" : "录音回复"}</button>)}
-      <input hidden ref={input} type="file" accept="audio/*" onChange={event => {
+      {!recordOnly && <><input hidden ref={input} type="file" accept="audio/*" onChange={event => {
         const file = event.target.files?.[0]
         event.target.value = ""
-        if (file) void upload(file)
+        if (file && !recordOnly) void upload(file)
       }}/>
-      <button type="button" className={action} disabled={status !== "idle"} onClick={() => input.current?.click()}><Upload size={15}/>{lesson ? "上传示范音频" : "选音频"}</button>
+      <button type="button" className={action} disabled={status !== "idle"} onClick={() => input.current?.click()}><Upload size={15}/>{lesson ? "添加音频" : "选音频"}</button></>}
       <span role="status" className="text-xs text-muted-foreground">{status === "uploading" ? "正在上传…" : status === "waiting" ? "等待麦克风授权…" : (lesson ? "MP3 / WAV / M4A · 16 MB" : "录音最长 2 分钟 · 文件 4 MB")}</span>
     </div>}
     {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
   </div>
 }
 
-export function LessonPanel({ url }: { url: string }) {
-  return <section className="mx-4 mb-5 rounded-2xl bg-teal-950 p-5 text-teal-50">
-    <div className="flex items-center gap-2 text-lg font-bold"><Headphones size={20}/>互动课 · 老师示范</div>
-    <audio controls preload="none" className="mt-4 h-11 w-full" src={url}/>
-    <p className="mt-3 text-sm leading-6 text-teal-100">先听示范，再跟读。到下方录音或留言，老师可以逐条回复。录音对能查看本帖的人可见。</p>
-  </section>
+export function TopicAudioEditor({clips,onChange,onBusy}:{clips:Clip[];onChange:(v:Clip[])=>void;onBusy:(v:boolean)=>void}) {
+ return <section className="my-3 space-y-2 rounded-xl border border-border p-3">
+  <div className="flex items-center justify-between text-sm font-medium"><span>教学音频（可选）</span><span className="text-xs text-muted-foreground">{clips.length}/8</span></div>
+  {clips.map((clip,i)=><div key={clip.key} className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{i+1}</span><VoiceBubble src={clip.url}/><button type="button" aria-label="移除音频" className="ml-auto p-2" onClick={()=>onChange(clips.filter(c=>c.key!==clip.key))}><X size={16}/></button></div>)}
+  {clips.length<8 && <AudioInput lesson onBusy={onBusy} onChange={clip=>{if(clip)onChange([...clips,clip].slice(0,8))}}/>}
+ </section>
 }
-
+export function LessonPanel({urls}:{urls:string[]}) {
+ return <section className="mx-3 mb-3 space-y-1 rounded-xl bg-muted/50 p-3">
+  {urls.map((url,i)=><div key={url} className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{urls.length>1?i+1:""}</span><VoiceBubble src={url}/></div>)}
+ </section>
+}
 export function LessonAssistant({ id, text }: { id: number; text: string }) {
   const lesson = React.useContext(LessonContext)
   const [draft, setDraft] = React.useState("")

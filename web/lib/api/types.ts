@@ -117,6 +117,7 @@ export interface TopicVote {
 
 export interface Topic {
   lessonAudioUrl?: string
+  lessonAudioUrls?: string[]
   id: EntityId
   type?: number
   title?: string

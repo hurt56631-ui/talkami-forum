@@ -33,7 +33,7 @@ func lessonThread(kind string, id int64) bool {
 		return false
 	}
 	topic := services.TopicService.Get(id)
-	return topic != nil && topic.Status == constants.StatusOk && topic.LessonAudio != ""
+	return topic != nil && topic.Status == constants.StatusOk
 }
 
 func audioURL(key string) string {
@@ -85,10 +85,10 @@ func UploadLessonAudio(ctx *gin.Context) {
 	fail := func(msg string) { ginx.WriteJSON(ctx, ginx.ErrorMessage(msg)) }
 	kind := ctx.Query("kind")
 	limit := int64(4 << 20)
-	if kind == "lesson" && user.HasAnyRole(constants.RoleOwner, "teacher") {
+	if kind == "lesson" {
 		limit = 16 << 20
 	} else if kind != "voice" {
-		fail("只有教师可以上传课程音频")
+		fail("不支持该音频类型")
 		return
 	}
 	if _, busy := audioCooldown.LoadOrStore(user.Id, true); busy {
@@ -103,6 +103,7 @@ func UploadLessonAudio(ctx *gin.Context) {
 		return
 	}
 	defer file.Close()
+	if ctx.Request.MultipartForm != nil { defer ctx.Request.MultipartForm.RemoveAll() }
 	if header.Size <= 0 || header.Size > limit {
 		fail("音频大小超出限制")
 		return
@@ -114,8 +115,8 @@ func UploadLessonAudio(ctx *gin.Context) {
 		return
 	}
 	ext, mime := audioFormat(head[:n])
-	if ext == "" {
-		fail("无法识别音频，请尝试 MP3 或 WAV")
+	if ext == "" || (kind == "voice" && ext != "webm" && ext != "ogg" && ext != "m4a") {
+		fail("无法识别音频，请使用支持的浏览器录音或教学音频")
 		return
 	}
 	var nonce [16]byte
@@ -129,4 +130,30 @@ func UploadLessonAudio(ctx *gin.Context) {
 		return
 	}
 	ginx.WriteJSON(ctx, map[string]string{"key": key, "url": audioURL(key)})
+}
+
+ // One column retains the legacy single key; new clients join up to eight validated keys.
+func validAudioList(value string, uid int64, previous string) bool {
+ if value=="" {return true}
+ keys:=strings.Split(value,"\n")
+ if len(keys)>8 {return false}
+ old:=map[string]bool{}
+ for _,key:=range strings.Split(previous,"\n"){old[key]=true}
+ seen:=map[string]bool{}
+ for _,key:=range keys {
+  if key=="" || seen[key] || (!old[key] && !validAudioKey(key,uid,"lesson")) {return false}
+  seen[key]=true
+ }
+ return true
+}
+func lessonClips(value string) []map[string]string {
+ clips:=[]map[string]string{}
+ for _,key:=range strings.Split(value,"\n"){
+  if key!="" {clips=append(clips,map[string]string{"key":key,"url":audioURL(key)})}
+ }
+ return clips
+}
+func firstAudioKey(value string) string {
+ key,_,_:=strings.Cut(value,"\n")
+ return key
 }

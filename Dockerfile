@@ -30,7 +30,7 @@ COPY --from=web-builder /src/web/build/spa ./web/build/spa
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestPartnerLanguage|TestDirectPairStable)$' -count=1
+    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestPartnerLanguage|TestDirectPairStable|TestParseTranslation|TestValidAudioList)$' -count=1
 
 ARG TARGETOS=linux
 ARG TARGETARCH

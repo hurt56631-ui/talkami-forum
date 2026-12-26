@@ -54,9 +54,13 @@ func CommentCreate(ctx *gin.Context) {
 		ginx.WriteJSON(ctx, err)
 		return
 	}
+	if lessonThread(body.EntityType, body.DecodedEntityId()) && len(body.ParsedImageList())>0 {
+		ginx.WriteJSON(ctx, ginx.ErrorMessage("话题跟帖仅支持文字和录音"))
+		return
+	}
 	if body.VoiceKey != "" {
 		if !validAudioKey(body.VoiceKey, user.Id, "voice") || !lessonThread(body.EntityType, body.DecodedEntityId()) {
-			ginx.WriteJSON(ctx, ginx.ErrorMessage("语音只能回复互动课"))
+			ginx.WriteJSON(ctx, ginx.ErrorMessage("语音只能回复有效话题"))
 			return
 		}
 		if body.Content == "" {

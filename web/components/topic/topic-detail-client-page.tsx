@@ -1,8 +1,10 @@
 "use client"
 
-import { LessonPanel, TeacherContext, LessonContext } from "@/components/topic/lesson-audio"
+import { LessonPanel, TeacherContext, LessonContext, TopicVoiceContext } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
+import Link from "@/components/common/link"
+import { ChevronLeft } from "lucide-react"
 
 import { MainShell } from "@/components/layout/main-shell"
 import { PageError, PageLoading } from "@/components/common/page-state"
@@ -142,16 +144,17 @@ export function TopicDetailClientPage({
           <TopicToc topic={topic} />
         </>
       }
-      containerClassName="side-size-360"
-      asideClassName="!h-auto self-stretch"
+      containerClassName="side-size-360 max-md:!w-full max-md:!max-w-none max-md:!p-0 max-md:!m-0 max-md:[&_.left-container]:!w-full max-md:[&_.left-container]:!p-0"
+      className="max-md:!m-0 max-md:!p-0" asideClassName="!h-auto self-stretch max-md:!hidden"
     >
-      <div className="main-content no-padding no-bg space-y-4">
+      <div className="main-content no-padding no-bg space-y-2 max-md:!m-0 max-md:!p-0">
+        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b bg-background px-3 md:hidden"><Link href="/" aria-label="返回论坛"><ChevronLeft size={25}/></Link><strong>话题</strong></header>
         {topic.status === 2 ? (
           <div className="my-5 w-full rounded-md border border-amber-300 bg-amber-100 px-4 py-3 text-amber-800">
             {t("pages.topic.detail.pending")}
           </div>
         ) : null}
-        <article className="mb-5 rounded-lg bg-background">
+        <article className="mb-2 rounded-lg bg-background max-md:rounded-none">
           <TopicActionProvider
             topicId={topic.id}
             liked={topic.liked}
@@ -160,16 +163,16 @@ export function TopicDetailClientPage({
             commentCount={topic.commentCount}
           >
             <TopicSideActionBar />
-            <div className="mb-4 border-b px-4 py-3">
+            <div className="mb-2 px-4 pt-3 pb-1">
               {topic.title ? (
-                <h1 className="text-[26px] leading-9 font-bold wrap-break-word text-foreground">
+                <h1 className="text-xl leading-7 md:text-[26px] md:leading-9 font-bold wrap-break-word text-foreground">
                   {topic.title}
                 </h1>
               ) : null}
               <TopicMeta topic={topic} currentUser={currentUser} t={t} />
             </div>
-            {topic.lessonAudioUrl && <LessonPanel url={topic.lessonAudioUrl}/>}
             <TopicContent topic={topic} />
+            {(topic.lessonAudioUrls?.length || topic.lessonAudioUrl) ? <LessonPanel urls={topic.lessonAudioUrls?.length ? topic.lessonAudioUrls : [topic.lessonAudioUrl!]}/> : null}
             <div className="mx-4 mb-4">
               <TopicHideContentLive
                 topicId={topic.id}
@@ -194,16 +197,16 @@ export function TopicDetailClientPage({
             </div>
           </TopicActionProvider>
         </article>
-        <TeacherContext.Provider value={topic.lessonAudioUrl ? topic.user?.id || "" : ""}><LessonContext.Provider value={topic.lessonAudioUrl ? topic.title || "互动课" : ""}>
+        <TopicVoiceContext.Provider value={true}><TeacherContext.Provider value={topic.user?.id || ""}><LessonContext.Provider value={topic.lessonAudioUrl ? topic.title || "互动课" : ""}>
         <TopicComments
           entityId={topic.id}
           commentCount={topic.commentCount}
-          title={topic.lessonAudioUrl ? "跟读 · 作业与答疑" : topic.type === 2 ? t("pages.topic.detail.answers") : ""}
+          title={topic.type === 2 ? t("pages.topic.detail.answers") : ""}
           acceptedCommentId={topic.acceptedCommentId || 0}
           allowAcceptAnswer={canAcceptAnswer}
           initialData={comments}
         />
-        </LessonContext.Provider></TeacherContext.Provider>
+        </LessonContext.Provider></TeacherContext.Provider></TopicVoiceContext.Provider>
       </div>
     </MainShell>
   )

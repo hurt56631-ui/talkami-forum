@@ -1,6 +1,6 @@
 "use client"
 
-import { AudioInput, VoiceBubble, TeacherContext, LessonContext, LessonAssistant, type Clip } from "@/components/topic/lesson-audio"
+import { AudioInput, VoiceBubble, TeacherContext, LessonContext, TopicVoiceContext, LessonAssistant, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
 import Link from "@/components/common/link"
@@ -138,7 +138,7 @@ function CommentInput({
   const { t } = useI18n()
   const { catchError } = useToastActions()
   const editorRef = React.useRef<TextEditorRef>(null)
-  const lesson = React.useContext(LessonContext)
+  const topicVoice = React.useContext(TopicVoiceContext)
   const [voice, setVoice] = React.useState<Clip>()
   const [busy, setBusy] = React.useState(false)
   const [content, setContent] = React.useState("")
@@ -190,13 +190,14 @@ function CommentInput({
   return (
     <div className="my-2.5 bg-background">
       <div className="relative box-border overflow-hidden p-0">
-        {lesson && <AudioInput value={voice} onChange={setVoice} onBusy={setBusy}/>}
+        {topicVoice && <AudioInput recordOnly value={voice} onChange={setVoice} onBusy={setBusy}/>}
         <TextEditor
+          allowImages={!topicVoice}
           ref={editorRef}
           content={content}
           imageList={imageList}
-          height={90}
-          focusHeight={120}
+          height={70}
+          focusHeight={100}
           disabled={sending || busy}
           onContentChange={setContent}
           onImageListChange={setImageList}
@@ -222,12 +223,13 @@ function InlineReplyEditor({
     window.setTimeout(() => editorRef.current?.focus(), 100)
   }, [])
 
-  const lesson = React.useContext(LessonContext)
+  const topicVoice = React.useContext(TopicVoiceContext)
   const [busy, setBusy] = React.useState(false)
   return (
     <>
-    {lesson && <AudioInput value={value.voice} onChange={voice => onChange(old => ({ ...old, voice }))} onBusy={setBusy}/>}
+    {topicVoice && <AudioInput recordOnly value={value.voice} onChange={voice => onChange(old => ({ ...old, voice }))} onBusy={setBusy}/>}
     <TextEditor
+          allowImages={!topicVoice}
       disabled={busy}
       ref={editorRef}
       content={value.content}
@@ -584,6 +586,7 @@ function CommentItem({
 }) {
   const { t, currentUser, catchError, msgSignIn } = useCommentActions()
   const teacher = React.useContext(TeacherContext)
+  const lesson = React.useContext(LessonContext)
   const [savingReview, setSavingReview] = React.useState(false)
   async function review() {
     setSavingReview(true)
@@ -770,9 +773,9 @@ function CommentItem({
           </div>
           <div>
             {teacher && <div className="my-2 flex flex-wrap items-center gap-3 text-xs">
-              {teacher === comment.user.id ? <strong className="text-teal-600">授课老师</strong> :
-                <span className={comment.reviewed ? "rounded-full bg-teal-100 px-2 py-1 text-teal-800" : "rounded-full bg-amber-50 px-2 py-1 text-amber-800"}>{comment.reviewed ? "已批改" : "待批改"}</span>}
-              {teacher === currentUser?.id && teacher !== comment.user.id && <button type="button" disabled={savingReview} onClick={review}>{comment.reviewed ? "撤销批改" : "标为已批改"}</button>}
+              {teacher === comment.user.id ? <strong className="text-teal-600">楼主</strong> :
+                lesson && <span className={comment.reviewed ? "rounded-full bg-teal-100 px-2 py-1 text-teal-800" : "rounded-full bg-amber-50 px-2 py-1 text-amber-800"}>{comment.reviewed ? "已批改" : "待批改"}</span>}
+              {lesson && teacher === currentUser?.id && teacher !== comment.user.id && <button type="button" disabled={savingReview} onClick={review}>{comment.reviewed ? "撤销批改" : "标为已批改"}</button>}
               {currentUser && currentUser.id !== comment.user.id && <Link href={"/direct?peer="+comment.user.id} className="text-teal-600">私聊</Link>}
             </div>}
             {commentContent(comment)}
@@ -1027,7 +1030,7 @@ export function CommentSection({
     <section id="JComment" className="rounded-lg bg-background p-4">
       <div className="flex text-base font-medium text-foreground">
         <span>{title || t("component.comment.title")}</span>
-        {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? "全部跟帖" : "只看老师主楼"}</button>}
+        {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? "全部跟帖" : "只看楼主"}</button>}
         {filterError && <span role="alert">{filterError}</span>}
         {commentCount && commentCount > 0 ? (
           <span>&nbsp;{commentCount}</span>

@@ -11,6 +11,7 @@ import (
 	"bbs-go/internal/pkg/text"
 	"bbs-go/internal/services"
 	"html"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/mlogclub/simple/common/arrays"
@@ -134,7 +135,8 @@ func buildTopicFields(topic *models.Topic, buildContent bool) *resp.TopicRespons
 	rsp.Id = idcodec.Encode(topic.Id)
 	rsp.Type = topic.Type
 	if topic.LessonAudio != "" {
-		rsp.LessonAudioURL = services.UploadService.ObjectURL(topic.LessonAudio)
+		for _,key:=range strings.Split(topic.LessonAudio,"\n") {if key!="" {rsp.LessonAudioURLs=append(rsp.LessonAudioURLs,services.UploadService.ObjectURL(key))}}
+		if len(rsp.LessonAudioURLs)>0 {rsp.LessonAudioURL=rsp.LessonAudioURLs[0]}
 	}
 	rsp.QaStatus = topic.QaStatus
 	rsp.AcceptedCommentId = topic.AcceptedCommentId

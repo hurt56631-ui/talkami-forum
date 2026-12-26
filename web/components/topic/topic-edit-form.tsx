@@ -1,6 +1,6 @@
 "use client"
 
-import { AudioInput, type Clip } from "@/components/topic/lesson-audio"
+import { TopicAudioEditor, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
 import { useRouter } from "@/lib/router/navigation"
@@ -220,7 +220,7 @@ export function TopicEditForm({
   const { catchError, msgWarning } = useToastActions()
   const lastSubmitAtRef = React.useRef(0)
   const [audioBusy, setAudioBusy] = React.useState(false)
-  const [clip, setClip] = React.useState<Clip | undefined>(topic.lessonAudio && topic.lessonAudioUrl ? { key: topic.lessonAudio, url: topic.lessonAudioUrl } : undefined)
+  const [clips,setClips] = React.useState<Clip[]>(topic.lessonAudios || (topic.lessonAudio && topic.lessonAudioUrl ? [{key:topic.lessonAudio,url:topic.lessonAudioUrl}] : []))
   const [publishing, setPublishing] = React.useState(false)
   const [attachmentUploading, setAttachmentUploading] = React.useState(false)
   const [attachmentList, setAttachmentList] = React.useState<TopicAttachment[]>(
@@ -248,7 +248,7 @@ export function TopicEditForm({
     }
     lastSubmitAtRef.current = now
 
-    if (topic.lessonAudio && (!clip || audioBusy)) {
+    if (audioBusy) {
       msgWarning("请先补充课程音频")
       return
     }
@@ -265,7 +265,7 @@ export function TopicEditForm({
           categoryId: effectiveCategoryId,
           title: form.title,
           content: form.content,
-          lessonAudio: clip?.key,
+          lessonAudio: form.type===0 ? clips.map(c=>c.key).join("\n") : undefined,
           hideContent: form.hideContent,
           tags: form.tags,
           attachmentIds:
@@ -306,7 +306,7 @@ export function TopicEditForm({
         />
       </div>
 
-      {topic.lessonAudio && <AudioInput lesson value={clip} onChange={setClip} onBusy={setAudioBusy}/>}
+      {form.type===0 && <TopicAudioEditor clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
       <div className="field">
         <ContentEditor
           contentType={form.contentType}

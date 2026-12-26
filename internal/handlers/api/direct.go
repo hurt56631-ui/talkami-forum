@@ -55,6 +55,7 @@ func RegisterDirect(g *gin.RouterGroup) {
  })
  g.POST("/read",dmRead)
  g.POST("/send",dmWrite)
+ g.POST("/translate",dmTranslate)
  g.POST("/block",dmWrite)
 }
 
@@ -148,13 +149,8 @@ func dmMedia(c *gin.Context) {
 }
 
 func dmStore(n *models.DirectNote, data []byte) error {
- n.Mime=http.DetectContentType(data)
- switch n.Mime {
- case "image/jpeg","image/png","image/webp","image/gif":
- default:
-  _,n.Mime=audioFormat(data)
-  if n.Mime=="" { return errors.New("unsupported") }
- }
+ _,n.Mime=audioFormat(data)
+ if n.Mime=="" {return errors.New("unsupported")}
  if err:=os.MkdirAll(dmDir,0700);err!=nil{return err}
  f,err:=os.CreateTemp(dmDir,"msg-")
  if err!=nil{return err}
@@ -194,7 +190,7 @@ func dmWrite(c *gin.Context) {
    if err!=nil {fail("无法读取附件");return}
    defer f.Close()
    data,err:=io.ReadAll(io.LimitReader(f,(4<<20)+1))
-   if err!=nil || len(data)>4<<20 || dmStore(&n,data)!=nil {fail("仅支持 4 MB 以内的图片和音频");return}
+   if err!=nil || len(data)>4<<20 || dmStore(&n,data)!=nil {fail("仅支持 4 MB 以内的音频");return}
   }
   if n.Body=="" && n.Media=="" {fail("消息不能为空");return}
  }

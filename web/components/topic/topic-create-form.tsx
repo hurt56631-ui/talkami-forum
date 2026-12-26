@@ -1,7 +1,7 @@
 "use client"
 
 import { compressCommunityImage } from "@/components/editor/upload"
-import { AudioInput, type Clip } from "@/components/topic/lesson-audio"
+import { TopicAudioEditor, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
 import Link from "@/components/common/link"
@@ -718,10 +718,8 @@ export function TopicCreateForm({
   const editorModeOptions = React.useMemo(() => getEditorModeOptions(t), [t])
   const captchaRef = React.useRef<CaptchaChallengeHandle>(null)
   const lastSubmitAtRef = React.useRef(0)
-  const [lesson, setLesson] = React.useState(false)
-  const [clip, setClip] = React.useState<Clip>()
+  const [clips, setClips] = React.useState<Clip[]>([])
   const [audioBusy, setAudioBusy] = React.useState(false)
-  const canTeach = currentUser.roles?.some(role => role === "teacher" || role === "owner")
   const [publishing, setPublishing] = React.useState(false)
   const [attachmentList, setAttachmentList] = React.useState<TopicAttachment[]>(
     []
@@ -809,8 +807,8 @@ export function TopicCreateForm({
       msgWarning(t("component.textEditor.pleaseWait"))
       return
     }
-    if (lesson && (audioBusy || !clip)) {
-      msgWarning("请先上传课程示范音频")
+    if (audioBusy) {
+      msgWarning("请等待音频上传完成")
       return
     }
     if (attachmentUploading) {
@@ -827,7 +825,7 @@ export function TopicCreateForm({
         method: "POST",
         body: {
           ...form,
-          lessonAudio: lesson && form.type === 0 ? clip?.key : "",
+          lessonAudio: form.type === 0 ? clips.map(c=>c.key).join("\n") : "",
           categoryId: effectiveCategoryId,
           bountyScore: Number(form.bountyScore) || 0,
           attachmentIds:
@@ -954,21 +952,7 @@ export function TopicCreateForm({
           ) : null}
         </div>
 
-        {form.type === 0 && canTeach && (
-          <section className="mb-4 rounded-2xl border bg-muted/30 p-3">
-            <div className="flex gap-2">
-              {["普通帖", "互动课"].map((name, index) => (
-                <button key={name} type="button" disabled={audioBusy || publishing} aria-pressed={lesson === Boolean(index)}
-                  onClick={() => setLesson(Boolean(index))}
-                  className="min-h-10 flex-1 rounded-xl font-semibold aria-pressed:bg-teal-800 aria-pressed:text-white">{name}</button>
-              ))}
-            </div>
-            {lesson && <>
-              <p className="mt-3 text-sm">在正文插入图片和练习要求，再上传一段老师示范。学生可在下方录音跟帖。</p>
-              <AudioInput lesson value={clip} onChange={setClip} onBusy={setAudioBusy}/>
-            </>}
-          </section>
-        )}
+        {form.type === 0 && <TopicAudioEditor clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
         <div className="field">
           <CategoryQuickSelector
             value={effectiveCategoryId}
@@ -1138,7 +1122,7 @@ export function TopicCreateForm({
             }
             onClick={submit}
           >
-            {lesson ? "发布互动课" : publishLabelForType(form.type, t)}
+            {publishLabelForType(form.type, t)}
           </Button>
         </div>
       </div>

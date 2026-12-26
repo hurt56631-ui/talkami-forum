@@ -36,6 +36,7 @@ export const TextEditor = React.forwardRef<
     content: string
     imageList: ImageInfo[]
     height?: number
+    allowImages?: boolean
     focusHeight?: number
     disabled?: boolean
     onContentChange: (content: string) => void
@@ -47,6 +48,7 @@ export const TextEditor = React.forwardRef<
     content,
     imageList,
     height = 80,
+    allowImages = true,
     focusHeight = 0,
     disabled,
     onContentChange,
@@ -98,6 +100,7 @@ export const TextEditor = React.forwardRef<
 
   const uploadFiles = React.useCallback(
     async (files: File[]) => {
+      if (!allowImages) return
       const images = files.filter((file) => file.type.startsWith("image/"))
       if (!images.length || imageUploading) {
         return
@@ -137,10 +140,11 @@ export const TextEditor = React.forwardRef<
         textareaRef.current?.focus()
       }
     },
-    [catchError, imageList, imageUploading, msgWarning, onImageListChange, t]
+    [allowImages, catchError, imageList, imageUploading, msgWarning, onImageListChange, t]
   )
 
   function openImagePicker() {
+    if (!allowImages) return
     setShowImageUpload(true)
     setIsFocus(true)
     textareaRef.current?.focus()
@@ -213,7 +217,7 @@ export const TextEditor = React.forwardRef<
     <div
       ref={wrapperRef}
       className={cn(
-        "flex flex-col rounded-lg border border-transparent bg-muted transition-all duration-200",
+        "flex flex-col rounded-2xl border border-transparent bg-muted transition-all duration-200",
         focusHeight > 0 && "has-editor-focus",
         isFocus && "border-ring bg-background"
       )}
@@ -250,7 +254,7 @@ export const TextEditor = React.forwardRef<
           }
         }}
       />
-      {showImageUpload ? (
+      {allowImages && showImageUpload ? (
         <div
           className="flex h-[90px] shrink-0 flex-wrap gap-2 overflow-auto p-2.5"
           onMouseDown={(event) => event.preventDefault()}
@@ -302,7 +306,7 @@ export const TextEditor = React.forwardRef<
           isFocus && "bg-background"
         )}
       >
-        <button
+        {allowImages ? <button
           type="button"
           className={cn(
             "flex cursor-pointer select-none items-center gap-1 text-muted-foreground hover:text-primary",
@@ -311,7 +315,7 @@ export const TextEditor = React.forwardRef<
           onClick={openImagePicker}
         >
           <ImageIcon className="h-5 w-5" />
-        </button>
+        </button> : <span/>}
         <Button
           type="button"
           className="h-6"
