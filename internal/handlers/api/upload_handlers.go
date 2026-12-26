@@ -23,6 +23,7 @@ func UploadHandle(ctx *gin.Context) {
 		return
 	}
 
+	if ctx.Query("purpose")=="topic" && !canTeach(user) {ginx.WriteJSON(ctx,ginx.ErrorMessage("仅教师可上传帖子图片"));return}
 	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, constants.UploadMaxBytes+(64<<10))
 	file, header, err := ctx.Request.FormFile("image")
 	if err != nil {

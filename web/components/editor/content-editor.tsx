@@ -11,12 +11,16 @@ export function ContentEditor({
   placeholder,
   height,
   onChange,
+  allowImages = true,
+  topic = false,
 }: {
   contentType: ContentEditorType
   value: string
   placeholder?: string
   height?: string
   onChange: (value: string) => void
+  allowImages?: boolean
+  topic?: boolean
 }) {
   if (contentType === "markdown") {
     return (
@@ -24,7 +28,7 @@ export function ContentEditor({
         value={value}
         placeholder={placeholder}
         height={height}
-        onChange={onChange}
+        onChange={onChange} allowImages={allowImages} topic={topic}
       />
     )
   }
@@ -34,7 +38,7 @@ export function ContentEditor({
       value={value}
       placeholder={placeholder}
       height={height}
-      onChange={onChange}
+      onChange={onChange} allowImages={allowImages} topic={topic}
     />
   )
 }

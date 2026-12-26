@@ -86,6 +86,7 @@ func UploadLessonAudio(ctx *gin.Context) {
 	kind := ctx.Query("kind")
 	limit := int64(4 << 20)
 	if kind == "lesson" {
+        if !canTeach(user) { fail("仅教师可上传教学音频"); return }
 		limit = 16 << 20
 	} else if kind != "voice" {
 		fail("不支持该音频类型")

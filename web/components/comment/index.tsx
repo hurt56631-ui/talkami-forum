@@ -1,6 +1,6 @@
 "use client"
 
-import { AudioInput, VoiceBubble, TeacherContext, LessonContext, TopicVoiceContext, LessonAssistant, type Clip } from "@/components/topic/lesson-audio"
+import { AudioInput, VoiceBubble, TeacherContext, LessonContext, TopicVoiceContext, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
 import Link from "@/components/common/link"
@@ -9,7 +9,7 @@ import {
   ChevronRight,
   Flag,
   LogIn,
-  MessageCircle,
+  MessageCircle, Send,
   ThumbsUp,
   Trash2,
 } from "lucide-react"
@@ -126,6 +126,19 @@ function useCommentActions() {
   }
 }
 
+function TopicReplyBar({value,onText,onVoice,busy,onBusy,onSubmit}:{value:ReplyValue;onText:(v:string)=>void;onVoice:(v?:Clip)=>void;busy:boolean;onBusy:(v:boolean)=>void;onSubmit:()=>void}) {
+  return <div className="rounded-2xl border bg-background p-2 shadow-sm">
+    <div className="flex flex-wrap items-end gap-1">
+      <AudioInput recordOnly compact value={value.voice} onChange={onVoice} onBusy={onBusy}/>
+      <textarea aria-label="回复内容" placeholder="说点什么…" rows={1} value={value.content} maxLength={5000}
+        className="min-h-10 min-w-[110px] flex-1 resize-none rounded-2xl bg-muted px-3 py-2.5 text-base outline-none"
+        onChange={e=>{onText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(112,e.target.scrollHeight)+"px"}}/>
+      <button type="button" aria-label="发送回复" disabled={busy||(!value.content.trim()&&!value.voice)} onClick={onSubmit}
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
+    </div>
+  </div>
+}
+
 function CommentInput({
   entityType,
   entityId,
@@ -187,6 +200,7 @@ function CommentInput({
     }
   }
 
+  if(topicVoice) return <div className="order-last sticky bottom-0 z-20 bg-background pt-2 pb-[max(8px,env(safe-area-inset-bottom))]"><TopicReplyBar value={{content,imageList,voice}} onText={setContent} onVoice={setVoice} busy={busy||sending} onBusy={setBusy} onSubmit={()=>void create()}/></div>
   return (
     <div className="my-2.5 bg-background">
       <div className="relative box-border overflow-hidden p-0">
@@ -225,6 +239,7 @@ function InlineReplyEditor({
 
   const topicVoice = React.useContext(TopicVoiceContext)
   const [busy, setBusy] = React.useState(false)
+  if(topicVoice) return <TopicReplyBar value={value} onText={content=>onChange(old=>({...old,content}))} onVoice={voice=>onChange(old=>({...old,voice}))} busy={busy} onBusy={setBusy} onSubmit={onSubmit}/>
   return (
     <>
     {topicVoice && <AudioInput recordOnly value={value.voice} onChange={voice => onChange(old => ({ ...old, voice }))} onBusy={setBusy}/>}
@@ -246,10 +261,12 @@ function InlineReplyEditor({
 function CommentSubList({
   commentId,
   data,
+  replyCount=0,
   onReply,
 }: {
   commentId: number
   data: PageData<Comment>
+  replyCount?: number
   onReply: (comment: Comment) => void
 }) {
   const { t, currentUser, catchError, msgSignIn } = useCommentActions()
@@ -276,7 +293,7 @@ function CommentSubList({
       setReplies((current) => ({
         cursor: ret.cursor,
         hasMore: ret.hasMore,
-        results: [...(current.results || []), ...(ret.results || [])],
+        results: Array.from(new Map([...(current.results || []), ...(ret.results || [])].map(item=>[item.id,item])).values()),
       }))
     } catch (error) {
       catchError(error)
@@ -442,18 +459,11 @@ function CommentSubList({
               <div>
                 {commentContent(comment, "small")}
                 {comment.voiceUrl && <VoiceBubble src={comment.voiceUrl}/>}
-                {comment.content && comment.contentType === "text" && comment.content !== "语音回复" && <LessonAssistant id={comment.id} text={comment.content}/>}
                 <CommentImages images={comment.imageList} size="small" />
                 {comment.quote ? (
-                  <div className="relative my-1.5 box-border rounded border border-border bg-muted px-3 py-1 text-muted-foreground">
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-2 right-0.5 text-3xl leading-none font-bold text-muted-foreground"
-                    >
-                      ”
-                    </span>
+                  <div className="my-2 min-w-0 border-l-[3px] border-indigo-400 bg-muted/40 py-1 pl-3 pr-2 text-sm text-muted-foreground">
                     <HtmlImagePreview
-                      className="content my-1 text-muted-foreground"
+                      className="content my-1 line-clamp-3 text-xs text-muted-foreground"
                       html={comment.quote.content || ""}
                     />
                     {comment.quote.voiceUrl && <VoiceBubble src={comment.quote.voiceUrl}/>}
@@ -543,7 +553,7 @@ function CommentSubList({
               disabled={loadingMore}
               onClick={() => void loadMore()}
             >
-              <span>{t("component.comment.subList.loadMore")}</span>
+              <span>{replies.results?.length ? t("component.comment.subList.loadMore") : "查看 "+replyCount+" 条回复"}</span>
               <ChevronRight className="h-[13px] w-[13px] rotate-90" />
             </button>
           </div>
@@ -763,12 +773,6 @@ function CommentItem({
                   {prettyDate(comment.createTime, t)}
                 </time>
               ) : null}
-              {comment.ipLocation ? (
-                <span className="text-[13px] text-muted-foreground">
-                  {t("component.comment.list.ipLocation")}
-                  {comment.ipLocation}
-                </span>
-              ) : null}
             </div>
           </div>
           <div>
@@ -780,7 +784,6 @@ function CommentItem({
             </div>}
             {commentContent(comment)}
             {comment.voiceUrl && <VoiceBubble src={comment.voiceUrl}/>}
-            {comment.content && comment.contentType === "text" && comment.content !== "语音回复" && <LessonAssistant id={comment.id} text={comment.content}/>}
             <CommentImages images={comment.imageList} />
           </div>
           <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
@@ -862,11 +865,12 @@ function CommentItem({
               />
             </div>
           ) : null}
-          {comment.replies?.results?.length ? (
+          {(comment.replies?.results?.length || (comment.commentCount||0)>0) ? (
             <CommentSubList
-              key={`${comment.id}-${comment.replies.results.length}-${comment.replies.cursor || ""}`}
+              key={`${comment.id}-${comment.replies?.results?.length||0}-${comment.replies?.cursor || ""}`}
               commentId={comment.id}
-              data={comment.replies}
+              replyCount={comment.commentCount||0}
+              data={comment.replies || {results:[],cursor:"",hasMore:true}}
               onReply={(reply) => onChanged(appendReply(comment, reply))}
             />
           ) : null}
@@ -892,6 +896,7 @@ function appendReply(parent: Comment, reply: Comment): Comment {
   if (parent.replies?.results) {
     return {
       ...parent,
+      commentCount:(parent.commentCount||0)+1,
       replies: {
         ...parent.replies,
         results: [...parent.replies.results, reply],
@@ -901,9 +906,10 @@ function appendReply(parent: Comment, reply: Comment): Comment {
 
   return {
     ...parent,
+    commentCount:(parent.commentCount||0)+1,
     replies: {
       cursor: "",
-      hasMore: false,
+      hasMore: (parent.commentCount||0)>0,
       results: [reply],
     },
   }
@@ -1027,7 +1033,7 @@ export function CommentSection({
   }
 
   return (
-    <section id="JComment" className="rounded-lg bg-background p-3 md:p-4 max-md:rounded-none">
+    <section id="JComment" className="flex flex-col rounded-lg bg-background p-3 md:p-4 max-md:rounded-none">
       <div className="flex text-base font-medium text-foreground">
         <span>{title || t("component.comment.title")}</span>
         {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? "全部跟帖" : "只看楼主"}</button>}

@@ -118,7 +118,11 @@ func TopicCreate(ctx *gin.Context) {
 	form.Title = strings.TrimSpace(form.Title)
 	form.Content = strings.TrimSpace(form.Content)
 	form.HideContent = strings.TrimSpace(form.HideContent)
-	if form.LessonAudio != "" && (form.Type != constants.TopicTypeTopic || !validAudioList(form.LessonAudio, user.Id, "")) {
+	if !canTeach(user) && (len(form.ImageList)>0 || len(form.AttachmentIds)>0 || addsTopicMedia(form.Content,"",form.ContentType==constants.ContentTypeMarkdown) || addsTopicMedia(form.HideContent,"",false)) {
+        ginx.WriteJSON(ctx,ginx.ErrorMessage("仅教师可发布图片和教学附件"))
+        return
+    }
+    if form.LessonAudio != "" && (form.Type != constants.TopicTypeTopic || !validTopicAudio(form.LessonAudio, user.Id, "", canTeach(user))) {
 		ginx.WriteJSON(ctx, ginx.ErrorMessage("话题音频不合法或超过8段"))
 		return
 	}
@@ -226,8 +230,17 @@ func TopicEdit(ctx *gin.Context) {
 	form.Content = strings.TrimSpace(form.Content)
 	form.HideContent = strings.TrimSpace(form.HideContent)
 
-	if form.LessonAudio != nil && *form.LessonAudio != topic.LessonAudio {
-		if topic.Type != constants.TopicTypeTopic || !validAudioList(*form.LessonAudio, user.Id, topic.LessonAudio) {
+	if !canTeach(user) {
+        blocked := addsTopicMedia(form.Content,topic.Content,topic.ContentType==constants.ContentTypeMarkdown) || addsTopicMedia(form.HideContent,topic.HideContent,false)
+        if len(form.AttachmentIds)>0 {
+            old:=map[string]bool{}
+            for _,att:=range services.AttachmentService.ListByTopicId(topicId){old[att.Id]=true}
+            for _,id:=range form.AttachmentIds {if !old[id]{blocked=true;break}}
+        }
+        if blocked {ginx.WriteJSON(ctx,ginx.ErrorMessage("仅教师可添加图片和教学附件"));return}
+    }
+    if form.LessonAudio != nil && *form.LessonAudio != topic.LessonAudio {
+		if topic.Type != constants.TopicTypeTopic || !validTopicAudio(*form.LessonAudio, user.Id, topic.LessonAudio, canTeach(user)) {
 			ginx.WriteJSON(ctx, ginx.ErrorMessage("无权更改课程音频"))
 			return
 		}

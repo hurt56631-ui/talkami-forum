@@ -911,11 +911,15 @@ export function RichTextEditor({
   value,
   height = "400px",
   onChange,
+  allowImages = true,
+  topic = false,
 }: {
   value: string
   placeholder?: string
   height?: string
   onChange: (value: string) => void
+  allowImages?: boolean
+  topic?: boolean
 }) {
   const { locale, t } = useI18n()
   const labels = React.useMemo(() => createEditorLabels(t), [t])
@@ -1003,9 +1007,10 @@ export function RichTextEditor({
   })
 
   async function uploadImages(files: File[]) {
+    if (!allowImages) return
     setUploading(true)
     try {
-      const urls = await Promise.all(files.map((file) => uploadEditorImage(file)))
+      const urls = await Promise.all(files.map((file) => uploadEditorImage(file, topic)))
       urls.forEach((url, index) => {
         editor?.chain().focus().setResizableImage({ src: url, alt: files[index]?.name || "", title: files[index]?.name || "" }).run()
       })
@@ -1150,7 +1155,7 @@ export function RichTextEditor({
               </div>
             ) : null}
           </div>
-          <div className="image-upload-button">
+          {allowImages && <div className="image-upload-button">
             <ToolbarButton title={toolbar.image} disabled={!editor || uploading} onClick={() => fileInputRef.current?.click()}>
               <ImageIcon size={16} />
             </ToolbarButton>
@@ -1160,7 +1165,7 @@ export function RichTextEditor({
                 <span>{toolbar.uploading}</span>
               </div>
             ) : null}
-          </div>
+          </div>}
           <ToolbarButton title={toolbar.horizontalRule} onClick={() => editor?.chain().focus().setHorizontalRule().run()}>
             <MinusSquare size={16} />
           </ToolbarButton>

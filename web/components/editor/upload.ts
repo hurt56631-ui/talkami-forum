@@ -164,17 +164,17 @@ export async function compressCommunityImage(file: File): Promise<File> {
   })
 }
 
-export async function uploadCommunityImage(file: File) {
+export async function uploadCommunityImage(file: File, topic = false) {
   const uploadFile = await compressCommunityImage(file)
   const body = new FormData()
   body.append("image", uploadFile, uploadFile.name)
-  return apiFetch<UploadedImage>("/api/upload", {
+  return apiFetch<UploadedImage>(topic ? "/api/upload?purpose=topic" : "/api/upload", {
     method: "POST",
     body,
   })
 }
 
-export async function uploadEditorImage(file: File) {
-  const result = await uploadCommunityImage(file)
+export async function uploadEditorImage(file: File, topic = false) {
+  const result = await uploadCommunityImage(file, topic)
   return result.url
 }

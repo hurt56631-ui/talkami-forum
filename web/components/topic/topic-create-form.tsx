@@ -1,6 +1,7 @@
 "use client"
 
 import { compressCommunityImage } from "@/components/editor/upload"
+import { userCanTeach } from "@/lib/auth/roles"
 import { TopicAudioEditor, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
@@ -269,7 +270,7 @@ async function uploadTopicImage(file: File) {
   const body = new FormData()
   const compressed = await compressCommunityImage(file)
   body.append("image", compressed, compressed.name)
-  return apiFetch<{ url: string }>("/api/upload", { method: "POST", body })
+  return apiFetch<{ url: string }>("/api/upload?purpose=topic", { method: "POST", body })
 }
 
 function imageSrc(image: ImageInfo) {
@@ -286,6 +287,7 @@ function SimpleTopicEditor({
   onUploadingChange,
   onContentChange,
   onImageListChange,
+  allowImages = true,
 }: {
   content: string
   imageList: ImageInfo[]
@@ -296,6 +298,7 @@ function SimpleTopicEditor({
   onUploadingChange: (value: boolean) => void
   onContentChange: (content: string) => void
   onImageListChange: (imageList: ImageInfo[]) => void
+  allowImages?: boolean
 }) {
   const { t } = useI18n()
   const { catchError } = useToastActions()
@@ -303,12 +306,12 @@ function SimpleTopicEditor({
   const [showImageUpload, setShowImageUpload] = React.useState(false)
   const [imageUploading, setImageUploading] = React.useState(false)
   const currentImages = imageList || []
-  const showImageList = showImageUpload || currentImages.length > 0 || imageUploading
+  const showImageList = allowImages && (showImageUpload || currentImages.length > 0 || imageUploading)
 
   const uploadFiles = React.useCallback(
     async (files: File[]) => {
       const images = files.filter((file) => file.type.startsWith("image/"))
-      if (!images.length || imageUploading) {
+      if (!allowImages || !images.length || imageUploading) {
         return
       }
 
@@ -330,6 +333,7 @@ function SimpleTopicEditor({
       }
     },
     [
+      allowImages,
       catchError,
       imageList,
       imageUploading,
@@ -366,6 +370,7 @@ function SimpleTopicEditor({
   }
 
   function openImagePicker() {
+    if (!allowImages) return
     setShowImageUpload(true)
     fileInputRef.current?.click()
   }
@@ -431,7 +436,7 @@ function SimpleTopicEditor({
       ) : null}
       <div className="simple-editor-toolbar">
         <div className="act-btn">
-          <button
+          {allowImages && <button
             type="button"
             className="act-icon"
             disabled={disabled}
@@ -440,7 +445,7 @@ function SimpleTopicEditor({
           >
             <ImageIcon className="h-[18px] w-[18px]" />
             <span>{t("component.imageUpload.upload")}</span>
-          </button>
+          </button>}
         </div>
         <div className="publish-container">
           <span className="tip">
@@ -713,6 +718,7 @@ export function TopicCreateForm({
   type: number
 }) {
   const router = useRouter()
+  const canTeach = userCanTeach(currentUser)
   const { t } = useI18n()
   const { catchError, msgWarning } = useToastActions()
   const editorModeOptions = React.useMemo(() => getEditorModeOptions(t), [t])
@@ -952,7 +958,7 @@ export function TopicCreateForm({
           ) : null}
         </div>
 
-        {form.type === 0 && <TopicAudioEditor clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
+        {form.type === 0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
         <div className="field">
           <CategoryQuickSelector
             value={effectiveCategoryId}
@@ -975,7 +981,7 @@ export function TopicCreateForm({
 
         {form.type === 1 ? (
           <div className="field">
-            <SimpleTopicEditor
+            <SimpleTopicEditor allowImages={canTeach}
               content={form.content}
               imageList={form.imageList}
               height={200}
@@ -988,7 +994,7 @@ export function TopicCreateForm({
           </div>
         ) : (
           <div className="field">
-            <ContentEditor
+            <ContentEditor topic allowImages={canTeach}
               contentType={
                 form.contentType === "markdown" ? "markdown" : "html"
               }
@@ -1002,7 +1008,7 @@ export function TopicCreateForm({
 
         {form.type !== 1 && form.type !== 2 && config?.enableHideContent ? (
           <div className="field">
-            <ContentEditor
+            <ContentEditor topic allowImages={canTeach}
               contentType="html"
               value={form.hideContent}
               placeholder={t("pages.topic.detail.hideContent")}
@@ -1044,7 +1050,7 @@ export function TopicCreateForm({
           </div>
         ) : null}
 
-        {form.type === 0 && config?.attachmentConfig?.enabled ? (
+        {canTeach && form.type === 0 && config?.attachmentConfig?.enabled ? (
           <div className="field">
             <TopicAttachmentField
               value={attachmentList}

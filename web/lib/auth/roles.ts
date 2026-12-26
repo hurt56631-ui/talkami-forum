@@ -8,6 +8,10 @@ export function userHasRole(
   return Boolean(user?.roles?.includes(role))
 }
 
+export function userCanTeach(user: UserSummary | null | undefined) {
+  return ["teacher","admin","owner"].some(role=>userHasRole(user,role))
+}
+
 export function userIsOwner(user: UserSummary | null | undefined) {
   return userHasRole(user, "owner")
 }

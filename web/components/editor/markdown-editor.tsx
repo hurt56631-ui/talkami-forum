@@ -49,17 +49,22 @@ export function MarkdownEditor({
   placeholder,
   height = "400px",
   onChange,
+  allowImages = true,
+  topic = false,
 }: {
   value: string
   placeholder?: string
   height?: string
   onChange: (value: string) => void
+  allowImages?: boolean
+  topic?: boolean
 }) {
   const { resolvedTheme } = useTheme()
   const { locale } = useI18n()
 
   async function uploadImg(files: File[], callback: (urls: string[]) => void) {
-    const urls = await Promise.all(files.map((file) => uploadEditorImage(file)))
+    if (!allowImages) return
+    const urls = await Promise.all(files.map((file) => uploadEditorImage(file, topic)))
     callback(urls)
   }
 
@@ -67,7 +72,7 @@ export function MarkdownEditor({
     <MdEditor
       modelValue={value}
       theme={resolvedTheme === "dark" ? "dark" : "light"}
-      toolbars={TOOLBARS}
+      toolbars={allowImages?TOOLBARS:TOOLBARS.filter(x=>x!=="image")}
       style={{ height }}
       placeholder={placeholder}
       preview

@@ -62,7 +62,6 @@ func doBuildComment(comment *models.Comment, currentUser *models.User, isBuildRe
 		LikeCount:    comment.LikeCount,
 		CommentCount: comment.CommentCount,
 		ContentType:  comment.ContentType,
-		IpLocation:   comment.IpLocation,
 		Status:       comment.Status,
 		CreateTime:   comment.CreateTime,
 	}
@@ -85,7 +84,7 @@ func doBuildComment(comment *models.Comment, currentUser *models.User, isBuildRe
 		ret.Content = "内容已删除"
 	}
 
-	if isBuildReplies && comment.CommentCount > 0 {
+	if isBuildReplies && comment.CommentCount > 0 && comment.EntityType != constants.EntityTopic {
 		var repliesLimit int64 = 3
 		replies, nextCursor, _ := services.CommentService.GetReplies(comment.Id, 0, int(repliesLimit))
 		//var replyResults []model.CommentResponse

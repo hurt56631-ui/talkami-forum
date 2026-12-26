@@ -69,12 +69,6 @@ export function TopicMeta({
                 })}
               </span>
             ) : null}
-            {topic.ipLocation ? (
-              <span className="text-xs">
-                {t("pages.topic.detail.ipLocation")}
-                {topic.ipLocation}
-              </span>
-            ) : null}
           </div>
         </div>
       </div>

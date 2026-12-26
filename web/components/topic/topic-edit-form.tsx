@@ -1,5 +1,7 @@
 "use client"
 
+import { userCanTeach } from "@/lib/auth/roles"
+import { useCurrentUser } from "@/components/app/app-provider"
 import { TopicAudioEditor, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
@@ -216,6 +218,7 @@ export function TopicEditForm({
   categories: Category[]
 }) {
   const router = useRouter()
+  const canTeach = userCanTeach(useCurrentUser())
   const { t } = useI18n()
   const { catchError, msgWarning } = useToastActions()
   const lastSubmitAtRef = React.useRef(0)
@@ -306,9 +309,9 @@ export function TopicEditForm({
         />
       </div>
 
-      {form.type===0 && <TopicAudioEditor clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
+      {form.type===0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
       <div className="field">
-        <ContentEditor
+        <ContentEditor topic allowImages={canTeach}
           contentType={form.contentType}
           value={form.content}
           placeholder={t("pages.topic.edit.contentPlaceholder")}
@@ -319,7 +322,7 @@ export function TopicEditForm({
 
       {form.type !== 2 && (config?.enableHideContent || form.hideContent) ? (
         <div className="field">
-          <ContentEditor
+          <ContentEditor topic allowImages={canTeach}
             contentType="html"
             value={form.hideContent}
             height="200px"
@@ -337,7 +340,7 @@ export function TopicEditForm({
         />
       </div>
 
-      {form.type === 0 && config?.attachmentConfig?.enabled ? (
+      {canTeach && form.type === 0 && config?.attachmentConfig?.enabled ? (
         <div className="field">
           <TopicAttachmentField
             value={attachmentList}

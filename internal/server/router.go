@@ -201,7 +201,6 @@ func registerAPIRoutes(group *gin.RouterGroup) {
 	uploadGroup := group.Group("/upload")
 	uploadGroup.POST("", apiHandlers.UploadHandle)
 	uploadGroup.POST("/lesson-audio", apiHandlers.UploadLessonAudio)
-	group.POST("/lesson/assist", apiHandlers.LessonAssist)
 
 	attachmentGroup := group.Group("/attachment")
 	attachmentGroup.POST("/upload", apiHandlers.AttachmentUpload)

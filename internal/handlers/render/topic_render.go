@@ -154,7 +154,6 @@ func buildTopicFields(topic *models.Topic, buildContent bool) *resp.TopicRespons
 	rsp.Sticky = topic.Sticky
 	rsp.StickyTime = topic.StickyTime
 	rsp.Status = topic.Status
-	rsp.IpLocation = topic.IpLocation
 
 	// 构建内容
 	if buildContent {

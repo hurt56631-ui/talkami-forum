@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, Mic, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, Check, ChevronLeft } from "lucide-react"
+import { ArrowLeft, Mic, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, ChevronLeft } from "lucide-react"
 import { useDirectUpdates, refreshDirect } from "@/components/direct-badge"
 import { useCurrentUser } from "@/components/app/app-provider"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
@@ -205,6 +205,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       refreshDirect()
     } catch {setError("操作失败，请重试")}
   }
+  const latestReceived = page?.rows.slice().reverse().find(n=>!n.mine && !!n.text)?.id
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
     <div className="relative flex items-center gap-2 border-b bg-background px-2 py-1.5">
       <Link to="/direct" className={icon+" md:hidden"} aria-label="返回私信"><ChevronLeft size={24}/></Link>
@@ -232,8 +233,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
             {!n.mine && <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-200 text-xs text-indigo-800">{page.user.avatar?<img loading="lazy" src={page.user.avatar} alt="" className="size-full object-cover"/>:page.user.name.slice(0,1)}</span>}
             <div className={"max-w-[82%] rounded-[15px] px-3 py-1.5 text-[15px] leading-5 shadow-sm md:max-w-[70%] "+(n.mine?"rounded-br-sm bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"rounded-bl-sm bg-background")}>
               {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="私信图片" loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
-              {n.text && <MessageText key={n.id} note={n} owner={owner}/>}
-              <div className={"mt-1 flex items-center justify-end gap-1 text-[10px] "+"text-muted-foreground"}>{stamp(n.time)} {n.mine && <Check size={12} aria-label="已发送"/>}</div>
+              {n.text && <MessageText key={n.id} note={n} owner={owner} quick={n.id===latestReceived}/>}
             </div>
           </div>
         </div>
@@ -252,6 +252,9 @@ function Composer({peer}:{peer:string}) {
   const [audio,setAudio]=React.useState(false)
   const [busy,setBusy]=React.useState(false)
   const [sending,setSending]=React.useState(false)
+  const [draftMenu,setDraftMenu]=React.useState(false)
+  const [draftTarget,setDraftTarget]=React.useState('my')
+  const [translating,setTranslating]=React.useState(false)
   const [error,setError]=React.useState("")
   React.useEffect(()=>{
     if(!file){setPreview("");return}
@@ -259,8 +262,13 @@ function Composer({peer}:{peer:string}) {
     setPreview(url)
     return ()=>URL.revokeObjectURL(url)
   },[file])
+  async function translateDraft(){
+    const original=text.trim();if(!original||translating||sending)return
+    setTranslating(true);setError("")
+    try{saveTarget(draftTarget);const data=await translateText(original,draftTarget);setText(current=>current.trim()===original?data.text:current);setDraftMenu(false)}catch{setError("翻译暂不可用，请稍后重试")}finally{setTranslating(false)}
+  }
   async function send() {
-    if(busy || sending || (!text.trim()&&!file))return
+    if(busy || sending || translating || (!text.trim()&&!file))return
     setSending(true)
     setError("")
     try {
@@ -281,6 +289,7 @@ function Composer({peer}:{peer:string}) {
       <button aria-label="移除附件" className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
     {audio && !file && <AudioInput recordOnly onChange={()=>{}} onBusy={setBusy} onLocal={blob=>{setFile(blob);setAudio(false)}}/>}
+    {draftMenu && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-background p-2"><label className="text-xs">将草稿翻译为</label><select aria-label="草稿目标语言" value={draftTarget} disabled={translating} onChange={e=>setDraftTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background p-1.5">{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><button type="button" disabled={translating||!text.trim()} onClick={()=>void translateDraft()} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs text-white disabled:opacity-40">{translating?"翻译中…":"翻译"}</button><button type="button" aria-label="关闭草稿翻译" onClick={()=>setDraftMenu(false)}><X size={18}/></button><p className="w-full text-[10px] text-muted-foreground">点击翻译才会发送草稿给翻译服务，不会自动发送消息。</p></div>}
     <div className="flex items-end gap-1 rounded-[26px] border border-border bg-background p-1 shadow-lg text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
       {!file && <>
         <button className={icon} disabled={busy||sending} aria-label="录制语音" aria-pressed={audio} onClick={()=>setAudio(!audio)}>{audio?<X size={20}/>:<Mic size={20}/>}</button>
@@ -289,18 +298,21 @@ function Composer({peer}:{peer:string}) {
         className="min-h-10 min-w-0 flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
-      <button aria-label="发送" onClick={send} disabled={busy||sending||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white shadow-sm disabled:opacity-40"><Send size={18}/></button>
+      <button type="button" aria-label="翻译草稿" className={icon} disabled={!text.trim()||sending||translating} onClick={()=>{setDraftTarget(preferredTarget(text));setDraftMenu(v=>!v)}}><Languages size={19}/></button>
+      <button aria-label="发送" onClick={send} disabled={busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white shadow-sm disabled:opacity-40"><Send size={18}/></button>
     </div>
   </div>
 }
 
 const languages = [["zh-CN","简体中文"],["zh-TW","繁體中文"],["my","မြန်မာ"],["en","English"],["th","ไทย"],["vi","Tiếng Việt"],["ja","日本語"],["ko","한국어"],["id","Indonesia"],["ms","Melayu"],["fr","Français"],["es","Español"],["hi","हिन्दी"]]
 const translations = new Map<string,string>()
-function MessageText({note,owner}:{note:Note;owner:string}) {
+function preferredTarget(text:string){let saved="";try{saved=localStorage.getItem("talkami.translate.target")||""}catch{}return languages.some(([code])=>code===saved)?saved:/[\u1000-\u109f]/.test(text)?"zh-CN":"my"}
+function saveTarget(target:string){try{localStorage.setItem("talkami.translate.target",target)}catch{}}
+function translateText(text:string,target:string){return apiFetch<{text:string}>("/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text,target}})}
+function MessageText({note,owner,quick=false}:{note:Note;owner:string;quick?:boolean}) {
   const [open,setOpen]=React.useState(false)
   const [target,setTarget]=React.useState(()=>{try{return localStorage.getItem("talkami.translate.target")||""}catch{return ""}})
   const selected=languages.some(([code])=>code===target)?target:/[\u1000-\u109f]/.test(note.text)?"zh-CN":"my"
-  const key=owner+":"+note.id+":"+selected+":"+note.text
   const [result,setResult]=React.useState("")
   const [error,setError]=React.useState("")
   const [busy,setBusy]=React.useState(false)
@@ -309,13 +321,14 @@ function MessageText({note,owner}:{note:Note;owner:string}) {
   const cancel=()=>{if(timer.current){clearTimeout(timer.current);timer.current=undefined}}
   React.useEffect(()=>cancel,[])
   function openMenu(){try{setTarget(localStorage.getItem('talkami.translate.target')||'')}catch{}setError('');setOpen(true)}
-  async function translate(){
+  async function translate(targetLanguage=selected){
     if(busy)return
+    const key=owner+":"+note.id+":"+targetLanguage+":"+note.text
     const cached=translations.get(key)
     if(cached){setResult(cached);setOpen(false);return}
     setBusy(true);setError("")
     try {
-      const data=await apiFetch<{text:string}>("/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text:note.text,target:selected}})
+      const data=await translateText(note.text,targetLanguage)
       if(cacheOwner===owner){translations.set(key,data.text);while(translations.size>128)translations.delete(translations.keys().next().value!)}
       setResult(data.text);setOpen(false)
     }catch{setError("翻译暂不可用，请稍后重试")}finally{setBusy(false)}
@@ -326,6 +339,8 @@ function MessageText({note,owner}:{note:Note;owner:string}) {
       onPointerMove={e=>{if(Math.hypot(e.clientX-origin.current.x,e.clientY-origin.current.y)>10)cancel()}}
       onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
       onContextMenu={e=>{e.preventDefault();cancel();openMenu()}} onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")||e.key==="Enter"){e.preventDefault();openMenu()}}}>{note.text}</p>
+    {quick && !open && <button type="button" aria-label="翻译对方最后一条消息" className="mt-1 flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-300 disabled:opacity-50" disabled={busy} onClick={()=>{const target=preferredTarget(note.text);setTarget(target);void translate(target)}}><Languages size={14}/>{busy?"翻译中…":result?"重新翻译":"翻译"}</button>}
+    {!open && error && <p role="alert" className="mt-1 text-xs text-rose-600">{error}</p>}
     {result && <div className="mt-2 border-t border-current/15 pt-1.5 text-sm"><span className="mb-1 block text-[10px] opacity-60">译文</span>{result}</div>}
     {open && <div className="mt-2 grid min-w-[170px] gap-2 rounded-xl border bg-background p-2 text-xs text-foreground shadow-sm" onClick={e=>e.stopPropagation()}>
       <div className="flex items-center justify-between"><button onClick={()=>{void navigator.clipboard?.writeText(note.text);setOpen(false)}}>复制</button><button onClick={()=>setOpen(false)} aria-label="关闭菜单"><X size={16}/></button></div>
