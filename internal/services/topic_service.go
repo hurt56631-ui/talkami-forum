@@ -217,7 +217,7 @@ func (s *topicService) Edit(userId, topicId int64, form req.EditTopicReq) error 
 	// 编辑时附件数量校验（仅帖子类型）
 	if topic.Type == constants.TopicTypeTopic && form.AttachmentIds != nil {
 		attCfg := SysConfigService.GetAttachmentConfig()
-		if !attCfg.Enabled {
+		if len(form.AttachmentIds) > 0 && !attCfg.Enabled {
 			return errors.New(locales.Get("attachment.disabled"))
 		}
 		if len(form.AttachmentIds) > attCfg.MaxCount {
@@ -228,6 +228,10 @@ func (s *topicService) Edit(userId, topicId int64, form req.EditTopicReq) error 
 		return errors.New(locales.Get("topic.category_type_mismatch"))
 	}
 
+	lessonAudio := topic.LessonAudio
+	if form.LessonAudio != nil {
+		lessonAudio = *form.LessonAudio
+	}
 	hideContent := form.HideContent
 	if topic.Type == constants.TopicTypeQA {
 		// QA 话题忽略隐藏内容变更。
@@ -243,6 +247,7 @@ func (s *topicService) Edit(userId, topicId int64, form req.EditTopicReq) error 
 			"category_id":  form.CategoryId,
 			"title":        form.Title,
 			"content":      form.Content,
+			"lesson_audio": lessonAudio,
 			"hide_content": hideContent,
 		}); err != nil {
 			return err

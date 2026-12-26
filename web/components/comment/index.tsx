@@ -1,5 +1,7 @@
 "use client"
 
+import { AudioInput, LessonContext, LessonAssistant, type Clip } from "@/components/topic/lesson-audio"
+
 import * as React from "react"
 import Link from "@/components/common/link"
 import { usePathname } from "@/lib/router/navigation"
@@ -41,6 +43,7 @@ import { cn } from "@/lib/utils"
 type EntityType = "topic" | "article" | "comment" | string
 
 type ReplyValue = {
+  voice?: Clip
   content: string
   imageList: ImageInfo[]
 }
@@ -135,6 +138,9 @@ function CommentInput({
   const { t } = useI18n()
   const { catchError } = useToastActions()
   const editorRef = React.useRef<TextEditorRef>(null)
+  const lesson = React.useContext(LessonContext)
+  const [voice, setVoice] = React.useState<Clip>()
+  const [busy, setBusy] = React.useState(false)
   const [content, setContent] = React.useState("")
   const [imageList, setImageList] = React.useState<ImageInfo[]>([])
   const [sending, setSending] = React.useState(false)
@@ -147,7 +153,8 @@ function CommentInput({
     }
     lastClickTimeRef.current = now
 
-    if (!content) {
+    if (busy) return
+    if (!content.trim() && !voice) {
       toast.error(t("component.comment.input.pleaseInput"))
       return
     }
@@ -162,13 +169,15 @@ function CommentInput({
         body: toFormData({
           entityType,
           entityId,
-          content,
+          content: content.trim() || "语音回复",
+          voiceKey: voice?.key || "",
           imageList: imageList.length ? JSON.stringify(imageList) : "",
         }),
       })
       onCreated(data)
       editorRef.current?.reset()
       setContent("")
+      setVoice(undefined)
       setImageList([])
       toast.success(t("component.comment.input.publishSuccess"))
     } catch (error) {
@@ -181,13 +190,14 @@ function CommentInput({
   return (
     <div className="my-2.5 bg-background">
       <div className="relative box-border overflow-hidden p-0">
+        {lesson && <AudioInput value={voice} onChange={setVoice} onBusy={setBusy}/>}
         <TextEditor
           ref={editorRef}
           content={content}
           imageList={imageList}
           height={90}
           focusHeight={120}
-          disabled={sending}
+          disabled={sending || busy}
           onContentChange={setContent}
           onImageListChange={setImageList}
           onSubmit={() => void create()}
@@ -203,7 +213,7 @@ function InlineReplyEditor({
   onSubmit,
 }: {
   value: ReplyValue
-  onChange: (value: ReplyValue) => void
+  onChange: React.Dispatch<React.SetStateAction<ReplyValue>>
   onSubmit: () => void
 }) {
   const editorRef = React.useRef<TextEditorRef>(null)
@@ -212,16 +222,22 @@ function InlineReplyEditor({
     window.setTimeout(() => editorRef.current?.focus(), 100)
   }, [])
 
+  const lesson = React.useContext(LessonContext)
+  const [busy, setBusy] = React.useState(false)
   return (
+    <>
+    {lesson && <AudioInput value={value.voice} onChange={voice => onChange(old => ({ ...old, voice }))} onBusy={setBusy}/>}
     <TextEditor
+      disabled={busy}
       ref={editorRef}
       content={value.content}
       imageList={value.imageList}
       height={80}
       onContentChange={(content) => onChange({ ...value, content })}
       onImageListChange={(imageList) => onChange({ ...value, imageList })}
-      onSubmit={onSubmit}
+      onSubmit={() => { if (!busy) onSubmit() }}
     />
+    </>
   )
 }
 
@@ -330,7 +346,8 @@ function CommentSubList({
           entityType: "comment",
           entityId: commentId,
           quoteId: replyQuoteId,
-          content: replyValue.content,
+          content: replyValue.content.trim() || (replyValue.voice ? "语音回复" : ""),
+          voiceKey: replyValue.voice?.key || "",
           imageList: replyValue.imageList.length
             ? JSON.stringify(replyValue.imageList)
             : "",
@@ -422,6 +439,8 @@ function CommentSubList({
               </div>
               <div>
                 {commentContent(comment, "small")}
+                {comment.voiceUrl && <audio controls preload="none" className="my-2 h-10 w-full max-w-sm" src={comment.voiceUrl}/>}
+                {comment.content && comment.contentType === "text" && comment.content !== "语音回复" && <LessonAssistant id={comment.id} text={comment.content}/>}
                 <CommentImages images={comment.imageList} size="small" />
                 {comment.quote ? (
                   <div className="relative my-1.5 box-border rounded border border-border bg-muted px-3 py-1 text-muted-foreground">
@@ -435,6 +454,7 @@ function CommentSubList({
                       className="content my-1 text-muted-foreground"
                       html={comment.quote.content || ""}
                     />
+                    {comment.quote.voiceUrl && <audio controls preload="none" className="my-2 h-10 w-full max-w-sm" src={comment.quote.voiceUrl}/>}
                     <CommentImages
                       images={comment.quote.imageList}
                       size="quote"
@@ -624,7 +644,8 @@ function CommentItem({
         body: toFormData({
           entityType: "comment",
           entityId: parent.id,
-          content: replyValue.content,
+          content: replyValue.content.trim() || (replyValue.voice ? "语音回复" : ""),
+          voiceKey: replyValue.voice?.key || "",
           imageList: replyValue.imageList.length
             ? JSON.stringify(replyValue.imageList)
             : "",
@@ -740,6 +761,8 @@ function CommentItem({
           </div>
           <div>
             {commentContent(comment)}
+            {comment.voiceUrl && <audio controls preload="none" className="my-2 h-10 w-full max-w-sm" src={comment.voiceUrl}/>}
+            {comment.content && comment.contentType === "text" && comment.content !== "语音回复" && <LessonAssistant id={comment.id} text={comment.content}/>}
             <CommentImages images={comment.imageList} />
           </div>
           <div className="mt-2.5 flex flex-wrap items-center gap-2.5">

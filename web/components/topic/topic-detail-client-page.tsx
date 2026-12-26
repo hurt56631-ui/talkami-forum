@@ -1,5 +1,7 @@
 "use client"
 
+import { LessonPanel, LessonContext } from "@/components/topic/lesson-audio"
+
 import * as React from "react"
 
 import { MainShell } from "@/components/layout/main-shell"
@@ -166,6 +168,7 @@ export function TopicDetailClientPage({
               ) : null}
               <TopicMeta topic={topic} currentUser={currentUser} t={t} />
             </div>
+            {topic.lessonAudioUrl && <LessonPanel url={topic.lessonAudioUrl}/>}
             <TopicContent topic={topic} />
             <div className="mx-4 mb-4">
               <TopicHideContentLive
@@ -191,14 +194,16 @@ export function TopicDetailClientPage({
             </div>
           </TopicActionProvider>
         </article>
+        <LessonContext.Provider value={topic.lessonAudioUrl ? topic.title || "互动课" : ""}>
         <TopicComments
           entityId={topic.id}
           commentCount={topic.commentCount}
-          title={topic.type === 2 ? t("pages.topic.detail.answers") : ""}
+          title={topic.lessonAudioUrl ? "跟读 · 作业与答疑" : topic.type === 2 ? t("pages.topic.detail.answers") : ""}
           acceptedCommentId={topic.acceptedCommentId || 0}
           allowAcceptAnswer={canAcceptAnswer}
           initialData={comments}
         />
+        </LessonContext.Provider>
       </div>
     </MainShell>
   )

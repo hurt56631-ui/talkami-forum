@@ -119,7 +119,8 @@ export function TopicListItem({
                     {t("component.topicList.sticky")}
                   </span>
                 ) : null}
-                {topic.type === 2 ? (
+                {topic.lessonAudioUrl && <span className="mr-1 inline-flex shrink-0 rounded-lg bg-teal-800 px-2 py-1 text-xs font-bold text-white">互动课</span>}
+              {topic.type === 2 ? (
                   <span
                     className={`inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-medium ring-1 ${
                       topic.qaStatus === "solved"
@@ -227,6 +228,7 @@ export function TopicListItem({
               rel="noopener noreferrer"
               className="block text-[15px] leading-6 font-semibold break-all text-foreground sm:text-base"
             >
+              {topic.lessonAudioUrl && <span className="mr-1 inline-flex shrink-0 rounded-lg bg-teal-800 px-2 py-1 text-xs font-bold text-white">互动课</span>}
               {topic.type === 2 ? (
                 <span
                   className={`relative -top-px mr-1 inline-flex h-5 items-center align-middle whitespace-nowrap rounded-md px-2 text-[11px] leading-none font-medium ring-1 ${

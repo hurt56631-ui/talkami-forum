@@ -68,6 +68,9 @@ func doBuildComment(comment *models.Comment, currentUser *models.User, isBuildRe
 	}
 
 	if comment.Status == constants.StatusOk {
+		if comment.VoiceKey != "" {
+			ret.VoiceURL = services.UploadService.ObjectURL(comment.VoiceKey)
+		}
 		if comment.ContentType == constants.ContentTypeMarkdown {
 			content := markdown.ToHTML(comment.Content)
 			ret.Content = handleHtmlContent(content)

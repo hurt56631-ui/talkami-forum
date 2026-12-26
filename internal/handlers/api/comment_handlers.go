@@ -50,6 +50,15 @@ func CommentCreate(ctx *gin.Context) {
 		ginx.WriteJSON(ctx, err)
 		return
 	}
+	if body.VoiceKey != "" {
+		if !validAudioKey(body.VoiceKey, user.Id, "voice") || !lessonThread(body.EntityType, body.DecodedEntityId()) {
+			ginx.WriteJSON(ctx, ginx.ErrorMessage("语音只能回复互动课"))
+			return
+		}
+		if body.Content == "" {
+			body.Content = "语音回复"
+		}
+	}
 	body.UserAgent = web.GetUserAgent(ctx.Request)
 	body.Ip = web.GetRequestIP(ctx.Request)
 	if err := spam.CheckComment(user, body); err != nil {

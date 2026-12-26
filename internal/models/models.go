@@ -205,6 +205,7 @@ type ArticleTag struct {
 
 // 评论
 type Comment struct {
+	VoiceKey string `gorm:"size:160" json:"-"`
 	Model
 	UserId       int64                 `gorm:"index:idx_comment_user_id;not null" json:"userId" form:"userId"`                     // 用户编号
 	EntityType   string                `gorm:"size:64;index:idx_comment_entity_type;not null" json:"entityType" form:"entityType"` // 被评论实体类型
@@ -246,6 +247,7 @@ type Category struct {
 
 // 话题节点
 type Topic struct {
+	LessonAudio string `gorm:"size:160" json:"-"`
 	Model
 	Type              constants.TopicType   `gorm:"type:int;not null:default:0;index:idx_topic_type_category_id,priority:1;index:idx_topic_type_qa_status,priority:1" json:"type" form:"type"` // 类型
 	CategoryId        int64                 `gorm:"not null;index:idx_category_id;index:idx_topic_type_category_id,priority:2" json:"categoryId" form:"categoryId"`                            // 节点编号

@@ -13,6 +13,7 @@ import (
 )
 
 type CreateTopicReq struct {
+	LessonAudio string `json:"lessonAudio"`
 	Type          constants.TopicType   `json:"type" form:"type"`
 	CategoryId    int64                 `json:"categoryId" form:"categoryId"`
 	Title         string                `json:"title" form:"title"`
@@ -50,6 +51,7 @@ type VoteCastReq struct {
 }
 
 type EditTopicReq struct {
+	LessonAudio *string `json:"lessonAudio"`
 	CategoryId    int64    `json:"categoryId" form:"categoryId"`
 	Title         string   `json:"title" form:"title"`
 	Content       string   `json:"content" form:"content"`
@@ -233,6 +235,7 @@ func (r ArticleReq) ParsedTags() []string {
 }
 
 type CreateCommentReq struct {
+	VoiceKey string `json:"voiceKey" form:"voiceKey"`
 	EntityType string `json:"entityType" form:"entityType"`
 	EntityId   string `json:"entityId" form:"entityId"`
 	Content    string `json:"content" form:"content"`

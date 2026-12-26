@@ -177,6 +177,7 @@ type TopicTocItem struct {
 
 // 帖子列表返回实体
 type TopicResponse struct {
+	LessonAudioURL string `json:"lessonAudioUrl,omitempty"`
 	Id                string               `json:"id"`
 	Type              constants.TopicType  `json:"type"`
 	QaStatus          constants.QaStatus   `json:"qaStatus"`
@@ -243,6 +244,7 @@ type VoteOptionResponse struct {
 
 // CommentResponse 评论返回数据
 type CommentResponse struct {
+	VoiceURL string `json:"voiceUrl,omitempty"`
 	Id           int64                 `json:"id"`
 	User         *UserInfo             `json:"user"`
 	EntityType   string                `json:"entityType"`

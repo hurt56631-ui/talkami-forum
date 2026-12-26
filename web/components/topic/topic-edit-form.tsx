@@ -1,5 +1,7 @@
 "use client"
 
+import { AudioInput, type Clip } from "@/components/topic/lesson-audio"
+
 import * as React from "react"
 import { useRouter } from "@/lib/router/navigation"
 import { Trash2 } from "lucide-react"
@@ -217,6 +219,8 @@ export function TopicEditForm({
   const { t } = useI18n()
   const { catchError, msgWarning } = useToastActions()
   const lastSubmitAtRef = React.useRef(0)
+  const [audioBusy, setAudioBusy] = React.useState(false)
+  const [clip, setClip] = React.useState<Clip | undefined>(topic.lessonAudio && topic.lessonAudioUrl ? { key: topic.lessonAudio, url: topic.lessonAudioUrl } : undefined)
   const [publishing, setPublishing] = React.useState(false)
   const [attachmentUploading, setAttachmentUploading] = React.useState(false)
   const [attachmentList, setAttachmentList] = React.useState<TopicAttachment[]>(
@@ -244,6 +248,10 @@ export function TopicEditForm({
     }
     lastSubmitAtRef.current = now
 
+    if (topic.lessonAudio && (!clip || audioBusy)) {
+      msgWarning("请先补充课程音频")
+      return
+    }
     if (attachmentUploading) {
       msgWarning(t("pages.topic.create.attachmentUploading"))
       return
@@ -257,6 +265,7 @@ export function TopicEditForm({
           categoryId: effectiveCategoryId,
           title: form.title,
           content: form.content,
+          lessonAudio: clip?.key,
           hideContent: form.hideContent,
           tags: form.tags,
           attachmentIds:
@@ -297,6 +306,7 @@ export function TopicEditForm({
         />
       </div>
 
+      {topic.lessonAudio && <AudioInput lesson value={clip} onChange={setClip} onBusy={setAudioBusy}/>}
       <div className="field">
         <ContentEditor
           contentType={form.contentType}
@@ -342,7 +352,7 @@ export function TopicEditForm({
       <div className="form-footer">
         <Button
           type="button"
-          disabled={publishing || attachmentUploading}
+          disabled={publishing || attachmentUploading || audioBusy}
           onClick={() => void submit()}
         >
           {t("pages.topic.edit.submitBtn")}

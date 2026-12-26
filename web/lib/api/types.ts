@@ -116,6 +116,7 @@ export interface TopicVote {
 }
 
 export interface Topic {
+  lessonAudioUrl?: string
   id: EntityId
   type?: number
   title?: string
@@ -151,6 +152,7 @@ export interface TopicHideContent {
 }
 
 export interface Comment {
+  voiceUrl?: string
   id: number
   user: UserSummary
   entityType?: string

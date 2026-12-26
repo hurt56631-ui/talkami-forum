@@ -125,6 +125,7 @@ func (s *commentService) Publish(userId int64, form req.CreateCommentReq) (*mode
 		EntityType:  form.EntityType,
 		EntityId:    entityId,
 		Content:     form.Content,
+		VoiceKey:    form.VoiceKey,
 		ContentType: constants.ContentTypeText,
 		QuoteId:     form.QuoteId,
 		Status:      constants.StatusOk,

@@ -133,6 +133,9 @@ func buildTopicFields(topic *models.Topic, buildContent bool) *resp.TopicRespons
 
 	rsp.Id = idcodec.Encode(topic.Id)
 	rsp.Type = topic.Type
+	if topic.LessonAudio != "" {
+		rsp.LessonAudioURL = services.UploadService.ObjectURL(topic.LessonAudio)
+	}
 	rsp.QaStatus = topic.QaStatus
 	rsp.AcceptedCommentId = topic.AcceptedCommentId
 	rsp.SolvedAt = topic.SolvedAt

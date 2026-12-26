@@ -118,6 +118,10 @@ func TopicCreate(ctx *gin.Context) {
 	form.Title = strings.TrimSpace(form.Title)
 	form.Content = strings.TrimSpace(form.Content)
 	form.HideContent = strings.TrimSpace(form.HideContent)
+	if form.LessonAudio != "" && (form.Type != constants.TopicTypeTopic || !user.HasAnyRole(constants.RoleOwner, "teacher") || !validAudioKey(form.LessonAudio, user.Id, "lesson")) {
+		ginx.WriteJSON(ctx, ginx.ErrorMessage("只有教师可发布带有效音频的互动课"))
+		return
+	}
 	if constants.IsTweetTopicType(form.Type) {
 		form.ContentType = constants.ContentTypeText
 	}
@@ -178,6 +182,8 @@ func TopicEditForm(ctx *gin.Context) {
 		"id":          idcodec.Encode(topic.Id),
 		"type":        topic.Type,
 		"categoryId":  topic.CategoryId,
+		"lessonAudio": topic.LessonAudio,
+		"lessonAudioUrl": audioURL(topic.LessonAudio),
 		"title":       topic.Title,
 		"content":     topic.Content,
 		"contentType": topic.ContentType,
@@ -219,6 +225,12 @@ func TopicEdit(ctx *gin.Context) {
 	form.Content = strings.TrimSpace(form.Content)
 	form.HideContent = strings.TrimSpace(form.HideContent)
 
+	if form.LessonAudio != nil && *form.LessonAudio != topic.LessonAudio {
+		if topic.Type != constants.TopicTypeTopic || !user.HasAnyRole(constants.RoleOwner, "teacher") || (*form.LessonAudio != "" && !validAudioKey(*form.LessonAudio, user.Id, "lesson")) {
+			ginx.WriteJSON(ctx, ginx.ErrorMessage("无权更改课程音频"))
+			return
+		}
+	}
 	err := services.TopicService.Edit(user.Id, topicId, form)
 	if err != nil {
 		ginx.WriteJSON(ctx, err)

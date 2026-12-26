@@ -42,6 +42,8 @@ export type TopicEditData = Pick<
   Topic,
   "id" | "type" | "title" | "content" | "attachments"
 > & {
+  lessonAudio?: string
+  lessonAudioUrl?: string
   categoryId: number
   contentType?: "html" | "markdown" | string
   hideContent?: string

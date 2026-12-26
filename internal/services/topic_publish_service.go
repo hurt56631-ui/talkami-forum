@@ -45,6 +45,7 @@ func (s *topicPublishService) Publish(userId int64, form req.CreateTopicReq) (*m
 		Title:           form.Title,
 		ContentType:     form.ContentType,
 		Content:         form.Content,
+		LessonAudio:     form.LessonAudio,
 		HideContent:     form.HideContent,
 		Status:          constants.StatusOk,
 		UserAgent:       form.UserAgent,

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"log/slog"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 
@@ -22,6 +23,7 @@ func UploadHandle(ctx *gin.Context) {
 		return
 	}
 
+	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, constants.UploadMaxBytes+(64<<10))
 	file, header, err := ctx.Request.FormFile("image")
 	if err != nil {
 		ginx.WriteJSON(ctx, err)
