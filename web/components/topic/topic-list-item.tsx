@@ -3,7 +3,7 @@
 import {
   CheckCircle2,
   CircleHelp,
-  ImageIcon,
+  ImageIcon, Headphones,
   ListChecks,
   MessageCircle,
 } from "lucide-react"
@@ -21,12 +21,12 @@ type TopicListVariant = "default" | "compact"
 
 function getTopicImageSizeClass(count: number) {
   if (count <= 1) {
-    return "h-[160px] w-[160px] sm:h-[210px] sm:w-[210px]"
+    return "w-full max-w-[480px] aspect-[4/3]"
   }
   if (count === 2) {
-    return "h-[128px] w-[128px] sm:h-[180px] sm:w-[180px]"
+    return "aspect-square w-[calc(50%_-_4px)] sm:w-[180px]"
   }
-  return "h-[94px] w-[94px] sm:h-[120px] sm:w-[120px]"
+  return "aspect-square w-[calc(33.333%_-_6px)] sm:w-[120px]"
 }
 
 function formatCompactTopicViewCount(viewCount?: number) {
@@ -119,7 +119,7 @@ export function TopicListItem({
                     {t("component.topicList.sticky")}
                   </span>
                 ) : null}
-                {topic.lessonAudioUrl && <span className="mr-1 inline-flex shrink-0 rounded-lg bg-teal-800 px-2 py-1 text-xs font-bold text-white">互动课</span>}
+                {topic.lessonAudioUrl && <span title="含音频" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>音频</span>}
               {topic.type === 2 ? (
                   <span
                     className={`inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-medium ring-1 ${
@@ -141,7 +141,6 @@ export function TopicListItem({
                 <TopicContentMarks topic={topic} t={t} />
                 <Link
                   href={topicHref}
-                  target="_blank"
                   rel="noopener noreferrer"
                   className="line-clamp-1 min-w-0 text-sm font-medium break-all text-foreground hover:text-primary"
                 >
@@ -153,7 +152,6 @@ export function TopicListItem({
                   <>
                     <Link
                       href={`/topics/category/${topic.category.id}`}
-                      target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex max-w-32 shrink-0 items-center truncate rounded-sm bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground hover:text-foreground"
                     >
@@ -164,7 +162,6 @@ export function TopicListItem({
                 ) : null}
                 <Link
                   href={`/user/${topic.user.id}`}
-                  target="_blank"
                   className="max-w-28 truncate hover:text-foreground"
                 >
                   {displayName}
@@ -197,16 +194,14 @@ export function TopicListItem({
     <li className="px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <UserAvatar user={topic.user} size={24} className="shrink-0" />
-          <div className="flex min-w-0 items-center gap-1 text-xs md:text-sm">
+          <UserAvatar user={topic.user} size={36} className="shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-col items-start gap-0.5 text-xs md:text-sm">
             <Link
               href={`/user/${topic.user.id}`}
-              target="_blank"
-              className="max-w-32 truncate text-muted-foreground hover:underline"
+              className="max-w-32 truncate text-sm font-medium text-foreground hover:underline"
             >
               {displayName}
             </Link>
-            <span className="text-muted-foreground">·</span>
             <span className="truncate text-muted-foreground">
               {prettyDate(topic.createTime, t)}
             </span>
@@ -224,11 +219,10 @@ export function TopicListItem({
           <>
             <Link
               href={topicHref}
-              target="_blank"
               rel="noopener noreferrer"
               className="block text-[15px] leading-6 font-semibold break-all text-foreground sm:text-base"
             >
-              {topic.lessonAudioUrl && <span className="mr-1 inline-flex shrink-0 rounded-lg bg-teal-800 px-2 py-1 text-xs font-bold text-white">互动课</span>}
+              {topic.lessonAudioUrl && <span title="含音频" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>音频</span>}
               {topic.type === 2 ? (
                 <span
                   className={`relative -top-px mr-1 inline-flex h-5 items-center align-middle whitespace-nowrap rounded-md px-2 text-[11px] leading-none font-medium ring-1 ${
@@ -259,7 +253,6 @@ export function TopicListItem({
             {topic.summary ? (
               <Link
                 href={topicHref}
-                target="_blank"
                 rel="noopener noreferrer"
                 className="line-clamp-3 block text-[15px] leading-6 break-all text-muted-foreground hover:text-foreground/80 sm:text-sm sm:leading-normal"
               >
@@ -272,7 +265,6 @@ export function TopicListItem({
             {topic.content ? (
               <Link
                 href={topicHref}
-                target="_blank"
                 rel="noopener noreferrer"
                 className="line-clamp-3 block text-[15px] leading-6 break-all whitespace-pre-line text-foreground sm:text-sm sm:leading-normal"
               >
@@ -288,13 +280,13 @@ export function TopicListItem({
                   >
                     <Link
                       href={topicHref}
-                      target="_blank"
                       rel="noopener noreferrer"
                       className="block h-full w-full overflow-hidden rounded-sm bg-muted"
                     >
                       <img
                         src={image.preview || image.url}
                         alt=""
+                        loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                     </Link>
@@ -315,7 +307,6 @@ export function TopicListItem({
           {topic.category ? (
             <Link
               href={`/topics/category/${topic.category.id}`}
-              target="_blank"
               rel="noopener noreferrer"
               className="inline-flex max-w-full items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
             >

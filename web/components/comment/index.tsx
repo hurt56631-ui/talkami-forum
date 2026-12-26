@@ -398,7 +398,7 @@ function CommentSubList({
 
   return (
     <>
-      <div className="mt-2.5 text-sm">
+      <div className="mt-2 rounded-xl bg-muted/50 px-2 text-sm">
         {replies.results.map((comment) => (
           <div key={comment.id} className="flex py-2">
             <div>
@@ -731,21 +731,21 @@ function CommentItem({
     <>
       <div
         className={cn(
-          "flex py-2.5",
+          "flex py-3",
           isAccepted
             ? "mb-2 rounded-lg border border-primary/20 bg-primary/[0.06] p-3"
             : "border-b border-border last:border-b-0"
         )}
       >
         <div>
-          <UserAvatar user={comment.user} size={30} />
+          <UserAvatar user={comment.user} size={34} />
         </div>
-        <div className="ml-2.5 min-w-0 flex-1">
+        <div className="ml-2 min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <Link
                 href={`/user/${comment.user.id}`}
-                className="truncate text-[15px] text-foreground hover:text-primary"
+                className="truncate text-sm font-medium text-foreground hover:text-primary"
               >
                 {comment.user.nickname ||
                   comment.user.username ||
@@ -772,7 +772,7 @@ function CommentItem({
             </div>
           </div>
           <div>
-            {teacher && <div className="my-2 flex flex-wrap items-center gap-3 text-xs">
+            {teacher && (lesson || teacher === comment.user.id) && <div className="my-1 flex flex-wrap items-center gap-2 text-xs">
               {teacher === comment.user.id ? <strong className="text-teal-600">楼主</strong> :
                 lesson && <span className={comment.reviewed ? "rounded-full bg-teal-100 px-2 py-1 text-teal-800" : "rounded-full bg-amber-50 px-2 py-1 text-amber-800"}>{comment.reviewed ? "已批改" : "待批改"}</span>}
               {lesson && teacher === currentUser?.id && teacher !== comment.user.id && <button type="button" disabled={savingReview} onClick={review}>{comment.reviewed ? "撤销批改" : "标为已批改"}</button>}
@@ -989,7 +989,7 @@ export function CommentSection({
   }
 
   function onCommentCreated(comment: Comment) {
-    if (onlyTeacher && comment.user.id !== teacher) { onCreated?.(comment); void filterTeacher(); return }
+    if (onlyTeacher && comment.user.id !== teacher) { onCreated?.(comment); return }
     setPageData((current) => ({
       ...current,
       results: [comment, ...(current.results || [])],
@@ -1027,7 +1027,7 @@ export function CommentSection({
   }
 
   return (
-    <section id="JComment" className="rounded-lg bg-background p-4">
+    <section id="JComment" className="rounded-lg bg-background p-3 md:p-4 max-md:rounded-none">
       <div className="flex text-base font-medium text-foreground">
         <span>{title || t("component.comment.title")}</span>
         {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? "全部跟帖" : "只看楼主"}</button>}

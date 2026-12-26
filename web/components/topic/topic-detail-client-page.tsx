@@ -164,12 +164,12 @@ export function TopicDetailClientPage({
           >
             <TopicSideActionBar />
             <div className="mb-2 px-4 pt-3 pb-1">
+              <TopicMeta topic={topic} currentUser={currentUser} t={t} />
               {topic.title ? (
-                <h1 className="text-xl leading-7 md:text-[26px] md:leading-9 font-bold wrap-break-word text-foreground">
+                <h1 className="mt-3 text-xl leading-7 md:text-[26px] md:leading-9 font-bold wrap-break-word text-foreground">
                   {topic.title}
                 </h1>
               ) : null}
-              <TopicMeta topic={topic} currentUser={currentUser} t={t} />
             </div>
             <TopicContent topic={topic} />
             {(topic.lessonAudioUrls?.length || topic.lessonAudioUrl) ? <LessonPanel urls={topic.lessonAudioUrls?.length ? topic.lessonAudioUrls : [topic.lessonAudioUrl!]}/> : null}
