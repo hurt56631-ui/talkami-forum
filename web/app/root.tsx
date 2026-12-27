@@ -87,9 +87,8 @@ export async function loader({
   context,
 }: Route.LoaderArgs): Promise<RootLoaderData> {
   const getRootData = context.get(rootDataContext)
-  if (getRootData) return getRootData()
-
-  return loadRootData(request)
+  const data = getRootData ? await getRootData() : await loadRootData(request)
+  return { ...data, portal: request.headers.get("X-Talkami-Portal") === "1" }
 }
 
 export function meta({ data }: Route.MetaArgs) {

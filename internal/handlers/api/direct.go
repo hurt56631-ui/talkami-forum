@@ -10,6 +10,7 @@ import (
  "strconv"
  "strings"
  "sync"
+ "regexp"
  "time"
  "unicode/utf8"
 
@@ -102,6 +103,8 @@ func dmHistory(c *gin.Context) {
  if peer<=0 || peer==me || services.UserService.Get(peer)==nil { c.Status(404);return }
  var t models.DirectThread
  if sqls.DB().Where("owner = ? AND peer = ?",me,peer).Limit(1).Find(&t).Error!=nil { c.Status(500);return }
+ remaining,rejected,err:=dmStrangerState(sqls.DB(),me,peer)
+ if err!=nil {c.Status(500);return}
  q:=sqls.DB().Where("pair = ?",dmPair(me,peer))
  after,_:=strconv.ParseInt(c.Query("after"),10,64)
  if after>0 {
@@ -112,7 +115,7 @@ func dmHistory(c *gin.Context) {
   if more {notes=notes[:50]}
   rows:=[]gin.H{}
   for _,n:=range notes {rows=append(rows,dmNote(n,me))}
-  ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more})
+  ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
   return
  }
  if before,_:=strconv.ParseInt(c.Query("before"),10,64);before>0 {q=q.Where("id < ?",before)}
@@ -122,7 +125,7 @@ func dmHistory(c *gin.Context) {
  if more { notes=notes[:20] }
  rows:=[]gin.H{}
  for i:=len(notes)-1;i>=0;i-- {rows=append(rows,dmNote(notes[i],me))}
- ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more})
+ ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
 }
 
 func dmRead(c *gin.Context) {
@@ -163,6 +166,45 @@ func dmStore(n *models.DirectNote, data []byte) error {
 
 var dmSending sync.Map
 var dmBlocked=errors.New("blocked")
+var dmStrangerLimit=errors.New("最多发送3条消息，等待对方回复后可继续")
+var dmNewLimit=errors.New("24小时内最多主动联系10位新语伴")
+var dmRejected=errors.New("对方不接收陌生人消息")
+var dmLink=errors.New("对方回复前不能发送链接")
+var dmLinkPattern=regexp.MustCompile("(?i)(https?://|www\\.|[a-z0-9-]+\\.(?:com|net|org|xyz|cn|me|io|app|link|best|top|cc|site|vip|co|ly)(?:[/:?#]|\\b))")
+
+// Negative remaining means that the other participant has already replied.
+// Queries use the pair/sender index; no scans of the recipient's whole inbox.
+func dmStrangerState(tx *gorm.DB, me, peer int64) (remaining int, rejected bool, err error) {
+ pair:=dmPair(me,peer)
+ var reply []models.DirectNote
+ if err=tx.Select("id").Where("pair = ? AND sender = ?",pair,peer).Limit(1).Find(&reply).Error;err!=nil{return}
+ if len(reply)>0{return -1,false,nil}
+ var sent []models.DirectNote
+ if err=tx.Select("id").Where("pair = ? AND sender = ?",pair,me).Limit(3).Find(&sent).Error;err!=nil{return}
+ var profile models.PartnerProfile
+ if err=tx.Select("reject_strangers").Where("user_id = ?",peer).Limit(1).Find(&profile).Error;err!=nil{return}
+ return 3-len(sent),profile.RejectStrangers,nil
+}
+
+func dmCheckStranger(remaining int, rejected bool, text string, recent int64) error {
+ if remaining<0 {return nil}
+ if rejected {return dmRejected}
+ if remaining==0 {return dmStrangerLimit}
+ if dmLinkPattern.MatchString(text) {return dmLink}
+ if remaining==3 && recent>=10 {return dmNewLimit}
+ return nil
+}
+
+func dmRecentContactCount(tx *gorm.DB, me, since int64) (int64,error) {
+ var count int64
+ // Only the first note in each pair is a new contact. The sender/sent
+ // and pair/id indexes bound this check to recent outgoing messages.
+ err:=tx.Table("t_direct_note AS recent").
+  Where("recent.sender = ? AND recent.sent >= ?",me,since).
+  Where("NOT EXISTS (SELECT 1 FROM t_direct_note AS prior WHERE prior.pair = recent.pair AND prior.id < recent.id)").
+  Count(&count).Error
+ return count,err
+}
 
 func dmWrite(c *gin.Context) {
  u:=common.GetCurrentUser(c)
@@ -195,6 +237,11 @@ func dmWrite(c *gin.Context) {
   if n.Body=="" && n.Media=="" {fail("消息不能为空");return}
  }
  err:=sqls.DB().Transaction(func(tx *gorm.DB)error{
+  // Serialize first-contact checks across processes using the sender's existing account row.
+  if !blocking {
+   var sender models.User
+   if err:=tx.Clauses(clause.Locking{Strength:"UPDATE"}).Select("id").Where("id = ?",me).Take(&sender).Error;err!=nil{return err}
+  }
   a,b:=me,peer
   if a>b {a,b=b,a}
   // Acquire both rows in stable order, including concurrent first contact.
@@ -206,13 +253,22 @@ func dmWrite(c *gin.Context) {
   }
   own:=tx.Model(&models.DirectThread{}).Where("owner = ? AND peer = ?",me,peer)
   if blocking {return own.Update("blocked",c.Query("value")=="1").Error}
+  remaining,rejected,err:=dmStrangerState(tx,me,peer)
+  if err!=nil {return err}
+  // Reject invalid messages before any daily-contact lookup.
+  if err:=dmCheckStranger(remaining,rejected,n.Body,0);err!=nil{return err}
+  if remaining==3 {
+   count,err:=dmRecentContactCount(tx,me,n.Sent-24*60*60*1000)
+   if err!=nil {return err}
+   if err:=dmCheckStranger(remaining,rejected,n.Body,count);err!=nil{return err}
+  }
   if err:=tx.Create(&n).Error;err!=nil{return err}
   if err:=own.Update("last_note",n.Id).Error;err!=nil{return err}
   return tx.Model(&models.DirectThread{}).Where("owner = ? AND peer = ?",peer,me).Updates(map[string]any{"last_note":n.Id,"unread":gorm.Expr("unread + 1")}).Error
  })
  if err!=nil {
   if n.Media!="" {os.Remove(filepath.Join(dmDir,n.Media))}
-  if errors.Is(err,dmBlocked){fail("当前会话无法发送消息")}else{fail("保存失败，请重试")}
+  if errors.Is(err,dmBlocked){fail("当前会话无法发送消息")}else if errors.Is(err,dmStrangerLimit)||errors.Is(err,dmRejected)||errors.Is(err,dmNewLimit)||errors.Is(err,dmLink){fail(err.Error())}else{fail("保存失败，请重试")}
   return
  }
  dmNotify(me)

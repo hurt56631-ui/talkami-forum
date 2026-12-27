@@ -2,9 +2,9 @@ package models
 
 // DirectNote stores one copy of each message. Media lives outside the static tree.
 type DirectNote struct {
-	Id int64 `gorm:"primaryKey;autoIncrement;index:idx_dm_history,priority:2"`
-	Pair string `gorm:"size:48;not null;index:idx_dm_history,priority:1"`
-	Sender int64 `gorm:"not null;index:idx_dm_sender,priority:1"`
+	Id int64 `gorm:"primaryKey;autoIncrement;index:idx_dm_history,priority:2;index:idx_dm_pair_sender,priority:3"`
+	Pair string `gorm:"size:48;not null;index:idx_dm_history,priority:1;index:idx_dm_pair_sender,priority:1"`
+	Sender int64 `gorm:"not null;index:idx_dm_sender,priority:1;index:idx_dm_pair_sender,priority:2"`
 	Recipient int64
 	Body string `gorm:"type:text"`
 	Media string `gorm:"size:80"`
@@ -29,4 +29,5 @@ type PartnerProfile struct {
  Learning string `gorm:"size:12;index:idx_partner_learning,priority:2" json:"learning"`
  HSK int `gorm:"not null;default:0" json:"hsk"`
  Intro string `gorm:"size:280" json:"intro"`
+ RejectStrangers bool `gorm:"not null;default:false" json:"rejectStrangers"`
 }

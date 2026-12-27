@@ -8,11 +8,11 @@ import { requireUser, requireUserClient } from "../route-helpers/auth"
 export async function loader(args:{request:Request}) {await requireUser(args);return null}
 export async function clientLoader(args:{request:Request}) {await requireUserClient(args);return null}
 export const meta=()=>[{title:"语伴 · Talkami"},{name:"robots",content:"noindex,nofollow"}]
-type Profile={visible:boolean;native:string;learning:string;hsk:number;intro:string}
+type Profile={visible:boolean;native:string;learning:string;hsk:number;intro:string;rejectStrangers:boolean}
 type Person={id:string;name:string;avatar:string}
 type Entry={user:Person;profile:Profile;followed:boolean}
 type Page={rows:Entry[];cursor:string;more:boolean}
-const empty:Profile={visible:false,native:"",learning:"",hsk:0,intro:""}
+const empty:Profile={visible:false,native:"",learning:"",hsk:0,intro:"",rejectStrangers:false}
 const languages=[["zh","中文"],["my","缅甸语"],["en","英语"],["th","泰语"],["vi","越南语"],["ja","日语"],["ko","韩语"],["id","印尼语"],["other","其他"]]
 const name=(id:string)=>languages.find(l=>l[0]===id)?.[1]||"未设置"
 const field="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground"
@@ -63,7 +63,7 @@ export default function Partners() {
  return <main className="fixed inset-0 z-50 flex h-dvh flex-col bg-slate-50 text-foreground dark:bg-slate-950">
   <header className="border-b bg-background px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
    <div className="mx-auto flex max-w-4xl items-center gap-3">
-    <Link to="/" aria-label="返回首页" className="grid size-10 place-items-center rounded-full hover:bg-muted"><ArrowLeft size={22}/></Link>
+    <Link to="/direct" aria-label="返回消息" className="grid size-10 place-items-center rounded-full hover:bg-muted"><ArrowLeft size={22}/></Link>
     <h1 className="text-2xl font-bold">语伴</h1>
     <Link to="/direct" aria-label="私信" className="ml-auto grid size-10 place-items-center text-indigo-600"><MessageCircle size={22}/></Link>
     <button type="button" className="grid size-10 place-items-center rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200" aria-label="筛选" aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
@@ -103,6 +103,7 @@ export default function Partners() {
     <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">编辑语伴资料</h2><button type="button" aria-label="关闭" onClick={()=>setEditing(false)}><X size={22}/></button></div>
     <div className="space-y-4">
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.visible} onChange={e=>setDraft({...draft,visible:e.target.checked})}/>在语伴目录公开我的资料</label>
+     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.rejectStrangers} onChange={e=>setDraft({...draft,rejectStrangers:e.target.checked})}/>拒收陌生人发来的新消息</label>
      <Language value={draft.native} onChange={native=>setDraft({...draft,native})} placeholder="选择母语"/>
      <Language value={draft.learning} onChange={learning=>setDraft({...draft,learning})} placeholder="选择学习语言"/>
      <select aria-label="HSK水平" className={field} value={draft.hsk} onChange={e=>setDraft({...draft,hsk:Number(e.target.value)})}><option value={0}>HSK 未设置</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select>

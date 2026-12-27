@@ -1,8 +1,9 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, Plus, ChevronLeft, ChevronDown, ChevronUp } from "lucide-react"
+import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell, UserPlus } from "lucide-react"
 import { useDirectUpdates, refreshDirect } from "@/components/direct-badge"
-import { useCurrentUser } from "@/components/app/app-provider"
+import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
+import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
 import { UserReportDialog } from "@/components/common/user-report-dialog"
 import { apiFetch } from "@/lib/api/client"
@@ -32,7 +33,7 @@ export function meta({
 type Person = {id:string;name:string;avatar:string}
 type Note = {id:number;mine:boolean;text:string;mime:string;time:number}
 type Thread = {user:Person;note:Note;unread:number;blocked:boolean}
-type HistoryPage = Omit<Thread,"note"> & {rows:Note[];more:boolean;last:number}
+type HistoryPage = Omit<Thread,"note"> & {rows:Note[];more:boolean;last:number;strangerRemaining?:number;strangerRejected?:boolean}
 type Inbox = {rows:Thread[];more:boolean}
 const icon = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-teal-500/10 disabled:opacity-40"
 // Private cache is tab-memory only, bounded and cleared on account change. No plaintext on disk.
@@ -65,6 +66,8 @@ function InboxList({peer,version}:{peer:string;version:number}) {
   const [error,setError] = React.useState(false)
   const [busy,setBusy] = React.useState(false)
   const [query,setQuery] = React.useState("")
+  const notificationCount = useUnreadMessageCount()
+  const portal = usePortal()
   async function load(before=0,signal?:AbortSignal) {
     setError(false)
     if (before) setBusy(true)
@@ -87,10 +90,15 @@ function InboxList({peer,version}:{peer:string;version:number}) {
   const rows = list?.rows.filter(t=>t.user.name.toLowerCase().includes(query.trim().toLowerCase()))
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
     <div className="px-3 pb-2 pt-3">
-      <div className="mb-2 flex items-center gap-2"><Link to="/" aria-label="回首页" className={icon}><ArrowLeft size={20}/></Link><h1 className="text-xl font-semibold tracking-tight">消息</h1>
-      <Link to="/partners" aria-label="寻找语伴" className={icon+" ml-auto text-indigo-600"}><Plus size={24}/></Link></div>
+      <div className="mb-2 flex items-center gap-2">{!portal && <Link to="/" aria-label="回首页" className={icon}><ArrowLeft size={20}/></Link>}<h1 className="text-xl font-semibold tracking-tight">消息</h1>
+      <Link to="/partners" className="ml-auto flex items-center gap-1 rounded-xl px-2 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400"><UserPlus size={19}/>找语伴</Link></div>
       <input type="search" placeholder="搜索会话" aria-label="搜索会话" value={query} onChange={e=>setQuery(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-teal-600"/>
     </div>
+    <Link to="/user/messages" className="flex shrink-0 items-center gap-3 border-b border-border/60 px-3 py-3 hover:bg-muted">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700"><Bell size={23}/></span>
+      <div className="min-w-0 flex-1"><strong className="text-[15px]">课堂与互动通知</strong><p className="mt-0.5 truncate text-xs text-muted-foreground">回复、点赞与系统通知</p></div>
+      {notificationCount > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{notificationCount}</span>}
+    </Link>
     <div className="min-h-0 flex-1 overflow-y-auto pb-5">
       {rows?.map(({user,note,unread,blocked})=><Link to={"/direct?peer="+user.id} key={user.id}
         className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(peer===user.id?"bg-indigo-500/10":"hover:bg-muted")}>
@@ -112,12 +120,13 @@ function InboxList({peer,version}:{peer:string;version:number}) {
 export default function Direct() {
   const [params] = useSearchParams()
   const peer = params.get("peer") || ""
+  const portal = usePortal()
   const me = useCurrentUser()
   const version = useDirectUpdates()
   React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();cacheOwner=me?.id||""}},[me?.id])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
-  return <main style={viewport ? {height:viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-0">
+  return <main style={viewport ? {height:portal && !peer ? "calc("+viewport.height+"px - 56px - env(safe-area-inset-bottom))" : viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className={"fixed inset-0 z-40 flex bg-slate-100 text-foreground dark:bg-slate-950 md:p-0 "+(portal && !peer ? "h-[calc(100dvh-56px-env(safe-area-inset-bottom))]" : "h-dvh")}>
     <div className="mx-auto flex min-h-0 w-full max-w-6xl overflow-hidden bg-background md:border-x">
       <InboxList peer={peer} version={version}/>
       {peer ? <Conversation key={(me?.id||"")+":"+peer} peer={peer} owner={me?.id||""} version={version}/> :
@@ -245,11 +254,11 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
     </div>
     {pending && <button onClick={()=>{bottom();refreshDirect()}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white">新消息 ↓</button>}
     {error && <button className="p-2 text-sm text-rose-600" onClick={refreshDirect}>{error}</button>}
-    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">已拉黑，点击解除</button> : <Composer peer={peer}/>)}
+    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">已拉黑，点击解除</button> : <Composer peer={peer} remaining={page.strangerRemaining} rejected={page.strangerRejected}/>)}
   </section>
 }
 
-function Composer({peer}:{peer:string}) {
+function Composer({peer,remaining,rejected}:{peer:string;remaining?:number;rejected?:boolean}) {
   const [text,setText]=React.useState("")
   const [file,setFile]=React.useState<Blob>()
   const [preview,setPreview]=React.useState("")
@@ -259,6 +268,7 @@ function Composer({peer}:{peer:string}) {
   const [draftTarget,setDraftTarget]=React.useState('my')
   const [translating,setTranslating]=React.useState(false)
   const [error,setError]=React.useState("")
+  const restricted = rejected || remaining === 0
   React.useEffect(()=>{
     if(!file){setPreview("");return}
     const url=URL.createObjectURL(file)
@@ -271,7 +281,7 @@ function Composer({peer}:{peer:string}) {
     try{saveTarget(draftTarget);const data=await translateText(original,draftTarget);setText(current=>current.trim()===original?data.text:current);setDraftMenu(false)}catch{setError("翻译暂不可用，请稍后重试")}finally{setTranslating(false)}
   }
   async function send() {
-    if(busy || sending || translating || (!text.trim()&&!file))return
+    if(restricted || busy || sending || translating || (!text.trim()&&!file))return
     setSending(true)
     setError("")
     try {
@@ -285,6 +295,7 @@ function Composer({peer}:{peer:string}) {
     } catch(e) {setError(e instanceof Error ? e.message : "发送失败，请重试")} finally {setSending(false)}
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
+    {remaining !== undefined && remaining >= 0 && <p className="mb-2 text-center text-xs text-muted-foreground">{rejected ? "对方不接收陌生人消息" : remaining ? "还可发送 "+remaining+" 条，对方回复后可继续" : "请等待对方回复后继续聊天"}</p>}
     {error && <p role="alert" className="mb-2 text-sm text-rose-600">{error}</p>}
     {file && preview && <div className="mb-2 flex items-center gap-2">
       <VoiceBubble key={preview} src={preview}/>
@@ -292,13 +303,13 @@ function Composer({peer}:{peer:string}) {
     </div>}
     {draftMenu && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-background p-2"><label className="text-xs">将草稿翻译为</label><select aria-label="草稿目标语言" value={draftTarget} disabled={translating} onChange={e=>setDraftTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background p-1.5">{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><button type="button" disabled={translating||!text.trim()} onClick={()=>void translateDraft()} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs text-white disabled:opacity-40">{translating?"翻译中…":"翻译"}</button><button type="button" aria-label="关闭草稿翻译" onClick={()=>setDraftMenu(false)}><X size={18}/></button><p className="w-full text-[10px] text-muted-foreground">点击翻译才会发送草稿给翻译服务，不会自动发送消息。</p></div>}
     <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
-      {!file && <AudioInput compact recordOnly disabled={sending} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>} 
-      <textarea rows={1} disabled={sending} maxLength={2000} placeholder="写消息…" aria-label="消息内容" value={text}
+      {!file && <AudioInput compact recordOnly disabled={sending || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>} 
+      <textarea rows={1} disabled={sending || restricted} maxLength={2000} placeholder="写消息…" aria-label="消息内容" value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
       <button type="button" aria-label="翻译草稿" className={icon} disabled={!text.trim()||sending||translating} onClick={()=>{setDraftTarget(preferredTarget(text));setDraftMenu(v=>!v)}}><Languages size={19}/></button>
-      <button aria-label="发送" onClick={send} disabled={busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
+      <button aria-label="发送" onClick={send} disabled={restricted||busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
     </div>
   </div>
 }
