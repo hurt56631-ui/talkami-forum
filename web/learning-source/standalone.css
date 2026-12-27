@@ -1,0 +1,165 @@
+
+/* The original learning CSS is isolated in a same-origin learning document. */
+:root{--tg-theme-bg-color:#f4f4f5;--tg-theme-secondary-bg-color:#f4f4f5;--tg-theme-text-color:#273347;--tg-theme-hint-color:#82909a;--tg-theme-button-color:#6068da;--tg-theme-button-text-color:#fff;--talkami-tg-viewport-height:100dvh;color-scheme:light}
+*{box-sizing:border-box}
+html,body,#root{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Myanmar",sans-serif}
+button,input,select{font:inherit}
+.standalone-shell.tg-shell{position:relative;width:100%;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.standalone-shell>.standalone-content{position:relative;flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:none;scrollbar-gutter:auto}
+.standalone-content::-webkit-scrollbar{display:none}
+.standalone-shell.is-library .tg-word-library-v9{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;margin-bottom:0!important}
+.standalone-shell.is-detail>.standalone-content{overflow:hidden}
+.standalone-shell.is-detail .tg-word-study-reader,.standalone-shell.is-detail .tg-pinyin-learning-page{height:100%!important;max-height:100%!important;min-height:0!important}
+.standalone-shell.is-detail .tg-word-library-v9{height:100%;overflow:auto}
+.standalone-back-bar{flex:none;display:flex;align-items:center;min-height:36px;gap:5px;padding:0 10px;background:#f7f9fd;color:#39465b}
+.standalone-back-bar button{border:0;background:transparent;width:36px;height:36px;display:grid;place-items:center;color:#5e677e}
+.standalone-back-bar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.standalone-back-bar span{font-size:13px;font-weight:550}
+.standalone-pinyin-entry{margin:0 0 15px}
+.standalone-pinyin-entry .tg-word-category-group-title{margin:0 0 9px!important;padding:0}
+.standalone-pinyin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.standalone-pinyin-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:87px;border-radius:14px;background:#fff;border:1px solid #e4e6ee;color:#5965c7;padding:8px 4px;box-shadow:0 2px 5px #27334708}
+.standalone-pinyin-grid button:active{background:#eeedfc}
+.standalone-pinyin-mark{font-size:16px;line-height:1.7;font-weight:650;white-space:nowrap}
+.standalone-pinyin-grid strong{font-size:12px;font-weight:550;line-height:1.7;color:#343d50;text-align:center;overflow-wrap:anywhere}
+.standalone-pinyin-grid small{font-size:11px;color:#8992a3}
+.standalone-shell.is-detail .tg-word-desktop-live-launch{display:none!important}
+@media(max-width:350px){.standalone-pinyin-grid{gap:5px}.standalone-pinyin-mark{font-size:13px}.standalone-pinyin-grid strong{font-size:10px}}
+
+/* Independent web layout: ignore legacy Telegram fixed dock and 9:16 viewport offsets. */
+#root .standalone-shell.tg-shell{--talkami-safe-top:0px;--talkami-safe-bottom:0px;background:#f5f5f4}
+#root .standalone-shell .standalone-content{padding:0!important;margin:0!important;min-height:0!important;max-height:100%!important}
+#root .standalone-shell .standalone-content > .tg-pinyin-learning-page,
+#root .standalone-shell .standalone-content > .tg-pinyin-learning-page:not(.is-tones){
+ position:relative!important;display:flex!important;flex-direction:column!important;gap:10px!important;
+ width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;
+ padding:10px 12px 8px!important;margin:0!important;overflow:hidden!important;background:#f4f5f7!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-tabs{
+ flex:none!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ padding:4px!important;gap:3px!important;margin:0!important;background:#e9eaee!important;border-radius:16px!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-tabs button{
+ min-width:0!important;min-height:39px!important;padding:5px 2px!important;white-space:normal!important;
+ border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:#686d77!important;font-weight:550!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-tabs button.active{
+ background:#fff!important;color:#30343c!important;box-shadow:0 1px 4px #34394e12!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-grid-scroll{
+ flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:2px 0 8px!important;scroll-padding:8px!important;touch-action:pan-y!important;mask-image:none!important;-webkit-mask-image:none!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-content:start!important;gap:8px!important;
+ margin:0!important;padding:0!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-grid button{
+ min-height:0!important;height:auto!important;width:100%!important;aspect-ratio:1/1!important;padding:4px!important;
+ border:1px solid #e2e4e8!important;border-radius:17px!important;background:#fff!important;
+ box-shadow:none!important;touch-action:pan-y!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-grid button strong{
+ font-size:clamp(19px,6.2vw,32px)!important;font-weight:650!important;line-height:1.3!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-grid button.active{
+ background:#f7f6fd!important;border-color:#d2cdec!important;color:#6155bc!important;transform:none!important;box-shadow:none!important
+}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-grid button.active strong{font-weight:650!important}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-bottom-panel{
+ position:relative!important;inset:auto!important;flex:0 0 auto!important;align-self:stretch!important;
+ width:100%!important;max-width:none!important;margin:0!important;max-height:46%!important;overflow:auto!important;
+ padding:8px 12px 10px!important;border:1px solid #fff!important;border-radius:22px!important;
+ background:rgba(255,255,255,.88)!important;box-shadow:0 4px 18px #31354c0c!important;
+ backdrop-filter:blur(20px) saturate(1.15)!important;-webkit-backdrop-filter:blur(20px) saturate(1.15)!important
+}
+#root .standalone-shell .tg-pinyin-bottom-panel::before{display:none}
+#root .standalone-shell .tg-pinyin-panel-handle{display:none}
+#root .standalone-shell .tg-pinyin-focus-row{min-height:52px!important}
+#root .standalone-shell .tg-pinyin-control-row{min-height:54px!important;gap:8px!important}
+#root .standalone-shell .tg-pinyin-panel-action.is-record{width:54px!important;height:54px!important}
+#root .standalone-shell .tg-pinyin-bottom-meta-row{margin:4px 0!important}
+#root .standalone-shell .tg-pinyin-speed-slider-row{margin:4px 0 0!important;padding-top:4px!important}
+#root .standalone-shell .standalone-back-bar{background:rgba(250,250,249,.92);min-height:34px}
+#root .standalone-shell.tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v19-word{
+ --word-v9-peek:#e4e6ef!important;--word-v9-sheet:#fcfcfb!important;
+ display:flex!important;flex:1 1 0!important;flex-direction:column!important;height:100%!important;min-height:0!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;background:#e4e6ef!important
+}
+#root .standalone-shell.tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word > .tg-word-study-stage{
+ display:flex!important;flex:1 1 0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+ align-items:stretch!important;justify-content:flex-start!important;padding:0!important;margin:0!important;
+ overflow:hidden!important;background:#e4e6ef!important;touch-action:none!important
+}
+#root .standalone-shell.tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word .tg-word-card-shell{
+ flex:1 1 0!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:100%!important;
+ aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fcfcfb!important
+}
+#root .standalone-shell.tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word .tg-word-flip-card.is-single-face .tg-word-back-content{
+ padding:54px 16px 12px!important;background:#fcfcfb!important;touch-action:none!important
+}
+#root .standalone-shell .tg-word-study-reader.is-v19-word .tg-word-v9-inline-controls{
+ width:auto!important;gap:5px!important;right:10px!important;left:10px!important;top:8px!important;justify-content:flex-end!important
+}
+#root .standalone-shell .tg-word-v9-inline-controls .standalone-word-auto,
+#root .standalone-shell .tg-word-v9-inline-controls .standalone-word-rate{
+ width:auto!important;min-width:52px!important;height:34px!important;min-height:34px!important;padding:5px 9px!important;
+ border:1px solid #e3e5ea!important;border-radius:10px!important;background:#f4f4f7!important;color:#606674!important;
+ font-size:12px!important;pointer-events:auto!important
+}
+#root .standalone-shell .tg-word-v9-inline-controls .standalone-word-auto[aria-pressed=true]{background:#e9e8fa!important;color:#5457a8!important}
+#root .standalone-shell .tg-word-v9-inline-controls .standalone-word-rate{appearance:auto}
+@media(max-height:520px){
+ #root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-bottom-panel{max-height:48%!important}
+ #root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-tabs button{min-height:32px!important}
+}
+
+/* V11: floating translucent pinyin selector; full-height scroll surface. */
+#root .standalone-shell .tg-pinyin-learning-page{padding:0!important;gap:0!important;background:#fff!important}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-tabs{position:absolute!important;top:10px!important;left:12px!important;right:12px!important;z-index:15!important;background:rgba(255,255,255,.78)!important;backdrop-filter:blur(20px) saturate(1.25)!important;-webkit-backdrop-filter:blur(20px) saturate(1.25)!important;border:1px solid #e6e8ed!important;border-radius:16px!important;box-shadow:0 4px 16px #29354a0e!important}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-grid-scroll{padding:70px 12px 12px!important}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-bottom-panel{margin:0 10px 10px!important;width:auto!important;position:relative!important;background:rgba(255,255,255,.88)!important}
+.standalone-pinyin-dismiss{position:absolute;right:8px;top:5px;z-index:3;border:0;background:transparent;color:#858a97;font-size:21px;width:34px;height:34px}
+#root .standalone-shell .tg-pinyin-learning-page .tg-pinyin-focus-row{padding-right:30px!important}
+#root .standalone-shell .tg-word-study-reader.is-v19-word .tg-word-v9-inline-controls{justify-content:flex-end!important;align-items:center!important}
+.standalone-word-level{margin-right:auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;font-weight:550;color:#606674}
+/* Shared paper, ink and indigo palette in the independent learning document. */
+#root .standalone-shell.tg-shell{--tg-theme-bg-color:#f6f7fc;--tg-theme-button-color:#595bd6;--tg-theme-text-color:#202840;color:#202840;background:#f6f7fc}
+#root .standalone-shell .tg-word-library-v9{background:#f6f7fc!important;max-width:760px!important;margin-inline:auto!important}
+#root .standalone-shell .standalone-back-bar{background:white;min-height:44px;border-bottom:1px solid #e7eaf2}
+.standalone-back-bar button{width:42px;height:42px}
+#root .standalone-shell .standalone-pinyin-entry h2,.deck-grid h2{font-weight:720;font-size:17px;line-height:1.65;margin:0 0 10px;color:#202840}
+.standalone-pinyin-grid button{border-radius:16px;box-shadow:0 2px 4px #34469a05;gap:2px}
+.standalone-pinyin-grid strong{line-height:1.75}
+.standalone-pinyin-grid small{color:#63728e}
+.deck-resume,.deck-grid{width:100%;max-width:700px;margin:0 auto}
+.deck-resume{display:grid;position:relative;border-radius:18px;border:1px solid #e0e2fa;background:#eceeff;color:#292e66;text-align:left;padding:12px 44px 12px 16px;line-height:1.75}
+.deck-resume span{color:#5153bb;font-size:13px}
+.deck-resume strong{overflow-wrap:anywhere;font-size:16px}
+.deck-resume b{position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#5254c9;font-size:24px}
+.deck-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.deck-grid h2{grid-column:1/-1;margin:9px 1px 0;font-size:16px}
+.deck-tile{--tint:#eaedff;--ink:#545bd6;position:relative;min-width:0;display:flex}
+.deck-tile.tone-2{--tint:#def5ef;--ink:#147865}
+.deck-tile.tone-3{--tint:#fff0d9;--ink:#99600c}
+.deck-tile.tone-4{--tint:#f1e9ff;--ink:#8151bd}
+.deck-grid .deck-open{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:5px;min-width:0;width:100%;padding:13px 14px 14px;background:#fff;border:1px solid #e4e7f2;border-radius:19px;color:#232d45;box-shadow:0 3px 6px #35447104}
+.deck-grid .deck-open:active,.deck-resume:active{background:#f0f1ff}
+.deck-symbol{display:grid;place-items:center;position:relative;height:40px;width:40px;border-radius:13px;margin-bottom:3px;background:var(--tint);color:var(--ink);font:700 22px/1 Arial,sans-serif}
+.deck-symbol.book{width:34px;border-radius:4px 9px 9px 4px;border-left:4px solid var(--ink);box-shadow:inset 0 -3px 0 #0001}
+.deck-symbol.book:after{content:"";position:absolute;right:6px;top:0;width:5px;height:8px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.deck-open strong{font-size:15px;font-weight:650;line-height:1.75;overflow-wrap:anywhere}
+.deck-open small{font-size:12px;color:#64708a;line-height:1.7;margin-top:auto}
+.deck-track{display:block;background:#edf0f6;border-radius:5px;height:4px}
+.deck-track i{display:block;height:100%;border-radius:inherit;background:var(--ink)}
+.deck-grid .standalone-offline-download{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#75819c;background:transparent;border:none}
+.standalone-offline-download svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;height:18px;width:18px}
+.deck-grid .standalone-offline-download:active{background:var(--tint);color:var(--ink)}
+@media(min-width:580px){.deck-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:355px){.deck-grid{gap:9px}.deck-grid .deck-open{padding:11px}.deck-open strong{font-size:14px}}
+
+
+/* Five word actions fit even on a 320px reader. */
+#root .tg-word-study-reader .tg-word-v7-bottom-actions.has-tutor{gap:clamp(4px,2vw,12px)!important}
+#root .tg-word-study-reader .tg-word-v7-bottom-actions.has-tutor>.tg-word-side-button{width:clamp(36px,12vw,46px)!important;min-width:clamp(36px,12vw,46px)!important;height:clamp(36px,12vw,46px)!important;min-height:clamp(36px,12vw,46px)!important}

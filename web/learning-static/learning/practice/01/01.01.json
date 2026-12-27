@@ -1,0 +1,2502 @@
+{
+  "schemaVersion": 3,
+  "themeId": "01",
+  "unitId": "01.01",
+  "status": "draft_native_pending",
+  "questions": [
+    {
+      "id": "q-01.01-1-0004",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အားလုံး၊ လူတိုင်း",
+      "options": [
+        "大家",
+        "朋友",
+        "老师",
+        "自己"
+      ],
+      "answer": "大家",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“大家” (dàjiā) ဆိုတာ “အားလုံး၊ လူတိုင်း” လို့ အဓိပ္ပာယ်ရပြီး လူအများကြီးကို စုပေါင်းခေါ်တဲ့အခါ သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK1:26"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "大家": "dà jiā",
+        "朋友": "péngyou",
+        "老师": "lǎo shī",
+        "自己": "zì jǐ"
+      }
+    },
+    {
+      "id": "q-01.01-1-0006",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 2,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကြိုဆိုတယ်",
+      "options": [
+        "欢迎",
+        "感谢",
+        "拒绝",
+        "等待"
+      ],
+      "answer": "欢迎",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“欢迎” (huānyíng) ဆိုတာ “ကြိုဆိုတယ်” လို့ အဓိပ္ပာယ်ရပြီး ဧည့်သည် ဒါမှမဟုတ် လူသစ်တွေကို ကြိုဆိုတဲ့အခါ သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK3:677"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "欢迎": "huānyíng",
+        "感谢": "gǎn xiè",
+        "拒绝": "jù jué",
+        "等待": "děng dài"
+      }
+    },
+    {
+      "id": "q-01.01-2-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မင်္ဂလာပါ။",
+      "options": [
+        "你好。",
+        "谢谢。",
+        "再见。",
+        "对不起。"
+      ],
+      "answer": "你好。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“你好” (nǐ hǎo) က တရုတ်လို အသုံးအများဆုံး နှုတ်ခွန်းဆက်စကား “မင်္ဂလာပါ” ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.01-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你好。": "nǐ hǎo",
+        "谢谢。": "xièxie",
+        "再见。": "zàijiàn",
+        "对不起。": "duì bu qǐ"
+      }
+    },
+    {
+      "id": "q-01.01-2-0003",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မင်္ဂလာနံနက်ခင်းပါ။",
+      "options": [
+        "早上好。",
+        "晚上好。",
+        "晚安。",
+        "明天见。"
+      ],
+      "answer": "早上好。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“早上” (zǎoshang) က မနက်ခင်း၊ “好” (hǎo) က ကောင်းတယ် ဖြစ်လို့ “早上好” ဆိုတာ “မင်္ဂလာနံနက်ခင်းပါ” ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.01-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "早上好。": "zǎoshang hǎo",
+        "晚上好。": "wǎnshang hǎo",
+        "晚安。": "wǎn ān",
+        "明天见。": "míng tiān jiàn"
+      }
+    },
+    {
+      "id": "q-01.01-2-0006",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မတွေ့တာကြာပြီနော်။",
+      "options": [
+        "好久不见。",
+        "明天见。",
+        "最近忙吗？",
+        "我先走了。"
+      ],
+      "answer": "好久不见。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“好久” (hǎojiǔ) က အချိန်အတော်ကြာ၊ “不见” (bú jiàn) က မတွေ့ဘူး ဖြစ်လို့ မတွေ့တာကြာပြီးမှ ပြန်ဆုံတဲ့အခါ “好久不见” လို့ ပြောပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.01-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "好久不见。": "hǎo jiǔ bú jiàn",
+        "明天见。": "míng tiān jiàn",
+        "最近忙吗？": "zuìjìn máng ma",
+        "我先走了。": "wǒ xiān zǒu le"
+      }
+    },
+    {
+      "id": "q-01.01-3-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "你好。",
+        "大家好。",
+        "早上好。",
+        "谢谢你。"
+      ],
+      "answer": "你好。",
+      "acceptedAnswers": [],
+      "ttsText": "你好。",
+      "explanation": "“你好” (nǐ hǎo) က “မင်္ဂလာပါ” ဖြစ်ပါတယ်။ “大家好” (အားလုံး မင်္ဂလာပါ)၊ “早上好” (မင်္ဂလာနံနက်ခင်းပါ) တို့နဲ့ မမှားအောင် နားထောင်ပါ။",
+      "sourceRefs": [
+        "p-01.01.01-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你好。": "nǐ hǎo",
+        "大家好。": "dàjiā hǎo",
+        "早上好。": "zǎoshang hǎo",
+        "谢谢你。": "xièxie nǐ"
+      }
+    },
+    {
+      "id": "q-01.01-3-0004",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "大家好。",
+        "早上好。",
+        "晚上好。",
+        "你们好。"
+      ],
+      "answer": "大家好。",
+      "acceptedAnswers": [],
+      "ttsText": "大家好。",
+      "explanation": "“大家好” (dàjiā hǎo) ဆိုတာ “အားလုံး မင်္ဂလာပါ” ဖြစ်ပြီး လူအများရှေ့ စကားပြောတဲ့အခါ သုံးပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.01-0007"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "大家好。": "dàjiā hǎo",
+        "早上好。": "zǎoshang hǎo",
+        "晚上好。": "wǎnshang hǎo",
+        "你们好。": "nǐmen hǎo"
+      }
+    },
+    {
+      "id": "q-01.01-4-0002",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ကျွန်တော် အာမင်လို့ ခေါ်ပါတယ်။\n____叫阿明。",
+      "options": [
+        "我",
+        "你",
+        "他",
+        "他们"
+      ],
+      "answer": "我",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "မြန်မာဝါကျမှာ ကတ္တားက “ကျွန်တော်” ဖြစ်လို့ “我” (wǒ) ကို ရွေးရပါမယ်။ “你” က မင်း/ခင်ဗျား၊ “他” က သူ ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "HSK1-027"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "ကျွန်တော် အာမင်လို့ ခေါ်ပါတယ်။\n____叫阿明。": "____ jiào Ā Míng。",
+        "我": "wǒ",
+        "你": "nǐ",
+        "他": "tā",
+        "他们": "tā men"
+      }
+    },
+    {
+      "id": "q-01.01-order-0006",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ကျွန်တော် အာမင်လို့ ခေါ်ပါတယ်။",
+      "options": [],
+      "answer": "我叫阿明。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "တရုတ်ဝါကျတည်ဆောက်ပုံက “ကတ္တား + ကြိယာ + နာမည်” (我 + 叫 + 阿明) အစဉ်အတိုင်း စီရပါတယ်။",
+      "sourceRefs": [
+        "HSK1-027"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "我",
+        "叫",
+        "阿明"
+      ],
+      "pinyin": {
+        "我叫阿明。": "wǒ jiào…… Ā Míng。",
+        "我": "wǒ",
+        "叫": "jiào",
+        "阿明": "Ā Míng"
+      }
+    },
+    {
+      "id": "q-01.01-match-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "match",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "你好。=မင်္ဂလာပါ။ | 早上好。=မင်္ဂလာနံနက်ခင်းပါ။ | 大家好。=အားလုံး မင်္ဂလာပါ။ | 好久不见。=မတွေ့တာကြာပြီနော်။",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "သင်ခန်းစာ (၁) ထဲက အခြေခံ နှုတ်ခွန်းဆက်စကားတွေကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "p-01.01.01-0001",
+        "p-01.01.01-0006",
+        "p-01.01.01-0007",
+        "p-01.01.01-0015"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "你好。",
+          "my": "မင်္ဂလာပါ။",
+          "sourceRefs": [
+            "p-01.01.01-0001"
+          ],
+          "pinyin": "nǐ hǎo"
+        },
+        {
+          "zh": "早上好。",
+          "my": "မင်္ဂလာနံနက်ခင်းပါ။",
+          "sourceRefs": [
+            "p-01.01.01-0006"
+          ],
+          "pinyin": "zǎoshang hǎo"
+        },
+        {
+          "zh": "大家好。",
+          "my": "အားလုံး မင်္ဂလာပါ။",
+          "sourceRefs": [
+            "p-01.01.01-0007"
+          ],
+          "pinyin": "dàjiā hǎo"
+        },
+        {
+          "zh": "好久不见。",
+          "my": "မတွေ့တာကြာပြီနော်။",
+          "sourceRefs": [
+            "p-01.01.01-0015"
+          ],
+          "pinyin": "hǎo jiǔ bú jiàn"
+        }
+      ],
+      "pinyin": {
+        "你好。": "nǐ hǎo",
+        "早上好。": "zǎoshang hǎo",
+        "大家好。": "dàjiā hǎo",
+        "好久不见。": "hǎo jiǔ bú jiàn"
+      }
+    },
+    {
+      "id": "q-01.01-5-0002",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 5,
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "မတွေ့တာကြာပြီနော်။",
+      "options": [],
+      "answer": "好久不见。",
+      "acceptedAnswers": [
+        "好久不见",
+        "好久不见了",
+        "好久没见",
+        "好久没见了"
+      ],
+      "ttsText": "",
+      "explanation": "မတွေ့တာ ကြာသွားပြီးမှ ပြန်တွေ့တဲ့အခါ “好久不见” (hǎojiǔ bú jiàn) လို့ နှုတ်ဆက်နိုင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.01-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "好久不见。": "hǎo jiǔ bú jiàn",
+        "好久不见": "hǎo jiǔ bú jiàn",
+        "好久不见了": "hǎo jiǔ bú jiàn le",
+        "好久没见": "hǎo jiǔ méi jiàn",
+        "好久没见了": "hǎo jiǔ méi jiàn le"
+      }
+    },
+    {
+      "id": "q-01.01-5-0008",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "大家好，我叫阿明！",
+      "options": [
+        "你好，阿明！欢迎！",
+        "再见，阿明！",
+        "晚安！",
+        "路上小心！"
+      ],
+      "answer": "你好，阿明！欢迎！",
+      "acceptedAnswers": [],
+      "ttsText": "大家好，我叫阿明！",
+      "explanation": "တစ်ဖက်လူက မိတ်ဆက်နေတာ ဖြစ်လို့ “你好，阿明！欢迎！” (မင်္ဂလာပါ အာမင်၊ ကြိုဆိုပါတယ်) လို့ ပြန်နှုတ်ဆက်တာ အသင့်တော်ဆုံး ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.01-0007",
+        "HSK1-027",
+        "HSK3:677"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "大家好，我叫阿明！": "dàjiā hǎo， wǒ jiào…… Ā Míng！",
+        "你好，阿明！欢迎！": "nǐ hǎo， Ā Míng！ huānyíng！",
+        "再见，阿明！": "zàijiàn， Ā Míng！",
+        "晚安！": "wǎn ān",
+        "路上小心！": "lùshang xiǎoxīn"
+      }
+    },
+    {
+      "id": "q-01.01-1-0008",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 2,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အခုတလော၊ မကြာသေးမီက",
+      "options": [
+        "最近",
+        "昨天",
+        "明天",
+        "现在"
+      ],
+      "answer": "最近",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“最近” (zuìjìn) ဆိုတာ “အခုတလော၊ မကြာသေးမီက” လို့ အဓိပ္ပာယ်ရတဲ့ အချိန်ပြစကားလုံး ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "HSK3:998"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "最近": "zuì jìn",
+        "昨天": "zuó tiān",
+        "明天": "míng tiān",
+        "现在": "xiàn zài"
+      }
+    },
+    {
+      "id": "q-01.01-1-0009",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အလုပ်များတယ်၊ အလုပ်ရှုပ်တယ်",
+      "options": [
+        "忙",
+        "累",
+        "饿",
+        "冷"
+      ],
+      "answer": "忙",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“忙” (máng) ဆိုတာ “အလုပ်များတယ်၊ မအားဘူး” လို့ အဓိပ္ပာယ်ရပါတယ်။",
+      "sourceRefs": [
+        "HSK1:118"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "忙": "máng",
+        "累": "lèi",
+        "饿": "è",
+        "冷": "lěng"
+      }
+    },
+    {
+      "id": "q-01.01-1-0010",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ဘယ်လိုလဲ",
+      "options": [
+        "怎么样",
+        "为什么",
+        "在哪里",
+        "什么时候"
+      ],
+      "answer": "怎么样",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“怎么样” (zěnmeyàng) ဆိုတာ “ဘယ်လိုလဲ၊ ဘယ်လိုနေလဲ” လို့ အခြေအနေ မေးတဲ့အခါ သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK1:277"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "怎么样": "zěnmeyàng",
+        "为什么": "wèishénme",
+        "在哪里": "zài nǎlǐ",
+        "什么时候": "shén me shí hou"
+      }
+    },
+    {
+      "id": "q-01.01-1-0011",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အလုပ်သွားတယ်၊ အလုပ်တက်တယ်",
+      "options": [
+        "上班",
+        "下班",
+        "睡觉",
+        "吃饭"
+      ],
+      "answer": "上班",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“上班” (shàngbān) ဆိုတာ “အလုပ်သွားတယ်၊ အလုပ်တက်တယ်” ဖြစ်ပြီး ဆန့်ကျင်ဘက် “အလုပ်ဆင်းတယ်” ကိုတော့ “下班” လို့ ခေါ်ပါတယ်။",
+      "sourceRefs": [
+        "HSK1:176"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "上班": "shàng bān",
+        "下班": "xià bān",
+        "睡觉": "shuìjiào",
+        "吃饭": "chī fàn"
+      }
+    },
+    {
+      "id": "q-01.01-2-0010",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မင်း ဘာလုပ်နေတာလဲ။",
+      "options": [
+        "你在干什么呢？",
+        "你去哪儿啊？",
+        "你吃饭了吗？",
+        "你什么时候回来？"
+      ],
+      "answer": "你在干什么呢？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“你在干什么呢？” (nǐ zài gàn shénme ne?) ဆိုတာ “မင်း ဘာလုပ်နေတာလဲ” လို့ လက်ရှိလုပ်နေတာကို မေးတာ ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0003"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你在干什么呢？": "nǐ zài gàn shénme ne？",
+        "你去哪儿啊？": "nǐ qù nǎr a？",
+        "你吃饭了吗？": "nǐ chīfàn le ma？",
+        "你什么时候回来？": "nǐ shén me shí hou huílai？"
+      }
+    },
+    {
+      "id": "q-01.01-2-0011",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ဘယ်သွားမလို့လဲ။",
+      "options": [
+        "你去哪儿啊？",
+        "你在干什么呢？",
+        "你几点回来？",
+        "你吃饭了吗？"
+      ],
+      "answer": "你去哪儿啊？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“你去哪儿啊？” (nǐ qù nǎr a?) ဆိုတာ “ဘယ်သွားမလို့လဲ” လို့ ခင်မင်ရင်းနှီးစွာ နှုတ်ဆက်မေးမြန်းတဲ့ စကား ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0004"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你去哪儿啊？": "nǐ qù nǎr a？",
+        "你在干什么呢？": "nǐ zài gàn shénme ne？",
+        "你几点回来？": "nǐ jǐ diǎn huílai？",
+        "你吃饭了吗？": "nǐ chīfàn le ma？"
+      }
+    },
+    {
+      "id": "q-01.01-2-0012",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အခုတလော ဘယ်လိုလဲ။",
+      "options": [
+        "你最近怎么样？",
+        "你叫什么名字？",
+        "你住在哪儿？",
+        "你几点上班？"
+      ],
+      "answer": "你最近怎么样？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“你最近怎么样？” (nǐ zuìjìn zěnmeyàng?) ဆိုတာ “အခုတလော ဘယ်လိုလဲ / အဆင်ပြေရဲ့လား” လို့ နေထိုင်မှုအခြေအနေ မေးတာ ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你最近怎么样？": "nǐ zuìjìn zěnmeyàng？",
+        "你叫什么名字？": "nǐ jiào shénme míngzi",
+        "你住在哪儿？": "nǐ zhù zài nǎr？",
+        "你几点上班？": "nǐ jǐ diǎn shàng bān？"
+      }
+    },
+    {
+      "id": "q-01.01-3-0009",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "你吃饭了吗？",
+        "你下班了吗？",
+        "你回家了吗？",
+        "你睡觉了吗？"
+      ],
+      "answer": "你吃饭了吗？",
+      "acceptedAnswers": [],
+      "ttsText": "你吃饭了吗？",
+      "explanation": "“你吃饭了吗？” (nǐ chīfàn le ma?) က “ထမင်းစားပြီးပြီလား” ဖြစ်ပြီး တရုတ်လူမျိုးတွေ နေ့စဉ် နှုတ်ဆက်လေ့ရှိတဲ့ စကား ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你吃饭了吗？": "nǐ chīfàn le ma？",
+        "你下班了吗？": "nǐ xià bān le ma？",
+        "你回家了吗？": "nǐ huí jiā le ma？",
+        "你睡觉了吗？": "nǐ shuìjiào le ma?"
+      }
+    },
+    {
+      "id": "q-01.01-3-0011",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "你去哪儿啊？",
+        "你在哪儿啊？",
+        "你去上班吗？",
+        "你吃什么啊？"
+      ],
+      "answer": "你去哪儿啊？",
+      "acceptedAnswers": [],
+      "ttsText": "你去哪儿啊？",
+      "explanation": "“你去哪儿啊？” (nǐ qù nǎr a?) က “ဘယ်သွားမလို့လဲ” ဖြစ်ပါတယ်။ “去” (သွား) နဲ့ “在” (ရှိ) အသံထွက်ကို သတိထားနားထောင်ပါ။",
+      "sourceRefs": [
+        "p-01.01.02-0004"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你去哪儿啊？": "nǐ qù nǎr a？",
+        "你在哪儿啊？": "nǐ zài nǎr a？",
+        "你去上班吗？": "nǐ qù shàng bān ma？",
+        "你吃什么啊？": "nǐ chī shénme a？"
+      }
+    },
+    {
+      "id": "q-01.01-3-0013",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "最近忙吗？",
+        "最近冷吗？",
+        "最近累吗？",
+        "最近饿吗？"
+      ],
+      "answer": "最近忙吗？",
+      "acceptedAnswers": [],
+      "ttsText": "最近忙吗？",
+      "explanation": "“最近忙吗？” (zuìjìn máng ma?) က “အခုတလော အလုပ်များလား” ဖြစ်ပါတယ်။ “忙” (máng) နဲ့ “冷/累/饿” တို့ကို ခွဲခြားနားထောင်ပါ။",
+      "sourceRefs": [
+        "p-01.01.02-0007"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "最近忙吗？": "zuìjìn máng ma",
+        "最近冷吗？": "zuì jìn lěng ma？",
+        "最近累吗？": "zuì jìn lèi ma？",
+        "最近饿吗？": "zuì jìn è ma？"
+      }
+    },
+    {
+      "id": "q-01.01-4-0003",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ငါကတော့ အခုတလော အလုပ်များတယ်။ မင်းရော။\n我最近很忙，你____？",
+      "options": [
+        "呢",
+        "吗",
+        "的",
+        "了"
+      ],
+      "answer": "呢",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“呢” (ne) ကို ဝါကျအဆုံးမှာ ထည့်ပြီး “မင်းရော” လို့ တစ်ဖက်လူရဲ့ အခြေအနေကို ပြန်မေးပါတယ်။ “吗” က ဟုတ်/မဟုတ် မေးခွန်းအတွက်ပဲ သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK1-024"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "ငါကတော့ အခုတလော အလုပ်များတယ်။ မင်းရော။\n我最近很忙，你____？": "wǒ zuì jìn hěn máng， nǐ ____？",
+        "呢": "ne",
+        "吗": "ma",
+        "的": "de",
+        "了": "le"
+      }
+    },
+    {
+      "id": "q-01.01-4-0005",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "မင်း ဘာလုပ်နေတာလဲ။\n你____干什么呢？",
+      "options": [
+        "在",
+        "是",
+        "有",
+        "很"
+      ],
+      "answer": "在",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "ကြိယာရှေ့မှာ “在” (zài) ထည့်သုံးခြင်းက လက်ရှိ “...နေတယ်” ဆိုတဲ့ ပြုလုပ်ဆဲအခြေအနေကို ပြပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0003"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "မင်း ဘာလုပ်နေတာလဲ။\n你____干什么呢？": "nǐ ____ gàn shénme ne？",
+        "在": "zài",
+        "是": "shì",
+        "有": "yǒu",
+        "很": "hěn"
+      }
+    },
+    {
+      "id": "q-01.01-order-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ထမင်းစားပြီးပြီလား။",
+      "options": [],
+      "answer": "你吃饭了吗？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“你 + 吃饭 + 了 + 吗” (မင်း + ထမင်းစား + ပြီးပြီ + လား) အစဉ်အတိုင်း စီရပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0001"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "你",
+        "吃饭",
+        "了",
+        "吗"
+      ],
+      "pinyin": {
+        "你吃饭了吗？": "nǐ chīfàn le ma？",
+        "你": "nǐ",
+        "吃饭": "chī fàn",
+        "了": "le",
+        "吗": "ma"
+      }
+    },
+    {
+      "id": "q-01.01-order-0002",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "မင်း ဘာလုပ်နေတာလဲ။",
+      "options": [],
+      "answer": "你在干什么呢？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“你 + 在 + 干什么 + 呢” ဆိုတဲ့ အစဉ်အတိုင်း စီပြီး လက်ရှိလုပ်နေတာကို မေးပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0003"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "你",
+        "在",
+        "干什么",
+        "呢"
+      ],
+      "pinyin": {
+        "你在干什么呢？": "nǐ zài gàn shénme ne？",
+        "你": "nǐ",
+        "在": "zài",
+        "干什么": "gàn shénme",
+        "呢": "ne"
+      }
+    },
+    {
+      "id": "q-01.01-match-0002",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "match",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "最近=အခုတလော၊ မကြာသေးမီက | 忙=အလုပ်များတယ်၊ အလုပ်ရှုပ်တယ် | 上班=အလုပ်သွားတယ်၊ အလုပ်တက်တယ် | 怎么样=ဘယ်လိုလဲ",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "သင်ခန်းစာ (၂) ထဲက အသုံးများတဲ့ စကားလုံးတွေကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "HSK3:998",
+        "HSK1:118",
+        "HSK1:176",
+        "HSK1:277"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "最近",
+          "my": "အခုတလော၊ မကြာသေးမီက",
+          "sourceRefs": [
+            "HSK3:998"
+          ],
+          "pinyin": "zuì jìn"
+        },
+        {
+          "zh": "忙",
+          "my": "အလုပ်များတယ်၊ အလုပ်ရှုပ်တယ်",
+          "sourceRefs": [
+            "HSK1:118"
+          ],
+          "pinyin": "máng"
+        },
+        {
+          "zh": "上班",
+          "my": "အလုပ်သွားတယ်၊ အလုပ်တက်တယ်",
+          "sourceRefs": [
+            "HSK1:176"
+          ],
+          "pinyin": "shàng bān"
+        },
+        {
+          "zh": "怎么样",
+          "my": "ဘယ်လိုလဲ",
+          "sourceRefs": [
+            "HSK1:277"
+          ],
+          "pinyin": "zěnmeyàng"
+        }
+      ],
+      "pinyin": {
+        "最近": "zuì jìn",
+        "忙": "máng",
+        "上班": "shàng bān",
+        "怎么样": "zěnmeyàng"
+      }
+    },
+    {
+      "id": "q-01.01-5-0003",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 5,
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "ထမင်းစားပြီးပြီလား။",
+      "options": [],
+      "answer": "你吃饭了吗？",
+      "acceptedAnswers": [
+        "你吃饭了吗",
+        "吃饭了吗",
+        "你吃过饭了吗",
+        "吃过饭了吗"
+      ],
+      "ttsText": "",
+      "explanation": "တစ်ဖက်လူကို ခင်မင်ရင်းနှီးစွာ နှုတ်ဆက်တဲ့အခါ “你吃饭了吗？” (nǐ chīfàn le ma?) လို့ မေးနိုင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你吃饭了吗？": "nǐ chīfàn le ma？",
+        "你吃饭了吗": "nǐ chīfàn le ma",
+        "吃饭了吗": "chīfàn le ma",
+        "你吃过饭了吗": "nǐ chī guò fàn le ma",
+        "吃过饭了吗": "chī guò fàn le ma"
+      }
+    },
+    {
+      "id": "q-01.01-5-0006",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "最近忙吗？",
+      "options": [
+        "挺忙的。",
+        "明天见。",
+        "我叫阿明。",
+        "你去哪儿啊？"
+      ],
+      "answer": "挺忙的。",
+      "acceptedAnswers": [],
+      "ttsText": "最近忙吗？",
+      "explanation": "“最近忙吗？” က အခုတလော အလုပ်များလားလို့ မေးတာဖြစ်လို့ “挺忙的。” (တော်တော်များတယ်) ဆိုတဲ့ အဖြေက အသင့်တော်ဆုံး ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.02-0007"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "最近忙吗？": "zuìjìn máng ma",
+        "挺忙的。": "tǐng máng de。",
+        "明天见。": "míng tiān jiàn",
+        "我叫阿明。": "wǒ jiào…… Ā Míng。",
+        "你去哪儿啊？": "nǐ qù nǎr a？"
+      }
+    },
+    {
+      "id": "q-01.01-1-0013",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မနက်ဖြန်",
+      "options": [
+        "明天",
+        "昨天",
+        "今天",
+        "晚上"
+      ],
+      "answer": "明天",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“明天” (míngtiān) ဆိုတာ “မနက်ဖြန်” ဖြစ်ပါတယ်။ “今天” က ဒီနေ့၊ “昨天” က မနေ့က ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "HSK1:129"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "明天": "míng tiān",
+        "昨天": "zuó tiān",
+        "今天": "jīn tiān",
+        "晚上": "wǎn shàng"
+      }
+    },
+    {
+      "id": "q-01.01-1-0015",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပြန်သွားတယ်",
+      "options": [
+        "回去",
+        "过来",
+        "出去",
+        "留下"
+      ],
+      "answer": "回去",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“回去” (huíqù) ဆိုတာ “ပြန်သွားတယ်” (အိမ် ဒါမှမဟုတ် ကိုယ့်နေရာကို ပြန်သွားခြင်း) ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "HSK2:362"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "回去": "huíqu",
+        "过来": "guòlai",
+        "出去": "chūqu",
+        "留下": "liú xià"
+      }
+    },
+    {
+      "id": "q-01.01-1-0017",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 2,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သတိထားတယ်၊ ဂရုစိုက်တယ်",
+      "options": [
+        "小心",
+        "放心",
+        "着急",
+        "高兴"
+      ],
+      "answer": "小心",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“小心” (xiǎoxīn) ဆိုတာ “သတိထားတယ်၊ ဂရုစိုက်တယ်” လို့ အဓိပ္ပာယ်ရပါတယ်။",
+      "sourceRefs": [
+        "HSK3:898"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "小心": "xiǎo xīn",
+        "放心": "fàng xīn",
+        "着急": "zháojí",
+        "高兴": "gāo xìng"
+      }
+    },
+    {
+      "id": "q-01.01-2-0018",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "နောက်မှ တွေ့မယ်နော်။",
+      "options": [
+        "再见。",
+        "谢谢。",
+        "你好。",
+        "欢迎。"
+      ],
+      "answer": "再见。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“再见” (zàijiàn) ဆိုတာ နှုတ်ဆက်ခွဲခွာတဲ့အခါ သုံးတဲ့ “နောက်မှ တွေ့မယ်နော် / နှုတ်ဆက်ပါတယ်” ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0002"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "再见。": "zàijiàn",
+        "谢谢。": "xièxie",
+        "你好。": "nǐ hǎo",
+        "欢迎。": "huānyíng"
+      }
+    },
+    {
+      "id": "q-01.01-2-0020",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အရင်သွားတော့မယ်နော်။",
+      "options": [
+        "我先走了。",
+        "我刚到。",
+        "我不走了。",
+        "你先走吧。"
+      ],
+      "answer": "我先走了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“我先走了” (wǒ xiān zǒu le) ဆိုတာ “အရင်သွားတော့မယ်နော်” လို့ နှုတ်ဆက်ပြီး ထွက်ခွာတဲ့အခါ သုံးပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0004"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我先走了。": "wǒ xiān zǒu le",
+        "我刚到。": "wǒ gāng dào。",
+        "我不走了。": "wǒ bù zǒu le。",
+        "你先走吧。": "nǐ xiān zǒu ba。"
+      }
+    },
+    {
+      "id": "q-01.01-2-0023",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "လမ်းမှာ ဂရုစိုက်နော်။",
+      "options": [
+        "路上小心。",
+        "早点睡。",
+        "慢慢吃。",
+        "明天见。"
+      ],
+      "answer": "路上小心。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“路上” (lùshang) က လမ်းခရီးမှာ၊ “小心” (xiǎoxīn) က ဂရုစိုက်ပါ ဖြစ်လို့ “လမ်းမှာ ဂရုစိုက်နော်” လို့ အဓိပ္ပာယ်ရပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0017"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "路上小心。": "lùshang xiǎoxīn",
+        "早点睡。": "zǎo diǎn shuì。",
+        "慢慢吃。": "màn màn chī。",
+        "明天见。": "míng tiān jiàn"
+      }
+    },
+    {
+      "id": "q-01.01-3-0019",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "晚安。",
+        "早安。",
+        "再见。",
+        "你好。"
+      ],
+      "answer": "晚安。",
+      "acceptedAnswers": [],
+      "ttsText": "晚安。",
+      "explanation": "“晚安” (wǎn'ān) က ညအိပ်ရာဝင်ခါနီး ပြောတဲ့ “ကောင်းကောင်းအိပ်နော်” ဖြစ်ပါတယ်။ “早安” (မင်္ဂလာနံနက်ခင်း) နဲ့ မမှားအောင် နားထောင်ပါ။",
+      "sourceRefs": [
+        "p-01.01.03-0003"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "晚安。": "wǎn ān",
+        "早安。": "zǎo ān。",
+        "再见。": "zàijiàn",
+        "你好。": "nǐ hǎo"
+      }
+    },
+    {
+      "id": "q-01.01-3-0022",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "明天见。",
+        "今天见。",
+        "下周见。",
+        "晚上见。"
+      ],
+      "answer": "明天见。",
+      "acceptedAnswers": [],
+      "ttsText": "明天见。",
+      "explanation": "“明天见” (míngtiān jiàn) က “မနက်ဖြန် တွေ့မယ်” ဖြစ်ပါတယ်။ “明天” (míngtiān) ရဲ့ အသံထွက်ကို သေချာနားထောင်ပါ။",
+      "sourceRefs": [
+        "p-01.01.03-0007"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "明天见。": "míng tiān jiàn",
+        "今天见。": "jīn tiān jiàn。",
+        "下周见。": "xià zhōu jiàn。",
+        "晚上见。": "wǎn shàng jiàn。"
+      }
+    },
+    {
+      "id": "q-01.01-3-0024",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "到家说一声。",
+        "到家休息吧。",
+        "到家告诉我。",
+        "路上小心啊。"
+      ],
+      "answer": "到家说一声。",
+      "acceptedAnswers": [],
+      "ttsText": "到家说一声。",
+      "explanation": "“到家说一声” (dào jiā shuō yì shēng) က “အိမ်ရောက်ရင် ပြောလိုက်နော်” လို့ ဂရုတစိုက် မှာတဲ့စကား ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0018"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "到家说一声。": "dào jiā shuō yì shēng",
+        "到家休息吧。": "dào jiā xiū xī ba。",
+        "到家告诉我。": "dào jiā gào sù wǒ。",
+        "路上小心啊。": "lùshang xiǎoxīn a。"
+      }
+    },
+    {
+      "id": "q-01.01-4-0004",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "မနက်ဖြန် အိမ်ကနေ အလုပ်သွားမယ်။\n明天我____上班。",
+      "options": [
+        "去",
+        "来",
+        "在",
+        "的"
+      ],
+      "answer": "去",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "ကိုယ်ရှိနေတဲ့ နေရာကနေ တခြားနေရာကို သွားတဲ့အခါ “去” (qù - သွားတယ်) ကို သုံးရပါတယ်။ “来” (lái - လာတယ်) ကတော့ စကားပြောသူရှိရာကို လာတာ ဖြစ်ပါတယ်။",
+      "sourceRefs": [
+        "HSK1-026"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "မနက်ဖြန် အိမ်ကနေ အလုပ်သွားမယ်။\n明天我____上班。": "míng tiān wǒ ____ shàng bān。",
+        "去": "qù",
+        "来": "lái",
+        "在": "zài",
+        "的": "de"
+      }
+    },
+    {
+      "id": "q-01.01-order-0004",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "အရင်သွားတော့မယ်နော်။",
+      "options": [],
+      "answer": "我先走了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“我 + 先 + 走 + 了” (ငါ + အရင် + သွား + ပြီ) အစဉ်အတိုင်း စီရပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0004"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "我",
+        "先",
+        "走",
+        "了"
+      ],
+      "pinyin": {
+        "我先走了。": "wǒ xiān zǒu le",
+        "我": "wǒ",
+        "先": "xiān",
+        "走": "zǒu",
+        "了": "le"
+      }
+    },
+    {
+      "id": "q-01.01-order-0005",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "အိမ်ရောက်ရင် ပြောလိုက်နော်။",
+      "options": [],
+      "answer": "到家说一声。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“到 + 家 + 说 + 一声” (ရောက် + အိမ် + ပြော + တစ်ခွန်း) အစဉ်အတိုင်း စီပြီး “အိမ်ရောက်ရင် ပြောလိုက်နော်” လို့ ရေးပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0018"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "到",
+        "家",
+        "说",
+        "一声"
+      ],
+      "pinyin": {
+        "到家说一声。": "dào jiā shuō yì shēng",
+        "到": "dào",
+        "家": "jiā",
+        "说": "shuō",
+        "一声": "yì shēng"
+      }
+    },
+    {
+      "id": "q-01.01-match-0003",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "match",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "再见。=နောက်မှ တွေ့မယ်နော်။ | 晚安。=ကောင်းကောင်းအိပ်နော်။ | 路上小心。=လမ်းမှာ ဂရုစိုက်နော်။ | 到家说一声。=အိမ်ရောက်ရင် ပြောလိုက်နော်။",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "သင်ခန်းစာ (၃) ထဲက နှုတ်ဆက်စကားနဲ့ ဂရုစိုက်မှာကြားစကားတွေကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "p-01.01.03-0002",
+        "p-01.01.03-0003",
+        "p-01.01.03-0017",
+        "p-01.01.03-0018"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "再见。",
+          "my": "နောက်မှ တွေ့မယ်နော်။",
+          "sourceRefs": [
+            "p-01.01.03-0002"
+          ],
+          "pinyin": "zàijiàn"
+        },
+        {
+          "zh": "晚安。",
+          "my": "ကောင်းကောင်းအိပ်နော်။",
+          "sourceRefs": [
+            "p-01.01.03-0003"
+          ],
+          "pinyin": "wǎn ān"
+        },
+        {
+          "zh": "路上小心。",
+          "my": "လမ်းမှာ ဂရုစိုက်နော်။",
+          "sourceRefs": [
+            "p-01.01.03-0017"
+          ],
+          "pinyin": "lùshang xiǎoxīn"
+        },
+        {
+          "zh": "到家说一声。",
+          "my": "အိမ်ရောက်ရင် ပြောလိုက်နော်။",
+          "sourceRefs": [
+            "p-01.01.03-0018"
+          ],
+          "pinyin": "dào jiā shuō yì shēng"
+        }
+      ],
+      "pinyin": {
+        "再见。": "zàijiàn",
+        "晚安。": "wǎn ān",
+        "路上小心。": "lùshang xiǎoxīn",
+        "到家说一声。": "dào jiā shuō yì shēng"
+      }
+    },
+    {
+      "id": "q-01.01-5-0005",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 5,
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "အရင်ပြန်တော့မယ်နော်။",
+      "options": [],
+      "answer": "我先回去了。",
+      "acceptedAnswers": [
+        "我先回去了",
+        "我先回去啦",
+        "我先回了",
+        "先回去了"
+      ],
+      "ttsText": "",
+      "explanation": "“我先回去了” (wǒ xiān huíqù le) ကို ကိုယ့်အိမ် ဒါမှမဟုတ် နေရာကို အရင်ပြန်တော့မယ်လို့ နှုတ်ဆက်တဲ့အခါ သုံးပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0005"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我先回去了。": "wǒ xiān huíqù le",
+        "我先回去了": "wǒ xiān huíqù le",
+        "我先回去啦": "wǒ xiān huíqu la",
+        "我先回了": "wǒ xiān huí le",
+        "先回去了": "xiān huíqu le"
+      }
+    },
+    {
+      "id": "q-01.01-5-0007",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "我先回去了，再见！",
+      "options": [
+        "路上小心，到家说一声！",
+        "好久不见！",
+        "你吃饭了吗？",
+        "最近挺忙的。"
+      ],
+      "answer": "路上小心，到家说一声！",
+      "acceptedAnswers": [],
+      "ttsText": "我先回去了，再见！",
+      "explanation": "တစ်ဖက်လူက အရင်ပြန်တော့မယ်လို့ နှုတ်ဆက်တဲ့အခါ “路上小心，到家说一声！” (လမ်းမှာ ဂရုစိုက်နော်၊ အိမ်ရောက်ရင် ပြောလိုက်နော်) လို့ ပြန်ပြောတာ ယဉ်ကျေးပြီး သဘာဝကျပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0005",
+        "p-01.01.03-0017",
+        "p-01.01.03-0018"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我先回去了，再见！": "wǒ xiān huíqù le， zàijiàn！",
+        "路上小心，到家说一声！": "lùshang xiǎoxīn， dào jiā shuō yì shēng！",
+        "好久不见！": "hǎo jiǔ bú jiàn",
+        "你吃饭了吗？": "nǐ chīfàn le ma？",
+        "最近挺忙的。": "zuì jìn tǐng máng de。"
+      }
+    },
+    {
+      "id": "q-01.01-extra-20261218-1",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မင်္ဂလာပါခင်ဗျာ။ / မင်္ဂလာပါရှင်။",
+      "options": [
+        "您好。",
+        "再见。",
+        "谢谢。",
+        "晚安。"
+      ],
+      "answer": "您好。",
+      "answerPinyin": "nín hǎo",
+      "optionPinyin": [
+        "nín hǎo",
+        "zàijiàn",
+        "xièxie",
+        "wǎn'ān"
+      ],
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "မင်္ဂလာပါခင်ဗျာ။ / မင်္ဂလာပါရှင်။",
+      "sourceRefs": [
+        "p-01.01.01-0002"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "您好。": "nín hǎo",
+        "再见。": "zàijiàn",
+        "谢谢。": "xièxie",
+        "晚安。": "wǎn'ān"
+      }
+    },
+    {
+      "id": "q-01.01-extra-20261218-2",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မင်္ဂလာနေ့လယ်ခင်းပါ။",
+      "options": [
+        "下午好。",
+        "晚上好。",
+        "早上好。",
+        "明天见。"
+      ],
+      "answer": "下午好。",
+      "answerPinyin": "xiàwǔ hǎo",
+      "optionPinyin": [
+        "xiàwǔ hǎo",
+        "wǎnshang hǎo",
+        "zǎoshang hǎo",
+        "míngtiān jiàn"
+      ],
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "မင်္ဂလာနေ့လယ်ခင်းပါ။",
+      "sourceRefs": [
+        "p-01.01.01-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "下午好。": "xiàwǔ hǎo",
+        "晚上好。": "wǎnshang hǎo",
+        "早上好。": "zǎoshang hǎo",
+        "明天见。": "míngtiān jiàn"
+      }
+    },
+    {
+      "id": "q-01.01-extra-20261218-3",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပြန်ရောက်ပြီပဲ။",
+      "options": [
+        "你回来啦。",
+        "你来啦。",
+        "你走啦。",
+        "你睡啦。"
+      ],
+      "answer": "你回来啦。",
+      "answerPinyin": "nǐ huílái la",
+      "optionPinyin": [
+        "nǐ huílái la",
+        "nǐ lái la",
+        "nǐ zǒu la",
+        "nǐ shuì la"
+      ],
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "ပြန်ရောက်ပြီပဲ။",
+      "sourceRefs": [
+        "p-01.01.01-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你回来啦。": "nǐ huílái la",
+        "你来啦。": "nǐ lái la",
+        "你走啦。": "nǐ zǒu la",
+        "你睡啦。": "nǐ shuì la"
+      }
+    },
+    {
+      "id": "q-01.01-extra-20261218-4",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "刚下班啊？",
+        "刚上班啊？",
+        "刚起床啊？",
+        "刚吃饭啊？"
+      ],
+      "answer": "刚下班啊？",
+      "answerPinyin": "gāng xiàbān a",
+      "optionPinyin": [
+        "gāng xiàbān a",
+        "gāng shàngbān a",
+        "gāng qǐchuáng a",
+        "gāng chīfàn a"
+      ],
+      "acceptedAnswers": [],
+      "ttsText": "刚下班啊？",
+      "explanation": "အခုမှ အလုပ်ဆင်းတာလား။",
+      "sourceRefs": [
+        "p-01.01.02-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "刚下班啊？": "gāng xiàbān a",
+        "刚上班啊？": "gāng shàngbān a",
+        "刚起床啊？": "gāng qǐchuáng a",
+        "刚吃饭啊？": "gāng chīfàn a"
+      }
+    },
+    {
+      "id": "q-01.01-exp-my_to_zh-01-0011",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ရောက်လာပြီပဲ။",
+      "options": [
+        "下午好。",
+        "你来啦。",
+        "欢迎光临。",
+        "我得走了。"
+      ],
+      "answer": "你来啦。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "你来啦。 — ရောက်လာပြီပဲ။",
+      "sourceRefs": [
+        "p-01.01.01-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "下午好。": "xiàwǔ hǎo",
+        "你来啦。": "nǐ lái la",
+        "欢迎光临。": "huān yíng guāng lín",
+        "我得走了。": "wǒ děi zǒu le"
+      }
+    },
+    {
+      "id": "q-01.01-exp-my_to_zh-01-0018",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကြိုဆိုပါတယ်ခင်ဗျာ။",
+      "options": [
+        "下午好。",
+        "你来啦。",
+        "欢迎光临。",
+        "我得走了。"
+      ],
+      "answer": "欢迎光临。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "欢迎光临。 — ကြိုဆိုပါတယ်ခင်ဗျာ။",
+      "sourceRefs": [
+        "p-01.01.01-0018"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "下午好。": "xiàwǔ hǎo",
+        "你来啦。": "nǐ lái la",
+        "欢迎光临。": "huān yíng guāng lín",
+        "我得走了。": "wǒ děi zǒu le"
+      }
+    },
+    {
+      "id": "q-01.01-exp-my_to_zh-03-0006",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သွားရတော့မယ်။",
+      "options": [
+        "下午好。",
+        "你来啦。",
+        "欢迎光临。",
+        "我得走了。"
+      ],
+      "answer": "我得走了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "我得走了。 — သွားရတော့မယ်။",
+      "sourceRefs": [
+        "p-01.01.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "下午好。": "xiàwǔ hǎo",
+        "你来啦。": "nǐ lái la",
+        "欢迎光临。": "huān yíng guāng lín",
+        "我得走了。": "wǒ děi zǒu le"
+      }
+    },
+    {
+      "id": "q-01.01-exp-my_to_zh-02-0011",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အခုမှ အလုပ်ဆင်းတာလား။",
+      "options": [
+        "刚下班啊？",
+        "怎么这么晚？",
+        "好久没联系了。",
+        "一路顺风。"
+      ],
+      "answer": "刚下班啊？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "刚下班啊？ — အခုမှ အလုပ်ဆင်းတာလား။",
+      "sourceRefs": [
+        "p-01.01.02-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "刚下班啊？": "gāng xiàbān a",
+        "怎么这么晚？": "zěnme zhème wǎn",
+        "好久没联系了。": "hǎo jiǔ méi liánxì le",
+        "一路顺风。": "yí lù shùn fēng"
+      }
+    },
+    {
+      "id": "q-01.01-exp-my_to_zh-02-0015",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ဘာလို့ ဒီလောက်နောက်ကျတာလဲ။",
+      "options": [
+        "刚下班啊？",
+        "怎么这么晚？",
+        "好久没联系了。",
+        "一路顺风。"
+      ],
+      "answer": "怎么这么晚？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "怎么这么晚？ — ဘာလို့ ဒီလောက်နောက်ကျတာလဲ။",
+      "sourceRefs": [
+        "p-01.01.02-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "刚下班啊？": "gāng xiàbān a",
+        "怎么这么晚？": "zěnme zhème wǎn",
+        "好久没联系了。": "hǎo jiǔ méi liánxì le",
+        "一路顺风。": "yí lù shùn fēng"
+      }
+    },
+    {
+      "id": "q-01.01-exp-my_to_zh-02-0018",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အဆက်အသွယ်မလုပ်ဖြစ်တာ ကြာပြီနော်။",
+      "options": [
+        "刚下班啊？",
+        "怎么这么晚？",
+        "好久没联系了。",
+        "一路顺风。"
+      ],
+      "answer": "好久没联系了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "好久没联系了。 — အဆက်အသွယ်မလုပ်ဖြစ်တာ ကြာပြီနော်။",
+      "sourceRefs": [
+        "p-01.01.02-0018"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "刚下班啊？": "gāng xiàbān a",
+        "怎么这么晚？": "zěnme zhème wǎn",
+        "好久没联系了。": "hǎo jiǔ méi liánxì le",
+        "一路顺风。": "yí lù shùn fēng"
+      }
+    },
+    {
+      "id": "q-01.01-exp-my_to_zh-03-0020",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ခရီးလမ်းချောမွေ့ပါစေ။",
+      "options": [
+        "刚下班啊？",
+        "怎么这么晚？",
+        "好久没联系了。",
+        "一路顺风。"
+      ],
+      "answer": "一路顺风。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "一路顺风。 — ခရီးလမ်းချောမွေ့ပါစေ။",
+      "sourceRefs": [
+        "p-01.01.03-0020"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "刚下班啊？": "gāng xiàbān a",
+        "怎么这么晚？": "zěnme zhème wǎn",
+        "好久没联系了。": "hǎo jiǔ méi liánxì le",
+        "一路顺风。": "yí lù shùn fēng"
+      }
+    },
+    {
+      "id": "q-01.01-exp-listen_to_zh-01-0010",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "晚上好。",
+        "今天没上班吗？",
+        "一会儿见。",
+        "有空再聊。"
+      ],
+      "answer": "晚上好。",
+      "acceptedAnswers": [],
+      "ttsText": "晚上好。",
+      "explanation": "晚上好。 — မင်္ဂလာညချမ်းပါ။",
+      "sourceRefs": [
+        "p-01.01.01-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "晚上好。": "wǎnshang hǎo",
+        "今天没上班吗？": "jīntiān méi shàngbān ma",
+        "一会儿见。": "yí huìr jiàn",
+        "有空再聊。": "yǒu kòng zài liáo"
+      }
+    },
+    {
+      "id": "q-01.01-exp-listen_to_zh-02-0012",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "晚上好。",
+        "今天没上班吗？",
+        "一会儿见。",
+        "有空再聊。"
+      ],
+      "answer": "今天没上班吗？",
+      "acceptedAnswers": [],
+      "ttsText": "今天没上班吗？",
+      "explanation": "今天没上班吗？ — ဒီနေ့ အလုပ်မသွားဘူးလား။",
+      "sourceRefs": [
+        "p-01.01.02-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "晚上好。": "wǎnshang hǎo",
+        "今天没上班吗？": "jīntiān méi shàngbān ma",
+        "一会儿见。": "yí huìr jiàn",
+        "有空再聊。": "yǒu kòng zài liáo"
+      }
+    },
+    {
+      "id": "q-01.01-exp-listen_to_zh-03-0009",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "晚上好。",
+        "今天没上班吗？",
+        "一会儿见。",
+        "有空再聊。"
+      ],
+      "answer": "一会儿见。",
+      "acceptedAnswers": [],
+      "ttsText": "一会儿见。",
+      "explanation": "一会儿见。 — ခဏနေ တွေ့မယ်နော်။",
+      "sourceRefs": [
+        "p-01.01.03-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "晚上好。": "wǎnshang hǎo",
+        "今天没上班吗？": "jīntiān méi shàngbān ma",
+        "一会儿见。": "yí huìr jiàn",
+        "有空再聊。": "yǒu kòng zài liáo"
+      }
+    },
+    {
+      "id": "q-01.01-exp-listen_to_zh-03-0015",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "晚上好。",
+        "今天没上班吗？",
+        "一会儿见。",
+        "有空再聊。"
+      ],
+      "answer": "有空再聊。",
+      "acceptedAnswers": [],
+      "ttsText": "有空再聊。",
+      "explanation": "有空再聊。 — အားတဲ့အခါ ထပ်စကားပြောကြမယ်နော်။",
+      "sourceRefs": [
+        "p-01.01.03-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "晚上好。": "wǎnshang hǎo",
+        "今天没上班吗？": "jīntiān méi shàngbān ma",
+        "一会儿见。": "yí huìr jiàn",
+        "有空再聊。": "yǒu kòng zài liáo"
+      }
+    },
+    {
+      "id": "q-01.01-exp-word_order-01-0012",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ပြန်ရောက်ပြီပဲ။",
+      "options": [],
+      "answer": "你回来啦。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "你回来啦。 — ပြန်ရောက်ပြီပဲ။",
+      "sourceRefs": [
+        "p-01.01.01-0012"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "你",
+        "回来",
+        "啦"
+      ],
+      "pinyin": {
+        "你回来啦。": "nǐ huílái la",
+        "你": "nǐ",
+        "回来": "huílai",
+        "啦": "la"
+      }
+    },
+    {
+      "id": "q-01.01-exp-word_order-02-0010",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ဒီနေ့ အလုပ်များလား။",
+      "options": [],
+      "answer": "今天忙不忙？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "今天忙不忙？ — ဒီနေ့ အလုပ်များလား။",
+      "sourceRefs": [
+        "p-01.01.02-0010"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "今天",
+        "忙",
+        "不",
+        "忙"
+      ],
+      "pinyin": {
+        "今天忙不忙？": "jīntiān máng bu máng",
+        "今天": "jīn tiān",
+        "忙": "máng",
+        "不": "bù"
+      }
+    },
+    {
+      "id": "q-01.01-exp-word_order-03-0014",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "လုပ်စရာရှိတာ ဆက်လုပ်ပါဦး။",
+      "options": [],
+      "answer": "你先忙吧。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "你先忙吧。 — လုပ်စရာရှိတာ ဆက်လုပ်ပါဦး။",
+      "sourceRefs": [
+        "p-01.01.03-0014"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "你",
+        "先",
+        "忙",
+        "吧"
+      ],
+      "pinyin": {
+        "你先忙吧。": "nǐ xiān máng ba",
+        "你": "nǐ",
+        "先": "xiān",
+        "忙": "máng",
+        "吧": "ba"
+      }
+    },
+    {
+      "id": "q-01.01-exp-match-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "match",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "下午好。=မင်္ဂလာနေ့လယ်ခင်းပါ။ | 你来啦。=ရောက်လာပြီပဲ။ | 欢迎光临。=ကြိုဆိုပါတယ်ခင်ဗျာ။ | 我得走了。=သွားရတော့မယ်။",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "တရုတ်စာနဲ့ မြန်မာစာကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "p-01.01.01-0009",
+        "p-01.01.01-0011",
+        "p-01.01.01-0018",
+        "p-01.01.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "下午好。",
+          "my": "မင်္ဂလာနေ့လယ်ခင်းပါ။",
+          "sourceRefs": [
+            "p-01.01.01-0009"
+          ],
+          "pinyin": "xiàwǔ hǎo"
+        },
+        {
+          "zh": "你来啦。",
+          "my": "ရောက်လာပြီပဲ။",
+          "sourceRefs": [
+            "p-01.01.01-0011"
+          ],
+          "pinyin": "nǐ lái la"
+        },
+        {
+          "zh": "欢迎光临。",
+          "my": "ကြိုဆိုပါတယ်ခင်ဗျာ။",
+          "sourceRefs": [
+            "p-01.01.01-0018"
+          ],
+          "pinyin": "huān yíng guāng lín"
+        },
+        {
+          "zh": "我得走了。",
+          "my": "သွားရတော့မယ်။",
+          "sourceRefs": [
+            "p-01.01.03-0006"
+          ],
+          "pinyin": "wǒ děi zǒu le"
+        }
+      ],
+      "pinyin": {
+        "下午好。": "xiàwǔ hǎo",
+        "你来啦。": "nǐ lái la",
+        "欢迎光临。": "huān yíng guāng lín",
+        "我得走了。": "wǒ děi zǒu le"
+      }
+    },
+    {
+      "id": "q-01.01-context-fill_choice-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ဒီနေ့ အလုပ်များလား။\n今天____不忙？",
+      "options": [
+        "忙",
+        "累",
+        "有",
+        "是"
+      ],
+      "answer": "忙",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "今天忙不忙？ (jīntiān máng bu máng) — ဒီနေ့ အလုပ်များလား။",
+      "sourceRefs": [
+        "p-01.01.02-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "忙": "máng",
+        "ဒီနေ့ အလုပ်များလား။\n今天____不忙？": "jīntiān máng bù ____?",
+        "累": "lèi",
+        "有": "yǒu",
+        "是": "shì"
+      }
+    },
+    {
+      "id": "q-01.01-context-dialogue_choice-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "朋友：我要睡觉了，晚安！",
+      "options": [
+        "晚安。",
+        "早上好。",
+        "欢迎光临。",
+        "明天见。"
+      ],
+      "answer": "晚安。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "晚安。 (wǎn'ān) — ကောင်းကောင်းအိပ်နော်။",
+      "sourceRefs": [
+        "p-01.01.03-0003",
+        "p-01.01.01-0006",
+        "p-01.01.01-0018",
+        "p-01.01.03-0007"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "朋友：我要睡觉了，晚安！": "péngyou: wǒ yào shuìjiào le, wǎn’ān!",
+        "晚安。": "wǎn'ān",
+        "早上好。": "zǎoshang hǎo",
+        "欢迎光临。": "huānyíng guānglín",
+        "明天见。": "míngtiān jiàn"
+      }
+    },
+    {
+      "id": "q-01.01-context-fill_choice-0002",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "အားတဲ့အခါ ထပ်စကားပြောကြမယ်နော်။\n有空____聊。",
+      "options": [
+        "再",
+        "在",
+        "的",
+        "把"
+      ],
+      "answer": "再",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "有空再聊。 (yǒu kòng zài liáo) — အားတဲ့အခါ ထပ်စကားပြောကြမယ်နော်။",
+      "sourceRefs": [
+        "p-01.01.03-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "再": "zài",
+        "အားတဲ့အခါ ထပ်စကားပြောကြမယ်နော်။\n有空____聊。": "yǒu kòng ____ liáo.",
+        "在": "zài",
+        "的": "de",
+        "把": "bǎ"
+      }
+    },
+    {
+      "id": "q-01.01-context-dialogue_choice-0002",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "有客人来你的店买东西。你想欢迎他。",
+      "options": [
+        "欢迎光临。",
+        "晚安。",
+        "我先走了。",
+        "最近忙吗？"
+      ],
+      "answer": "欢迎光临。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "欢迎光临。 (huānyíng guānglín) — ကြိုဆိုပါတယ်ခင်ဗျာ။\nကြိုဆိုပါတယ်ရှင်။",
+      "sourceRefs": [
+        "p-01.01.01-0018",
+        "p-01.01.03-0003",
+        "p-01.01.03-0004",
+        "p-01.01.02-0007"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "有客人来你的店买东西。你想欢迎他。": "yǒu kèrén lái nǐ de diàn mǎi dōngxi. nǐ xiǎng huānyíng tā.",
+        "欢迎光临。": "huānyíng guānglín",
+        "晚安。": "wǎn'ān",
+        "我先走了。": "wǒ xiān zǒu le",
+        "最近忙吗？": "zuìjìn máng ma"
+      }
+    },
+    {
+      "id": "q-01.01-context-fill_choice-0003",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "လမ်းမှာ ဂရုစိုက်နော်။\n路____小心。",
+      "options": [
+        "上",
+        "下",
+        "的",
+        "着"
+      ],
+      "answer": "上",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "路上小心。 (lùshang xiǎoxīn) — လမ်းမှာ ဂရုစိုက်နော်။",
+      "sourceRefs": [
+        "p-01.01.03-0017"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "上": "shang",
+        "လမ်းမှာ ဂရုစိုက်နော်။\n路____小心。": "lù ____ xiǎoxīn.",
+        "下": "xià",
+        "的": "de",
+        "着": "zhe"
+      }
+    },
+    {
+      "id": "q-01.01-context-dialogue_choice-0003",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "朋友：我明天坐飞机回国。",
+      "options": [
+        "一路顺风。",
+        "早上好。",
+        "吃饭了吗？",
+        "你来啦。"
+      ],
+      "answer": "一路顺风。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "一路顺风。 (yí lù shùn fēng) — ခရီးလမ်းချောမွေ့ပါစေ။",
+      "sourceRefs": [
+        "p-01.01.03-0020",
+        "p-01.01.01-0006",
+        "p-01.01.02-0001",
+        "p-01.01.01-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "朋友：我明天坐飞机回国。": "péngyou: wǒ míngtiān zuò fēijī huíguó.",
+        "一路顺风。": "yí lù shùn fēng",
+        "早上好。": "zǎoshang hǎo",
+        "吃饭了吗？": "chīfàn le ma",
+        "你来啦。": "nǐ lái la"
+      }
+    },
+    {
+      "id": "q-01.01-context-fill_choice-0004",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.01",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ပြန်လာလို့ ဝမ်းသာပါတယ်။\n欢迎____。",
+      "options": [
+        "回来",
+        "回来了",
+        "回来的",
+        "回来过"
+      ],
+      "answer": "回来",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "欢迎回来。 (huānyíng huílái) — ပြန်လာလို့ ဝမ်းသာပါတယ်။",
+      "sourceRefs": [
+        "p-01.01.01-0019"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "回来": "huílái",
+        "ပြန်လာလို့ ဝမ်းသာပါတယ်။\n欢迎____。": "huānyíng ____.",
+        "回来了": "huílái le",
+        "回来的": "huílái de",
+        "回来过": "huílái guo"
+      }
+    },
+    {
+      "id": "q-01.01-context-dialogue_choice-0004",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "朋友：我还在上班，晚点再聊。",
+      "options": [
+        "你先忙吧。",
+        "欢迎光临。",
+        "你怎么来了？",
+        "我得走了。"
+      ],
+      "answer": "你先忙吧。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "你先忙吧。 (nǐ xiān máng ba) — လုပ်စရာရှိတာ ဆက်လုပ်ပါဦး။",
+      "sourceRefs": [
+        "p-01.01.03-0014",
+        "p-01.01.01-0018",
+        "p-01.01.02-0013",
+        "p-01.01.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "朋友：我还在上班，晚点再聊。": "péngyou: wǒ hái zài shàngbān, wǎn diǎn zài liáo.",
+        "你先忙吧。": "nǐ xiān máng ba",
+        "欢迎光临。": "huānyíng guānglín",
+        "你怎么来了？": "nǐ zěnme lái le",
+        "我得走了。": "wǒ děi zǒu le"
+      }
+    },
+    {
+      "id": "q-01.01-context-word_order-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "အဆက်အသွယ်မလုပ်ဖြစ်တာ ကြာပြီနော်။",
+      "options": [],
+      "answer": "好久没联系了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "好久没联系了。 (hǎo jiǔ méi liánxì le) — အဆက်အသွယ်မလုပ်ဖြစ်တာ ကြာပြီနော်။",
+      "sourceRefs": [
+        "p-01.01.02-0018"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "好久没联系了。": "hǎo jiǔ méi liánxì le",
+        "好久": "hǎo jiǔ",
+        "没": "méi",
+        "联系": "liánxì",
+        "了": "le"
+      },
+      "tokens": [
+        "好久",
+        "没",
+        "联系",
+        "了"
+      ]
+    },
+    {
+      "id": "q-01.01-context-speaking-0001",
+      "themeId": "01",
+      "unitId": "01.01",
+      "lessonId": "01.01.03",
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "ခရီးလမ်းချောမွေ့ပါစေ။",
+      "options": [],
+      "answer": "一路顺风。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "一路顺风。 (yí lù shùn fēng) — ခရီးလမ်းချောမွေ့ပါစေ။",
+      "sourceRefs": [
+        "p-01.01.03-0020"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "一路顺风。": "yí lù shùn fēng"
+      }
+    }
+  ]
+}

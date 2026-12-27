@@ -9,4 +9,5 @@ export interface RootLoaderData {
   currentUser: UserSummary | null
   locale: AppLocale
   unreadMessageCount: number
+  portal?: boolean
 }

@@ -8,7 +8,9 @@ COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml web/.npmrc ./
 RUN pnpm install --frozen-lockfile
 
 COPY web/ ./
-RUN pnpm build:ssr \
+RUN node scripts/build-learning.mjs \
+	&& node --test scripts/learning-assets.test.mjs \
+	&& pnpm build:ssr \
 	&& cp -R build build-ssr \
 	&& pnpm build:spa \
 	&& cp -R build/spa build-spa \
@@ -30,7 +32,7 @@ COPY --from=web-builder /src/web/build/spa ./web/build/spa
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestPartnerLanguage|TestDirectPairStable|TestParseTranslation|TestValidAudioList|TestTeachingMedia)$' -count=1
+    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestPartnerLanguage|TestDirectPairStable|TestParseTranslation|TestValidAudioList|TestTeachingMedia|TestDirectStrangerLinks|TestDirectStrangerLimits)$' -count=1
 
 ARG TARGETOS=linux
 ARG TARGETARCH
@@ -58,6 +60,7 @@ COPY --from=web-builder /src/web/package.json /app/package.json
 COPY --from=web-builder /src/web/node_modules /app/node_modules
 COPY --from=web-builder /src/web/build /app/build
 COPY --from=web-builder /src/web/scripts /app/scripts
+COPY --from=web-builder /src/web/learning-static /app/learning-static
 COPY docker/bbs-go-docker.yaml /app/defaults/bbs-go.yaml
 COPY docker/entrypoint.sh /app/entrypoint.sh
 

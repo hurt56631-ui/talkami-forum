@@ -1,0 +1,7615 @@
+[
+  {
+    "id": 301,
+    "hanzi": "啊",
+    "pinyin": "a",
+    "burmese": "နော်၊ လေ၊ ပါ၊ အာ (ဝါကျအဆုံးမှာ ခံစားချက်၊ အလေးပေးသံ စတာတွေ ဖော်ပြတဲ့အခါ သုံးတယ်)",
+    "collocations": [
+      "好啊",
+      "是啊"
+    ],
+    "collocations_pinyin": [
+      "Hǎo a",
+      "Shì a"
+    ],
+    "collocations_my": [
+      "ကောင်းတာပေါ့",
+      "ဟုတ်တယ်နော်"
+    ],
+    "collocation_ids": {
+      "好啊": "301_col01",
+      "是啊": "301_col02"
+    },
+    "examples": [
+      {
+        "id": "301_ex01",
+        "hanzi": "好啊，我们去吧。",
+        "pinyin": "Hǎo a, wǒmen qù ba.",
+        "burmese": "ကောင်းပြီ၊ သွားကြရအောင်။"
+      },
+      {
+        "id": "301_ex02",
+        "hanzi": "你也来啊！",
+        "pinyin": "Nǐ yě lái a!",
+        "burmese": "မင်းလည်း လာခဲ့နော်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "အာ"
+  },
+  {
+    "id": 302,
+    "hanzi": "爱好",
+    "pinyin": "àihào",
+    "burmese": "ဝါသနာ၊ ဝါသနာပါတယ်",
+    "collocations": [
+      "我的爱好",
+      "爱好音乐"
+    ],
+    "collocations_pinyin": [
+      "Wǒ de àihào",
+      "Àihào yīnyuè"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်ဝါသနာ",
+      "ဂီတကို ဝါသနာပါတယ်"
+    ],
+    "collocation_ids": {
+      "我的爱好": "302_col01",
+      "爱好音乐": "302_col02"
+    },
+    "examples": [
+      {
+        "id": "302_ex01",
+        "hanzi": "我的爱好是看书。",
+        "pinyin": "Wǒ de àihào shì kàn shū.",
+        "burmese": "ကျွန်တော့်ဝါသနာက စာဖတ်တာပါ။"
+      },
+      {
+        "id": "302_ex02",
+        "hanzi": "你有什么爱好？",
+        "pinyin": "Nǐ yǒu shénme àihào?",
+        "burmese": "ဘာဝါသနာ ရှိလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "အိုင် ဟော"
+  },
+  {
+    "id": 303,
+    "hanzi": "白色",
+    "pinyin": "báisè",
+    "burmese": "အဖြူရောင်",
+    "collocations": [
+      "白色的衣服",
+      "白色的车"
+    ],
+    "collocations_pinyin": [
+      "Báisè de yīfu",
+      "Báisè de chē"
+    ],
+    "collocations_my": [
+      "အဖြူရောင်အဝတ်အစား",
+      "အဖြူရောင်ကား"
+    ],
+    "collocation_ids": {
+      "白色的衣服": "303_col01",
+      "白色的车": "303_col02"
+    },
+    "examples": [
+      {
+        "id": "303_ex01",
+        "hanzi": "这件衣服是白色的。",
+        "pinyin": "Zhè jiàn yīfu shì báisè de.",
+        "burmese": "ဒီအဝတ်အစားက အဖြူရောင်ပါ။"
+      },
+      {
+        "id": "303_ex02",
+        "hanzi": "我喜欢白色。",
+        "pinyin": "Wǒ xǐhuan báisè.",
+        "burmese": "အဖြူရောင် ကြိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပိုင် စဲ"
+  },
+  {
+    "id": 304,
+    "hanzi": "班",
+    "pinyin": "bān",
+    "burmese": "အတန်း၊ သင်တန်း၊ အလုပ်ဆိုင်း",
+    "collocations": [
+      "汉语班",
+      "我们班"
+    ],
+    "collocations_pinyin": [
+      "Hànyǔ bān",
+      "Wǒmen bān"
+    ],
+    "collocations_my": [
+      "တရုတ်စာအတန်း",
+      "ကျွန်တော်တို့အတန်း"
+    ],
+    "collocation_ids": {
+      "汉语班": "304_col01",
+      "我们班": "304_col02"
+    },
+    "examples": [
+      {
+        "id": "304_ex01",
+        "hanzi": "我在上汉语班。",
+        "pinyin": "Wǒ zài shàng hàn yǔ bān.",
+        "burmese": "တရုတ်စာသင်တန်း တက်နေတယ်။"
+      },
+      {
+        "id": "304_ex02",
+        "hanzi": "我们班有十个人。",
+        "pinyin": "Wǒmen bān yǒu shí ge rén.",
+        "burmese": "ကျွန်တော်တို့အတန်းမှာ လူဆယ်ယောက် ရှိတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပန်"
+  },
+  {
+    "id": 305,
+    "hanzi": "帮",
+    "pinyin": "bāng",
+    "burmese": "ကူညီတယ်",
+    "collocations": [
+      "帮我",
+      "帮妈妈"
+    ],
+    "collocations_pinyin": [
+      "Bāng wǒ",
+      "Bāng māma"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်ကို ကူညီပေးတယ်",
+      "အမေ့ကို ကူညီတယ်"
+    ],
+    "collocation_ids": {
+      "帮我": "305_col01",
+      "帮妈妈": "305_col02"
+    },
+    "examples": [
+      {
+        "id": "305_ex01",
+        "hanzi": "你能帮我吗？",
+        "pinyin": "Nǐ néng bāng wǒ ma?",
+        "burmese": "ကူညီပေးလို့ ရမလား။"
+      },
+      {
+        "id": "305_ex02",
+        "hanzi": "请帮我开一下门。",
+        "pinyin": "Qǐng bāng wǒ kāi yí xià mén.",
+        "burmese": "တံခါး ဖွင့်ပေးပါဦး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပန်း"
+  },
+  {
+    "id": 306,
+    "hanzi": "帮忙",
+    "pinyin": "bāngmáng",
+    "burmese": "ကူညီတယ်၊ အကူအညီပေးတယ်",
+    "collocations": [
+      "帮个忙",
+      "请帮忙"
+    ],
+    "collocations_pinyin": [
+      "Bāng ge máng",
+      "Qǐng bāngmáng"
+    ],
+    "collocations_my": [
+      "တစ်ချက်လောက် ကူညီပေးပါ",
+      "ကူညီပေးပါ"
+    ],
+    "collocation_ids": {
+      "帮个忙": "306_col01",
+      "请帮忙": "306_col02"
+    },
+    "examples": [
+      {
+        "id": "306_ex01",
+        "hanzi": "你能来帮忙吗？",
+        "pinyin": "Nǐ néng lái bāng máng ma?",
+        "burmese": "လာကူညီပေးလို့ ရမလား။"
+      },
+      {
+        "id": "306_ex02",
+        "hanzi": "谢谢你来帮忙。",
+        "pinyin": "Xièxie nǐ lái bāngmáng.",
+        "burmese": "လာကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပန်း မန်း"
+  },
+  {
+    "id": 307,
+    "hanzi": "包",
+    "pinyin": "bāo",
+    "burmese": "အိတ်၊ အထုပ် (နာမ်)၊ ထုပ်တယ် (ကြိယာ)၊ ထုပ် (ရေတွက်စကားလုံး)",
+    "collocations": [
+      "一个包",
+      "包饺子"
+    ],
+    "collocations_pinyin": [
+      "Yí ge bāo",
+      "Bāo jiǎozi"
+    ],
+    "collocations_my": [
+      "အိတ်တစ်လုံး",
+      "ဖက်ထုပ်လုပ်တယ်"
+    ],
+    "collocation_ids": {
+      "一个包": "307_col01",
+      "包饺子": "307_col02"
+    },
+    "examples": [
+      {
+        "id": "307_ex01",
+        "hanzi": "这是我的包。",
+        "pinyin": "Zhè shì wǒ de bāo.",
+        "burmese": "ဒါ ကျွန်တော့်အိတ်ပါ။"
+      },
+      {
+        "id": "307_ex02",
+        "hanzi": "妈妈在包饺子。",
+        "pinyin": "Māma zài bāo jiǎozi.",
+        "burmese": "အမေ ဖက်ထုပ် ထုပ်နေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပေါ"
+  },
+  {
+    "id": 308,
+    "hanzi": "本子",
+    "pinyin": "běnzi",
+    "burmese": "မှတ်စုစာအုပ်၊ ဗလာစာအုပ်",
+    "collocations": [
+      "一本本子",
+      "买本子"
+    ],
+    "collocations_pinyin": [
+      "Yì běn běnzi",
+      "Mǎi běnzi"
+    ],
+    "collocations_my": [
+      "မှတ်စုစာအုပ်တစ်အုပ်",
+      "မှတ်စုစာအုပ်ဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "一本本子": "308_col01",
+      "买本子": "308_col02"
+    },
+    "examples": [
+      {
+        "id": "308_ex01",
+        "hanzi": "这个本子多少钱？",
+        "pinyin": "Zhè ge běn zi duō shǎo qián?",
+        "burmese": "ဒီဗလာစာအုပ် ဘယ်လောက်လဲ။"
+      },
+      {
+        "id": "308_ex02",
+        "hanzi": "请把本子给我。",
+        "pinyin": "Qǐng bǎ běnzi gěi wǒ.",
+        "burmese": "ဗလာစာအုပ် ပေးပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပန် ဇီ"
+  },
+  {
+    "id": 309,
+    "hanzi": "比",
+    "pinyin": "bǐ",
+    "burmese": "…ထက်၊ နှိုင်းယှဉ်တယ်",
+    "collocations": [
+      "比我高",
+      "比昨天热"
+    ],
+    "collocations_pinyin": [
+      "Bǐ wǒ gāo",
+      "Bǐ zuótiān rè"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်ထက် အရပ်ရှည်တယ်",
+      "မနေ့ကထက် ပိုပူတယ်"
+    ],
+    "collocation_ids": {
+      "比我高": "309_col01",
+      "比昨天热": "309_col02"
+    },
+    "examples": [
+      {
+        "id": "309_ex01",
+        "hanzi": "他比我高。",
+        "pinyin": "Tā bǐ wǒ gāo.",
+        "burmese": "သူက ကျွန်တော့်ထက် အရပ်ပိုရှည်တယ်။"
+      },
+      {
+        "id": "309_ex02",
+        "hanzi": "今天比昨天冷。",
+        "pinyin": "Jīntiān bǐ zuótiān lěng.",
+        "burmese": "ဒီနေ့ မနေ့ကထက် ပိုအေးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပီ"
+  },
+  {
+    "id": 310,
+    "hanzi": "笔",
+    "pinyin": "bǐ",
+    "burmese": "ဘောပင်၊ ခဲတံ စတဲ့ စာရေးကိရိယာ",
+    "collocations": [
+      "一支笔",
+      "买笔"
+    ],
+    "collocations_pinyin": [
+      "Yì zhī bǐ",
+      "Mǎi bǐ"
+    ],
+    "collocations_my": [
+      "ဘောပင်တစ်ချောင်း",
+      "ဘောပင်ဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "一支笔": "310_col01",
+      "买笔": "310_col02"
+    },
+    "examples": [
+      {
+        "id": "310_ex01",
+        "hanzi": "我有一支笔。",
+        "pinyin": "Wǒ yǒu yì zhī bǐ.",
+        "burmese": "ကျွန်တော့်မှာ ဘောပင်တစ်ချောင်း ရှိတယ်။"
+      },
+      {
+        "id": "310_ex02",
+        "hanzi": "你的笔在哪里？",
+        "pinyin": "Nǐ de bǐ zài nǎlǐ?",
+        "burmese": "မင်းရဲ့ဘောပင် ဘယ်မှာလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပီ"
+  },
+  {
+    "id": 311,
+    "hanzi": "别",
+    "pinyin": "bié",
+    "burmese": "မ…နဲ့၊ မ…ပါနဲ့ (တားမြစ်တဲ့အခါ သုံးတယ်)",
+    "collocations": [
+      "别说话",
+      "别走"
+    ],
+    "collocations_pinyin": [
+      "Bié shuōhuà",
+      "Bié zǒu"
+    ],
+    "collocations_my": [
+      "စကားမပြောနဲ့",
+      "မသွားနဲ့"
+    ],
+    "collocation_ids": {
+      "别说话": "311_col01",
+      "别走": "311_col02"
+    },
+    "examples": [
+      {
+        "id": "311_ex01",
+        "hanzi": "别说话。",
+        "pinyin": "Bié shuōhuà.",
+        "burmese": "စကားမပြောနဲ့။"
+      },
+      {
+        "id": "311_ex02",
+        "hanzi": "别走，我有话跟你说。",
+        "pinyin": "Bié zǒu, wǒ yǒu huà gēn nǐ shuō.",
+        "burmese": "မသွားနဲ့ဦး၊ ပြောစရာရှိလို့။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပျဲ"
+  },
+  {
+    "id": 313,
+    "hanzi": "不好意思",
+    "pinyin": "bù hǎoyìsi",
+    "burmese": "အားနာပါတယ်၊ တောင်းပန်ပါတယ်၊ ရှက်မိတယ်",
+    "collocations": [
+      "真不好意思",
+      "不好意思啊"
+    ],
+    "collocations_pinyin": [
+      "Zhēn bù hǎoyìsi",
+      "Bù hǎoyìsi a"
+    ],
+    "collocations_my": [
+      "တကယ် အားနာပါတယ်",
+      "အားနာပါတယ်နော်"
+    ],
+    "collocation_ids": {
+      "真不好意思": "313_col01",
+      "不好意思啊": "313_col02"
+    },
+    "examples": [
+      {
+        "id": "313_ex01",
+        "hanzi": "不好意思，我来晚了。",
+        "pinyin": "Bù hǎoyìsi, wǒ lái wǎn le.",
+        "burmese": "အားနာပါတယ်၊ နောက်ကျသွားတယ်။"
+      },
+      {
+        "id": "313_ex02",
+        "hanzi": "不好意思，我忘了。",
+        "pinyin": "Bù hǎoyìsi, wǒ wàng le.",
+        "burmese": "အားနာပါတယ်၊ မေ့သွားတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပု ဟာဝ် ယီ စီ"
+  },
+  {
+    "id": 312,
+    "hanzi": "不错",
+    "pinyin": "búcuò",
+    "burmese": "မဆိုးဘူး၊ ကောင်းပါတယ်",
+    "collocations": [
+      "很不错",
+      "真不错"
+    ],
+    "collocations_pinyin": [
+      "Hěn búcuò",
+      "Zhēn búcuò"
+    ],
+    "collocations_my": [
+      "တော်တော်ကောင်းတယ်",
+      "တကယ်ကောင်းတယ်"
+    ],
+    "collocation_ids": {
+      "很不错": "312_col01",
+      "真不错": "312_col02"
+    },
+    "examples": [
+      {
+        "id": "312_ex01",
+        "hanzi": "这家饭馆不错。",
+        "pinyin": "Zhè jiā fànguǎn búcuò.",
+        "burmese": "ဒီစားသောက်ဆိုင်က တော်တော်ကောင်းတယ်။"
+      },
+      {
+        "id": "312_ex02",
+        "hanzi": "你的汉语不错。",
+        "pinyin": "Nǐ de Hànyǔ búcuò.",
+        "burmese": "တရုတ်စကား ပြောတာ တော်တော်ကောင်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ပု ဆွော့"
+  },
+  {
+    "id": 314,
+    "hanzi": "长",
+    "pinyin": "cháng",
+    "burmese": "ရှည်တယ်၊ ကြာတယ်",
+    "collocations": [
+      "很长",
+      "长头发"
+    ],
+    "collocations_pinyin": [
+      "Hěn cháng",
+      "Cháng tóufa"
+    ],
+    "collocations_my": [
+      "အရမ်းရှည်တယ်",
+      "ဆံပင်ရှည်"
+    ],
+    "collocation_ids": {
+      "很长": "314_col01",
+      "长头发": "314_col02"
+    },
+    "examples": [
+      {
+        "id": "314_ex01",
+        "hanzi": "这条裤子太长了。",
+        "pinyin": "Zhè tiáo kùzi tài cháng le.",
+        "burmese": "ဒီဘောင်းဘီက ရှည်လွန်းတယ်။"
+      },
+      {
+        "id": "314_ex02",
+        "hanzi": "我等了很长时间。",
+        "pinyin": "Wǒ děng le hěn cháng shí jiān.",
+        "burmese": "အကြာကြီး စောင့်ခဲ့တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချန်း"
+  },
+  {
+    "id": 315,
+    "hanzi": "车站",
+    "pinyin": "chēzhàn",
+    "burmese": "ကားဂိတ်၊ ကားမှတ်တိုင်၊ ဘူတာရုံ (ယာဉ်အမျိုးအစားပေါ် မူတည်တယ်)",
+    "collocations": [
+      "在车站",
+      "去车站"
+    ],
+    "collocations_pinyin": [
+      "Zài chēzhàn",
+      "Qù chēzhàn"
+    ],
+    "collocations_my": [
+      "ကားဂိတ်မှာ",
+      "ကားဂိတ်ကို သွားတယ်"
+    ],
+    "collocation_ids": {
+      "在车站": "315_col01",
+      "去车站": "315_col02"
+    },
+    "examples": [
+      {
+        "id": "315_ex01",
+        "hanzi": "车站在前面。",
+        "pinyin": "Chēzhàn zài qiánmiàn.",
+        "burmese": "ကားဂိတ်က ရှေ့မှာ။"
+      },
+      {
+        "id": "315_ex02",
+        "hanzi": "你到车站了吗？",
+        "pinyin": "Nǐ dào chē zhàn le ma?",
+        "burmese": "ကားဂိတ် ရောက်ပြီလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချ ကျန်"
+  },
+  {
+    "id": 316,
+    "hanzi": "出",
+    "pinyin": "chū",
+    "burmese": "ထွက်တယ်",
+    "collocations": [
+      "出门",
+      "出去玩"
+    ],
+    "collocations_pinyin": [
+      "Chūmén",
+      "Chūqù wán"
+    ],
+    "collocations_my": [
+      "အိမ်က ထွက်တယ်",
+      "အပြင်ထွက် လည်တယ်"
+    ],
+    "collocation_ids": {
+      "出门": "316_col01",
+      "出去玩": "316_col02"
+    },
+    "examples": [
+      {
+        "id": "316_ex01",
+        "hanzi": "他出门了。",
+        "pinyin": "Tā chūmén le.",
+        "burmese": "သူ အပြင်ထွက်သွားပြီ။"
+      },
+      {
+        "id": "316_ex02",
+        "hanzi": "请从这里出去。",
+        "pinyin": "Qǐng cóng zhèlǐ chūqù.",
+        "burmese": "ဒီဘက်ကနေ ထွက်သွားပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချူ"
+  },
+  {
+    "id": 321,
+    "hanzi": "床",
+    "pinyin": "chuáng",
+    "burmese": "အိပ်ရာ၊ ကုတင်",
+    "collocations": [
+      "一张床",
+      "床上"
+    ],
+    "collocations_pinyin": [
+      "Yì zhāng chuáng",
+      "Chuáng shàng"
+    ],
+    "collocations_my": [
+      "ကုတင်တစ်လုံး",
+      "ကုတင်ပေါ်မှာ"
+    ],
+    "collocation_ids": {
+      "一张床": "321_col01",
+      "床上": "321_col02"
+    },
+    "examples": [
+      {
+        "id": "321_ex01",
+        "hanzi": "猫在床上睡觉。",
+        "pinyin": "Māo zài chuáng shàng shuìjiào.",
+        "burmese": "ကြောင်က ကုတင်ပေါ်မှာ အိပ်နေတယ်။"
+      },
+      {
+        "id": "321_ex02",
+        "hanzi": "这是我的床。",
+        "pinyin": "Zhè shì wǒ de chuáng.",
+        "burmese": "ဒါ ကျွန်တော့်ကုတင်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချွမ်း"
+  },
+  {
+    "id": 317,
+    "hanzi": "出国",
+    "pinyin": "chūguó",
+    "burmese": "နိုင်ငံခြားသွားတယ်",
+    "collocations": [
+      "想出国",
+      "出国旅游"
+    ],
+    "collocations_pinyin": [
+      "Xiǎng chūguó",
+      "Chūguó lǚyóu"
+    ],
+    "collocations_my": [
+      "နိုင်ငံခြားသွားချင်တယ်",
+      "နိုင်ငံခြားကို အလည်အပတ်သွားတယ်"
+    ],
+    "collocation_ids": {
+      "想出国": "317_col01",
+      "出国旅游": "317_col02"
+    },
+    "examples": [
+      {
+        "id": "317_ex01",
+        "hanzi": "他明年出国。",
+        "pinyin": "Tā míngnián chūguó.",
+        "burmese": "သူ နောက်နှစ် နိုင်ငံခြားသွားမယ်။"
+      },
+      {
+        "id": "317_ex02",
+        "hanzi": "我想出国工作。",
+        "pinyin": "Wǒ xiǎng chū guó gōng zuò.",
+        "burmese": "နိုင်ငံခြားမှာ အလုပ်သွားလုပ်ချင်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချူ ကွေါ"
+  },
+  {
+    "id": 318,
+    "hanzi": "出来",
+    "pinyin": "chūlái",
+    "burmese": "အပြင်ထွက်လာတယ်",
+    "collocations": [
+      "走出来",
+      "从房间出来"
+    ],
+    "collocations_pinyin": [
+      "Zǒu chūlái",
+      "Cóng fángjiān chūlái"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်ထွက်လာတယ်",
+      "အခန်းထဲက ထွက်လာတယ်"
+    ],
+    "collocation_ids": {
+      "走出来": "318_col01",
+      "从房间出来": "318_col02"
+    },
+    "examples": [
+      {
+        "id": "318_ex01",
+        "hanzi": "请出来一下。",
+        "pinyin": "Qǐng chūlái yíxià.",
+        "burmese": "ခဏလောက် အပြင်ထွက်လာပေးပါ။"
+      },
+      {
+        "id": "318_ex02",
+        "hanzi": "他从房间里出来了。",
+        "pinyin": "Tā cóng fáng jiān lǐ chū lái le.",
+        "burmese": "သူ အခန်းထဲက ထွက်လာပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချူ လိုင်"
+  },
+  {
+    "id": 319,
+    "hanzi": "出门",
+    "pinyin": "chūmén",
+    "burmese": "အိမ်ကနေ ထွက်တယ်၊ အပြင်ထွက်တယ်",
+    "collocations": [
+      "要出门",
+      "出门前"
+    ],
+    "collocations_pinyin": [
+      "Yào chūmén",
+      "Chūmén qián"
+    ],
+    "collocations_my": [
+      "အပြင်ထွက်တော့မယ်",
+      "အပြင်မထွက်ခင်"
+    ],
+    "collocation_ids": {
+      "要出门": "319_col01",
+      "出门前": "319_col02"
+    },
+    "examples": [
+      {
+        "id": "319_ex01",
+        "hanzi": "我现在要出门。",
+        "pinyin": "Wǒ xiànzài yào chūmén.",
+        "burmese": "အခု အပြင်ထွက်တော့မယ်။"
+      },
+      {
+        "id": "319_ex02",
+        "hanzi": "你什么时候出门？",
+        "pinyin": "Nǐ shén me shí hòu chū mén?",
+        "burmese": "ဘယ်တော့ အပြင်ထွက်မလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချူ မန်"
+  },
+  {
+    "id": 320,
+    "hanzi": "出去",
+    "pinyin": "chūqù",
+    "burmese": "အပြင်ထွက်သွားတယ်",
+    "collocations": [
+      "走出去",
+      "出去吃饭"
+    ],
+    "collocations_pinyin": [
+      "Zǒu chūqù",
+      "Chūqù chī fàn"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်ထွက်သွားတယ်",
+      "အပြင်ထွက် ထမင်းစားတယ်"
+    ],
+    "collocation_ids": {
+      "走出去": "320_col01",
+      "出去吃饭": "320_col02"
+    },
+    "examples": [
+      {
+        "id": "320_ex01",
+        "hanzi": "我们出去吃饭吧。",
+        "pinyin": "Wǒmen chūqù chī fàn ba.",
+        "burmese": "အပြင်မှာ ထမင်းသွားစားကြရအောင်။"
+      },
+      {
+        "id": "320_ex02",
+        "hanzi": "你要出去吗？",
+        "pinyin": "Nǐ yào chū qù ma?",
+        "burmese": "အပြင်ထွက်မလို့လား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချူ ချွီ"
+  },
+  {
+    "id": 322,
+    "hanzi": "词",
+    "pinyin": "cí",
+    "burmese": "စကားလုံး၊ ဝေါဟာရ",
+    "collocations": [
+      "一个词",
+      "新词"
+    ],
+    "collocations_pinyin": [
+      "Yí ge cí",
+      "Xīn cí"
+    ],
+    "collocations_my": [
+      "စကားလုံးတစ်လုံး",
+      "ဝေါဟာရအသစ်"
+    ],
+    "collocation_ids": {
+      "一个词": "322_col01",
+      "新词": "322_col02"
+    },
+    "examples": [
+      {
+        "id": "322_ex01",
+        "hanzi": "这个词怎么读？",
+        "pinyin": "Zhège cí zěnme dú?",
+        "burmese": "ဒီစကားလုံး ဘယ်လိုဖတ်ရလဲ။"
+      },
+      {
+        "id": "322_ex02",
+        "hanzi": "我在学新词。",
+        "pinyin": "Wǒ zài xué xīn cí.",
+        "burmese": "စကားလုံးအသစ်တွေ သင်နေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဆီ"
+  },
+  {
+    "id": 323,
+    "hanzi": "次",
+    "pinyin": "cì",
+    "burmese": "ကြိမ်၊ ခေါက် (အကြိမ်ရေ ရေတွက်တဲ့အခါ)",
+    "collocations": [
+      "一次",
+      "两次"
+    ],
+    "collocations_pinyin": [
+      "Yí cì",
+      "Liǎng cì"
+    ],
+    "collocations_my": [
+      "တစ်ကြိမ်",
+      "နှစ်ကြိမ်"
+    ],
+    "collocation_ids": {
+      "一次": "323_col01",
+      "两次": "323_col02"
+    },
+    "examples": [
+      {
+        "id": "323_ex01",
+        "hanzi": "请再说一次。",
+        "pinyin": "Qǐng zài shuō yí cì.",
+        "burmese": "နောက်တစ်ခေါက် ပြောပေးပါ။"
+      },
+      {
+        "id": "323_ex02",
+        "hanzi": "我去过北京两次。",
+        "pinyin": "Wǒ qùguo Běijīng liǎng cì.",
+        "burmese": "ပေကျင်းကို နှစ်ခေါက် ရောက်ဖူးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဆီ"
+  },
+  {
+    "id": 324,
+    "hanzi": "从",
+    "pinyin": "cóng",
+    "burmese": "…ကနေ၊ …ကတည်းက",
+    "collocations": [
+      "从中国来",
+      "从家到学校"
+    ],
+    "collocations_pinyin": [
+      "Cóng Zhōngguó lái",
+      "Cóng jiā dào xuéxiào"
+    ],
+    "collocations_my": [
+      "တရုတ်နိုင်ငံက လာတယ်",
+      "အိမ်ကနေ ကျောင်းအထိ"
+    ],
+    "collocation_ids": {
+      "从中国来": "324_col01",
+      "从家到学校": "324_col02"
+    },
+    "examples": [
+      {
+        "id": "324_ex01",
+        "hanzi": "我从家里走到学校。",
+        "pinyin": "Wǒ cóng jiā lǐ zǒu dào xué xiào.",
+        "burmese": "အိမ်ကနေ ကျောင်းအထိ လမ်းလျှောက်သွားတယ်။"
+      },
+      {
+        "id": "324_ex02",
+        "hanzi": "我从明天开始上班。",
+        "pinyin": "Wǒ cóng míng tiān kāi shǐ shàng bān.",
+        "burmese": "မနက်ဖြန်ကစပြီး အလုပ်တက်မယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဆုန်း"
+  },
+  {
+    "id": 325,
+    "hanzi": "从小",
+    "pinyin": "cóngxiǎo",
+    "burmese": "ငယ်ငယ်ကတည်းက",
+    "collocations": [
+      "从小学汉语",
+      "从小喜欢看书"
+    ],
+    "collocations_pinyin": [
+      "Cóngxiǎo xué Hànyǔ",
+      "Cóngxiǎo xǐhuan kàn shū"
+    ],
+    "collocations_my": [
+      "ငယ်ငယ်ကတည်းက တရုတ်စာလေ့လာတယ်",
+      "ငယ်ငယ်ကတည်းက စာဖတ်ရတာ ကြိုက်တယ်"
+    ],
+    "collocation_ids": {
+      "从小学汉语": "325_col01",
+      "从小喜欢看书": "325_col02"
+    },
+    "examples": [
+      {
+        "id": "325_ex01",
+        "hanzi": "我从小就喜欢听歌。",
+        "pinyin": "Wǒ cóng xiǎo jiù xǐ huan tīng gē.",
+        "burmese": "ငယ်ငယ်ကတည်းက သီချင်းနားထောင်ရတာ ကြိုက်တယ်။"
+      },
+      {
+        "id": "325_ex02",
+        "hanzi": "我从小就住在这里。",
+        "pinyin": "Wǒ cóng xiǎo jiù zhù zài zhè lǐ.",
+        "burmese": "ငယ်ငယ်ကတည်းက ဒီမှာ နေတာ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဆုန်း ရျှော"
+  },
+  {
+    "id": 326,
+    "hanzi": "错",
+    "pinyin": "cuò",
+    "burmese": "မှားတယ်",
+    "collocations": [
+      "说错了",
+      "写错字"
+    ],
+    "collocations_pinyin": [
+      "Shuōcuò le",
+      "Xiěcuò zì"
+    ],
+    "collocations_my": [
+      "ပြောမှားသွားပြီ",
+      "စာလုံးရေးမှားတယ်"
+    ],
+    "collocation_ids": {
+      "说错了": "326_col01",
+      "写错字": "326_col02"
+    },
+    "examples": [
+      {
+        "id": "326_ex01",
+        "hanzi": "你说错了。",
+        "pinyin": "Nǐ shuōcuò le.",
+        "burmese": "ပြောတာ မှားသွားပြီ။"
+      },
+      {
+        "id": "326_ex02",
+        "hanzi": "这个字写错了。",
+        "pinyin": "Zhège zì xiěcuò le.",
+        "burmese": "ဒီစာလုံး ရေးတာ မှားနေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဆွော့"
+  },
+  {
+    "id": 327,
+    "hanzi": "打",
+    "pinyin": "dǎ",
+    "burmese": "ရိုက်တယ်၊ (ဖုန်း) ဆက်တယ်၊ (အားကစား) ကစားတယ်",
+    "collocations": [
+      "打电话",
+      "打篮球"
+    ],
+    "collocations_pinyin": [
+      "Dǎ diànhuà",
+      "Dǎ lánqiú"
+    ],
+    "collocations_my": [
+      "ဖုန်းဆက်တယ်",
+      "ဘတ်စကက်ဘောကစားတယ်"
+    ],
+    "collocation_ids": {
+      "打电话": "327_col01",
+      "打篮球": "327_col02"
+    },
+    "examples": [
+      {
+        "id": "327_ex01",
+        "hanzi": "你想给谁打电话？",
+        "pinyin": "Nǐ xiǎng gěi shuí dǎ diàn huà?",
+        "burmese": "ဘယ်သူ့ကို ဖုန်းဆက်ချင်လဲ။"
+      },
+      {
+        "id": "327_ex02",
+        "hanzi": "他在打篮球。",
+        "pinyin": "Tā zài dǎ lánqiú.",
+        "burmese": "သူ ဘတ်စကက်ဘော ကစားနေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တာ"
+  },
+  {
+    "id": 328,
+    "hanzi": "打车",
+    "pinyin": "dǎchē",
+    "burmese": "တက္ကစီငှားစီးတယ်၊ တက္ကစီခေါ်စီးတယ်",
+    "collocations": [
+      "去打车",
+      "打车回家"
+    ],
+    "collocations_pinyin": [
+      "Qù dǎchē",
+      "Dǎchē huí jiā"
+    ],
+    "collocations_my": [
+      "တက္ကစီသွားခေါ်တယ်",
+      "တက္ကစီစီးပြီး အိမ်ပြန်တယ်"
+    ],
+    "collocation_ids": {
+      "去打车": "328_col01",
+      "打车回家": "328_col02"
+    },
+    "examples": [
+      {
+        "id": "328_ex01",
+        "hanzi": "我们打车去学校。",
+        "pinyin": "Wǒmen dǎchē qù xuéxiào.",
+        "burmese": "ကျောင်းကို တက္ကစီငှားပြီး သွားကြမယ်။"
+      },
+      {
+        "id": "328_ex02",
+        "hanzi": "太晚了，打车吧。",
+        "pinyin": "Tài wǎn le, dǎchē ba.",
+        "burmese": "နောက်ကျနေပြီ၊ တက္ကစီငှားကြရအောင်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တာ ချ"
+  },
+  {
+    "id": 329,
+    "hanzi": "打开",
+    "pinyin": "dǎkāi",
+    "burmese": "ဖွင့်တယ်",
+    "collocations": [
+      "打开门",
+      "打开电脑"
+    ],
+    "collocations_pinyin": [
+      "Dǎkāi mén",
+      "Dǎkāi diànnǎo"
+    ],
+    "collocations_my": [
+      "တံခါးဖွင့်တယ်",
+      "ကွန်ပျူတာဖွင့်တယ်"
+    ],
+    "collocation_ids": {
+      "打开门": "329_col01",
+      "打开电脑": "329_col02"
+    },
+    "examples": [
+      {
+        "id": "329_ex01",
+        "hanzi": "请打开书包。",
+        "pinyin": "Qǐng dǎ kāi shū bāo.",
+        "burmese": "ကျောင်းလွယ်အိတ် ဖွင့်ပေးပါ။"
+      },
+      {
+        "id": "329_ex02",
+        "hanzi": "他打开电脑了。",
+        "pinyin": "Tā dǎkāi diànnǎo le.",
+        "burmese": "သူ ကွန်ပျူတာ ဖွင့်လိုက်ပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တာ ခိုင်"
+  },
+  {
+    "id": 330,
+    "hanzi": "但",
+    "pinyin": "dàn",
+    "burmese": "ဒါပေမဲ့၊ သို့သော် (စာရေးစကား)",
+    "collocations": [
+      "但我很忙",
+      "但不贵"
+    ],
+    "collocations_pinyin": [
+      "Dàn wǒ hěn máng",
+      "Dàn bù guì"
+    ],
+    "collocations_my": [
+      "ဒါပေမဲ့ ကျွန်တော် အလုပ်များတယ်",
+      "ဒါပေမဲ့ ဈေးမကြီးဘူး"
+    ],
+    "collocation_ids": {
+      "但我很忙": "330_col01",
+      "但不贵": "330_col02"
+    },
+    "examples": [
+      {
+        "id": "330_ex01",
+        "hanzi": "我想去，但没时间。",
+        "pinyin": "Wǒ xiǎng qù, dàn méi shíjiān.",
+        "burmese": "သွားချင်တယ်၊ ဒါပေမဲ့ အချိန်မရှိဘူး။"
+      },
+      {
+        "id": "330_ex02",
+        "hanzi": "他很累，但还在工作。",
+        "pinyin": "Tā hěn lèi, dàn hái zài gōngzuò.",
+        "burmese": "သူ ပင်ပန်းနေပေမဲ့ အလုပ်လုပ်နေတုန်းပဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တန်"
+  },
+  {
+    "id": 331,
+    "hanzi": "但是",
+    "pinyin": "dànshì",
+    "burmese": "ဒါပေမဲ့၊ သို့သော် (စာရေးစကား)",
+    "collocations": [
+      "但是很贵",
+      "但是没时间"
+    ],
+    "collocations_pinyin": [
+      "Dànshì hěn guì",
+      "Dànshì méi shíjiān"
+    ],
+    "collocations_my": [
+      "ဒါပေမဲ့ ဈေးကြီးတယ်",
+      "ဒါပေမဲ့ အချိန်မရှိဘူး"
+    ],
+    "collocation_ids": {
+      "但是很贵": "331_col01",
+      "但是没时间": "331_col02"
+    },
+    "examples": [
+      {
+        "id": "331_ex01",
+        "hanzi": "我想买，但是太贵了。",
+        "pinyin": "Wǒ xiǎng mǎi, dànshì tài guì le.",
+        "burmese": "ဝယ်ချင်ပေမဲ့ ဈေးကြီးလွန်းတယ်။"
+      },
+      {
+        "id": "331_ex02",
+        "hanzi": "我听得懂，但是说得不好。",
+        "pinyin": "Wǒ tīng dé dǒng, dàn shì shuō dé bù hǎo.",
+        "burmese": "နားထောင်ရင် နားလည်တယ်၊ ဒါပေမဲ့ ပြောတာတော့ သိပ်မကောင်းဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တန် ရှီ"
+  },
+  {
+    "id": 332,
+    "hanzi": "得",
+    "pinyin": "de",
+    "burmese": "ကြိယာ၊ နာမဝိသေသနနောက်မှာ လုပ်ပုံ၊ အခြေအနေ၊ အတိုင်းအတာကို ဖော်ပြတဲ့ ဖြည့်စွက်ချက်နဲ့ ဆက်ပေးတဲ့ စကားလုံး",
+    "collocations": [
+      "说得好",
+      "跑得快"
+    ],
+    "collocations_pinyin": [
+      "Shuō de hǎo",
+      "Pǎo de kuài"
+    ],
+    "collocations_my": [
+      "ကောင်းကောင်းပြောတယ်",
+      "မြန်မြန်ပြေးတယ်"
+    ],
+    "collocation_ids": {
+      "说得好": "332_col01",
+      "跑得快": "332_col02"
+    },
+    "examples": [
+      {
+        "id": "332_ex01",
+        "hanzi": "她唱得很好。",
+        "pinyin": "Tā chàng de hěn hǎo.",
+        "burmese": "သူ သီချင်းဆိုတာ အရမ်းကောင်းတယ်။"
+      },
+      {
+        "id": "332_ex02",
+        "hanzi": "你说得太快了。",
+        "pinyin": "Nǐ shuō dé tài kuài le.",
+        "burmese": "ပြောတာ မြန်လွန်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တ"
+  },
+  {
+    "id": 333,
+    "hanzi": "地",
+    "pinyin": "de",
+    "burmese": "ကြိယာရှေ့မှာ လုပ်ပုံလုပ်နည်းကို ဖော်ပြတဲ့ စကားလုံးနဲ့ ကြိယာကို ဆက်ပေးတဲ့ အကူစကားလုံး",
+    "collocations": [
+      "慢慢地走",
+      "高兴地说"
+    ],
+    "collocations_pinyin": [
+      "Mànman de zǒu",
+      "Gāoxìng de shuō"
+    ],
+    "collocations_my": [
+      "ဖြည်းဖြည်း လမ်းလျှောက်တယ်",
+      "ပျော်ပျော်ရွှင်ရွှင် ပြောတယ်"
+    ],
+    "collocation_ids": {
+      "慢慢地走": "333_col01",
+      "高兴地说": "333_col02"
+    },
+    "examples": [
+      {
+        "id": "333_ex01",
+        "hanzi": "请慢慢地说。",
+        "pinyin": "Qǐng mànman de shuō.",
+        "burmese": "ဖြည်းဖြည်းချင်း ပြောပေးပါ။"
+      },
+      {
+        "id": "333_ex02",
+        "hanzi": "她高兴地笑了。",
+        "pinyin": "Tā gāoxìng de xiào le.",
+        "burmese": "သူ ဝမ်းသာပြီး ပြုံးလိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တ"
+  },
+  {
+    "id": 334,
+    "hanzi": "等",
+    "pinyin": "děng",
+    "burmese": "စောင့်တယ်",
+    "collocations": [
+      "等一下",
+      "等朋友"
+    ],
+    "collocations_pinyin": [
+      "Děng yíxià",
+      "Děng péngyou"
+    ],
+    "collocations_my": [
+      "ခဏစောင့်တယ်",
+      "သူငယ်ချင်းကို စောင့်တယ်"
+    ],
+    "collocation_ids": {
+      "等一下": "334_col01",
+      "等朋友": "334_col02"
+    },
+    "examples": [
+      {
+        "id": "334_ex01",
+        "hanzi": "请等一下。",
+        "pinyin": "Qǐng děng yíxià.",
+        "burmese": "ခဏလောက် စောင့်ပေးပါ။"
+      },
+      {
+        "id": "334_ex02",
+        "hanzi": "我在学校等你。",
+        "pinyin": "Wǒ zài xuéxiào děng nǐ.",
+        "burmese": "မင်းကို ကျောင်းမှာ စောင့်နေမယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တင့်"
+  },
+  {
+    "id": 336,
+    "hanzi": "点",
+    "pinyin": "diǎn",
+    "burmese": "(အစားအသောက်) မှာတယ်",
+    "collocations": [
+      "点菜",
+      "点一杯茶"
+    ],
+    "collocations_pinyin": [
+      "Diǎn cài",
+      "Diǎn yì bēi chá"
+    ],
+    "collocations_my": [
+      "ဟင်းမှာတယ်",
+      "လက်ဖက်ရည်တစ်ခွက် မှာတယ်"
+    ],
+    "collocation_ids": {
+      "点菜": "336_col01",
+      "点一杯茶": "336_col02"
+    },
+    "examples": [
+      {
+        "id": "336_ex01",
+        "hanzi": "我要点一杯咖啡。",
+        "pinyin": "Wǒ yào diǎn yì bēi kāfēi.",
+        "burmese": "ကော်ဖီတစ်ခွက် မှာမယ်။"
+      },
+      {
+        "id": "336_ex02",
+        "hanzi": "你想点什么？",
+        "pinyin": "Nǐ xiǎng diǎn shénme?",
+        "burmese": "ဘာမှာချင်လဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တျန်"
+  },
+  {
+    "id": 335,
+    "hanzi": "地铁",
+    "pinyin": "dìtiě",
+    "burmese": "မြေအောက်ရထား",
+    "collocations": [
+      "坐地铁",
+      "地铁站"
+    ],
+    "collocations_pinyin": [
+      "Zuò dìtiě",
+      "Dìtiě zhàn"
+    ],
+    "collocations_my": [
+      "မြေအောက်ရထားစီးတယ်",
+      "မြေအောက်ရထားဘူတာ"
+    ],
+    "collocation_ids": {
+      "坐地铁": "335_col01",
+      "地铁站": "335_col02"
+    },
+    "examples": [
+      {
+        "id": "335_ex01",
+        "hanzi": "我坐地铁上班。",
+        "pinyin": "Wǒ zuò dìtiě shàngbān.",
+        "burmese": "မြေအောက်ရထားစီးပြီး အလုပ်သွားတယ်။"
+      },
+      {
+        "id": "335_ex02",
+        "hanzi": "地铁站在前面。",
+        "pinyin": "Dìtiě zhàn zài qiánmiàn.",
+        "burmese": "မြေအောက်ရထားဘူတာက ရှေ့မှာ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တီ ထျဲ"
+  },
+  {
+    "id": 338,
+    "hanzi": "动",
+    "pinyin": "dòng",
+    "burmese": "လှုပ်တယ်၊ လှုပ်ရှားတယ်၊ ရွေ့တယ်",
+    "collocations": [
+      "动一下",
+      "不要动"
+    ],
+    "collocations_pinyin": [
+      "Dòng yíxià",
+      "Búyào dòng"
+    ],
+    "collocations_my": [
+      "နည်းနည်း လှုပ်တယ်",
+      "မလှုပ်နဲ့"
+    ],
+    "collocation_ids": {
+      "动一下": "338_col01",
+      "不要动": "338_col02"
+    },
+    "examples": [
+      {
+        "id": "338_ex01",
+        "hanzi": "请不要动。",
+        "pinyin": "Qǐng búyào dòng.",
+        "burmese": "မလှုပ်ပါနဲ့။"
+      },
+      {
+        "id": "338_ex02",
+        "hanzi": "我的手不能动了。",
+        "pinyin": "Wǒ de shǒu bù néng dòng le.",
+        "burmese": "ကျွန်တော့်လက် လှုပ်လို့မရတော့ဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တုန်း"
+  },
+  {
+    "id": 337,
+    "hanzi": "懂",
+    "pinyin": "dǒng",
+    "burmese": "နားလည်တယ်",
+    "collocations": [
+      "听懂",
+      "看懂"
+    ],
+    "collocations_pinyin": [
+      "Tīngdǒng",
+      "Kàndǒng"
+    ],
+    "collocations_my": [
+      "နားထောင်ပြီး နားလည်တယ်",
+      "ဖတ်ပြီး နားလည်တယ်"
+    ],
+    "collocation_ids": {
+      "听懂": "337_col01",
+      "看懂": "337_col02"
+    },
+    "examples": [
+      {
+        "id": "337_ex01",
+        "hanzi": "你听懂了吗？",
+        "pinyin": "Nǐ tīngdǒng le ma?",
+        "burmese": "ပြောတာကို နားလည်လိုက်လား။"
+      },
+      {
+        "id": "337_ex02",
+        "hanzi": "他说得太快，我听不懂。",
+        "pinyin": "Tā shuō dé tài kuài, wǒ tīng bù dǒng.",
+        "burmese": "သူပြောတာ မြန်လွန်းလို့ နားမလည်ဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "တုန်း"
+  },
+  {
+    "id": 339,
+    "hanzi": "饭馆",
+    "pinyin": "fànguǎn",
+    "burmese": "စားသောက်ဆိုင်",
+    "collocations": [
+      "去饭馆",
+      "这家饭馆"
+    ],
+    "collocations_pinyin": [
+      "Qù fànguǎn",
+      "Zhè jiā fànguǎn"
+    ],
+    "collocations_my": [
+      "စားသောက်ဆိုင်ကို သွားတယ်",
+      "ဒီစားသောက်ဆိုင်"
+    ],
+    "collocation_ids": {
+      "去饭馆": "339_col01",
+      "这家饭馆": "339_col02"
+    },
+    "examples": [
+      {
+        "id": "339_ex01",
+        "hanzi": "我们去饭馆吃饭。",
+        "pinyin": "Wǒmen qù fànguǎn chī fàn.",
+        "burmese": "ကျွန်တော်တို့ စားသောက်ဆိုင်မှာ ထမင်းသွားစားမယ်။"
+      },
+      {
+        "id": "339_ex02",
+        "hanzi": "这家饭馆很便宜。",
+        "pinyin": "Zhè jiā fànguǎn hěn piányi.",
+        "burmese": "ဒီစားသောက်ဆိုင်က ဈေးသက်သာတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဖန် ကွမ်"
+  },
+  {
+    "id": 340,
+    "hanzi": "飞",
+    "pinyin": "fēi",
+    "burmese": "ပျံတယ်၊ ပျံသန်းတယ်၊ လေယာဉ်နဲ့ သွားတယ်",
+    "collocations": [
+      "飞得高",
+      "飞起来"
+    ],
+    "collocations_pinyin": [
+      "Fēi de gāo",
+      "Fēi qǐlái"
+    ],
+    "collocations_my": [
+      "အမြင့်ကြီး ပျံတယ်",
+      "ပျံတက်လာတယ်"
+    ],
+    "collocation_ids": {
+      "飞得高": "340_col01",
+      "飞起来": "340_col02"
+    },
+    "examples": [
+      {
+        "id": "340_ex01",
+        "hanzi": "你明天飞北京吗？",
+        "pinyin": "Nǐ míng tiān fēi běi jīng ma?",
+        "burmese": "မနက်ဖြန် ပေကျင်းကို လေယာဉ်နဲ့ သွားမှာလား။"
+      },
+      {
+        "id": "340_ex02",
+        "hanzi": "这只鸟飞得很高。",
+        "pinyin": "Zhè zhī niǎo fēi dé hěn gāo.",
+        "burmese": "ဒီငှက်က အမြင့်ကြီး ပျံနေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဖေး"
+  },
+  {
+    "id": 341,
+    "hanzi": "高",
+    "pinyin": "gāo",
+    "burmese": "မြင့်တယ်၊ အရပ်ရှည်တယ်",
+    "collocations": [
+      "很高",
+      "高个子"
+    ],
+    "collocations_pinyin": [
+      "Hěn gāo",
+      "Gāo gèzi"
+    ],
+    "collocations_my": [
+      "အရမ်းမြင့်တယ်",
+      "အရပ်ရှည်သူ"
+    ],
+    "collocation_ids": {
+      "很高": "341_col01",
+      "高个子": "341_col02"
+    },
+    "examples": [
+      {
+        "id": "341_ex01",
+        "hanzi": "这座楼很高。",
+        "pinyin": "Zhè zuò lóu hěn gāo.",
+        "burmese": "ဒီအဆောက်အအုံက အရမ်းမြင့်တယ်။"
+      },
+      {
+        "id": "341_ex02",
+        "hanzi": "爸爸比我高。",
+        "pinyin": "Bàba bǐ wǒ gāo.",
+        "burmese": "အဖေက ကျွန်တော့်ထက် အရပ်ပိုရှည်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကော"
+  },
+  {
+    "id": 343,
+    "hanzi": "告诉",
+    "pinyin": "gàosu",
+    "burmese": "ပြောပြတယ်၊ အသိပေးတယ်",
+    "collocations": [
+      "告诉我",
+      "告诉老师"
+    ],
+    "collocations_pinyin": [
+      "Gàosu wǒ",
+      "Gàosu lǎoshī"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်ကို ပြောပြတယ်",
+      "ဆရာ့ကို ပြောပြတယ်"
+    ],
+    "collocation_ids": {
+      "告诉我": "343_col01",
+      "告诉老师": "343_col02"
+    },
+    "examples": [
+      {
+        "id": "343_ex01",
+        "hanzi": "请告诉我你的名字。",
+        "pinyin": "Qǐng gàosu wǒ nǐ de míngzi.",
+        "burmese": "နာမည် ပြောပြပေးပါ။"
+      },
+      {
+        "id": "343_ex02",
+        "hanzi": "怎么不早告诉我？",
+        "pinyin": "Zěn me bù zǎo gào sù wǒ?",
+        "burmese": "ဘာလို့ စောစော မပြောတာလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကော စု"
+  },
+  {
+    "id": 342,
+    "hanzi": "高中",
+    "pinyin": "gāozhōng",
+    "burmese": "အထက်တန်းကျောင်း၊ အထက်တန်းအဆင့်",
+    "collocations": [
+      "上高中",
+      "高中生"
+    ],
+    "collocations_pinyin": [
+      "Shàng gāozhōng",
+      "Gāozhōngshēng"
+    ],
+    "collocations_my": [
+      "အထက်တန်းကျောင်းတက်တယ်",
+      "အထက်တန်းကျောင်းသား"
+    ],
+    "collocation_ids": {
+      "上高中": "342_col01",
+      "高中生": "342_col02"
+    },
+    "examples": [
+      {
+        "id": "342_ex01",
+        "hanzi": "我哥哥在上高中。",
+        "pinyin": "Wǒ gē ge zài shàng gāo zhōng.",
+        "burmese": "အစ်ကို အထက်တန်းကျောင်း တက်နေတယ်။"
+      },
+      {
+        "id": "342_ex02",
+        "hanzi": "我弟弟高中毕业了。",
+        "pinyin": "Wǒ dì di gāo zhōng bì yè le.",
+        "burmese": "ညီလေး အထက်တန်းကျောင်း ပြီးသွားပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကော ကျုန်း"
+  },
+  {
+    "id": 345,
+    "hanzi": "跟",
+    "pinyin": "gēn",
+    "burmese": "…နဲ့၊ …နဲ့အတူ၊ …ကို (စကားပြောတဲ့အခါ)၊ နောက်က လိုက်တယ်",
+    "collocations": [
+      "跟我来",
+      "跟朋友去"
+    ],
+    "collocations_pinyin": [
+      "Gēn wǒ lái",
+      "Gēn péngyou qù"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်နောက် လိုက်လာပါ",
+      "သူငယ်ချင်းနဲ့ သွားတယ်"
+    ],
+    "collocation_ids": {
+      "跟我来": "345_col01",
+      "跟朋友去": "345_col02"
+    },
+    "examples": [
+      {
+        "id": "345_ex01",
+        "hanzi": "你跟我来。",
+        "pinyin": "Nǐ gēn wǒ lái.",
+        "burmese": "ကျွန်တော့်နောက် လိုက်ခဲ့ပါ။"
+      },
+      {
+        "id": "345_ex02",
+        "hanzi": "我跟他说了。",
+        "pinyin": "Wǒ gēn tā shuō le.",
+        "burmese": "သူ့ကို ပြောထားပြီးပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကန်"
+  },
+  {
+    "id": 344,
+    "hanzi": "个子",
+    "pinyin": "gèzi",
+    "burmese": "အရပ်၊ ကိုယ်အရပ်အမြင့်",
+    "collocations": [
+      "个子高",
+      "个子不高"
+    ],
+    "collocations_pinyin": [
+      "Gèzi gāo",
+      "Gèzi bù gāo"
+    ],
+    "collocations_my": [
+      "အရပ်ရှည်တယ်",
+      "အရပ်မရှည်ဘူး"
+    ],
+    "collocation_ids": {
+      "个子高": "344_col01",
+      "个子不高": "344_col02"
+    },
+    "examples": [
+      {
+        "id": "344_ex01",
+        "hanzi": "他个子很高。",
+        "pinyin": "Tā gèzi hěn gāo.",
+        "burmese": "သူ အရပ်အရမ်းရှည်တယ်။"
+      },
+      {
+        "id": "344_ex02",
+        "hanzi": "我个子不高。",
+        "pinyin": "Wǒ gè zi bù gāo.",
+        "burmese": "ကျွန်တော် အရပ်မရှည်ဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "က ဇီ"
+  },
+  {
+    "id": 346,
+    "hanzi": "公交车",
+    "pinyin": "gōngjiāochē",
+    "burmese": "ဘတ်စ်ကား",
+    "collocations": [
+      "坐公交车",
+      "公交车站"
+    ],
+    "collocations_pinyin": [
+      "Zuò gōngjiāochē",
+      "Gōngjiāochē zhàn"
+    ],
+    "collocations_my": [
+      "ဘတ်စ်ကားစီးတယ်",
+      "ဘတ်စ်ကားမှတ်တိုင်"
+    ],
+    "collocation_ids": {
+      "坐公交车": "346_col01",
+      "公交车站": "346_col02"
+    },
+    "examples": [
+      {
+        "id": "346_ex01",
+        "hanzi": "我坐公交车去学校。",
+        "pinyin": "Wǒ zuò gōngjiāochē qù xuéxiào.",
+        "burmese": "ကျောင်းကို ဘတ်စ်ကားစီးပြီး သွားတယ်။"
+      },
+      {
+        "id": "346_ex02",
+        "hanzi": "公交车来了。",
+        "pinyin": "Gōngjiāochē lái le.",
+        "burmese": "ဘတ်စ်ကား လာပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကုန်း ကျော ချ"
+  },
+  {
+    "id": 351,
+    "hanzi": "过",
+    "pinyin": "guo",
+    "burmese": "…ဖူးတယ် (အတွေ့အကြုံရှိဖူးတာကို ဖော်ပြတယ်)",
+    "collocations": [
+      "去过北京",
+      "吃过饺子"
+    ],
+    "collocations_pinyin": [
+      "Qùguo Běijīng",
+      "Chīguo jiǎozi"
+    ],
+    "collocations_my": [
+      "ပေကျင်းကို ရောက်ဖူးတယ်",
+      "ဖက်ထုပ်စားဖူးတယ်"
+    ],
+    "collocation_ids": {
+      "去过北京": "351_col01",
+      "吃过饺子": "351_col02"
+    },
+    "examples": [
+      {
+        "id": "351_ex01",
+        "hanzi": "我去过中国。",
+        "pinyin": "Wǒ qùguo Zhōngguó.",
+        "burmese": "တရုတ်နိုင်ငံကို ရောက်ဖူးတယ်။"
+      },
+      {
+        "id": "351_ex02",
+        "hanzi": "你吃过包子吗？",
+        "pinyin": "Nǐ chīguo bāozi ma?",
+        "burmese": "ပေါက်စီ စားဖူးလား။"
+      }
+    ],
+    "level": "2",
+    "display_hanzi": "过（助词）",
+    "sense": "经历助词",
+    "tts_pinyin_override": "guo5",
+    "phonetic_my": "ကွေါ"
+  },
+  {
+    "id": 347,
+    "hanzi": "过",
+    "pinyin": "guò",
+    "burmese": "ကူးတယ် (လမ်း၊ မြစ်)၊ ဖြတ်သန်းတယ်၊ ကျင်းပတယ် (မွေးနေ့၊ ပွဲတော်)",
+    "collocations": [
+      "过马路",
+      "过生日"
+    ],
+    "collocations_pinyin": [
+      "Guò mǎlù",
+      "Guò shēngrì"
+    ],
+    "collocations_my": [
+      "ကားလမ်းဖြတ်ကူးတယ်",
+      "မွေးနေ့ကျင်းပတယ်"
+    ],
+    "collocation_ids": {
+      "过马路": "347_col01",
+      "过生日": "347_col02"
+    },
+    "examples": [
+      {
+        "id": "347_ex01",
+        "hanzi": "我们过马路吧。",
+        "pinyin": "Wǒmen guò mǎlù ba.",
+        "burmese": "လမ်းကူးကြရအောင်။"
+      },
+      {
+        "id": "347_ex02",
+        "hanzi": "你在哪儿过生日？",
+        "pinyin": "Nǐ zài nǎ ér guò shēng rì?",
+        "burmese": "မွေးနေ့ပွဲ ဘယ်မှာ လုပ်မလဲ။"
+      }
+    ],
+    "level": "2",
+    "display_hanzi": "过（动词）",
+    "sense": "动词",
+    "tts_pinyin_override": "guo4",
+    "phonetic_my": "ကွေါ"
+  },
+  {
+    "id": 348,
+    "hanzi": "过来",
+    "pinyin": "guòlái",
+    "burmese": "ဒီဘက်ကို လာတယ်",
+    "collocations": [
+      "走过来",
+      "过来一下"
+    ],
+    "collocations_pinyin": [
+      "Zǒu guòlái",
+      "Guòlái yíxià"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်လာတယ်",
+      "ခဏ ဒီဘက်လာပါ"
+    ],
+    "collocation_ids": {
+      "走过来": "348_col01",
+      "过来一下": "348_col02"
+    },
+    "examples": [
+      {
+        "id": "348_ex01",
+        "hanzi": "请过来一下。",
+        "pinyin": "Qǐng guòlái yíxià.",
+        "burmese": "ဒီဘက်ကို ခဏလောက် လာခဲ့ပါဦး။"
+      },
+      {
+        "id": "348_ex02",
+        "hanzi": "你什么时候过来？",
+        "pinyin": "Nǐ shén me shí hòu guò lái?",
+        "burmese": "ဘယ်တော့ ဒီဘက်လာမလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကွေါ လိုင်"
+  },
+  {
+    "id": 349,
+    "hanzi": "过年",
+    "pinyin": "guònián",
+    "burmese": "နှစ်သစ်ကူးပွဲ ကျင်းပတယ်၊ နှစ်ကူးတယ် (တရုတ်နိုင်ငံမှာ အများအားဖြင့် တရုတ်နှစ်သစ်ကူးကို ဆိုလိုတယ်)",
+    "collocations": [
+      "在家过年",
+      "一起过年"
+    ],
+    "collocations_pinyin": [
+      "Zài jiā guònián",
+      "Yìqǐ guònián"
+    ],
+    "collocations_my": [
+      "အိမ်မှာ နှစ်သစ်ကူးတယ်",
+      "အတူ နှစ်သစ်ကူးတယ်"
+    ],
+    "collocation_ids": {
+      "在家过年": "349_col01",
+      "一起过年": "349_col02"
+    },
+    "examples": [
+      {
+        "id": "349_ex01",
+        "hanzi": "我们在家过年。",
+        "pinyin": "Wǒmen zài jiā guònián.",
+        "burmese": "အိမ်မှာပဲ တရုတ်နှစ်သစ်ကူးကို ဖြတ်သန်းကြမယ်။"
+      },
+      {
+        "id": "349_ex02",
+        "hanzi": "你在哪儿过年？",
+        "pinyin": "Nǐ zài nǎ ér guò nián?",
+        "burmese": "တရုတ်နှစ်သစ်ကူးကို ဘယ်မှာ ဖြတ်သန်းမလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကွေါ နျန်"
+  },
+  {
+    "id": 350,
+    "hanzi": "过去",
+    "pinyin": "guòqù",
+    "burmese": "ဟိုဘက်ကို သွားတယ်၊ ဖြတ်သွားတယ် (ကြိယာ)",
+    "collocations": [
+      "走过去",
+      "跑过去"
+    ],
+    "collocations_pinyin": [
+      "Zǒu guòqù",
+      "Pǎo guòqù"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်သွားတယ်",
+      "ပြေးသွားတယ်"
+    ],
+    "collocation_ids": {
+      "走过去": "350_col01",
+      "跑过去": "350_col02"
+    },
+    "examples": [
+      {
+        "id": "350_ex01",
+        "hanzi": "他走过去了。",
+        "pinyin": "Tā zǒu guòqù le.",
+        "burmese": "သူ ဟိုဘက်ကို လျှောက်သွားပြီ။"
+      },
+      {
+        "id": "350_ex02",
+        "hanzi": "你先过去吧。",
+        "pinyin": "Nǐ xiān guò qù ba.",
+        "burmese": "အရင် ဟိုဘက်ကို သွားလိုက်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကွေါ ချွီ"
+  },
+  {
+    "id": 352,
+    "hanzi": "还是",
+    "pinyin": "háishi",
+    "burmese": "ဒါမှမဟုတ် (ရွေးချယ်မေးတဲ့အခါ)၊ …နေတုန်းပဲ၊ …သေးတယ်၊ …တာပဲ ပိုကောင်းမယ်",
+    "collocations": [
+      "喝茶还是喝水",
+      "还是回家吧"
+    ],
+    "collocations_pinyin": [
+      "Hē chá háishi hē shuǐ",
+      "Háishi huí jiā ba"
+    ],
+    "collocations_my": [
+      "လက်ဖက်ရည်သောက်မလား ရေသောက်မလား",
+      "အိမ်ပြန်တာပဲ ကောင်းမယ်"
+    ],
+    "collocation_ids": {
+      "喝茶还是喝水": "352_col01",
+      "还是回家吧": "352_col02"
+    },
+    "examples": [
+      {
+        "id": "352_ex01",
+        "hanzi": "你喝茶还是咖啡？",
+        "pinyin": "Nǐ hē chá háishi kāfēi?",
+        "burmese": "လက်ဖက်ရည် သောက်မလား၊ ကော်ဖီ သောက်မလား။"
+      },
+      {
+        "id": "352_ex02",
+        "hanzi": "我们还是坐地铁吧。",
+        "pinyin": "Wǒmen háishi zuò dìtiě ba.",
+        "burmese": "မြေအောက်ရထားစီးသွားတာပဲ ပိုကောင်းမယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟိုင်း ရှီ"
+  },
+  {
+    "id": 353,
+    "hanzi": "黑色",
+    "pinyin": "hēisè",
+    "burmese": "အနက်ရောင်",
+    "collocations": [
+      "黑色的衣服",
+      "黑色的包"
+    ],
+    "collocations_pinyin": [
+      "Hēisè de yīfu",
+      "Hēisè de bāo"
+    ],
+    "collocations_my": [
+      "အနက်ရောင်အဝတ်အစား",
+      "အနက်ရောင်အိတ်"
+    ],
+    "collocation_ids": {
+      "黑色的衣服": "353_col01",
+      "黑色的包": "353_col02"
+    },
+    "examples": [
+      {
+        "id": "353_ex01",
+        "hanzi": "我喜欢黑色。",
+        "pinyin": "Wǒ xǐhuan hēisè.",
+        "burmese": "အနက်ရောင် ကြိုက်တယ်။"
+      },
+      {
+        "id": "353_ex02",
+        "hanzi": "这个包是黑色的。",
+        "pinyin": "Zhège bāo shì hēisè de.",
+        "burmese": "ဒီအိတ်က အနက်ရောင်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟေး စဲ"
+  },
+  {
+    "id": 354,
+    "hanzi": "红茶",
+    "pinyin": "hóngchá",
+    "burmese": "လက်ဖက်ရည်နီ (Black tea)",
+    "collocations": [
+      "喝红茶",
+      "一杯红茶"
+    ],
+    "collocations_pinyin": [
+      "Hē hóngchá",
+      "Yì bēi hóngchá"
+    ],
+    "collocations_my": [
+      "လက်ဖက်ရည်နက်သောက်တယ်",
+      "လက်ဖက်ရည်နက်တစ်ခွက်"
+    ],
+    "collocation_ids": {
+      "喝红茶": "354_col01",
+      "一杯红茶": "354_col02"
+    },
+    "examples": [
+      {
+        "id": "354_ex01",
+        "hanzi": "妈妈喜欢喝红茶。",
+        "pinyin": "Mā ma xǐ huan hē hóng chá.",
+        "burmese": "အမေက လက်ဖက်ရည်နီ သောက်ရတာ ကြိုက်တယ်။"
+      },
+      {
+        "id": "354_ex02",
+        "hanzi": "请给我一杯红茶。",
+        "pinyin": "Qǐng gěi wǒ yì bēi hóngchá.",
+        "burmese": "လက်ဖက်ရည်နီတစ်ခွက် ပေးပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟုန်း ချာ"
+  },
+  {
+    "id": 355,
+    "hanzi": "红色",
+    "pinyin": "hóngsè",
+    "burmese": "အနီရောင်",
+    "collocations": [
+      "红色的花",
+      "红色的衣服"
+    ],
+    "collocations_pinyin": [
+      "Hóngsè de huā",
+      "Hóngsè de yīfu"
+    ],
+    "collocations_my": [
+      "အနီရောင်ပန်း",
+      "အနီရောင်အဝတ်အစား"
+    ],
+    "collocation_ids": {
+      "红色的花": "355_col01",
+      "红色的衣服": "355_col02"
+    },
+    "examples": [
+      {
+        "id": "355_ex01",
+        "hanzi": "这件衣服是红色的。",
+        "pinyin": "Zhè jiàn yīfu shì hóngsè de.",
+        "burmese": "ဒီအဝတ်အစားက အနီရောင်ပါ။"
+      },
+      {
+        "id": "355_ex02",
+        "hanzi": "我喜欢红色。",
+        "pinyin": "Wǒ xǐhuan hóngsè.",
+        "burmese": "အနီရောင် ကြိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟုန်း စဲ"
+  },
+  {
+    "id": 356,
+    "hanzi": "后面",
+    "pinyin": "hòumiàn",
+    "burmese": "နောက်ဘက်၊ နောက်မှာ",
+    "collocations": [
+      "在后面",
+      "学校后面"
+    ],
+    "collocations_pinyin": [
+      "Zài hòumiàn",
+      "Xuéxiào hòumiàn"
+    ],
+    "collocations_my": [
+      "နောက်မှာ",
+      "ကျောင်းနောက်ဘက်"
+    ],
+    "collocation_ids": {
+      "在后面": "356_col01",
+      "学校后面": "356_col02"
+    },
+    "examples": [
+      {
+        "id": "356_ex01",
+        "hanzi": "商店在学校后面。",
+        "pinyin": "Shāngdiàn zài xuéxiào hòumiàn.",
+        "burmese": "ဆိုင်က ကျောင်းနောက်မှာ။"
+      },
+      {
+        "id": "356_ex02",
+        "hanzi": "我坐在你后面。",
+        "pinyin": "Wǒ zuò zài nǐ hòumiàn.",
+        "burmese": "ကျွန်တော် မင်းရဲ့နောက်မှာ ထိုင်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟို့ မျန်"
+  },
+  {
+    "id": 359,
+    "hanzi": "画",
+    "pinyin": "huà",
+    "burmese": "ပုံဆွဲတယ်၊ ပန်းချီဆွဲတယ်၊ ပုံ၊ ပန်းချီကား",
+    "collocations": [
+      "画画",
+      "一张画"
+    ],
+    "collocations_pinyin": [
+      "Huà huà",
+      "Yì zhāng huà"
+    ],
+    "collocations_my": [
+      "ပန်းချီဆွဲတယ်",
+      "ပန်းချီကားတစ်ချပ်"
+    ],
+    "collocation_ids": {
+      "画画": "359_col01",
+      "一张画": "359_col02"
+    },
+    "examples": [
+      {
+        "id": "359_ex01",
+        "hanzi": "妹妹在画画。",
+        "pinyin": "Mèimei zài huà huà.",
+        "burmese": "ညီမလေး ပုံဆွဲနေတယ်။"
+      },
+      {
+        "id": "359_ex02",
+        "hanzi": "这张画很好看。",
+        "pinyin": "Zhè zhāng huà hěn hǎokàn.",
+        "burmese": "ဒီပုံက အရမ်းလှတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟွာ"
+  },
+  {
+    "id": 357,
+    "hanzi": "花",
+    "pinyin": "huā",
+    "burmese": "(ငွေ) သုံးတယ်၊ (အချိန်) ကုန်တယ်၊ အချိန်ပေးရတယ်",
+    "collocations": [
+      "花时间",
+      "花十块钱"
+    ],
+    "collocations_pinyin": [
+      "Huā shíjiān",
+      "Huā shí kuài qián"
+    ],
+    "collocations_my": [
+      "အချိန်ပေးတယ်",
+      "ဆယ်ယွမ် သုံးတယ်"
+    ],
+    "collocation_ids": {
+      "花时间": "357_col01",
+      "花十块钱": "357_col02"
+    },
+    "examples": [
+      {
+        "id": "357_ex01",
+        "hanzi": "我花了十块钱买书。",
+        "pinyin": "Wǒ huā le shí kuài qián mǎi shū.",
+        "burmese": "စာအုပ်ဝယ်ဖို့ ၁၀ ယွမ် သုံးလိုက်တယ်။"
+      },
+      {
+        "id": "357_ex02",
+        "hanzi": "学汉语要花时间。",
+        "pinyin": "Xué Hànyǔ yào huā shíjiān.",
+        "burmese": "တရုတ်စာ လေ့လာဖို့ အချိန်ပေးရတယ်။"
+      }
+    ],
+    "level": "2",
+    "display_hanzi": "花（动词：花费）",
+    "sense": "花费（动词）",
+    "phonetic_my": "ဟွာ"
+  },
+  {
+    "id": 358,
+    "hanzi": "花",
+    "pinyin": "huā",
+    "burmese": "ပန်း",
+    "collocations": [
+      "一朵花",
+      "红色的花"
+    ],
+    "collocations_pinyin": [
+      "Yì duǒ huā",
+      "Hóngsè de huā"
+    ],
+    "collocations_my": [
+      "ပန်းတစ်ပွင့်",
+      "အနီရောင်ပန်း"
+    ],
+    "collocation_ids": {
+      "一朵花": "358_col01",
+      "红色的花": "358_col02"
+    },
+    "examples": [
+      {
+        "id": "358_ex01",
+        "hanzi": "这朵花很漂亮。",
+        "pinyin": "Zhè duǒ huā hěn piàoliang.",
+        "burmese": "ဒီပန်းလေးက အရမ်းလှတယ်။"
+      },
+      {
+        "id": "358_ex02",
+        "hanzi": "我给妈妈买花。",
+        "pinyin": "Wǒ gěi māma mǎi huā.",
+        "burmese": "အမေ့အတွက် ပန်းဝယ်ပေးမယ်။"
+      }
+    ],
+    "level": "2",
+    "display_hanzi": "花（名词：花朵）",
+    "sense": "花朵（名词）",
+    "phonetic_my": "ဟွာ"
+  },
+  {
+    "id": 360,
+    "hanzi": "坏",
+    "pinyin": "huài",
+    "burmese": "ဆိုးတယ်၊ ပျက်တယ်၊ ပုပ်တယ် (အသီးအနှံ)",
+    "collocations": [
+      "坏了",
+      "坏人"
+    ],
+    "collocations_pinyin": [
+      "Huài le",
+      "Huài rén"
+    ],
+    "collocations_my": [
+      "ပျက်သွားပြီ",
+      "လူဆိုး"
+    ],
+    "collocation_ids": {
+      "坏了": "360_col01",
+      "坏人": "360_col02"
+    },
+    "examples": [
+      {
+        "id": "360_ex01",
+        "hanzi": "我的手机坏了。",
+        "pinyin": "Wǒ de shǒujī huài le.",
+        "burmese": "ကျွန်တော့်ဖုန်း ပျက်သွားပြီ။"
+      },
+      {
+        "id": "360_ex02",
+        "hanzi": "这个苹果坏了。",
+        "pinyin": "Zhè ge píng guǒ huài le.",
+        "burmese": "ဒီပန်းသီး ပုပ်သွားပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟွိုင်"
+  },
+  {
+    "id": 361,
+    "hanzi": "回来",
+    "pinyin": "huílái",
+    "burmese": "ပြန်လာတယ်",
+    "collocations": [
+      "明天回来",
+      "回来吃饭"
+    ],
+    "collocations_pinyin": [
+      "Míngtiān huílái",
+      "Huílái chī fàn"
+    ],
+    "collocations_my": [
+      "မနက်ဖြန် ပြန်လာမယ်",
+      "ပြန်လာပြီး ထမင်းစားတယ်"
+    ],
+    "collocation_ids": {
+      "明天回来": "361_col01",
+      "回来吃饭": "361_col02"
+    },
+    "examples": [
+      {
+        "id": "361_ex01",
+        "hanzi": "妈妈回来了。",
+        "pinyin": "Māma huílái le.",
+        "burmese": "အမေ ပြန်ရောက်ပြီ။"
+      },
+      {
+        "id": "361_ex02",
+        "hanzi": "你几点回来？",
+        "pinyin": "Nǐ jǐ diǎn huílái?",
+        "burmese": "ဘယ်နှနာရီ ပြန်လာမလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟွေး လိုင်"
+  },
+  {
+    "id": 362,
+    "hanzi": "回去",
+    "pinyin": "huíqù",
+    "burmese": "ပြန်သွားတယ်",
+    "collocations": [
+      "早点回去",
+      "回去上班"
+    ],
+    "collocations_pinyin": [
+      "Zǎo diǎn huíqù",
+      "Huíqù shàngbān"
+    ],
+    "collocations_my": [
+      "စောစောပြန်သွားတယ်",
+      "အလုပ်ပြန်သွားတယ်"
+    ],
+    "collocation_ids": {
+      "早点回去": "362_col01",
+      "回去上班": "362_col02"
+    },
+    "examples": [
+      {
+        "id": "362_ex01",
+        "hanzi": "我现在回去。",
+        "pinyin": "Wǒ xiànzài huíqù.",
+        "burmese": "အခု ပြန်တော့မယ်။"
+      },
+      {
+        "id": "362_ex02",
+        "hanzi": "他明天回去。",
+        "pinyin": "Tā míngtiān huíqù.",
+        "burmese": "သူ မနက်ဖြန် ပြန်မယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဟွေး ချွီ"
+  },
+  {
+    "id": 366,
+    "hanzi": "间",
+    "pinyin": "jiān",
+    "burmese": "ခန်း (အခန်းတွေကို ရေတွက်တဲ့အခါ)",
+    "collocations": [
+      "一间教室",
+      "两间房"
+    ],
+    "collocations_pinyin": [
+      "Yì jiān jiàoshì",
+      "Liǎng jiān fáng"
+    ],
+    "collocations_my": [
+      "စာသင်ခန်းတစ်ခန်း",
+      "အခန်းနှစ်ခန်း"
+    ],
+    "collocation_ids": {
+      "一间教室": "366_col01",
+      "两间房": "366_col02"
+    },
+    "examples": [
+      {
+        "id": "366_ex01",
+        "hanzi": "我要一间房。",
+        "pinyin": "Wǒ yào yì jiān fáng.",
+        "burmese": "အခန်းတစ်ခန်း ယူမယ်။"
+      },
+      {
+        "id": "366_ex02",
+        "hanzi": "这里有几间教室？",
+        "pinyin": "Zhè lǐ yǒu jǐ jiān jiào shì?",
+        "burmese": "ဒီမှာ စာသင်ခန်း ဘယ်နှခန်း ရှိလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျန်"
+  },
+  {
+    "id": 367,
+    "hanzi": "教",
+    "pinyin": "jiāo",
+    "burmese": "သင်ပေးတယ်၊ စာသင်ပေးတယ်",
+    "collocations": [
+      "教汉语",
+      "教学生"
+    ],
+    "collocations_pinyin": [
+      "Jiāo Hànyǔ",
+      "Jiāo xuéshēng"
+    ],
+    "collocations_my": [
+      "တရုတ်စာ သင်ပေးတယ်",
+      "ကျောင်းသားတွေကို စာသင်ပေးတယ်"
+    ],
+    "collocation_ids": {
+      "教汉语": "367_col01",
+      "教学生": "367_col02"
+    },
+    "examples": [
+      {
+        "id": "367_ex01",
+        "hanzi": "我妈妈教汉语。",
+        "pinyin": "Wǒ māma jiāo Hànyǔ.",
+        "burmese": "အမေ တရုတ်စာ သင်ပေးတယ်။"
+      },
+      {
+        "id": "367_ex02",
+        "hanzi": "老师教我们写字。",
+        "pinyin": "Lǎoshī jiāo wǒmen xiě zì.",
+        "burmese": "ဆရာက ကျွန်တော်တို့ကို စာရေးသင်ပေးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျော"
+  },
+  {
+    "id": 368,
+    "hanzi": "教室",
+    "pinyin": "jiàoshì",
+    "burmese": "စာသင်ခန်း",
+    "collocations": [
+      "在教室",
+      "大教室"
+    ],
+    "collocations_pinyin": [
+      "Zài jiàoshì",
+      "Dà jiàoshì"
+    ],
+    "collocations_my": [
+      "စာသင်ခန်းထဲမှာ",
+      "စာသင်ခန်းကြီး"
+    ],
+    "collocation_ids": {
+      "在教室": "368_col01",
+      "大教室": "368_col02"
+    },
+    "examples": [
+      {
+        "id": "368_ex01",
+        "hanzi": "我们在教室学习。",
+        "pinyin": "Wǒmen zài jiàoshì xuéxí.",
+        "burmese": "ကျွန်တော်တို့ စာသင်ခန်းထဲမှာ စာလေ့လာတယ်။"
+      },
+      {
+        "id": "368_ex02",
+        "hanzi": "教室里有很多学生。",
+        "pinyin": "Jiàoshì lǐ yǒu hěn duō xuéshēng.",
+        "burmese": "စာသင်ခန်းထဲမှာ ကျောင်းသားတွေ အများကြီး ရှိတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျော ရှီ"
+  },
+  {
+    "id": 363,
+    "hanzi": "机场",
+    "pinyin": "jīchǎng",
+    "burmese": "လေဆိပ်",
+    "collocations": [
+      "去机场",
+      "在机场等"
+    ],
+    "collocations_pinyin": [
+      "Qù jīchǎng",
+      "Zài jīchǎng děng"
+    ],
+    "collocations_my": [
+      "လေဆိပ်ကို သွားတယ်",
+      "လေဆိပ်မှာ စောင့်တယ်"
+    ],
+    "collocation_ids": {
+      "去机场": "363_col01",
+      "在机场等": "363_col02"
+    },
+    "examples": [
+      {
+        "id": "363_ex01",
+        "hanzi": "爸爸在机场等我。",
+        "pinyin": "Bàba zài jīchǎng děng wǒ.",
+        "burmese": "အဖေ လေဆိပ်မှာ ကျွန်တော့်ကို စောင့်နေတယ်။"
+      },
+      {
+        "id": "363_ex02",
+        "hanzi": "机场离这里远吗？",
+        "pinyin": "Jī chǎng lí zhè lǐ yuǎn ma?",
+        "burmese": "လေဆိပ်က ဒီနေရာနဲ့ ဝေးလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျီ ချန်း"
+  },
+  {
+    "id": 365,
+    "hanzi": "记得",
+    "pinyin": "jìde",
+    "burmese": "မှတ်မိတယ်၊ မှတ်ထားတယ်",
+    "collocations": [
+      "记得名字",
+      "记得生日"
+    ],
+    "collocations_pinyin": [
+      "Jìde míngzi",
+      "Jìde shēngrì"
+    ],
+    "collocations_my": [
+      "နာမည်ကို မှတ်မိတယ်",
+      "မွေးနေ့ကို မှတ်မိတယ်"
+    ],
+    "collocation_ids": {
+      "记得名字": "365_col01",
+      "记得生日": "365_col02"
+    },
+    "examples": [
+      {
+        "id": "365_ex01",
+        "hanzi": "你记得我的名字吗？",
+        "pinyin": "Nǐ jìde wǒ de míngzi ma?",
+        "burmese": "ကျွန်တော့်နာမည် မှတ်မိလား။"
+      },
+      {
+        "id": "365_ex02",
+        "hanzi": "记得带钥匙。",
+        "pinyin": "Jì de dài yào shi.",
+        "burmese": "သော့ယူဖို့ မမေ့နဲ့နော်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျီ တ"
+  },
+  {
+    "id": 369,
+    "hanzi": "介绍",
+    "pinyin": "jièshào",
+    "burmese": "မိတ်ဆက်ပေးတယ်၊ အကြောင်းပြောပြတယ်",
+    "collocations": [
+      "介绍自己",
+      "介绍朋友"
+    ],
+    "collocations_pinyin": [
+      "Jièshào zìjǐ",
+      "Jièshào péngyou"
+    ],
+    "collocations_my": [
+      "ကိုယ့်ကိုယ်ကို မိတ်ဆက်တယ်",
+      "သူငယ်ချင်းကို မိတ်ဆက်ပေးတယ်"
+    ],
+    "collocation_ids": {
+      "介绍自己": "369_col01",
+      "介绍朋友": "369_col02"
+    },
+    "examples": [
+      {
+        "id": "369_ex01",
+        "hanzi": "我先介绍一下自己。",
+        "pinyin": "Wǒ xiān jiè shào yí xià zì jǐ.",
+        "burmese": "အရင် ကိုယ့်ကိုယ်ကို မိတ်ဆက်ပါမယ်။"
+      },
+      {
+        "id": "369_ex02",
+        "hanzi": "我给你介绍个朋友。",
+        "pinyin": "Wǒ gěi nǐ jiè shào gè péng yǒu.",
+        "burmese": "သူငယ်ချင်းတစ်ယောက်နဲ့ မိတ်ဆက်ပေးမယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျဲ ရှော"
+  },
+  {
+    "id": 370,
+    "hanzi": "进",
+    "pinyin": "jìn",
+    "burmese": "ဝင်တယ်",
+    "collocations": [
+      "进教室",
+      "进房间"
+    ],
+    "collocations_pinyin": [
+      "Jìn jiàoshì",
+      "Jìn fángjiān"
+    ],
+    "collocations_my": [
+      "စာသင်ခန်းထဲဝင်တယ်",
+      "အခန်းထဲ ဝင်တယ်"
+    ],
+    "collocation_ids": {
+      "进教室": "370_col01",
+      "进房间": "370_col02"
+    },
+    "examples": [
+      {
+        "id": "370_ex01",
+        "hanzi": "请进。",
+        "pinyin": "Qǐng jìn.",
+        "burmese": "အထဲဝင်ပါ။"
+      },
+      {
+        "id": "370_ex02",
+        "hanzi": "他进房间了。",
+        "pinyin": "Tā jìn fángjiān le.",
+        "burmese": "သူ အခန်းထဲ ဝင်သွားပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျင်"
+  },
+  {
+    "id": 371,
+    "hanzi": "近",
+    "pinyin": "jìn",
+    "burmese": "နီးတယ်",
+    "collocations": [
+      "离家近",
+      "学校很近"
+    ],
+    "collocations_pinyin": [
+      "Lí jiā jìn",
+      "Xuéxiào hěn jìn"
+    ],
+    "collocations_my": [
+      "အိမ်နဲ့ နီးတယ်",
+      "ကျောင်းက နီးတယ်"
+    ],
+    "collocation_ids": {
+      "离家近": "371_col01",
+      "学校很近": "371_col02"
+    },
+    "examples": [
+      {
+        "id": "371_ex01",
+        "hanzi": "学校离我家很近。",
+        "pinyin": "Xuéxiào lí wǒ jiā hěn jìn.",
+        "burmese": "ကျောင်းက ကျွန်တော့်အိမ်နဲ့ နီးတယ်။"
+      },
+      {
+        "id": "371_ex02",
+        "hanzi": "这里离车站近吗？",
+        "pinyin": "Zhè lǐ lí chē zhàn jìn ma?",
+        "burmese": "ဒီနေရာက ကားဂိတ်နဲ့ နီးလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျင်"
+  },
+  {
+    "id": 374,
+    "hanzi": "经常",
+    "pinyin": "jīngcháng",
+    "burmese": "မကြာခဏ၊ ခဏခဏ",
+    "collocations": [
+      "经常去",
+      "经常看书"
+    ],
+    "collocations_pinyin": [
+      "Jīngcháng qù",
+      "Jīngcháng kàn shū"
+    ],
+    "collocations_my": [
+      "မကြာခဏ သွားတယ်",
+      "မကြာခဏ စာအုပ်ဖတ်တယ်"
+    ],
+    "collocation_ids": {
+      "经常去": "374_col01",
+      "经常看书": "374_col02"
+    },
+    "examples": [
+      {
+        "id": "374_ex01",
+        "hanzi": "我经常去超市。",
+        "pinyin": "Wǒ jīng cháng qù chāo shì.",
+        "burmese": "စူပါမားကတ်ကို ခဏခဏ သွားတယ်။"
+      },
+      {
+        "id": "374_ex02",
+        "hanzi": "妈妈经常做饭。",
+        "pinyin": "Māma jīngcháng zuò fàn.",
+        "burmese": "အမေ မကြာခဏ ထမင်းဟင်းချက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျင်း ချန်း"
+  },
+  {
+    "id": 372,
+    "hanzi": "进来",
+    "pinyin": "jìnlái",
+    "burmese": "အထဲဝင်လာတယ်",
+    "collocations": [
+      "请进来",
+      "走进来"
+    ],
+    "collocations_pinyin": [
+      "Qǐng jìnlái",
+      "Zǒu jìnlái"
+    ],
+    "collocations_my": [
+      "ဝင်လာပါ",
+      "လမ်းလျှောက်ဝင်လာတယ်"
+    ],
+    "collocation_ids": {
+      "请进来": "372_col01",
+      "走进来": "372_col02"
+    },
+    "examples": [
+      {
+        "id": "372_ex01",
+        "hanzi": "老师进来了。",
+        "pinyin": "Lǎoshī jìnlái le.",
+        "burmese": "ဆရာ ဝင်လာပြီ။"
+      },
+      {
+        "id": "372_ex02",
+        "hanzi": "请进来坐。",
+        "pinyin": "Qǐng jìnlái zuò.",
+        "burmese": "အထဲဝင်လာပြီး ထိုင်ပါဦး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျင် လိုင်"
+  },
+  {
+    "id": 373,
+    "hanzi": "进去",
+    "pinyin": "jìnqù",
+    "burmese": "အထဲဝင်သွားတယ်",
+    "collocations": [
+      "走进去",
+      "快进去"
+    ],
+    "collocations_pinyin": [
+      "Zǒu jìnqù",
+      "Kuài jìnqù"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်ဝင်သွားတယ်",
+      "မြန်မြန်ဝင်သွားပါ"
+    ],
+    "collocation_ids": {
+      "走进去": "373_col01",
+      "快进去": "373_col02"
+    },
+    "examples": [
+      {
+        "id": "373_ex01",
+        "hanzi": "他进去了。",
+        "pinyin": "Tā jìnqù le.",
+        "burmese": "သူ အထဲဝင်သွားပြီ။"
+      },
+      {
+        "id": "373_ex02",
+        "hanzi": "你可以进去。",
+        "pinyin": "Nǐ kěyǐ jìnqù.",
+        "burmese": "အထဲဝင်လို့ရတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျင် ချွီ"
+  },
+  {
+    "id": 364,
+    "hanzi": "机票",
+    "pinyin": "jīpiào",
+    "burmese": "လေယာဉ်လက်မှတ်",
+    "collocations": [
+      "买机票",
+      "一张机票"
+    ],
+    "collocations_pinyin": [
+      "Mǎi jīpiào",
+      "Yì zhāng jīpiào"
+    ],
+    "collocations_my": [
+      "လေယာဉ်လက်မှတ် ဝယ်တယ်",
+      "လေယာဉ်လက်မှတ်တစ်စောင်"
+    ],
+    "collocation_ids": {
+      "买机票": "364_col01",
+      "一张机票": "364_col02"
+    },
+    "examples": [
+      {
+        "id": "364_ex01",
+        "hanzi": "我买了机票。",
+        "pinyin": "Wǒ mǎi le jīpiào.",
+        "burmese": "လေယာဉ်လက်မှတ် ဝယ်ပြီးပြီ။"
+      },
+      {
+        "id": "364_ex02",
+        "hanzi": "机票太贵了。",
+        "pinyin": "Jīpiào tài guì le.",
+        "burmese": "လေယာဉ်လက်မှတ် ဈေးကြီးလွန်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျီ ဖျော"
+  },
+  {
+    "id": 376,
+    "hanzi": "就",
+    "pinyin": "jiù",
+    "burmese": "ချက်ချင်း၊ ဒါဆို၊ …ပဲ၊ …ကတည်းက (ဝါကျအလိုက် သုံးတယ်)",
+    "collocations": [
+      "现在就去",
+      "一会儿就来"
+    ],
+    "collocations_pinyin": [
+      "Xiànzài jiù qù",
+      "Yíhuìr jiù lái"
+    ],
+    "collocations_my": [
+      "အခုချက်ချင်း သွားမယ်",
+      "ခဏနေရင် လာမယ်"
+    ],
+    "collocation_ids": {
+      "现在就去": "376_col01",
+      "一会儿就来": "376_col02"
+    },
+    "examples": [
+      {
+        "id": "376_ex01",
+        "hanzi": "我现在就去。",
+        "pinyin": "Wǒ xiànzài jiù qù.",
+        "burmese": "အခုချက်ချင်း သွားမယ်။"
+      },
+      {
+        "id": "376_ex02",
+        "hanzi": "他一会儿就来。",
+        "pinyin": "Tā yíhuìr jiù lái.",
+        "burmese": "သူ ခဏနေရင် ရောက်လာမယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျိုး"
+  },
+  {
+    "id": 375,
+    "hanzi": "酒店",
+    "pinyin": "jiǔdiàn",
+    "burmese": "ဟိုတယ်",
+    "collocations": [
+      "住酒店",
+      "去酒店"
+    ],
+    "collocations_pinyin": [
+      "Zhù jiǔdiàn",
+      "Qù jiǔdiàn"
+    ],
+    "collocations_my": [
+      "ဟိုတယ်မှာ တည်းတယ်",
+      "ဟိုတယ်ကို သွားတယ်"
+    ],
+    "collocation_ids": {
+      "住酒店": "375_col01",
+      "去酒店": "375_col02"
+    },
+    "examples": [
+      {
+        "id": "375_ex01",
+        "hanzi": "我们住在酒店。",
+        "pinyin": "Wǒmen zhù zài jiǔdiàn.",
+        "burmese": "ကျွန်တော်တို့ ဟိုတယ်မှာ တည်းတယ်။"
+      },
+      {
+        "id": "375_ex02",
+        "hanzi": "这家酒店一晚多少钱？",
+        "pinyin": "Zhè jiā jiǔ diàn yì wǎn duō shǎo qián?",
+        "burmese": "ဒီဟိုတယ် တစ်ည ဘယ်လောက်လဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျိုး တျန်"
+  },
+  {
+    "id": 377,
+    "hanzi": "咖啡",
+    "pinyin": "kāfēi",
+    "burmese": "ကော်ဖီ",
+    "collocations": [
+      "喝咖啡",
+      "一杯咖啡"
+    ],
+    "collocations_pinyin": [
+      "Hē kāfēi",
+      "Yì bēi kāfēi"
+    ],
+    "collocations_my": [
+      "ကော်ဖီသောက်တယ်",
+      "ကော်ဖီတစ်ခွက်"
+    ],
+    "collocation_ids": {
+      "喝咖啡": "377_col01",
+      "一杯咖啡": "377_col02"
+    },
+    "examples": [
+      {
+        "id": "377_ex01",
+        "hanzi": "我每天喝咖啡。",
+        "pinyin": "Wǒ měitiān hē kāfēi.",
+        "burmese": "နေ့တိုင်း ကော်ဖီသောက်တယ်။"
+      },
+      {
+        "id": "377_ex02",
+        "hanzi": "咖啡要加糖吗？",
+        "pinyin": "Kā fēi yào jiā táng ma?",
+        "burmese": "ကော်ဖီထဲ သကြားထည့်မလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခါ ဖေး"
+  },
+  {
+    "id": 378,
+    "hanzi": "开始",
+    "pinyin": "kāishǐ",
+    "burmese": "စတယ်၊ အစ",
+    "collocations": [
+      "开始上课",
+      "开始工作"
+    ],
+    "collocations_pinyin": [
+      "Kāishǐ shàngkè",
+      "Kāishǐ gōngzuò"
+    ],
+    "collocations_my": [
+      "အတန်းစတယ်",
+      "အလုပ်စလုပ်တယ်"
+    ],
+    "collocation_ids": {
+      "开始上课": "378_col01",
+      "开始工作": "378_col02"
+    },
+    "examples": [
+      {
+        "id": "378_ex01",
+        "hanzi": "我们八点开始上课。",
+        "pinyin": "Wǒmen bā diǎn kāishǐ shàngkè.",
+        "burmese": "ကျွန်တော်တို့ ၈ နာရီ အတန်းစတယ်။"
+      },
+      {
+        "id": "378_ex02",
+        "hanzi": "电影开始了。",
+        "pinyin": "Diànyǐng kāishǐ le.",
+        "burmese": "ရုပ်ရှင် စပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခိုင် ရှီ"
+  },
+  {
+    "id": 379,
+    "hanzi": "开学",
+    "pinyin": "kāixué",
+    "burmese": "ကျောင်းဖွင့်တယ်၊ စာသင်နှစ် စတယ်",
+    "collocations": [
+      "明天开学",
+      "开学时间"
+    ],
+    "collocations_pinyin": [
+      "Míngtiān kāixué",
+      "Kāixué shíjiān"
+    ],
+    "collocations_my": [
+      "မနက်ဖြန် ကျောင်းဖွင့်တယ်",
+      "ကျောင်းဖွင့်ချိန်"
+    ],
+    "collocation_ids": {
+      "明天开学": "379_col01",
+      "开学时间": "379_col02"
+    },
+    "examples": [
+      {
+        "id": "379_ex01",
+        "hanzi": "明天就开学了。",
+        "pinyin": "Míng tiān jiù kāi xué le.",
+        "burmese": "မနက်ဖြန် ကျောင်းဖွင့်တော့မယ်။"
+      },
+      {
+        "id": "379_ex02",
+        "hanzi": "你们什么时候开学？",
+        "pinyin": "Nǐ men shén me shí hòu kāi xué?",
+        "burmese": "မင်းတို့ကျောင်း ဘယ်တော့ ဖွင့်မလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခိုင် ရွှဲ"
+  },
+  {
+    "id": 380,
+    "hanzi": "考",
+    "pinyin": "kǎo",
+    "burmese": "စာမေးပွဲဖြေတယ်၊ စစ်ဆေးတယ်",
+    "collocations": [
+      "考汉语",
+      "考得好"
+    ],
+    "collocations_pinyin": [
+      "Kǎo Hànyǔ",
+      "Kǎo de hǎo"
+    ],
+    "collocations_my": [
+      "တရုတ်စာ စာမေးပွဲဖြေတယ်",
+      "စာမေးပွဲ ကောင်းကောင်းဖြေတယ်"
+    ],
+    "collocation_ids": {
+      "考汉语": "380_col01",
+      "考得好": "380_col02"
+    },
+    "examples": [
+      {
+        "id": "380_ex01",
+        "hanzi": "明天考什么？",
+        "pinyin": "Míng tiān kǎo shén me?",
+        "burmese": "မနက်ဖြန် ဘာဖြေရမလဲ။"
+      },
+      {
+        "id": "380_ex02",
+        "hanzi": "我今天考得很好。",
+        "pinyin": "Wǒ jīn tiān kǎo dé hěn hǎo.",
+        "burmese": "ဒီနေ့ စာမေးပွဲ ကောင်းကောင်းဖြေနိုင်ခဲ့တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခေါ"
+  },
+  {
+    "id": 381,
+    "hanzi": "考试",
+    "pinyin": "kǎoshì",
+    "burmese": "စာမေးပွဲ၊ စာမေးပွဲဖြေတယ်",
+    "collocations": [
+      "汉语考试",
+      "准备考试"
+    ],
+    "collocations_pinyin": [
+      "Hànyǔ kǎoshì",
+      "Zhǔnbèi kǎoshì"
+    ],
+    "collocations_my": [
+      "တရုတ်စာ စာမေးပွဲ",
+      "စာမေးပွဲအတွက် ပြင်ဆင်တယ်"
+    ],
+    "collocation_ids": {
+      "汉语考试": "381_col01",
+      "准备考试": "381_col02"
+    },
+    "examples": [
+      {
+        "id": "381_ex01",
+        "hanzi": "明天有考试。",
+        "pinyin": "Míngtiān yǒu kǎoshì.",
+        "burmese": "မနက်ဖြန် စာမေးပွဲရှိတယ်။"
+      },
+      {
+        "id": "381_ex02",
+        "hanzi": "考试怎么样？",
+        "pinyin": "Kǎo shì zěn me yàng?",
+        "burmese": "စာမေးပွဲ ဖြေတာ ဘယ်လိုလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခေါ ရှီ"
+  },
+  {
+    "id": 382,
+    "hanzi": "可能",
+    "pinyin": "kěnéng",
+    "burmese": "ဖြစ်နိုင်တယ်၊ ဖြစ်ကောင်းဖြစ်နိုင်တယ်",
+    "collocations": [
+      "可能下雨",
+      "可能很忙"
+    ],
+    "collocations_pinyin": [
+      "Kěnéng xià yǔ",
+      "Kěnéng hěn máng"
+    ],
+    "collocations_my": [
+      "မိုးရွာနိုင်တယ်",
+      "အလုပ်များနေနိုင်တယ်"
+    ],
+    "collocation_ids": {
+      "可能下雨": "382_col01",
+      "可能很忙": "382_col02"
+    },
+    "examples": [
+      {
+        "id": "382_ex01",
+        "hanzi": "明天可能下雨。",
+        "pinyin": "Míngtiān kěnéng xià yǔ.",
+        "burmese": "မနက်ဖြန် မိုးရွာနိုင်တယ်။"
+      },
+      {
+        "id": "382_ex02",
+        "hanzi": "他可能明天来。",
+        "pinyin": "Tā kě néng míng tiān lái.",
+        "burmese": "သူ မနက်ဖြန် လာကောင်းလာမယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခ နင်"
+  },
+  {
+    "id": 384,
+    "hanzi": "快",
+    "pinyin": "kuài",
+    "burmese": "မြန်တယ်၊ မြန်မြန်၊ …တော့မယ်",
+    "collocations": [
+      "走得快",
+      "很快"
+    ],
+    "collocations_pinyin": [
+      "Zǒu de kuài",
+      "Hěn kuài"
+    ],
+    "collocations_my": [
+      "မြန်မြန် လမ်းလျှောက်တယ်",
+      "အရမ်းမြန်တယ်"
+    ],
+    "collocation_ids": {
+      "走得快": "384_col01",
+      "很快": "384_col02"
+    },
+    "examples": [
+      {
+        "id": "384_ex01",
+        "hanzi": "她说话很快。",
+        "pinyin": "Tā shuōhuà hěn kuài.",
+        "burmese": "သူ စကားပြောတာ အရမ်းမြန်တယ်။"
+      },
+      {
+        "id": "384_ex02",
+        "hanzi": "请快一点儿。",
+        "pinyin": "Qǐng kuài yìdiǎnr.",
+        "burmese": "နည်းနည်း မြန်မြန်လုပ်ပေးပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခွိုင်"
+  },
+  {
+    "id": 385,
+    "hanzi": "快乐",
+    "pinyin": "kuàilè",
+    "burmese": "ပျော်တယ်၊ ပျော်ရွှင်တယ်",
+    "collocations": [
+      "生日快乐",
+      "很快乐"
+    ],
+    "collocations_pinyin": [
+      "Shēngrì kuàilè",
+      "Hěn kuàilè"
+    ],
+    "collocations_my": [
+      "ပျော်ရွှင်စရာ မွေးနေ့ဖြစ်ပါစေ",
+      "အရမ်းပျော်တယ်"
+    ],
+    "collocation_ids": {
+      "生日快乐": "385_col01",
+      "很快乐": "385_col02"
+    },
+    "examples": [
+      {
+        "id": "385_ex01",
+        "hanzi": "祝你生日快乐！",
+        "pinyin": "Zhù nǐ shēngrì kuàilè!",
+        "burmese": "မွေးနေ့မှာ ပျော်ရွှင်ပါစေ။"
+      },
+      {
+        "id": "385_ex02",
+        "hanzi": "希望你每天都快乐。",
+        "pinyin": "Xī wàng nǐ měi tiān dōu kuài lè.",
+        "burmese": "နေ့တိုင်း ပျော်ရွှင်ပါစေ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခွိုင် လဲ့"
+  },
+  {
+    "id": 386,
+    "hanzi": "快要",
+    "pinyin": "kuàiyào",
+    "burmese": "မကြာခင်…တော့မယ်",
+    "collocations": [
+      "快要下雨",
+      "快要上课"
+    ],
+    "collocations_pinyin": [
+      "Kuàiyào xià yǔ",
+      "Kuàiyào shàngkè"
+    ],
+    "collocations_my": [
+      "မကြာခင် မိုးရွာတော့မယ်",
+      "မကြာခင် အတန်းစတော့မယ်"
+    ],
+    "collocation_ids": {
+      "快要下雨": "386_col01",
+      "快要上课": "386_col02"
+    },
+    "examples": [
+      {
+        "id": "386_ex01",
+        "hanzi": "快要下雨了。",
+        "pinyin": "Kuàiyào xià yǔ le.",
+        "burmese": "မိုးရွာတော့မယ်။"
+      },
+      {
+        "id": "386_ex02",
+        "hanzi": "电影快要开始了。",
+        "pinyin": "Diànyǐng kuàiyào kāishǐ le.",
+        "burmese": "ရုပ်ရှင် စတော့မယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခွိုင် ယော"
+  },
+  {
+    "id": 383,
+    "hanzi": "裤子",
+    "pinyin": "kùzi",
+    "burmese": "ဘောင်းဘီ",
+    "collocations": [
+      "一条裤子",
+      "买裤子"
+    ],
+    "collocations_pinyin": [
+      "Yì tiáo kùzi",
+      "Mǎi kùzi"
+    ],
+    "collocations_my": [
+      "ဘောင်းဘီတစ်ထည်",
+      "ဘောင်းဘီ ဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "一条裤子": "383_col01",
+      "买裤子": "383_col02"
+    },
+    "examples": [
+      {
+        "id": "383_ex01",
+        "hanzi": "我买了新裤子。",
+        "pinyin": "Wǒ mǎi le xīn kùzi.",
+        "burmese": "ဘောင်းဘီအသစ် ဝယ်လိုက်တယ်။"
+      },
+      {
+        "id": "383_ex02",
+        "hanzi": "这条裤子很贵。",
+        "pinyin": "Zhè tiáo kùzi hěn guì.",
+        "burmese": "ဒီဘောင်းဘီက ဈေးကြီးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ခူ ဇီ"
+  },
+  {
+    "id": 387,
+    "hanzi": "篮球",
+    "pinyin": "lánqiú",
+    "burmese": "ဘတ်စကက်ဘော",
+    "collocations": [
+      "打篮球",
+      "一个篮球"
+    ],
+    "collocations_pinyin": [
+      "Dǎ lánqiú",
+      "Yí ge lánqiú"
+    ],
+    "collocations_my": [
+      "ဘတ်စကက်ဘောကစားတယ်",
+      "ဘတ်စကက်ဘောလုံးတစ်လုံး"
+    ],
+    "collocation_ids": {
+      "打篮球": "387_col01",
+      "一个篮球": "387_col02"
+    },
+    "examples": [
+      {
+        "id": "387_ex01",
+        "hanzi": "我喜欢打篮球。",
+        "pinyin": "Wǒ xǐhuan dǎ lánqiú.",
+        "burmese": "ဘတ်စကက်ဘော ကစားရတာ ကြိုက်တယ်။"
+      },
+      {
+        "id": "387_ex02",
+        "hanzi": "这是我的篮球。",
+        "pinyin": "Zhè shì wǒ de lánqiú.",
+        "burmese": "ဒါ ကျွန်တော့်ဘတ်စကက်ဘောလုံးပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လန် ချိုး"
+  },
+  {
+    "id": 388,
+    "hanzi": "累",
+    "pinyin": "lèi",
+    "burmese": "ပင်ပန်းတယ်",
+    "collocations": [
+      "很累",
+      "太累了"
+    ],
+    "collocations_pinyin": [
+      "Hěn lèi",
+      "Tài lèi le"
+    ],
+    "collocations_my": [
+      "အရမ်းပင်ပန်းတယ်",
+      "ပင်ပန်းလွန်းတယ်"
+    ],
+    "collocation_ids": {
+      "很累": "388_col01",
+      "太累了": "388_col02"
+    },
+    "examples": [
+      {
+        "id": "388_ex01",
+        "hanzi": "我今天很累。",
+        "pinyin": "Wǒ jīntiān hěn lèi.",
+        "burmese": "ဒီနေ့ အရမ်းပင်ပန်းတယ်။"
+      },
+      {
+        "id": "388_ex02",
+        "hanzi": "你累了就休息吧。",
+        "pinyin": "Nǐ lèi le jiù xiūxi ba.",
+        "burmese": "ပင်ပန်းရင် နားလိုက်နော်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လေး"
+  },
+  {
+    "id": 389,
+    "hanzi": "离",
+    "pinyin": "lí",
+    "burmese": "…ကနေ၊ …နဲ့ (အကွာအဝေးပြောတဲ့အခါ)",
+    "collocations": [
+      "离学校近",
+      "离家远"
+    ],
+    "collocations_pinyin": [
+      "Lí xuéxiào jìn",
+      "Lí jiā yuǎn"
+    ],
+    "collocations_my": [
+      "ကျောင်းနဲ့ နီးတယ်",
+      "အိမ်နဲ့ ဝေးတယ်"
+    ],
+    "collocation_ids": {
+      "离学校近": "389_col01",
+      "离家远": "389_col02"
+    },
+    "examples": [
+      {
+        "id": "389_ex01",
+        "hanzi": "医院离车站很近。",
+        "pinyin": "Yīyuàn lí chēzhàn hěn jìn.",
+        "burmese": "ဆေးရုံက ကားဂိတ်နဲ့ နီးတယ်။"
+      },
+      {
+        "id": "389_ex02",
+        "hanzi": "这里离机场很远。",
+        "pinyin": "Zhèlǐ lí jīchǎng hěn yuǎn.",
+        "burmese": "ဒီနေရာက လေဆိပ်နဲ့ အရမ်းဝေးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လီ"
+  },
+  {
+    "id": 390,
+    "hanzi": "里面",
+    "pinyin": "lǐmiàn",
+    "burmese": "အထဲ၊ အတွင်းဘက်",
+    "collocations": [
+      "房间里面",
+      "包里面"
+    ],
+    "collocations_pinyin": [
+      "Fángjiān lǐmiàn",
+      "Bāo lǐmiàn"
+    ],
+    "collocations_my": [
+      "အခန်းအထဲမှာ",
+      "အိတ်ထဲမှာ"
+    ],
+    "collocation_ids": {
+      "房间里面": "390_col01",
+      "包里面": "390_col02"
+    },
+    "examples": [
+      {
+        "id": "390_ex01",
+        "hanzi": "书在包里面。",
+        "pinyin": "Shū zài bāo lǐmiàn.",
+        "burmese": "စာအုပ်က အိတ်ထဲမှာ။"
+      },
+      {
+        "id": "390_ex02",
+        "hanzi": "里面有人吗？",
+        "pinyin": "Lǐ miàn yǒu rén ma?",
+        "burmese": "အထဲမှာ လူရှိလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လီ မျန်"
+  },
+  {
+    "id": 391,
+    "hanzi": "楼",
+    "pinyin": "lóu",
+    "burmese": "အဆောက်အအုံ၊ အထပ်",
+    "collocations": [
+      "一座楼",
+      "高楼"
+    ],
+    "collocations_pinyin": [
+      "Yí zuò lóu",
+      "Gāo lóu"
+    ],
+    "collocations_my": [
+      "အဆောက်အအုံတစ်လုံး",
+      "အထပ်မြင့် အဆောက်အအုံ"
+    ],
+    "collocation_ids": {
+      "一座楼": "391_col01",
+      "高楼": "391_col02"
+    },
+    "examples": [
+      {
+        "id": "391_ex01",
+        "hanzi": "你住在几号楼？",
+        "pinyin": "Nǐ zhù zài jǐ hào lóu?",
+        "burmese": "တိုက်အမှတ် ဘယ်လောက်မှာ နေလဲ။"
+      },
+      {
+        "id": "391_ex02",
+        "hanzi": "这栋楼有几层？",
+        "pinyin": "Zhè dòng lóu yǒu jǐ céng?",
+        "burmese": "ဒီအဆောက်အအုံမှာ ဘယ်နှထပ် ရှိလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လိုး"
+  },
+  {
+    "id": 392,
+    "hanzi": "路",
+    "pinyin": "lù",
+    "burmese": "လမ်း",
+    "collocations": [
+      "这条路",
+      "在路上"
+    ],
+    "collocations_pinyin": [
+      "Zhè tiáo lù",
+      "Zài lùshang"
+    ],
+    "collocations_my": [
+      "ဒီလမ်း",
+      "လမ်းပေါ်မှာ"
+    ],
+    "collocation_ids": {
+      "这条路": "392_col01",
+      "在路上": "392_col02"
+    },
+    "examples": [
+      {
+        "id": "392_ex01",
+        "hanzi": "这条路不好走。",
+        "pinyin": "Zhè tiáo lù bù hǎo zǒu.",
+        "burmese": "ဒီလမ်းက သွားရတာ မလွယ်ဘူး။"
+      },
+      {
+        "id": "392_ex02",
+        "hanzi": "这条路能到车站吗？",
+        "pinyin": "Zhè tiáo lù néng dào chē zhàn ma?",
+        "burmese": "ဒီလမ်းကနေ ကားဂိတ်ကို သွားလို့ရလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လု"
+  },
+  {
+    "id": 395,
+    "hanzi": "绿茶",
+    "pinyin": "lǜchá",
+    "burmese": "လက်ဖက်ရည်စိမ်း",
+    "collocations": [
+      "喝绿茶",
+      "一杯绿茶"
+    ],
+    "collocations_pinyin": [
+      "Hē lǜchá",
+      "Yì bēi lǜchá"
+    ],
+    "collocations_my": [
+      "လက်ဖက်ရည်စိမ်း သောက်တယ်",
+      "လက်ဖက်ရည်စိမ်းတစ်ခွက်"
+    ],
+    "collocation_ids": {
+      "喝绿茶": "395_col01",
+      "一杯绿茶": "395_col02"
+    },
+    "examples": [
+      {
+        "id": "395_ex01",
+        "hanzi": "我喜欢喝绿茶。",
+        "pinyin": "Wǒ xǐhuan hē lǜchá.",
+        "burmese": "လက်ဖက်ရည်စိမ်း သောက်ရတာ ကြိုက်တယ်။"
+      },
+      {
+        "id": "395_ex02",
+        "hanzi": "请给我一杯绿茶。",
+        "pinyin": "Qǐng gěi wǒ yì bēi lǜchá.",
+        "burmese": "လက်ဖက်ရည်စိမ်း တစ်ခွက် ပေးပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လျွီ ချာ"
+  },
+  {
+    "id": 396,
+    "hanzi": "绿色",
+    "pinyin": "lǜsè",
+    "burmese": "အစိမ်းရောင်",
+    "collocations": [
+      "绿色的衣服",
+      "绿色的书包"
+    ],
+    "collocations_pinyin": [
+      "Lǜsè de yīfu",
+      "Lǜsè de shūbāo"
+    ],
+    "collocations_my": [
+      "အစိမ်းရောင်အဝတ်အစား",
+      "အစိမ်းရောင် ကျောင်းလွယ်အိတ်"
+    ],
+    "collocation_ids": {
+      "绿色的衣服": "396_col01",
+      "绿色的书包": "396_col02"
+    },
+    "examples": [
+      {
+        "id": "396_ex01",
+        "hanzi": "这个书包是绿色的。",
+        "pinyin": "Zhège shūbāo shì lǜsè de.",
+        "burmese": "ဒီကျောင်းလွယ်အိတ်က အစိမ်းရောင်ပါ။"
+      },
+      {
+        "id": "396_ex02",
+        "hanzi": "我喜欢绿色。",
+        "pinyin": "Wǒ xǐhuan lǜsè.",
+        "burmese": "အစိမ်းရောင် ကြိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လျွီ စဲ"
+  },
+  {
+    "id": 393,
+    "hanzi": "路上",
+    "pinyin": "lùshang",
+    "burmese": "လမ်းပေါ်မှာ၊ လမ်းခရီးမှာ",
+    "collocations": [
+      "在路上",
+      "回家路上"
+    ],
+    "collocations_pinyin": [
+      "Zài lùshang",
+      "Huí jiā lùshang"
+    ],
+    "collocations_my": [
+      "လမ်းမှာ",
+      "အိမ်ပြန်တဲ့လမ်းမှာ"
+    ],
+    "collocation_ids": {
+      "在路上": "393_col01",
+      "回家路上": "393_col02"
+    },
+    "examples": [
+      {
+        "id": "393_ex01",
+        "hanzi": "我已经在路上了。",
+        "pinyin": "Wǒ yǐ jīng zài lù shang le.",
+        "burmese": "ထွက်လာပြီ၊ လမ်းမှာပါ။"
+      },
+      {
+        "id": "393_ex02",
+        "hanzi": "路上有很多车。",
+        "pinyin": "Lùshang yǒu hěn duō chē.",
+        "burmese": "လမ်းပေါ်မှာ ကားအများကြီးပဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လု ရှန်း"
+  },
+  {
+    "id": 394,
+    "hanzi": "旅游",
+    "pinyin": "lǚyóu",
+    "burmese": "အလည်အပတ်ခရီးသွားတယ်",
+    "collocations": [
+      "出国旅游",
+      "一起旅游"
+    ],
+    "collocations_pinyin": [
+      "Chūguó lǚyóu",
+      "Yìqǐ lǚyóu"
+    ],
+    "collocations_my": [
+      "နိုင်ငံခြားကို အလည်အပတ်သွားတယ်",
+      "အတူတူ အလည်အပတ်သွားတယ်"
+    ],
+    "collocation_ids": {
+      "出国旅游": "394_col01",
+      "一起旅游": "394_col02"
+    },
+    "examples": [
+      {
+        "id": "394_ex01",
+        "hanzi": "我想去中国旅游。",
+        "pinyin": "Wǒ xiǎng qù Zhōngguó lǚyóu.",
+        "burmese": "တရုတ်နိုင်ငံကို ခရီးသွားချင်တယ်။"
+      },
+      {
+        "id": "394_ex02",
+        "hanzi": "你想去哪里旅游？",
+        "pinyin": "Nǐ xiǎng qù nǎ lǐ lǚ yóu?",
+        "burmese": "ဘယ်ကို ခရီးသွားချင်လဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "လျွီ ယိုး"
+  },
+  {
+    "id": 397,
+    "hanzi": "慢",
+    "pinyin": "màn",
+    "burmese": "နှေးတယ်",
+    "collocations": [
+      "走得慢",
+      "说得慢"
+    ],
+    "collocations_pinyin": [
+      "Zǒu de màn",
+      "Shuō de màn"
+    ],
+    "collocations_my": [
+      "ဖြည်းဖြည်း လမ်းလျှောက်တယ်",
+      "ဖြည်းဖြည်း ပြောတယ်"
+    ],
+    "collocation_ids": {
+      "走得慢": "397_col01",
+      "说得慢": "397_col02"
+    },
+    "examples": [
+      {
+        "id": "397_ex01",
+        "hanzi": "请说慢一点儿。",
+        "pinyin": "Qǐng shuō màn yìdiǎnr.",
+        "burmese": "နည်းနည်း ဖြည်းဖြည်းပြောပေးပါ။"
+      },
+      {
+        "id": "397_ex02",
+        "hanzi": "这辆车开得真慢。",
+        "pinyin": "Zhè liàng chē kāi dé zhēn màn.",
+        "burmese": "ဒီကား မောင်းတာ တော်တော်နှေးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မန်"
+  },
+  {
+    "id": 399,
+    "hanzi": "每",
+    "pinyin": "měi",
+    "burmese": "…တိုင်း၊ တစ်…စီ",
+    "collocations": [
+      "每天",
+      "每个人"
+    ],
+    "collocations_pinyin": [
+      "Měitiān",
+      "Měi ge rén"
+    ],
+    "collocations_my": [
+      "နေ့တိုင်း",
+      "လူတိုင်း"
+    ],
+    "collocation_ids": {
+      "每天": "399_col01",
+      "每个人": "399_col02"
+    },
+    "examples": [
+      {
+        "id": "399_ex01",
+        "hanzi": "我每周休息一天。",
+        "pinyin": "Wǒ měi zhōu xiū xi yì tiān.",
+        "burmese": "ကျွန်တော် တစ်ပတ်ကို တစ်ရက် နားတယ်။"
+      },
+      {
+        "id": "399_ex02",
+        "hanzi": "每人一张票。",
+        "pinyin": "Měi rén yì zhāng piào.",
+        "burmese": "တစ်ယောက်ကို လက်မှတ်တစ်စောင်စီပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မေး"
+  },
+  {
+    "id": 398,
+    "hanzi": "没意思",
+    "pinyin": "méi yìsi",
+    "burmese": "စိတ်ဝင်စားစရာမကောင်းဘူး၊ ပျင်းစရာကောင်းတယ်",
+    "collocations": [
+      "真没意思",
+      "这个没意思"
+    ],
+    "collocations_pinyin": [
+      "Zhēn méi yìsi",
+      "Zhège méi yìsi"
+    ],
+    "collocations_my": [
+      "တကယ် ပျင်းစရာကောင်းတယ်",
+      "ဒါ စိတ်ဝင်စားစရာ မကောင်းဘူး"
+    ],
+    "collocation_ids": {
+      "真没意思": "398_col01",
+      "这个没意思": "398_col02"
+    },
+    "examples": [
+      {
+        "id": "398_ex01",
+        "hanzi": "这部电影没意思。",
+        "pinyin": "Zhè bù diànyǐng méi yìsi.",
+        "burmese": "ဒီရုပ်ရှင်က စိတ်ဝင်စားစရာ မကောင်းဘူး။"
+      },
+      {
+        "id": "398_ex02",
+        "hanzi": "这样玩真没意思。",
+        "pinyin": "Zhè yàng wán zhēn méi yì si.",
+        "burmese": "ဒီလိုကစားရတာ ပျင်းစရာကြီး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မေး ယီ စီ"
+  },
+  {
+    "id": 400,
+    "hanzi": "门",
+    "pinyin": "mén",
+    "burmese": "တံခါး",
+    "collocations": [
+      "开门",
+      "关门"
+    ],
+    "collocations_pinyin": [
+      "Kāi mén",
+      "Guān mén"
+    ],
+    "collocations_my": [
+      "တံခါးဖွင့်တယ်",
+      "တံခါးပိတ်တယ်"
+    ],
+    "collocation_ids": {
+      "开门": "400_col01",
+      "关门": "400_col02"
+    },
+    "examples": [
+      {
+        "id": "400_ex01",
+        "hanzi": "门没关。",
+        "pinyin": "Mén méi guān.",
+        "burmese": "တံခါး မပိတ်ထားဘူး။"
+      },
+      {
+        "id": "400_ex02",
+        "hanzi": "出门记得关门。",
+        "pinyin": "Chū mén jì de guān mén.",
+        "burmese": "အပြင်ထွက်ရင် တံခါးပိတ်ဖို့ မမေ့နဲ့နော်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မန်"
+  },
+  {
+    "id": 401,
+    "hanzi": "门口",
+    "pinyin": "ménkǒu",
+    "burmese": "တံခါးဝ၊ ဝင်ပေါက်",
+    "collocations": [
+      "在门口",
+      "门口等人"
+    ],
+    "collocations_pinyin": [
+      "Zài ménkǒu",
+      "Ménkǒu děng rén"
+    ],
+    "collocations_my": [
+      "တံခါးဝမှာ",
+      "တံခါးဝမှာ လူစောင့်တယ်"
+    ],
+    "collocation_ids": {
+      "在门口": "401_col01",
+      "门口等人": "401_col02"
+    },
+    "examples": [
+      {
+        "id": "401_ex01",
+        "hanzi": "我在门口等你。",
+        "pinyin": "Wǒ zài ménkǒu děng nǐ.",
+        "burmese": "မင်းကို တံခါးဝမှာ စောင့်နေမယ်။"
+      },
+      {
+        "id": "401_ex02",
+        "hanzi": "门口有很多人。",
+        "pinyin": "Ménkǒu yǒu hěn duō rén.",
+        "burmese": "တံခါးဝမှာ လူအများကြီး ရှိတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မန် ခိုး"
+  },
+  {
+    "id": 402,
+    "hanzi": "门票",
+    "pinyin": "ménpiào",
+    "burmese": "ဝင်ခွင့်လက်မှတ်",
+    "collocations": [
+      "买门票",
+      "一张门票"
+    ],
+    "collocations_pinyin": [
+      "Mǎi ménpiào",
+      "Yì zhāng ménpiào"
+    ],
+    "collocations_my": [
+      "ဝင်ခွင့်လက်မှတ် ဝယ်တယ်",
+      "ဝင်ခွင့်လက်မှတ်တစ်စောင်"
+    ],
+    "collocation_ids": {
+      "买门票": "402_col01",
+      "一张门票": "402_col02"
+    },
+    "examples": [
+      {
+        "id": "402_ex01",
+        "hanzi": "门票多少钱？",
+        "pinyin": "Ménpiào duōshao qián?",
+        "burmese": "ဝင်ခွင့်လက်မှတ် ဘယ်လောက်လဲ။"
+      },
+      {
+        "id": "402_ex02",
+        "hanzi": "我买了两张门票。",
+        "pinyin": "Wǒ mǎi le liǎng zhāng ménpiào.",
+        "burmese": "ဝင်ခွင့်လက်မှတ် နှစ်စောင် ဝယ်လိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မန် ဖျော"
+  },
+  {
+    "id": 403,
+    "hanzi": "面",
+    "pinyin": "miàn",
+    "burmese": "ဘက်၊ ခြမ်း (ရှေ့၊ နောက်၊ အပေါ် စတဲ့ နေရာပြစကားလုံးတွေနောက်မှာ သုံးတယ်)",
+    "collocations": [
+      "在前面",
+      "在后面"
+    ],
+    "collocations_pinyin": [
+      "Zài qiánmiàn",
+      "Zài hòumiàn"
+    ],
+    "collocations_my": [
+      "ရှေ့မှာ",
+      "နောက်မှာ"
+    ],
+    "collocation_ids": {
+      "在前面": "403_col01",
+      "在后面": "403_col02"
+    },
+    "examples": [
+      {
+        "id": "403_ex01",
+        "hanzi": "我站在你前面。",
+        "pinyin": "Wǒ zhàn zài nǐ qián miàn.",
+        "burmese": "ကျွန်တော် မင်းရဲ့ရှေ့မှာ ရပ်နေတယ်။"
+      },
+      {
+        "id": "403_ex02",
+        "hanzi": "你坐在后面吧。",
+        "pinyin": "Nǐ zuò zài hòu miàn ba.",
+        "burmese": "နောက်ဘက်မှာ ထိုင်လိုက်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မျန်"
+  },
+  {
+    "id": 404,
+    "hanzi": "名",
+    "pinyin": "míng",
+    "burmese": "ယောက်၊ ဦး (လူကို ရေတွက်တဲ့အခါ)၊ နာမည်",
+    "collocations": [
+      "一名学生",
+      "两名老师"
+    ],
+    "collocations_pinyin": [
+      "Yì míng xuéshēng",
+      "Liǎng míng lǎoshī"
+    ],
+    "collocations_my": [
+      "ကျောင်းသားတစ်ယောက်",
+      "ဆရာနှစ်ယောက်"
+    ],
+    "collocation_ids": {
+      "一名学生": "404_col01",
+      "两名老师": "404_col02"
+    },
+    "examples": [
+      {
+        "id": "404_ex01",
+        "hanzi": "他是一名医生。",
+        "pinyin": "Tā shì yì míng yīshēng.",
+        "burmese": "သူက ဆရာဝန်တစ်ယောက်ပါ။"
+      },
+      {
+        "id": "404_ex02",
+        "hanzi": "我们班有五名学生。",
+        "pinyin": "Wǒmen bān yǒu wǔ míng xuéshēng.",
+        "burmese": "ကျွန်တော်တို့အတန်းမှာ ကျောင်းသားငါးယောက် ရှိတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "မင်း"
+  },
+  {
+    "id": 405,
+    "hanzi": "拿",
+    "pinyin": "ná",
+    "burmese": "ယူတယ်၊ ကိုင်တယ်",
+    "collocations": [
+      "拿书",
+      "拿手机"
+    ],
+    "collocations_pinyin": [
+      "Ná shū",
+      "Ná shǒujī"
+    ],
+    "collocations_my": [
+      "စာအုပ်ယူတယ်",
+      "ဖုန်းကို ယူတယ်"
+    ],
+    "collocation_ids": {
+      "拿书": "405_col01",
+      "拿手机": "405_col02"
+    },
+    "examples": [
+      {
+        "id": "405_ex01",
+        "hanzi": "请帮我拿一下手机。",
+        "pinyin": "Qǐng bāng wǒ ná yí xià shǒu jī.",
+        "burmese": "ဖုန်းလေး ယူပေးပါဦး။"
+      },
+      {
+        "id": "405_ex02",
+        "hanzi": "你去拿一把椅子。",
+        "pinyin": "Nǐ qù ná yì bǎ yǐ zi.",
+        "burmese": "ကုလားထိုင်တစ်လုံး သွားယူပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နာ"
+  },
+  {
+    "id": 408,
+    "hanzi": "奶茶",
+    "pinyin": "nǎichá",
+    "burmese": "နို့လက်ဖက်ရည်",
+    "collocations": [
+      "喝奶茶",
+      "一杯奶茶"
+    ],
+    "collocations_pinyin": [
+      "Hē nǎichá",
+      "Yì bēi nǎichá"
+    ],
+    "collocations_my": [
+      "နို့လက်ဖက်ရည်သောက်တယ်",
+      "နို့လက်ဖက်ရည်တစ်ခွက်"
+    ],
+    "collocation_ids": {
+      "喝奶茶": "408_col01",
+      "一杯奶茶": "408_col02"
+    },
+    "examples": [
+      {
+        "id": "408_ex01",
+        "hanzi": "我要一杯奶茶。",
+        "pinyin": "Wǒ yào yì bēi nǎichá.",
+        "burmese": "နို့လက်ဖက်ရည် တစ်ခွက် ယူမယ်။"
+      },
+      {
+        "id": "408_ex02",
+        "hanzi": "她喜欢喝奶茶。",
+        "pinyin": "Tā xǐhuan hē nǎichá.",
+        "burmese": "သူ နို့လက်ဖက်ရည် သောက်ရတာ ကြိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နိုင် ချာ"
+  },
+  {
+    "id": 409,
+    "hanzi": "奶奶",
+    "pinyin": "nǎinai",
+    "burmese": "အဖေဘက်က အဘွား",
+    "collocations": [
+      "我奶奶",
+      "看奶奶"
+    ],
+    "collocations_pinyin": [
+      "Wǒ nǎinai",
+      "Kàn nǎinai"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်အဖေဘက်က အဘွား",
+      "အဘွားကို သွားတွေ့တယ်"
+    ],
+    "collocation_ids": {
+      "我奶奶": "409_col01",
+      "看奶奶": "409_col02"
+    },
+    "examples": [
+      {
+        "id": "409_ex01",
+        "hanzi": "奶奶在家做饭。",
+        "pinyin": "Nǎinai zài jiā zuò fàn.",
+        "burmese": "အဘွား အိမ်မှာ ထမင်းဟင်းချက်နေတယ်။"
+      },
+      {
+        "id": "409_ex02",
+        "hanzi": "我今天去看奶奶。",
+        "pinyin": "Wǒ jīntiān qù kàn nǎinai.",
+        "burmese": "ဒီနေ့ အဘွားဆီ သွားလည်မယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နိုင် နိုင်"
+  },
+  {
+    "id": 406,
+    "hanzi": "那么",
+    "pinyin": "nàme",
+    "burmese": "အဲဒီလောက်၊ ဒါဆို",
+    "collocations": [
+      "那么大",
+      "那么快"
+    ],
+    "collocations_pinyin": [
+      "Nàme dà",
+      "Nàme kuài"
+    ],
+    "collocations_my": [
+      "အဲဒီလောက်ကြီးတယ်",
+      "အဲဒီလောက်မြန်တယ်"
+    ],
+    "collocation_ids": {
+      "那么大": "406_col01",
+      "那么快": "406_col02"
+    },
+    "examples": [
+      {
+        "id": "406_ex01",
+        "hanzi": "这个包怎么那么贵？",
+        "pinyin": "Zhège bāo zěnme nàme guì?",
+        "burmese": "ဒီအိတ်က ဘာလို့ အဲဒီလောက် ဈေးကြီးတာလဲ။"
+      },
+      {
+        "id": "406_ex02",
+        "hanzi": "那么，我们走吧。",
+        "pinyin": "Nàme, wǒmen zǒu ba.",
+        "burmese": "ဒါဆို သွားကြရအောင်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နာ မ"
+  },
+  {
+    "id": 410,
+    "hanzi": "男孩儿",
+    "pinyin": "nánháir",
+    "burmese": "ယောက်ျားလေး၊ ကောင်လေး",
+    "collocations": [
+      "一个男孩儿",
+      "那个男孩儿"
+    ],
+    "collocations_pinyin": [
+      "Yí ge nánháir",
+      "Nàge nánháir"
+    ],
+    "collocations_my": [
+      "ယောက်ျားလေးတစ်ယောက်",
+      "ဟိုယောက်ျားလေး"
+    ],
+    "collocation_ids": {
+      "一个男孩儿": "410_col01",
+      "那个男孩儿": "410_col02"
+    },
+    "examples": [
+      {
+        "id": "410_ex01",
+        "hanzi": "那个男孩儿是我弟弟。",
+        "pinyin": "Nàge nánháir shì wǒ dìdi.",
+        "burmese": "ဟိုကောင်လေးက ကျွန်တော့်ညီပါ။"
+      },
+      {
+        "id": "410_ex02",
+        "hanzi": "那个男孩儿多大了？",
+        "pinyin": "Nà ge nán háir duō dà le?",
+        "burmese": "ဟိုကောင်လေးက အသက်ဘယ်လောက် ရှိပြီလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နန် ဟိုင်ရ်"
+  },
+  {
+    "id": 407,
+    "hanzi": "那样",
+    "pinyin": "nàyàng",
+    "burmese": "အဲဒီလို၊ အဲဒီပုံစံ",
+    "collocations": [
+      "不要那样",
+      "那样不好"
+    ],
+    "collocations_pinyin": [
+      "Búyào nàyàng",
+      "Nàyàng bù hǎo"
+    ],
+    "collocations_my": [
+      "အဲဒီလို မလုပ်နဲ့",
+      "အဲဒီလို မကောင်းဘူး"
+    ],
+    "collocation_ids": {
+      "不要那样": "407_col01",
+      "那样不好": "407_col02"
+    },
+    "examples": [
+      {
+        "id": "407_ex01",
+        "hanzi": "不要那样做。",
+        "pinyin": "Búyào nàyàng zuò.",
+        "burmese": "အဲဒီလို မလုပ်ပါနဲ့။"
+      },
+      {
+        "id": "407_ex02",
+        "hanzi": "那样做太慢了。",
+        "pinyin": "Nà yàng zuò tài màn le.",
+        "burmese": "အဲဒီလိုလုပ်ရင် နှေးလွန်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နာ ယန်း"
+  },
+  {
+    "id": 411,
+    "hanzi": "鸟",
+    "pinyin": "niǎo",
+    "burmese": "ငှက်",
+    "collocations": [
+      "一只鸟",
+      "小鸟"
+    ],
+    "collocations_pinyin": [
+      "Yì zhī niǎo",
+      "Xiǎo niǎo"
+    ],
+    "collocations_my": [
+      "ငှက်တစ်ကောင်",
+      "ငှက်ကလေး"
+    ],
+    "collocation_ids": {
+      "一只鸟": "411_col01",
+      "小鸟": "411_col02"
+    },
+    "examples": [
+      {
+        "id": "411_ex01",
+        "hanzi": "那只鸟飞走了。",
+        "pinyin": "Nà zhī niǎo fēi zǒu le.",
+        "burmese": "ဟိုငှက်လေး ပျံသွားပြီ။"
+      },
+      {
+        "id": "411_ex02",
+        "hanzi": "树上有很多鸟。",
+        "pinyin": "Shù shàng yǒu hěn duō niǎo.",
+        "burmese": "သစ်ပင်ပေါ်မှာ ငှက်တွေ အများကြီး ရှိတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နျော"
+  },
+  {
+    "id": 412,
+    "hanzi": "女孩儿",
+    "pinyin": "nǚháir",
+    "burmese": "မိန်းကလေး၊ ကောင်မလေး",
+    "collocations": [
+      "一个女孩儿",
+      "这个女孩儿"
+    ],
+    "collocations_pinyin": [
+      "Yí ge nǚháir",
+      "Zhège nǚháir"
+    ],
+    "collocations_my": [
+      "မိန်းကလေးတစ်ယောက်",
+      "ဒီမိန်းကလေး"
+    ],
+    "collocation_ids": {
+      "一个女孩儿": "412_col01",
+      "这个女孩儿": "412_col02"
+    },
+    "examples": [
+      {
+        "id": "412_ex01",
+        "hanzi": "那个女孩儿很高。",
+        "pinyin": "Nàge nǚháir hěn gāo.",
+        "burmese": "ဟိုကောင်မလေးက အရပ်အရမ်းရှည်တယ်။"
+      },
+      {
+        "id": "412_ex02",
+        "hanzi": "你认识那个女孩儿吗？",
+        "pinyin": "Nǐ rèn shi nà ge nǚ háir ma?",
+        "burmese": "ဟိုကောင်မလေးကို သိလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "နွီ ဟိုင်ရ်"
+  },
+  {
+    "id": 413,
+    "hanzi": "旁边",
+    "pinyin": "pángbiān",
+    "burmese": "ဘေးမှာ၊ အနားမှာ",
+    "collocations": [
+      "在旁边",
+      "学校旁边"
+    ],
+    "collocations_pinyin": [
+      "Zài pángbiān",
+      "Xuéxiào pángbiān"
+    ],
+    "collocations_my": [
+      "ဘေးမှာ",
+      "ကျောင်းဘေးမှာ"
+    ],
+    "collocation_ids": {
+      "在旁边": "413_col01",
+      "学校旁边": "413_col02"
+    },
+    "examples": [
+      {
+        "id": "413_ex01",
+        "hanzi": "书店在学校旁边。",
+        "pinyin": "Shūdiàn zài xuéxiào pángbiān.",
+        "burmese": "စာအုပ်ဆိုင်က ကျောင်းဘေးမှာ။"
+      },
+      {
+        "id": "413_ex02",
+        "hanzi": "请坐在我旁边。",
+        "pinyin": "Qǐng zuò zài wǒ pángbiān.",
+        "burmese": "ကျွန်တော့်ဘေးမှာ ထိုင်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဖန်း ပျန်"
+  },
+  {
+    "id": 414,
+    "hanzi": "跑",
+    "pinyin": "pǎo",
+    "burmese": "ပြေးတယ်",
+    "collocations": [
+      "跑得快",
+      "跑过来"
+    ],
+    "collocations_pinyin": [
+      "Pǎo de kuài",
+      "Pǎo guòlái"
+    ],
+    "collocations_my": [
+      "မြန်မြန်ပြေးတယ်",
+      "ပြေးလာတယ်"
+    ],
+    "collocation_ids": {
+      "跑得快": "414_col01",
+      "跑过来": "414_col02"
+    },
+    "examples": [
+      {
+        "id": "414_ex01",
+        "hanzi": "孩子跑得很快。",
+        "pinyin": "Háizi pǎo de hěn kuài.",
+        "burmese": "ကလေးက ပြေးတာ အရမ်းမြန်တယ်။"
+      },
+      {
+        "id": "414_ex02",
+        "hanzi": "你别跑那么快。",
+        "pinyin": "Nǐ bié pǎo nà me kuài.",
+        "burmese": "အဲဒီလောက် မြန်မြန် မပြေးနဲ့။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဖော"
+  },
+  {
+    "id": 415,
+    "hanzi": "跑步",
+    "pinyin": "pǎobù",
+    "burmese": "ပြေးတယ်၊ အပြေးလေ့ကျင့်တယ်",
+    "collocations": [
+      "早上跑步",
+      "一起跑步"
+    ],
+    "collocations_pinyin": [
+      "Zǎoshang pǎobù",
+      "Yìqǐ pǎobù"
+    ],
+    "collocations_my": [
+      "မနက်ပိုင်း ပြေးတယ်",
+      "အတူတူ ပြေးတယ်"
+    ],
+    "collocation_ids": {
+      "早上跑步": "415_col01",
+      "一起跑步": "415_col02"
+    },
+    "examples": [
+      {
+        "id": "415_ex01",
+        "hanzi": "我每天早上跑步。",
+        "pinyin": "Wǒ měitiān zǎoshang pǎobù.",
+        "burmese": "မနက်တိုင်း အပြေးလေ့ကျင့်တယ်။"
+      },
+      {
+        "id": "415_ex02",
+        "hanzi": "你喜欢跑步吗？",
+        "pinyin": "Nǐ xǐ huan pǎo bù ma?",
+        "burmese": "အပြေးလေ့ကျင့်ရတာ ကြိုက်လား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဖော ပု"
+  },
+  {
+    "id": 416,
+    "hanzi": "票",
+    "pinyin": "piào",
+    "burmese": "လက်မှတ်",
+    "collocations": [
+      "一张票",
+      "买票"
+    ],
+    "collocations_pinyin": [
+      "Yì zhāng piào",
+      "Mǎi piào"
+    ],
+    "collocations_my": [
+      "လက်မှတ်တစ်စောင်",
+      "လက်မှတ်ဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "一张票": "416_col01",
+      "买票": "416_col02"
+    },
+    "examples": [
+      {
+        "id": "416_ex01",
+        "hanzi": "我去买票。",
+        "pinyin": "Wǒ qù mǎi piào.",
+        "burmese": "လက်မှတ်သွားဝယ်မယ်။"
+      },
+      {
+        "id": "416_ex02",
+        "hanzi": "你有票吗？",
+        "pinyin": "Nǐ yǒu piào ma?",
+        "burmese": "လက်မှတ်ရှိလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဖျော"
+  },
+  {
+    "id": 419,
+    "hanzi": "前面",
+    "pinyin": "qiánmiàn",
+    "burmese": "ရှေ့ဘက်၊ ရှေ့မှာ",
+    "collocations": [
+      "在前面",
+      "前面的路"
+    ],
+    "collocations_pinyin": [
+      "Zài qiánmiàn",
+      "Qiánmiàn de lù"
+    ],
+    "collocations_my": [
+      "ရှေ့မှာ",
+      "ရှေ့ဘက်က လမ်း"
+    ],
+    "collocation_ids": {
+      "在前面": "419_col01",
+      "前面的路": "419_col02"
+    },
+    "examples": [
+      {
+        "id": "419_ex01",
+        "hanzi": "饭馆在前面。",
+        "pinyin": "Fànguǎn zài qiánmiàn.",
+        "burmese": "စားသောက်ဆိုင်က ရှေ့မှာ။"
+      },
+      {
+        "id": "419_ex02",
+        "hanzi": "你走在我前面吧。",
+        "pinyin": "Nǐ zǒu zài wǒ qián miàn ba.",
+        "burmese": "ကျွန်တော့်ရှေ့က လျှောက်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချန် မျန်"
+  },
+  {
+    "id": 418,
+    "hanzi": "起来",
+    "pinyin": "qǐlái",
+    "burmese": "ထတယ်၊ ထလာတယ်၊ …လာတယ်၊ စ…တယ် (ဖြည့်စွက်စကားလုံးအဖြစ် သုံးတဲ့အခါ)",
+    "collocations": [
+      "站起来",
+      "快起来"
+    ],
+    "collocations_pinyin": [
+      "Zhàn qǐlái",
+      "Kuài qǐlái"
+    ],
+    "collocations_my": [
+      "မတ်တပ်ရပ်တယ်",
+      "မြန်မြန်ထပါ"
+    ],
+    "collocation_ids": {
+      "站起来": "418_col01",
+      "快起来": "418_col02"
+    },
+    "examples": [
+      {
+        "id": "418_ex01",
+        "hanzi": "快起来吃早饭吧。",
+        "pinyin": "Kuài qǐ lái chī zǎo fàn ba.",
+        "burmese": "မြန်မြန်ထပြီး မနက်စာစားတော့။"
+      },
+      {
+        "id": "418_ex02",
+        "hanzi": "孩子哭起来了。",
+        "pinyin": "Hái zi kū qǐ lái le.",
+        "burmese": "ကလေး စငိုပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချီ လိုင်"
+  },
+  {
+    "id": 420,
+    "hanzi": "晴",
+    "pinyin": "qíng",
+    "burmese": "နေသာတယ်၊ မိုးကင်းတယ် (ရာသီဥတု)",
+    "collocations": [
+      "晴天",
+      "明天晴"
+    ],
+    "collocations_pinyin": [
+      "Qíngtiān",
+      "Míngtiān qíng"
+    ],
+    "collocations_my": [
+      "နေသာတဲ့နေ့",
+      "မနက်ဖြန် နေသာမယ်"
+    ],
+    "collocation_ids": {
+      "晴天": "420_col01",
+      "明天晴": "420_col02"
+    },
+    "examples": [
+      {
+        "id": "420_ex01",
+        "hanzi": "天晴了。",
+        "pinyin": "Tiān qíng le.",
+        "burmese": "နေသာလာပြီ။"
+      },
+      {
+        "id": "420_ex02",
+        "hanzi": "明天是晴天吗？",
+        "pinyin": "Míng tiān shì qíng tiān ma?",
+        "burmese": "မနက်ဖြန် နေသာမလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချင်း"
+  },
+  {
+    "id": 421,
+    "hanzi": "球",
+    "pinyin": "qiú",
+    "burmese": "ဘောလုံး၊ ဘောလုံးပုံအရာ",
+    "collocations": [
+      "一个球",
+      "踢球"
+    ],
+    "collocations_pinyin": [
+      "Yí ge qiú",
+      "Tī qiú"
+    ],
+    "collocations_my": [
+      "ဘောလုံးတစ်လုံး",
+      "ဘောလုံးကန်တယ်"
+    ],
+    "collocation_ids": {
+      "一个球": "421_col01",
+      "踢球": "421_col02"
+    },
+    "examples": [
+      {
+        "id": "421_ex01",
+        "hanzi": "这个球是谁的？",
+        "pinyin": "Zhè ge qiú shì shuí de?",
+        "burmese": "ဒီဘောလုံးက ဘယ်သူ့ဟာလဲ။"
+      },
+      {
+        "id": "421_ex02",
+        "hanzi": "孩子们在踢球。",
+        "pinyin": "Háizimen zài tī qiú.",
+        "burmese": "ကလေးတွေ ဘောလုံးကန်နေကြတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချိုး"
+  },
+  {
+    "id": 417,
+    "hanzi": "妻子",
+    "pinyin": "qīzi",
+    "burmese": "ဇနီး၊ မိန်းမ (အိမ်ထောင်ဖက်)",
+    "collocations": [
+      "我的妻子",
+      "妻子和孩子"
+    ],
+    "collocations_pinyin": [
+      "Wǒ de qīzi",
+      "Qīzi hé háizi"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်ဇနီး",
+      "ဇနီးနဲ့ ကလေး"
+    ],
+    "collocation_ids": {
+      "我的妻子": "417_col01",
+      "妻子和孩子": "417_col02"
+    },
+    "examples": [
+      {
+        "id": "417_ex01",
+        "hanzi": "她是我的妻子。",
+        "pinyin": "Tā shì wǒ de qīzi.",
+        "burmese": "သူက ကျွန်တော့်ဇနီးပါ။"
+      },
+      {
+        "id": "417_ex02",
+        "hanzi": "我妻子在医院工作。",
+        "pinyin": "Wǒ qīzi zài yīyuàn gōngzuò.",
+        "burmese": "ကျွန်တော့်ဇနီး ဆေးရုံမှာ အလုပ်လုပ်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ချီ ဇီ"
+  },
+  {
+    "id": 422,
+    "hanzi": "让",
+    "pinyin": "ràng",
+    "burmese": "…ကို …ခိုင်းတယ်၊ …စေတယ်၊ …ခွင့်ပြုတယ်",
+    "collocations": [
+      "让我看看",
+      "让他来"
+    ],
+    "collocations_pinyin": [
+      "Ràng wǒ kànkan",
+      "Ràng tā lái"
+    ],
+    "collocations_my": [
+      "ကျွန်တော် ကြည့်ပါရစေ",
+      "သူ့ကို လာခိုင်းတယ်"
+    ],
+    "collocation_ids": {
+      "让我看看": "422_col01",
+      "让他来": "422_col02"
+    },
+    "examples": [
+      {
+        "id": "422_ex01",
+        "hanzi": "请让我进去。",
+        "pinyin": "Qǐng ràng wǒ jìnqù.",
+        "burmese": "အထဲဝင်ခွင့်ပေးပါ။"
+      },
+      {
+        "id": "422_ex02",
+        "hanzi": "妈妈让我休息。",
+        "pinyin": "Māma ràng wǒ xiūxi.",
+        "burmese": "အမေက နားခိုင်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရန့်"
+  },
+  {
+    "id": 423,
+    "hanzi": "肉",
+    "pinyin": "ròu",
+    "burmese": "အသား",
+    "collocations": [
+      "吃肉",
+      "买肉"
+    ],
+    "collocations_pinyin": [
+      "Chī ròu",
+      "Mǎi ròu"
+    ],
+    "collocations_my": [
+      "အသားစားတယ်",
+      "အသားဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "吃肉": "423_col01",
+      "买肉": "423_col02"
+    },
+    "examples": [
+      {
+        "id": "423_ex01",
+        "hanzi": "我不吃肉。",
+        "pinyin": "Wǒ bù chī ròu.",
+        "burmese": "အသားမစားဘူး။"
+      },
+      {
+        "id": "423_ex02",
+        "hanzi": "我去买点儿肉。",
+        "pinyin": "Wǒ qù mǎi diǎn ér ròu.",
+        "burmese": "အသားနည်းနည်း သွားဝယ်မယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရိုး"
+  },
+  {
+    "id": 424,
+    "hanzi": "商场",
+    "pinyin": "shāngchǎng",
+    "burmese": "ကုန်တိုက်၊ ဈေးဝယ်စင်တာ",
+    "collocations": [
+      "去商场",
+      "在商场买衣服"
+    ],
+    "collocations_pinyin": [
+      "Qù shāngchǎng",
+      "Zài shāngchǎng mǎi yīfu"
+    ],
+    "collocations_my": [
+      "ကုန်တိုက်ကို သွားတယ်",
+      "ကုန်တိုက်မှာ အဝတ်အစားဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "去商场": "424_col01",
+      "在商场买衣服": "424_col02"
+    },
+    "examples": [
+      {
+        "id": "424_ex01",
+        "hanzi": "我去商场买衣服。",
+        "pinyin": "Wǒ qù shāngchǎng mǎi yīfu.",
+        "burmese": "ဈေးဝယ်စင်တာမှာ အဝတ်အစားသွားဝယ်မယ်။"
+      },
+      {
+        "id": "424_ex02",
+        "hanzi": "商场在车站旁边。",
+        "pinyin": "Shāngchǎng zài chēzhàn pángbiān.",
+        "burmese": "ဈေးဝယ်စင်တာက ကားဂိတ်ဘေးမှာ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှန်း ချန်း"
+  },
+  {
+    "id": 425,
+    "hanzi": "上来",
+    "pinyin": "shànglái",
+    "burmese": "အပေါ်တက်လာတယ်",
+    "collocations": [
+      "走上来",
+      "快上来"
+    ],
+    "collocations_pinyin": [
+      "Zǒu shànglái",
+      "Kuài shànglái"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်တက်လာတယ်",
+      "မြန်မြန်တက်လာပါ"
+    ],
+    "collocation_ids": {
+      "走上来": "425_col01",
+      "快上来": "425_col02"
+    },
+    "examples": [
+      {
+        "id": "425_ex01",
+        "hanzi": "上来坐一会儿吧。",
+        "pinyin": "Shàng lái zuò yí huì er ba.",
+        "burmese": "အပေါ်တက်လာပြီး ခဏလောက် ထိုင်ပါဦး။"
+      },
+      {
+        "id": "425_ex02",
+        "hanzi": "你能上来一下吗？",
+        "pinyin": "Nǐ néng shàng lái yí xià ma?",
+        "burmese": "အပေါ်ကို ခဏတက်လာပေးလို့ရမလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှန်း လိုင်"
+  },
+  {
+    "id": 426,
+    "hanzi": "上面",
+    "pinyin": "shàngmiàn",
+    "burmese": "အပေါ်၊ အပေါ်ဘက်",
+    "collocations": [
+      "桌子上面",
+      "上面的书"
+    ],
+    "collocations_pinyin": [
+      "Zhuōzi shàngmiàn",
+      "Shàngmiàn de shū"
+    ],
+    "collocations_my": [
+      "စားပွဲပေါ်မှာ",
+      "အပေါ်ကစာအုပ်"
+    ],
+    "collocation_ids": {
+      "桌子上面": "426_col01",
+      "上面的书": "426_col02"
+    },
+    "examples": [
+      {
+        "id": "426_ex01",
+        "hanzi": "你的名字在最上面。",
+        "pinyin": "Nǐ de míng zì zài zuì shàng miàn.",
+        "burmese": "မင်းနာမည်က အပေါ်ဆုံးမှာ ရှိတယ်။"
+      },
+      {
+        "id": "426_ex02",
+        "hanzi": "这张纸上面写了什么？",
+        "pinyin": "Zhè zhāng zhǐ shàng miàn xiě le shén me?",
+        "burmese": "ဒီစာရွက်ပေါ်မှာ ဘာရေးထားလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှန်း မျန်"
+  },
+  {
+    "id": 427,
+    "hanzi": "上去",
+    "pinyin": "shàngqù",
+    "burmese": "အပေါ်တက်သွားတယ်",
+    "collocations": [
+      "走上去",
+      "快上去"
+    ],
+    "collocations_pinyin": [
+      "Zǒu shàngqù",
+      "Kuài shàngqù"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်တက်သွားတယ်",
+      "မြန်မြန်တက်သွားပါ"
+    ],
+    "collocation_ids": {
+      "走上去": "427_col01",
+      "快上去": "427_col02"
+    },
+    "examples": [
+      {
+        "id": "427_ex01",
+        "hanzi": "请上去看看。",
+        "pinyin": "Qǐng shàngqù kànkan.",
+        "burmese": "အပေါ်တက်ကြည့်ပေးပါ။"
+      },
+      {
+        "id": "427_ex02",
+        "hanzi": "他走上去了。",
+        "pinyin": "Tā zǒu shàngqù le.",
+        "burmese": "သူ အပေါ်ကို လျှောက်တက်သွားပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှန်း ချွီ"
+  },
+  {
+    "id": 428,
+    "hanzi": "上网",
+    "pinyin": "shàngwǎng",
+    "burmese": "အင်တာနက်သုံးတယ်",
+    "collocations": [
+      "上网学习",
+      "上网买东西"
+    ],
+    "collocations_pinyin": [
+      "Shàngwǎng xuéxí",
+      "Shàngwǎng mǎi dōngxi"
+    ],
+    "collocations_my": [
+      "အင်တာနက်သုံးပြီး စာလေ့လာတယ်",
+      "အင်တာနက်ကနေ ပစ္စည်းဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "上网学习": "428_col01",
+      "上网买东西": "428_col02"
+    },
+    "examples": [
+      {
+        "id": "428_ex01",
+        "hanzi": "我每天上网学习。",
+        "pinyin": "Wǒ měitiān shàngwǎng xuéxí.",
+        "burmese": "နေ့တိုင်း အင်တာနက်သုံးပြီး စာလေ့လာတယ်။"
+      },
+      {
+        "id": "428_ex02",
+        "hanzi": "他在上网。",
+        "pinyin": "Tā zài shàngwǎng.",
+        "burmese": "သူ အင်တာနက်သုံးနေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှန်း ဝမ်"
+  },
+  {
+    "id": 430,
+    "hanzi": "生日",
+    "pinyin": "shēngrì",
+    "burmese": "မွေးနေ့",
+    "collocations": [
+      "生日快乐",
+      "过生日"
+    ],
+    "collocations_pinyin": [
+      "Shēngrì kuàilè",
+      "Guò shēngrì"
+    ],
+    "collocations_my": [
+      "မွေးနေ့မှာ ပျော်ရွှင်ပါစေ",
+      "မွေးနေ့ကျင်းပတယ်"
+    ],
+    "collocation_ids": {
+      "生日快乐": "430_col01",
+      "过生日": "430_col02"
+    },
+    "examples": [
+      {
+        "id": "430_ex01",
+        "hanzi": "今天是我的生日。",
+        "pinyin": "Jīntiān shì wǒ de shēngrì.",
+        "burmese": "ဒီနေ့ ကျွန်တော့်မွေးနေ့ပါ။"
+      },
+      {
+        "id": "430_ex02",
+        "hanzi": "你的生日是几月几号？",
+        "pinyin": "Nǐ de shēng rì shì jǐ yuè jǐ hào?",
+        "burmese": "မွေးနေ့က ဘယ်လ ဘယ်ရက်လဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှင်း ရီ"
+  },
+  {
+    "id": 429,
+    "hanzi": "身体",
+    "pinyin": "shēntǐ",
+    "burmese": "ခန္ဓာကိုယ်၊ ကျန်းမာရေး",
+    "collocations": [
+      "身体好",
+      "身体不好"
+    ],
+    "collocations_pinyin": [
+      "Shēntǐ hǎo",
+      "Shēntǐ bù hǎo"
+    ],
+    "collocations_my": [
+      "ကျန်းမာရေးကောင်းတယ်",
+      "ကျန်းမာရေးမကောင်းဘူး"
+    ],
+    "collocation_ids": {
+      "身体好": "429_col01",
+      "身体不好": "429_col02"
+    },
+    "examples": [
+      {
+        "id": "429_ex01",
+        "hanzi": "你最近身体怎么样？",
+        "pinyin": "Nǐ zuì jìn shēn tǐ zěn me yàng?",
+        "burmese": "အခုတလော ကျန်းမာရေး ဘယ်လိုလဲ။"
+      },
+      {
+        "id": "429_ex02",
+        "hanzi": "你要注意身体。",
+        "pinyin": "Nǐ yào zhù yì shēn tǐ.",
+        "burmese": "ကျန်းမာရေး ဂရုစိုက်နော်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှန် ထီ"
+  },
+  {
+    "id": 431,
+    "hanzi": "时",
+    "pinyin": "shí",
+    "burmese": "…တဲ့အချိန်၊ …ချိန်",
+    "collocations": [
+      "上课时",
+      "吃饭时"
+    ],
+    "collocations_pinyin": [
+      "Shàngkè shí",
+      "Chī fàn shí"
+    ],
+    "collocations_my": [
+      "အတန်းတက်တဲ့အချိန်",
+      "ထမင်းစားတဲ့အချိန်"
+    ],
+    "collocation_ids": {
+      "上课时": "431_col01",
+      "吃饭时": "431_col02"
+    },
+    "examples": [
+      {
+        "id": "431_ex01",
+        "hanzi": "上课时请不要说话。",
+        "pinyin": "Shàngkè shí qǐng búyào shuōhuà.",
+        "burmese": "အတန်းတက်နေချိန် စကားမပြောပါနဲ့။"
+      },
+      {
+        "id": "431_ex02",
+        "hanzi": "走路时别看手机。",
+        "pinyin": "Zǒu lù shí bié kàn shǒu jī.",
+        "burmese": "လမ်းလျှောက်တဲ့အချိန် ဖုန်းမကြည့်နဲ့။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှီ"
+  },
+  {
+    "id": 432,
+    "hanzi": "事情",
+    "pinyin": "shìqing",
+    "burmese": "ကိစ္စ၊ အကြောင်းအရာ",
+    "collocations": [
+      "一件事情",
+      "学校的事情"
+    ],
+    "collocations_pinyin": [
+      "Yí jiàn shìqing",
+      "Xuéxiào de shìqing"
+    ],
+    "collocations_my": [
+      "ကိစ္စတစ်ခု",
+      "ကျောင်းနဲ့ဆိုင်တဲ့ကိစ္စ"
+    ],
+    "collocation_ids": {
+      "一件事情": "432_col01",
+      "学校的事情": "432_col02"
+    },
+    "examples": [
+      {
+        "id": "432_ex01",
+        "hanzi": "有件事情想告诉你。",
+        "pinyin": "Yǒu jiàn shì qíng xiǎng gào sù nǐ.",
+        "burmese": "မင်းကို ပြောစရာကိစ္စတစ်ခု ရှိတယ်။"
+      },
+      {
+        "id": "432_ex02",
+        "hanzi": "事情办好了吗？",
+        "pinyin": "Shì qíng bàn hǎo le ma?",
+        "burmese": "ကိစ္စ ပြီးသွားပြီလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှီ ချင်း"
+  },
+  {
+    "id": 433,
+    "hanzi": "手",
+    "pinyin": "shǒu",
+    "burmese": "လက်",
+    "collocations": [
+      "我的手",
+      "洗手"
+    ],
+    "collocations_pinyin": [
+      "Wǒ de shǒu",
+      "Xǐ shǒu"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်လက်",
+      "လက်ဆေးတယ်"
+    ],
+    "collocation_ids": {
+      "我的手": "433_col01",
+      "洗手": "433_col02"
+    },
+    "examples": [
+      {
+        "id": "433_ex01",
+        "hanzi": "请洗手。",
+        "pinyin": "Qǐng xǐ shǒu.",
+        "burmese": "လက်ဆေးပါ။"
+      },
+      {
+        "id": "433_ex02",
+        "hanzi": "我的手很冷。",
+        "pinyin": "Wǒ de shǒu hěn lěng.",
+        "burmese": "ကျွန်တော့်လက် အေးနေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှိုး"
+  },
+  {
+    "id": 434,
+    "hanzi": "手表",
+    "pinyin": "shǒubiǎo",
+    "burmese": "လက်ပတ်နာရီ",
+    "collocations": [
+      "一块手表",
+      "新手表"
+    ],
+    "collocations_pinyin": [
+      "Yí kuài shǒubiǎo",
+      "Xīn shǒubiǎo"
+    ],
+    "collocations_my": [
+      "လက်ပတ်နာရီတစ်လုံး",
+      "လက်ပတ်နာရီအသစ်"
+    ],
+    "collocation_ids": {
+      "一块手表": "434_col01",
+      "新手表": "434_col02"
+    },
+    "examples": [
+      {
+        "id": "434_ex01",
+        "hanzi": "这是我的手表。",
+        "pinyin": "Zhè shì wǒ de shǒubiǎo.",
+        "burmese": "ဒါ ကျွန်တော့်လက်ပတ်နာရီပါ။"
+      },
+      {
+        "id": "434_ex02",
+        "hanzi": "我买了块新手表。",
+        "pinyin": "Wǒ mǎi le kuài xīn shǒu biǎo.",
+        "burmese": "လက်ပတ်နာရီအသစ် ဝယ်လိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှိုး ပျော"
+  },
+  {
+    "id": 435,
+    "hanzi": "书包",
+    "pinyin": "shūbāo",
+    "burmese": "ကျောင်းလွယ်အိတ်၊ စာအုပ်လွယ်အိတ်",
+    "collocations": [
+      "我的书包",
+      "新书包"
+    ],
+    "collocations_pinyin": [
+      "Wǒ de shūbāo",
+      "Xīn shūbāo"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့် ကျောင်းလွယ်အိတ်",
+      "ကျောင်းလွယ်အိတ်အသစ်"
+    ],
+    "collocation_ids": {
+      "我的书包": "435_col01",
+      "新书包": "435_col02"
+    },
+    "examples": [
+      {
+        "id": "435_ex01",
+        "hanzi": "我的书包在这儿。",
+        "pinyin": "Wǒ de shūbāo zài zhèr.",
+        "burmese": "ကျွန်တော့်ကျောင်းလွယ်အိတ် ဒီမှာရှိတယ်။"
+      },
+      {
+        "id": "435_ex02",
+        "hanzi": "这个书包多少钱？",
+        "pinyin": "Zhè ge shū bāo duō shǎo qián?",
+        "burmese": "ဒီကျောင်းလွယ်အိတ် ဘယ်လောက်လဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှူ ပေါ"
+  },
+  {
+    "id": 436,
+    "hanzi": "舒服",
+    "pinyin": "shūfu",
+    "burmese": "နေလို့ကောင်းတယ်၊ သက်တောင့်သက်သာရှိတယ်",
+    "collocations": [
+      "很舒服",
+      "不舒服"
+    ],
+    "collocations_pinyin": [
+      "Hěn shūfu",
+      "Bù shūfu"
+    ],
+    "collocations_my": [
+      "အရမ်း သက်သောင့်သက်သာရှိတယ်",
+      "နေလို့ မကောင်းဘူး"
+    ],
+    "collocation_ids": {
+      "很舒服": "436_col01",
+      "不舒服": "436_col02"
+    },
+    "examples": [
+      {
+        "id": "436_ex01",
+        "hanzi": "我今天不舒服。",
+        "pinyin": "Wǒ jīntiān bù shūfu.",
+        "burmese": "ဒီနေ့ နေမကောင်းဘူး။"
+      },
+      {
+        "id": "436_ex02",
+        "hanzi": "这张床很舒服。",
+        "pinyin": "Zhè zhāng chuáng hěn shūfu.",
+        "burmese": "ဒီကုတင်က အိပ်လို့ကောင်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှူ ဖူ"
+  },
+  {
+    "id": 437,
+    "hanzi": "送",
+    "pinyin": "sòng",
+    "burmese": "ပို့ပေးတယ်၊ လိုက်ပို့တယ်၊ လက်ဆောင်ပေးတယ်",
+    "collocations": [
+      "送你回家",
+      "送给妈妈"
+    ],
+    "collocations_pinyin": [
+      "Sòng nǐ huí jiā",
+      "Sòng gěi māma"
+    ],
+    "collocations_my": [
+      "မင်းကို အိမ်ပြန်ပို့တယ်",
+      "အမေ့ကို လက်ဆောင်ပေးတယ်"
+    ],
+    "collocation_ids": {
+      "送你回家": "437_col01",
+      "送给妈妈": "437_col02"
+    },
+    "examples": [
+      {
+        "id": "437_ex01",
+        "hanzi": "我送你回家。",
+        "pinyin": "Wǒ sòng nǐ huí jiā.",
+        "burmese": "အိမ်အထိ လိုက်ပို့ပေးမယ်။"
+      },
+      {
+        "id": "437_ex02",
+        "hanzi": "他送我一本书。",
+        "pinyin": "Tā sòng wǒ yì běn shū.",
+        "burmese": "သူ ကျွန်တော့်ကို စာအုပ်တစ်အုပ် လက်ဆောင်ပေးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဆုန်း"
+  },
+  {
+    "id": 438,
+    "hanzi": "虽然",
+    "pinyin": "suīrán",
+    "burmese": "…ပေမယ့်၊ …သော်လည်း",
+    "collocations": [
+      "虽然很累",
+      "虽然下雨"
+    ],
+    "collocations_pinyin": [
+      "Suīrán hěn lèi",
+      "Suīrán xià yǔ"
+    ],
+    "collocations_my": [
+      "ပင်ပန်းပေမယ့်",
+      "မိုးရွာပေမယ့်"
+    ],
+    "collocation_ids": {
+      "虽然很累": "438_col01",
+      "虽然下雨": "438_col02"
+    },
+    "examples": [
+      {
+        "id": "438_ex01",
+        "hanzi": "虽然累，但还是想去。",
+        "pinyin": "Suī rán lèi, dàn hái shì xiǎng qù.",
+        "burmese": "ပင်ပန်းပေမဲ့ သွားချင်သေးတယ်။"
+      },
+      {
+        "id": "438_ex02",
+        "hanzi": "虽然很贵，但我想买。",
+        "pinyin": "Suī rán hěn guì, dàn wǒ xiǎng mǎi.",
+        "burmese": "ဈေးကြီးပေမဲ့ ဝယ်ချင်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဆွေ့ ရန်"
+  },
+  {
+    "id": 439,
+    "hanzi": "所以",
+    "pinyin": "suǒyǐ",
+    "burmese": "ဒါကြောင့်၊ ထို့ကြောင့်",
+    "collocations": [
+      "所以不去",
+      "所以很高兴"
+    ],
+    "collocations_pinyin": [
+      "Suǒyǐ bù qù",
+      "Suǒyǐ hěn gāoxìng"
+    ],
+    "collocations_my": [
+      "ဒါကြောင့် မသွားဘူး",
+      "ဒါကြောင့် အရမ်းဝမ်းသာတယ်"
+    ],
+    "collocation_ids": {
+      "所以不去": "439_col01",
+      "所以很高兴": "439_col02"
+    },
+    "examples": [
+      {
+        "id": "439_ex01",
+        "hanzi": "我生病了，所以没上班。",
+        "pinyin": "Wǒ shēngbìng le, suǒyǐ méi shàngbān.",
+        "burmese": "နေမကောင်းလို့ အလုပ်မတက်ခဲ့ဘူး။"
+      },
+      {
+        "id": "439_ex02",
+        "hanzi": "下雨了，所以我没去。",
+        "pinyin": "Xià yǔ le, suǒ yǐ wǒ méi qù.",
+        "burmese": "မိုးရွာလို့ မသွားခဲ့ဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "စွော ယီ"
+  },
+  {
+    "id": 440,
+    "hanzi": "疼",
+    "pinyin": "téng",
+    "burmese": "နာတယ်၊ ကိုက်ခဲတယ်",
+    "collocations": [
+      "头疼",
+      "手疼"
+    ],
+    "collocations_pinyin": [
+      "Tóuténg",
+      "Shǒu téng"
+    ],
+    "collocations_my": [
+      "ခေါင်းကိုက်တယ်",
+      "လက်နာတယ်"
+    ],
+    "collocation_ids": {
+      "头疼": "440_col01",
+      "手疼": "440_col02"
+    },
+    "examples": [
+      {
+        "id": "440_ex01",
+        "hanzi": "我头疼。",
+        "pinyin": "Wǒ tóuténg.",
+        "burmese": "ခေါင်းကိုက်တယ်။"
+      },
+      {
+        "id": "440_ex02",
+        "hanzi": "我肚子疼。",
+        "pinyin": "Wǒ dù zǐ téng.",
+        "burmese": "ဗိုက်နာတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ထင်"
+  },
+  {
+    "id": 442,
+    "hanzi": "题",
+    "pinyin": "tí",
+    "burmese": "မေးခွန်း၊ လေ့ကျင့်ခန်းမေးခွန်း",
+    "collocations": [
+      "考试题",
+      "这道题"
+    ],
+    "collocations_pinyin": [
+      "Kǎoshì tí",
+      "Zhè dào tí"
+    ],
+    "collocations_my": [
+      "စာမေးပွဲမေးခွန်း",
+      "ဒီမေးခွန်း"
+    ],
+    "collocation_ids": {
+      "考试题": "442_col01",
+      "这道题": "442_col02"
+    },
+    "examples": [
+      {
+        "id": "442_ex01",
+        "hanzi": "这道题我不会。",
+        "pinyin": "Zhè dào tí wǒ bú huì.",
+        "burmese": "ဒီမေးခွန်းကို မဖြေတတ်ဘူး။"
+      },
+      {
+        "id": "442_ex02",
+        "hanzi": "最后一道题太难了。",
+        "pinyin": "Zuì hòu yí dào tí tài nán le.",
+        "burmese": "နောက်ဆုံးမေးခွန်းက ခက်လွန်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ထီ"
+  },
+  {
+    "id": 441,
+    "hanzi": "踢",
+    "pinyin": "tī",
+    "burmese": "ကန်တယ်",
+    "collocations": [
+      "踢足球",
+      "踢一踢"
+    ],
+    "collocations_pinyin": [
+      "Tī zúqiú",
+      "Tī yi tī"
+    ],
+    "collocations_my": [
+      "ဘောလုံးကန်တယ်",
+      "တစ်ချက် ကန်ကြည့်တယ်"
+    ],
+    "collocation_ids": {
+      "踢足球": "441_col01",
+      "踢一踢": "441_col02"
+    },
+    "examples": [
+      {
+        "id": "441_ex01",
+        "hanzi": "弟弟在踢足球。",
+        "pinyin": "Dìdi zài tī zúqiú.",
+        "burmese": "ညီလေး ဘောလုံးကန်နေတယ်။"
+      },
+      {
+        "id": "441_ex02",
+        "hanzi": "我想和你踢球。",
+        "pinyin": "Wǒ xiǎng hé nǐ tī qiú.",
+        "burmese": "မင်းနဲ့အတူ ဘောလုံးကန်ချင်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ထီ"
+  },
+  {
+    "id": 443,
+    "hanzi": "条",
+    "pinyin": "tiáo",
+    "burmese": "လမ်း၊ မြစ်၊ ငါး၊ ဘောင်းဘီ စတဲ့ ရှည်လျားတဲ့ အရာတွေကို ရေတွက်တဲ့ စကားလုံး (မြန်မာလို ရေတွက်ပုံက အရာအမျိုးအစားပေါ် မူတည်တယ်)",
+    "collocations": [
+      "一条鱼",
+      "一条路"
+    ],
+    "collocations_pinyin": [
+      "Yì tiáo yú",
+      "Yì tiáo lù"
+    ],
+    "collocations_my": [
+      "ငါးတစ်ကောင်",
+      "လမ်းတစ်လမ်း"
+    ],
+    "collocation_ids": {
+      "一条鱼": "443_col01",
+      "一条路": "443_col02"
+    },
+    "examples": [
+      {
+        "id": "443_ex01",
+        "hanzi": "我买了一条鱼。",
+        "pinyin": "Wǒ mǎi le yì tiáo yú.",
+        "burmese": "ငါးတစ်ကောင် ဝယ်လိုက်တယ်။"
+      },
+      {
+        "id": "443_ex02",
+        "hanzi": "这条裤子很便宜。",
+        "pinyin": "Zhè tiáo kùzi hěn piányi.",
+        "burmese": "ဒီဘောင်းဘီက ဈေးသက်သာတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ထျော"
+  },
+  {
+    "id": 444,
+    "hanzi": "跳舞",
+    "pinyin": "tiàowǔ",
+    "burmese": "ကတယ်၊ အကကတယ်",
+    "collocations": [
+      "一起跳舞",
+      "喜欢跳舞"
+    ],
+    "collocations_pinyin": [
+      "Yìqǐ tiàowǔ",
+      "Xǐhuan tiàowǔ"
+    ],
+    "collocations_my": [
+      "အတူတူ ကတယ်",
+      "ကရတာ ကြိုက်တယ်"
+    ],
+    "collocation_ids": {
+      "一起跳舞": "444_col01",
+      "喜欢跳舞": "444_col02"
+    },
+    "examples": [
+      {
+        "id": "444_ex01",
+        "hanzi": "她很喜欢跳舞。",
+        "pinyin": "Tā hěn xǐhuan tiàowǔ.",
+        "burmese": "သူ ကရတာ အရမ်းကြိုက်တယ်။"
+      },
+      {
+        "id": "444_ex02",
+        "hanzi": "我们一起跳舞吧。",
+        "pinyin": "Wǒmen yìqǐ tiàowǔ ba.",
+        "burmese": "အတူတူ ကကြရအောင်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ထျော ဝူ"
+  },
+  {
+    "id": 445,
+    "hanzi": "头",
+    "pinyin": "tóu",
+    "burmese": "ခေါင်း၊ ဦးခေါင်း",
+    "collocations": [
+      "我的头",
+      "头疼"
+    ],
+    "collocations_pinyin": [
+      "Wǒ de tóu",
+      "Tóuténg"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်ခေါင်း",
+      "ခေါင်းကိုက်တယ်"
+    ],
+    "collocation_ids": {
+      "我的头": "445_col01",
+      "头疼": "445_col02"
+    },
+    "examples": [
+      {
+        "id": "445_ex01",
+        "hanzi": "我的头有点儿疼。",
+        "pinyin": "Wǒ de tóu yǒudiǎnr téng.",
+        "burmese": "ခေါင်း နည်းနည်းကိုက်တယ်။"
+      },
+      {
+        "id": "445_ex02",
+        "hanzi": "我晚上洗头。",
+        "pinyin": "Wǒ wǎnshang xǐ tóu.",
+        "burmese": "ညဘက် ခေါင်းလျှော်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ထို"
+  },
+  {
+    "id": 446,
+    "hanzi": "外国",
+    "pinyin": "wàiguó",
+    "burmese": "နိုင်ငံခြား၊ အခြားနိုင်ငံ",
+    "collocations": [
+      "外国朋友",
+      "外国学生"
+    ],
+    "collocations_pinyin": [
+      "Wàiguó péngyou",
+      "Wàiguó xuéshēng"
+    ],
+    "collocations_my": [
+      "နိုင်ငံခြားသား သူငယ်ချင်း",
+      "နိုင်ငံခြားသား ကျောင်းသား"
+    ],
+    "collocation_ids": {
+      "外国朋友": "446_col01",
+      "外国学生": "446_col02"
+    },
+    "examples": [
+      {
+        "id": "446_ex01",
+        "hanzi": "我有一个外国朋友。",
+        "pinyin": "Wǒ yǒu yí ge wàiguó péngyou.",
+        "burmese": "ကျွန်တော့်မှာ နိုင်ငံခြားသား သူငယ်ချင်းတစ်ယောက် ရှိတယ်။"
+      },
+      {
+        "id": "446_ex02",
+        "hanzi": "他在外国工作。",
+        "pinyin": "Tā zài wàiguó gōngzuò.",
+        "burmese": "သူ နိုင်ငံခြားမှာ အလုပ်လုပ်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝိုင် ကွေါ"
+  },
+  {
+    "id": 447,
+    "hanzi": "外面",
+    "pinyin": "wàimiàn",
+    "burmese": "အပြင်၊ အပြင်ဘက်",
+    "collocations": [
+      "在外面",
+      "外面很冷"
+    ],
+    "collocations_pinyin": [
+      "Zài wàimiàn",
+      "Wàimiàn hěn lěng"
+    ],
+    "collocations_my": [
+      "အပြင်မှာ",
+      "အပြင်မှာ အရမ်းအေးတယ်"
+    ],
+    "collocation_ids": {
+      "在外面": "447_col01",
+      "外面很冷": "447_col02"
+    },
+    "examples": [
+      {
+        "id": "447_ex01",
+        "hanzi": "外面下雨了。",
+        "pinyin": "Wàimiàn xià yǔ le.",
+        "burmese": "အပြင်မှာ မိုးရွာနေပြီ။"
+      },
+      {
+        "id": "447_ex02",
+        "hanzi": "外面有人吗？",
+        "pinyin": "Wài miàn yǒu rén ma?",
+        "burmese": "အပြင်မှာ လူရှိလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝိုင် မျန်"
+  },
+  {
+    "id": 448,
+    "hanzi": "完",
+    "pinyin": "wán",
+    "burmese": "ပြီးတယ်၊ ကုန်တယ်",
+    "collocations": [
+      "吃完饭",
+      "看完书"
+    ],
+    "collocations_pinyin": [
+      "Chīwán fàn",
+      "Kànwán shū"
+    ],
+    "collocations_my": [
+      "ထမင်းစားပြီးတယ်",
+      "စာအုပ်ဖတ်ပြီးတယ်"
+    ],
+    "collocation_ids": {
+      "吃完饭": "448_col01",
+      "看完书": "448_col02"
+    },
+    "examples": [
+      {
+        "id": "448_ex01",
+        "hanzi": "我吃完饭了。",
+        "pinyin": "Wǒ chīwán fàn le.",
+        "burmese": "ထမင်းစားပြီးပြီ။"
+      },
+      {
+        "id": "448_ex02",
+        "hanzi": "这本书我看完了。",
+        "pinyin": "Zhè běn shū wǒ kànwán le.",
+        "burmese": "ဒီစာအုပ်ကို ဖတ်ပြီးပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝမ်"
+  },
+  {
+    "id": 449,
+    "hanzi": "万",
+    "pinyin": "wàn",
+    "burmese": "တစ်သောင်း (၁၀,၀၀၀)",
+    "collocations": [
+      "一万块",
+      "两万人"
+    ],
+    "collocations_pinyin": [
+      "Yíwàn kuài",
+      "Liǎngwàn rén"
+    ],
+    "collocations_my": [
+      "ယွမ်တစ်သောင်း",
+      "လူနှစ်သောင်း"
+    ],
+    "collocation_ids": {
+      "一万块": "449_col01",
+      "两万人": "449_col02"
+    },
+    "examples": [
+      {
+        "id": "449_ex01",
+        "hanzi": "我有一万块钱。",
+        "pinyin": "Wǒ yǒu yíwàn kuài qián.",
+        "burmese": "ကျွန်တော့်မှာ ယွမ်တစ်သောင်း ရှိတယ်။"
+      },
+      {
+        "id": "449_ex02",
+        "hanzi": "这辆车两万块。",
+        "pinyin": "Zhè liàng chē liǎngwàn kuài.",
+        "burmese": "ဒီကားက ယွမ်နှစ်သောင်းပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝမ်"
+  },
+  {
+    "id": 452,
+    "hanzi": "忘",
+    "pinyin": "wàng",
+    "burmese": "မေ့တယ်",
+    "collocations": [
+      "忘了",
+      "忘名字"
+    ],
+    "collocations_pinyin": [
+      "Wàng le",
+      "Wàng míngzi"
+    ],
+    "collocations_my": [
+      "မေ့သွားပြီ",
+      "နာမည်မေ့သွားတယ်"
+    ],
+    "collocation_ids": {
+      "忘了": "452_col01",
+      "忘名字": "452_col02"
+    },
+    "examples": [
+      {
+        "id": "452_ex01",
+        "hanzi": "我忘了你的名字。",
+        "pinyin": "Wǒ wàng le nǐ de míngzi.",
+        "burmese": "မင်းနာမည် မေ့သွားပြီ။"
+      },
+      {
+        "id": "452_ex02",
+        "hanzi": "别忘了明天的考试。",
+        "pinyin": "Bié wàng le míngtiān de kǎoshì.",
+        "burmese": "မနက်ဖြန် စာမေးပွဲရှိတာ မမေ့နဲ့နော်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝမ်း"
+  },
+  {
+    "id": 450,
+    "hanzi": "往",
+    "pinyin": "wǎng",
+    "burmese": "…ဘက်ကို၊ …ဆီကို",
+    "collocations": [
+      "往左走",
+      "往前走"
+    ],
+    "collocations_pinyin": [
+      "Wǎng zuǒ zǒu",
+      "Wǎng qián zǒu"
+    ],
+    "collocations_my": [
+      "ဘယ်ဘက်ကို သွားတယ်",
+      "ရှေ့ကို သွားတယ်"
+    ],
+    "collocation_ids": {
+      "往左走": "450_col01",
+      "往前走": "450_col02"
+    },
+    "examples": [
+      {
+        "id": "450_ex01",
+        "hanzi": "往前走一点儿。",
+        "pinyin": "Wǎng qián zǒu yì diǎn ér.",
+        "burmese": "ရှေ့ကို နည်းနည်း လျှောက်သွားပါ။"
+      },
+      {
+        "id": "450_ex02",
+        "hanzi": "我们往哪边走？",
+        "pinyin": "Wǒ men wǎng nǎ biān zǒu?",
+        "burmese": "ဘယ်ဘက်ကို သွားကြမလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝမ်"
+  },
+  {
+    "id": 451,
+    "hanzi": "网上",
+    "pinyin": "wǎngshang",
+    "burmese": "အင်တာနက်ပေါ်မှာ",
+    "collocations": [
+      "在网上",
+      "网上买东西"
+    ],
+    "collocations_pinyin": [
+      "Zài wǎngshang",
+      "Wǎngshang mǎi dōngxi"
+    ],
+    "collocations_my": [
+      "အင်တာနက်ပေါ်မှာ",
+      "အင်တာနက်ကနေ ပစ္စည်းဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "在网上": "451_col01",
+      "网上买东西": "451_col02"
+    },
+    "examples": [
+      {
+        "id": "451_ex01",
+        "hanzi": "我在网上买书。",
+        "pinyin": "Wǒ zài wǎngshang mǎi shū.",
+        "burmese": "အွန်လိုင်းကနေ စာအုပ်ဝယ်တယ်။"
+      },
+      {
+        "id": "451_ex02",
+        "hanzi": "你经常在网上买东西吗？",
+        "pinyin": "Nǐ jīng cháng zài wǎng shàng mǎi dōng xī ma?",
+        "burmese": "အွန်လိုင်းကနေ ပစ္စည်း ခဏခဏ ဝယ်လား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝမ် ရှန်း"
+  },
+  {
+    "id": 453,
+    "hanzi": "位",
+    "pinyin": "wèi",
+    "burmese": "ဦး (လူကို ယဉ်ကျေးစွာ ရေတွက်တဲ့အခါ)",
+    "collocations": [
+      "一位老师",
+      "这位先生"
+    ],
+    "collocations_pinyin": [
+      "Yí wèi lǎoshī",
+      "Zhè wèi xiānsheng"
+    ],
+    "collocations_my": [
+      "ဆရာတစ်ဦး",
+      "ဒီလူကြီးမင်း"
+    ],
+    "collocation_ids": {
+      "一位老师": "453_col01",
+      "这位先生": "453_col02"
+    },
+    "examples": [
+      {
+        "id": "453_ex01",
+        "hanzi": "这位是我的老师。",
+        "pinyin": "Zhè wèi shì wǒ de lǎoshī.",
+        "burmese": "ဒီတစ်ယောက်က ကျွန်တော့်ဆရာပါ။"
+      },
+      {
+        "id": "453_ex02",
+        "hanzi": "还有两位客人没到。",
+        "pinyin": "Hái yǒu liǎng wèi kè rén méi dào.",
+        "burmese": "ဧည့်သည်နှစ်ဦး ရောက်ဖို့ ကျန်သေးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝေး"
+  },
+  {
+    "id": 454,
+    "hanzi": "为什么",
+    "pinyin": "wèi shénme",
+    "burmese": "ဘာကြောင့်၊ ဘာလို့",
+    "collocations": [
+      "为什么不来",
+      "为什么这么贵"
+    ],
+    "collocations_pinyin": [
+      "Wèi shénme bù lái",
+      "Wèi shénme zhème guì"
+    ],
+    "collocations_my": [
+      "ဘာလို့ မလာတာလဲ",
+      "ဘာလို့ ဒီလောက် ဈေးကြီးတာလဲ"
+    ],
+    "collocation_ids": {
+      "为什么不来": "454_col01",
+      "为什么这么贵": "454_col02"
+    },
+    "examples": [
+      {
+        "id": "454_ex01",
+        "hanzi": "你为什么不去？",
+        "pinyin": "Nǐ wèi shénme bù qù?",
+        "burmese": "ဘာလို့ မသွားတာလဲ။"
+      },
+      {
+        "id": "454_ex02",
+        "hanzi": "为什么这么贵？",
+        "pinyin": "Wèi shén me zhè me guì?",
+        "burmese": "ဘာလို့ ဒီလောက် ဈေးကြီးတာလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဝေး ရှန် မ"
+  },
+  {
+    "id": 456,
+    "hanzi": "洗",
+    "pinyin": "xǐ",
+    "burmese": "ဆေးတယ်၊ ဆေးကြောတယ်၊ လျှော်တယ်",
+    "collocations": [
+      "洗衣服",
+      "洗手"
+    ],
+    "collocations_pinyin": [
+      "Xǐ yīfu",
+      "Xǐ shǒu"
+    ],
+    "collocations_my": [
+      "အဝတ်လျှော်တယ်",
+      "လက်ဆေးတယ်"
+    ],
+    "collocation_ids": {
+      "洗衣服": "456_col01",
+      "洗手": "456_col02"
+    },
+    "examples": [
+      {
+        "id": "456_ex01",
+        "hanzi": "我晚上洗衣服。",
+        "pinyin": "Wǒ wǎnshang xǐ yīfu.",
+        "burmese": "ညဘက် အဝတ်လျှော်တယ်။"
+      },
+      {
+        "id": "456_ex02",
+        "hanzi": "吃饭前要洗手。",
+        "pinyin": "Chī fàn qián yào xǐ shǒu.",
+        "burmese": "ထမင်းမစားခင် လက်ဆေးရမယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှီး"
+  },
+  {
+    "id": 458,
+    "hanzi": "下来",
+    "pinyin": "xiàlái",
+    "burmese": "အောက်ဆင်းလာတယ်",
+    "collocations": [
+      "走下来",
+      "快下来"
+    ],
+    "collocations_pinyin": [
+      "Zǒu xiàlái",
+      "Kuài xiàlái"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်ဆင်းလာတယ်",
+      "မြန်မြန် ဆင်းလာပါ"
+    ],
+    "collocation_ids": {
+      "走下来": "458_col01",
+      "快下来": "458_col02"
+    },
+    "examples": [
+      {
+        "id": "458_ex01",
+        "hanzi": "请下来一下。",
+        "pinyin": "Qǐng xiàlái yíxià.",
+        "burmese": "အောက်ကို ခဏဆင်းလာပေးပါဦး။"
+      },
+      {
+        "id": "458_ex02",
+        "hanzi": "你什么时候下来？",
+        "pinyin": "Nǐ shén me shí hòu xià lái?",
+        "burmese": "ဘယ်တော့ ဆင်းလာမလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှား လိုင်"
+  },
+  {
+    "id": 459,
+    "hanzi": "下面",
+    "pinyin": "xiàmiàn",
+    "burmese": "အောက်၊ အောက်ဘက်",
+    "collocations": [
+      "桌子下面",
+      "下面的书"
+    ],
+    "collocations_pinyin": [
+      "Zhuōzi xiàmiàn",
+      "Xiàmiàn de shū"
+    ],
+    "collocations_my": [
+      "စားပွဲအောက်မှာ",
+      "အောက်ဘက်က စာအုပ်"
+    ],
+    "collocation_ids": {
+      "桌子下面": "459_col01",
+      "下面的书": "459_col02"
+    },
+    "examples": [
+      {
+        "id": "459_ex01",
+        "hanzi": "我的包在椅子下面。",
+        "pinyin": "Wǒ de bāo zài yǐ zi xià miàn.",
+        "burmese": "ကျွန်တော့်အိတ်က ကုလားထိုင်အောက်မှာ။"
+      },
+      {
+        "id": "459_ex02",
+        "hanzi": "下面还有一行字。",
+        "pinyin": "Xià miàn hái yǒu yì háng zì.",
+        "burmese": "အောက်မှာ စာတစ်ကြောင်း ရှိသေးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှား မျန်"
+  },
+  {
+    "id": 463,
+    "hanzi": "笑",
+    "pinyin": "xiào",
+    "burmese": "ရယ်တယ်၊ ပြုံးတယ်",
+    "collocations": [
+      "笑一笑",
+      "高兴地笑"
+    ],
+    "collocations_pinyin": [
+      "Xiào yi xiào",
+      "Gāoxìng de xiào"
+    ],
+    "collocations_my": [
+      "တစ်ချက် ပြုံးတယ်",
+      "ပျော်ပျော်ရွှင်ရွှင် ပြုံးတယ်"
+    ],
+    "collocation_ids": {
+      "笑一笑": "463_col01",
+      "高兴地笑": "463_col02"
+    },
+    "examples": [
+      {
+        "id": "463_ex01",
+        "hanzi": "她笑了。",
+        "pinyin": "Tā xiào le.",
+        "burmese": "သူ ပြုံးလိုက်တယ်။"
+      },
+      {
+        "id": "463_ex02",
+        "hanzi": "你笑什么？",
+        "pinyin": "Nǐ xiào shén me?",
+        "burmese": "ဘာလို့ ရယ်နေတာလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရျှော"
+  },
+  {
+    "id": 461,
+    "hanzi": "小孩儿",
+    "pinyin": "xiǎoháir",
+    "burmese": "ကလေး",
+    "collocations": [
+      "一个小孩儿",
+      "小孩儿在玩"
+    ],
+    "collocations_pinyin": [
+      "Yí ge xiǎoháir",
+      "Xiǎoháir zài wán"
+    ],
+    "collocations_my": [
+      "ကလေးတစ်ယောက်",
+      "ကလေး ကစားနေတယ်"
+    ],
+    "collocation_ids": {
+      "一个小孩儿": "461_col01",
+      "小孩儿在玩": "461_col02"
+    },
+    "examples": [
+      {
+        "id": "461_ex01",
+        "hanzi": "这个小孩儿很可爱。",
+        "pinyin": "Zhège xiǎoháir hěn kě'ài.",
+        "burmese": "ဒီကလေးလေးက အရမ်းချစ်စရာကောင်းတယ်။"
+      },
+      {
+        "id": "461_ex02",
+        "hanzi": "那个小孩儿几岁了？",
+        "pinyin": "Nà ge xiǎo háir jǐ suì le?",
+        "burmese": "ဟိုကလေးက အသက်ဘယ်နှနှစ် ရှိပြီလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရျှော ဟိုင်ရ်"
+  },
+  {
+    "id": 462,
+    "hanzi": "小时候",
+    "pinyin": "xiǎoshíhou",
+    "burmese": "ငယ်ငယ်တုန်းက၊ ကလေးဘဝတုန်းက",
+    "collocations": [
+      "小时候喜欢唱歌",
+      "我小时候"
+    ],
+    "collocations_pinyin": [
+      "Xiǎoshíhou xǐhuan chàng gē",
+      "Wǒ xiǎoshíhou"
+    ],
+    "collocations_my": [
+      "ငယ်ငယ်တုန်းက သီချင်းဆိုရတာ ကြိုက်တယ်",
+      "ကျွန်တော် ငယ်ငယ်တုန်းက"
+    ],
+    "collocation_ids": {
+      "小时候喜欢唱歌": "462_col01",
+      "我小时候": "462_col02"
+    },
+    "examples": [
+      {
+        "id": "462_ex01",
+        "hanzi": "我小时候住在北京。",
+        "pinyin": "Wǒ xiǎoshíhou zhù zài Běijīng.",
+        "burmese": "ငယ်ငယ်တုန်းက ပေကျင်းမှာ နေခဲ့တယ်။"
+      },
+      {
+        "id": "462_ex02",
+        "hanzi": "我小时候爱画画。",
+        "pinyin": "Wǒ xiǎo shí hòu ài huà huà.",
+        "burmese": "ငယ်ငယ်တုန်းက ပုံဆွဲရတာ ကြိုက်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရျှော ရှီ ဟိုး"
+  },
+  {
+    "id": 460,
+    "hanzi": "下去",
+    "pinyin": "xiàqù",
+    "burmese": "အောက်ဆင်းသွားတယ်",
+    "collocations": [
+      "走下去",
+      "快下去"
+    ],
+    "collocations_pinyin": [
+      "Zǒu xiàqù",
+      "Kuài xiàqù"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက်ဆင်းသွားတယ်",
+      "မြန်မြန် ဆင်းသွားပါ"
+    ],
+    "collocation_ids": {
+      "走下去": "460_col01",
+      "快下去": "460_col02"
+    },
+    "examples": [
+      {
+        "id": "460_ex01",
+        "hanzi": "请从这里下去。",
+        "pinyin": "Qǐng cóng zhèlǐ xiàqù.",
+        "burmese": "ဒီကနေ အောက်ကို ဆင်းသွားပါ။"
+      },
+      {
+        "id": "460_ex02",
+        "hanzi": "他走下去了。",
+        "pinyin": "Tā zǒu xiàqù le.",
+        "burmese": "သူ အောက်ကို လျှောက်ဆင်းသွားပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှား ချွီ"
+  },
+  {
+    "id": 464,
+    "hanzi": "姓",
+    "pinyin": "xìng",
+    "burmese": "မျိုးရိုးနာမည်၊ မျိုးရိုးနာမည်က…",
+    "collocations": [
+      "姓王",
+      "姓什么"
+    ],
+    "collocations_pinyin": [
+      "Xìng Wáng",
+      "Xìng shénme"
+    ],
+    "collocations_my": [
+      "မျိုးရိုးနာမည် ဝမ် ဖြစ်တယ်",
+      "မျိုးရိုးနာမည် ဘာလဲ"
+    ],
+    "collocation_ids": {
+      "姓王": "464_col01",
+      "姓什么": "464_col02"
+    },
+    "examples": [
+      {
+        "id": "464_ex01",
+        "hanzi": "我姓王。",
+        "pinyin": "Wǒ xìng Wáng.",
+        "burmese": "ကျွန်တော့်မျိုးရိုးနာမည်က ဝမ်ပါ။"
+      },
+      {
+        "id": "464_ex02",
+        "hanzi": "你姓什么？",
+        "pinyin": "Nǐ xìng shénme?",
+        "burmese": "မျိုးရိုးနာမည် ဘာလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှင်း"
+  },
+  {
+    "id": 465,
+    "hanzi": "姓名",
+    "pinyin": "xìngmíng",
+    "burmese": "နာမည်အပြည့်အစုံ၊ နာမည်နဲ့ မျိုးရိုးနာမည်",
+    "collocations": [
+      "你的姓名",
+      "写姓名"
+    ],
+    "collocations_pinyin": [
+      "Nǐ de xìngmíng",
+      "Xiě xìngmíng"
+    ],
+    "collocations_my": [
+      "မင်းရဲ့ အမည်အပြည့်အစုံ",
+      "အမည်အပြည့်အစုံ ရေးတယ်"
+    ],
+    "collocation_ids": {
+      "你的姓名": "465_col01",
+      "写姓名": "465_col02"
+    },
+    "examples": [
+      {
+        "id": "465_ex01",
+        "hanzi": "请填写姓名。",
+        "pinyin": "Qǐng tián xiě xìng míng.",
+        "burmese": "နာမည်အပြည့်အစုံ ဖြည့်ပေးပါ။"
+      },
+      {
+        "id": "465_ex02",
+        "hanzi": "这里要写姓名吗？",
+        "pinyin": "Zhè lǐ yào xiě xìng míng ma?",
+        "burmese": "ဒီမှာ နာမည်အပြည့်အစုံ ရေးရမလား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှင်း မင်း"
+  },
+  {
+    "id": 457,
+    "hanzi": "洗手间",
+    "pinyin": "xǐshǒujiān",
+    "burmese": "အိမ်သာ၊ သန့်စင်ခန်း",
+    "collocations": [
+      "去洗手间",
+      "洗手间在哪儿"
+    ],
+    "collocations_pinyin": [
+      "Qù xǐshǒujiān",
+      "Xǐshǒujiān zài nǎr"
+    ],
+    "collocations_my": [
+      "အိမ်သာကို သွားတယ်",
+      "အိမ်သာ ဘယ်မှာလဲ"
+    ],
+    "collocation_ids": {
+      "去洗手间": "457_col01",
+      "洗手间在哪儿": "457_col02"
+    },
+    "examples": [
+      {
+        "id": "457_ex01",
+        "hanzi": "洗手间在哪儿？",
+        "pinyin": "Xǐshǒujiān zài nǎr?",
+        "burmese": "အိမ်သာ ဘယ်မှာလဲ။"
+      },
+      {
+        "id": "457_ex02",
+        "hanzi": "我想去洗手间。",
+        "pinyin": "Wǒ xiǎng qù xǐshǒujiān.",
+        "burmese": "အိမ်သာသွားချင်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှီး ရှိုး ကျန်"
+  },
+  {
+    "id": 455,
+    "hanzi": "希望",
+    "pinyin": "xīwàng",
+    "burmese": "မျှော်လင့်တယ်၊ ဆန္ဒရှိတယ်",
+    "collocations": [
+      "希望你来",
+      "希望明天晴"
+    ],
+    "collocations_pinyin": [
+      "Xīwàng nǐ lái",
+      "Xīwàng míngtiān qíng"
+    ],
+    "collocations_my": [
+      "မင်းလာဖို့ မျှော်လင့်တယ်",
+      "မနက်ဖြန် နေသာဖို့ မျှော်လင့်တယ်"
+    ],
+    "collocation_ids": {
+      "希望你来": "455_col01",
+      "希望明天晴": "455_col02"
+    },
+    "examples": [
+      {
+        "id": "455_ex01",
+        "hanzi": "我希望你明天能来。",
+        "pinyin": "Wǒ xī wàng nǐ míng tiān néng lái.",
+        "burmese": "မနက်ဖြန် မင်း လာနိုင်မယ်လို့ မျှော်လင့်ပါတယ်။"
+      },
+      {
+        "id": "455_ex02",
+        "hanzi": "我希望明年能回家。",
+        "pinyin": "Wǒ xī wàng míng nián néng huí jiā.",
+        "burmese": "နောက်နှစ် အိမ်ပြန်နိုင်မယ်လို့ မျှော်လင့်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ရှီး ဝမ်း"
+  },
+  {
+    "id": 467,
+    "hanzi": "眼睛",
+    "pinyin": "yǎnjing",
+    "burmese": "မျက်လုံး",
+    "collocations": [
+      "大眼睛",
+      "我的眼睛"
+    ],
+    "collocations_pinyin": [
+      "Dà yǎnjing",
+      "Wǒ de yǎnjing"
+    ],
+    "collocations_my": [
+      "မျက်လုံးကြီးကြီး",
+      "ကျွန်တော့်မျက်လုံး"
+    ],
+    "collocation_ids": {
+      "大眼睛": "467_col01",
+      "我的眼睛": "467_col02"
+    },
+    "examples": [
+      {
+        "id": "467_ex01",
+        "hanzi": "她的眼睛很大。",
+        "pinyin": "Tā de yǎnjing hěn dà.",
+        "burmese": "သူ့မျက်လုံးတွေ အရမ်းကြီးတယ်။"
+      },
+      {
+        "id": "467_ex02",
+        "hanzi": "我眼睛疼。",
+        "pinyin": "Wǒ yǎn jīng téng.",
+        "burmese": "မျက်လုံးနာတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယန် ကျင်း"
+  },
+  {
+    "id": 466,
+    "hanzi": "颜色",
+    "pinyin": "yánsè",
+    "burmese": "အရောင်",
+    "collocations": [
+      "什么颜色",
+      "喜欢的颜色"
+    ],
+    "collocations_pinyin": [
+      "Shénme yánsè",
+      "Xǐhuan de yánsè"
+    ],
+    "collocations_my": [
+      "ဘာအရောင်လဲ",
+      "ကြိုက်တဲ့အရောင်"
+    ],
+    "collocation_ids": {
+      "什么颜色": "466_col01",
+      "喜欢的颜色": "466_col02"
+    },
+    "examples": [
+      {
+        "id": "466_ex01",
+        "hanzi": "你喜欢什么颜色？",
+        "pinyin": "Nǐ xǐhuan shénme yánsè?",
+        "burmese": "ဘာအရောင် ကြိုက်လဲ။"
+      },
+      {
+        "id": "466_ex02",
+        "hanzi": "这个包是什么颜色？",
+        "pinyin": "Zhège bāo shì shénme yánsè?",
+        "burmese": "ဒီအိတ်က ဘာအရောင်လဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယန် စဲ"
+  },
+  {
+    "id": 468,
+    "hanzi": "药",
+    "pinyin": "yào",
+    "burmese": "ဆေး၊ ဆေးဝါး",
+    "collocations": [
+      "吃药",
+      "买药"
+    ],
+    "collocations_pinyin": [
+      "Chī yào",
+      "Mǎi yào"
+    ],
+    "collocations_my": [
+      "ဆေးသောက်တယ်",
+      "ဆေးဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "吃药": "468_col01",
+      "买药": "468_col02"
+    },
+    "examples": [
+      {
+        "id": "468_ex01",
+        "hanzi": "我生病了，要吃药。",
+        "pinyin": "Wǒ shēngbìng le, yào chī yào.",
+        "burmese": "နေမကောင်းလို့ ဆေးသောက်ရမယ်။"
+      },
+      {
+        "id": "468_ex02",
+        "hanzi": "这是什么药？",
+        "pinyin": "Zhè shì shénme yào?",
+        "burmese": "ဒါ ဘာဆေးလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယော"
+  },
+  {
+    "id": 469,
+    "hanzi": "药店",
+    "pinyin": "yàodiàn",
+    "burmese": "ဆေးဆိုင်",
+    "collocations": [
+      "去药店",
+      "在药店买药"
+    ],
+    "collocations_pinyin": [
+      "Qù yàodiàn",
+      "Zài yàodiàn mǎi yào"
+    ],
+    "collocations_my": [
+      "ဆေးဆိုင်ကို သွားတယ်",
+      "ဆေးဆိုင်မှာ ဆေးဝယ်တယ်"
+    ],
+    "collocation_ids": {
+      "去药店": "469_col01",
+      "在药店买药": "469_col02"
+    },
+    "examples": [
+      {
+        "id": "469_ex01",
+        "hanzi": "我去药店买药。",
+        "pinyin": "Wǒ qù yàodiàn mǎi yào.",
+        "burmese": "ဆေးဆိုင်မှာ ဆေးသွားဝယ်မယ်။"
+      },
+      {
+        "id": "469_ex02",
+        "hanzi": "药店在医院旁边。",
+        "pinyin": "Yàodiàn zài yīyuàn pángbiān.",
+        "burmese": "ဆေးဆိုင်က ဆေးရုံဘေးမှာ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယော တျန်"
+  },
+  {
+    "id": 470,
+    "hanzi": "爷爷",
+    "pinyin": "yéye",
+    "burmese": "အဖေဘက်က အဘိုး",
+    "collocations": [
+      "我爷爷",
+      "看爷爷"
+    ],
+    "collocations_pinyin": [
+      "Wǒ yéye",
+      "Kàn yéye"
+    ],
+    "collocations_my": [
+      "ကျွန်တော့်အဖေဘက်က အဘိုး",
+      "အဘိုးကို သွားတွေ့တယ်"
+    ],
+    "collocation_ids": {
+      "我爷爷": "470_col01",
+      "看爷爷": "470_col02"
+    },
+    "examples": [
+      {
+        "id": "470_ex01",
+        "hanzi": "爷爷今年七十岁。",
+        "pinyin": "Yéye jīnnián qīshí suì.",
+        "burmese": "အဘိုး ဒီနှစ် အသက် ၇၀ ပါ။"
+      },
+      {
+        "id": "470_ex02",
+        "hanzi": "我今天去看爷爷。",
+        "pinyin": "Wǒ jīntiān qù kàn yéye.",
+        "burmese": "ဒီနေ့ အဘိုးဆီ သွားလည်မယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယဲ့ ယဲ့"
+  },
+  {
+    "id": 471,
+    "hanzi": "一会儿",
+    "pinyin": "yíhuìr",
+    "burmese": "ခဏ၊ ခဏလောက်၊ ခဏနေ",
+    "collocations": [
+      "等一会儿",
+      "休息一会儿"
+    ],
+    "collocations_pinyin": [
+      "Děng yíhuìr",
+      "Xiūxi yíhuìr"
+    ],
+    "collocations_my": [
+      "ခဏစောင့်တယ်",
+      "ခဏ အနားယူတယ်"
+    ],
+    "collocation_ids": {
+      "等一会儿": "471_col01",
+      "休息一会儿": "471_col02"
+    },
+    "examples": [
+      {
+        "id": "471_ex01",
+        "hanzi": "请等我一会儿。",
+        "pinyin": "Qǐng děng wǒ yíhuìr.",
+        "burmese": "ကျွန်တော့်ကို ခဏလောက် စောင့်ပေးပါဦး။"
+      },
+      {
+        "id": "471_ex02",
+        "hanzi": "你先坐一会儿吧。",
+        "pinyin": "Nǐ xiān zuò yí huìr ba.",
+        "burmese": "ခဏလောက် အရင်ထိုင်နေပါဦး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယီ ဟွေးရ်"
+  },
+  {
+    "id": 472,
+    "hanzi": "已经",
+    "pinyin": "yǐjīng",
+    "burmese": "…ပြီးပြီ၊ …ပြီးသား၊ …နေပြီ",
+    "collocations": [
+      "已经到了",
+      "已经吃饭了"
+    ],
+    "collocations_pinyin": [
+      "Yǐjīng dào le",
+      "Yǐjīng chī fàn le"
+    ],
+    "collocations_my": [
+      "ရောက်ပြီးပြီ",
+      "ထမင်းစားပြီးပြီ"
+    ],
+    "collocation_ids": {
+      "已经到了": "472_col01",
+      "已经吃饭了": "472_col02"
+    },
+    "examples": [
+      {
+        "id": "472_ex01",
+        "hanzi": "他已经回家了。",
+        "pinyin": "Tā yǐjīng huí jiā le.",
+        "burmese": "သူ အိမ်ပြန်သွားပြီ။"
+      },
+      {
+        "id": "472_ex02",
+        "hanzi": "我已经买票了。",
+        "pinyin": "Wǒ yǐjīng mǎi piào le.",
+        "burmese": "လက်မှတ် ဝယ်ထားပြီးပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယီ ကျင်း"
+  },
+  {
+    "id": 475,
+    "hanzi": "阴",
+    "pinyin": "yīn",
+    "burmese": "မိုးအုံ့တယ်၊ တိမ်ထူတယ် (ရာသီဥတု)",
+    "collocations": [
+      "阴天",
+      "今天阴"
+    ],
+    "collocations_pinyin": [
+      "Yīntiān",
+      "Jīntiān yīn"
+    ],
+    "collocations_my": [
+      "တိမ်ထူတဲ့နေ့",
+      "ဒီနေ့ တိမ်ထူတယ်"
+    ],
+    "collocation_ids": {
+      "阴天": "475_col01",
+      "今天阴": "475_col02"
+    },
+    "examples": [
+      {
+        "id": "475_ex01",
+        "hanzi": "今天是阴天。",
+        "pinyin": "Jīntiān shì yīntiān.",
+        "burmese": "ဒီနေ့ မိုးအုံ့နေတယ်။"
+      },
+      {
+        "id": "475_ex02",
+        "hanzi": "天阴了，快下雨了。",
+        "pinyin": "Tiān yīn le, kuài xià yǔ le.",
+        "burmese": "မိုးအုံ့လာပြီ၊ မိုးရွာတော့မယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယင်"
+  },
+  {
+    "id": 476,
+    "hanzi": "因为",
+    "pinyin": "yīnwèi",
+    "burmese": "…ကြောင့်၊ ဘာကြောင့်လဲဆိုတော့",
+    "collocations": [
+      "因为下雨",
+      "因为生病"
+    ],
+    "collocations_pinyin": [
+      "Yīnwèi xià yǔ",
+      "Yīnwèi shēngbìng"
+    ],
+    "collocations_my": [
+      "မိုးရွာလို့",
+      "နေမကောင်းလို့"
+    ],
+    "collocation_ids": {
+      "因为下雨": "476_col01",
+      "因为生病": "476_col02"
+    },
+    "examples": [
+      {
+        "id": "476_ex01",
+        "hanzi": "因为下雨，我不去了。",
+        "pinyin": "Yīnwèi xià yǔ, wǒ bù qù le.",
+        "burmese": "မိုးရွာလို့ မသွားတော့ဘူး။"
+      },
+      {
+        "id": "476_ex02",
+        "hanzi": "因为生病，他没上班。",
+        "pinyin": "Yīnwèi shēngbìng, tā méi shàngbān.",
+        "burmese": "နေမကောင်းလို့ သူ အလုပ်မတက်ခဲ့ဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယင် ဝေး"
+  },
+  {
+    "id": 473,
+    "hanzi": "一起",
+    "pinyin": "yìqǐ",
+    "burmese": "အတူတူ",
+    "collocations": [
+      "一起去",
+      "一起吃饭"
+    ],
+    "collocations_pinyin": [
+      "Yìqǐ qù",
+      "Yìqǐ chī fàn"
+    ],
+    "collocations_my": [
+      "အတူတူ သွားတယ်",
+      "အတူတူ ထမင်းစားတယ်"
+    ],
+    "collocation_ids": {
+      "一起去": "473_col01",
+      "一起吃饭": "473_col02"
+    },
+    "examples": [
+      {
+        "id": "473_ex01",
+        "hanzi": "我们一起去学校。",
+        "pinyin": "Wǒmen yìqǐ qù xuéxiào.",
+        "burmese": "အတူတူ ကျောင်းသွားကြမယ်။"
+      },
+      {
+        "id": "473_ex02",
+        "hanzi": "晚上一起吃饭吧。",
+        "pinyin": "Wǎnshang yìqǐ chī fàn ba.",
+        "burmese": "ညဘက် အတူတူ ထမင်းစားကြရအောင်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယီ ချီ"
+  },
+  {
+    "id": 474,
+    "hanzi": "意思",
+    "pinyin": "yìsi",
+    "burmese": "အဓိပ္ပာယ်၊ ဆိုလိုရင်း၊ ရည်ရွယ်ချက်",
+    "collocations": [
+      "什么意思",
+      "这个词的意思"
+    ],
+    "collocations_pinyin": [
+      "Shénme yìsi",
+      "Zhège cí de yìsi"
+    ],
+    "collocations_my": [
+      "ဘာအဓိပ္ပာယ်လဲ",
+      "ဒီစကားလုံးရဲ့ အဓိပ္ပာယ်"
+    ],
+    "collocation_ids": {
+      "什么意思": "474_col01",
+      "这个词的意思": "474_col02"
+    },
+    "examples": [
+      {
+        "id": "474_ex01",
+        "hanzi": "这个词是什么意思？",
+        "pinyin": "Zhège cí shì shénme yìsi?",
+        "burmese": "ဒီစကားလုံးက ဘာအဓိပ္ပာယ်လဲ။"
+      },
+      {
+        "id": "474_ex02",
+        "hanzi": "我不懂你的意思。",
+        "pinyin": "Wǒ bù dǒng nǐ de yìsi.",
+        "burmese": "မင်းဆိုလိုတာကို နားမလည်ဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယီ စီ"
+  },
+  {
+    "id": 477,
+    "hanzi": "游",
+    "pinyin": "yóu",
+    "burmese": "ရေကူးတယ် (ဒီအဆင့်မှာ ရေကူးတဲ့ အဓိပ္ပာယ်)",
+    "collocations": [
+      "在水里游",
+      "游得快"
+    ],
+    "collocations_pinyin": [
+      "Zài shuǐ lǐ yóu",
+      "Yóu de kuài"
+    ],
+    "collocations_my": [
+      "ရေထဲမှာ ကူးတယ်",
+      "မြန်မြန် ရေကူးတယ်"
+    ],
+    "collocation_ids": {
+      "在水里游": "477_col01",
+      "游得快": "477_col02"
+    },
+    "examples": [
+      {
+        "id": "477_ex01",
+        "hanzi": "鱼在水里游。",
+        "pinyin": "Yú zài shuǐ lǐ yóu.",
+        "burmese": "ငါးက ရေထဲမှာ ကူးနေတယ်။"
+      },
+      {
+        "id": "477_ex02",
+        "hanzi": "他游得很快。",
+        "pinyin": "Tā yóu de hěn kuài.",
+        "burmese": "သူ ရေကူးတာ အရမ်းမြန်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယိုး"
+  },
+  {
+    "id": 481,
+    "hanzi": "右",
+    "pinyin": "yòu",
+    "burmese": "ညာဘက်",
+    "collocations": [
+      "往右",
+      "右手"
+    ],
+    "collocations_pinyin": [
+      "Wǎng yòu",
+      "Yòu shǒu"
+    ],
+    "collocations_my": [
+      "ညာဘက်ကို",
+      "ညာလက်"
+    ],
+    "collocation_ids": {
+      "往右": "481_col01",
+      "右手": "481_col02"
+    },
+    "examples": [
+      {
+        "id": "481_ex01",
+        "hanzi": "请往右走。",
+        "pinyin": "Qǐng wǎng yòu zǒu.",
+        "burmese": "ညာဘက်ကို သွားပါ။"
+      },
+      {
+        "id": "481_ex02",
+        "hanzi": "这是我的右手。",
+        "pinyin": "Zhè shì wǒ de yòu shǒu.",
+        "burmese": "ဒါ ကျွန်တော့်ညာလက်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယိုး"
+  },
+  {
+    "id": 479,
+    "hanzi": "有意思",
+    "pinyin": "yǒu yìsi",
+    "burmese": "စိတ်ဝင်စားစရာကောင်းတယ်၊ ပျော်စရာကောင်းတယ်",
+    "collocations": [
+      "很有意思",
+      "真有意思"
+    ],
+    "collocations_pinyin": [
+      "Hěn yǒu yìsi",
+      "Zhēn yǒu yìsi"
+    ],
+    "collocations_my": [
+      "အရမ်း စိတ်ဝင်စားစရာကောင်းတယ်",
+      "တကယ် စိတ်ဝင်စားစရာကောင်းတယ်"
+    ],
+    "collocation_ids": {
+      "很有意思": "479_col01",
+      "真有意思": "479_col02"
+    },
+    "examples": [
+      {
+        "id": "479_ex01",
+        "hanzi": "这本书很有意思。",
+        "pinyin": "Zhè běn shū hěn yǒu yìsi.",
+        "burmese": "ဒီစာအုပ်က အရမ်းစိတ်ဝင်စားစရာကောင်းတယ်။"
+      },
+      {
+        "id": "479_ex02",
+        "hanzi": "这个游戏很有意思。",
+        "pinyin": "Zhège yóuxì hěn yǒu yìsi.",
+        "burmese": "ဒီဂိမ်းက ဆော့လို့ ပျော်စရာကောင်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယိုး ယီ စီ"
+  },
+  {
+    "id": 482,
+    "hanzi": "右边",
+    "pinyin": "yòubian",
+    "burmese": "ညာဘက်၊ ညာဘက်မှာ",
+    "collocations": [
+      "在右边",
+      "右边的门"
+    ],
+    "collocations_pinyin": [
+      "Zài yòubian",
+      "Yòubian de mén"
+    ],
+    "collocations_my": [
+      "ညာဘက်မှာ",
+      "ညာဘက်က တံခါး"
+    ],
+    "collocation_ids": {
+      "在右边": "482_col01",
+      "右边的门": "482_col02"
+    },
+    "examples": [
+      {
+        "id": "482_ex01",
+        "hanzi": "洗手间在右边。",
+        "pinyin": "Xǐshǒujiān zài yòubian.",
+        "burmese": "အိမ်သာက ညာဘက်မှာ။"
+      },
+      {
+        "id": "482_ex02",
+        "hanzi": "请靠右边走。",
+        "pinyin": "Qǐng kào yòu biān zǒu.",
+        "burmese": "ညာဘက်ကပ်ပြီး သွားပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယိုး ပျန်"
+  },
+  {
+    "id": 480,
+    "hanzi": "有时",
+    "pinyin": "yǒushí",
+    "burmese": "တစ်ခါတလေ၊ တစ်ခါတစ်ရံ",
+    "collocations": [
+      "有时下雨",
+      "有时很忙"
+    ],
+    "collocations_pinyin": [
+      "Yǒushí xià yǔ",
+      "Yǒushí hěn máng"
+    ],
+    "collocations_my": [
+      "တစ်ခါတလေ မိုးရွာတယ်",
+      "တစ်ခါတလေ အလုပ်များတယ်"
+    ],
+    "collocation_ids": {
+      "有时下雨": "480_col01",
+      "有时很忙": "480_col02"
+    },
+    "examples": [
+      {
+        "id": "480_ex01",
+        "hanzi": "我有时坐地铁。",
+        "pinyin": "Wǒ yǒushí zuò dìtiě.",
+        "burmese": "တစ်ခါတလေ မြေအောက်ရထားစီးတယ်။"
+      },
+      {
+        "id": "480_ex02",
+        "hanzi": "他有时不吃早饭。",
+        "pinyin": "Tā yǒushí bù chī zǎofàn.",
+        "burmese": "သူ တစ်ခါတလေ မနက်စာ မစားဘူး။"
+      }
+    ],
+    "level": "2",
+    "aliases": [
+      "有时候"
+    ],
+    "phonetic_my": "ယိုး ရှီ"
+  },
+  {
+    "id": 478,
+    "hanzi": "游泳",
+    "pinyin": "yóuyǒng",
+    "burmese": "ရေကူးတယ်",
+    "collocations": [
+      "去游泳",
+      "会游泳"
+    ],
+    "collocations_pinyin": [
+      "Qù yóuyǒng",
+      "Huì yóuyǒng"
+    ],
+    "collocations_my": [
+      "ရေကူးသွားတယ်",
+      "ရေကူးတတ်တယ်"
+    ],
+    "collocation_ids": {
+      "去游泳": "478_col01",
+      "会游泳": "478_col02"
+    },
+    "examples": [
+      {
+        "id": "478_ex01",
+        "hanzi": "我会游泳。",
+        "pinyin": "Wǒ huì yóuyǒng.",
+        "burmese": "ရေကူးတတ်တယ်။"
+      },
+      {
+        "id": "478_ex02",
+        "hanzi": "我们下午去游泳。",
+        "pinyin": "Wǒmen xiàwǔ qù yóuyǒng.",
+        "burmese": "နေ့လယ်ပိုင်း ရေကူးသွားကြမယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယိုး ယုန်း"
+  },
+  {
+    "id": 483,
+    "hanzi": "鱼",
+    "pinyin": "yú",
+    "burmese": "ငါး",
+    "collocations": [
+      "一条鱼",
+      "吃鱼"
+    ],
+    "collocations_pinyin": [
+      "Yì tiáo yú",
+      "Chī yú"
+    ],
+    "collocations_my": [
+      "ငါးတစ်ကောင်",
+      "ငါးစားတယ်"
+    ],
+    "collocation_ids": {
+      "一条鱼": "483_col01",
+      "吃鱼": "483_col02"
+    },
+    "examples": [
+      {
+        "id": "483_ex01",
+        "hanzi": "我喜欢吃鱼。",
+        "pinyin": "Wǒ xǐhuan chī yú.",
+        "burmese": "ငါးစားရတာ ကြိုက်တယ်။"
+      },
+      {
+        "id": "483_ex02",
+        "hanzi": "这条鱼很大。",
+        "pinyin": "Zhè tiáo yú hěn dà.",
+        "burmese": "ဒီငါးက ကြီးတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယွီ"
+  },
+  {
+    "id": 484,
+    "hanzi": "远",
+    "pinyin": "yuǎn",
+    "burmese": "ဝေးတယ်",
+    "collocations": [
+      "离家远",
+      "很远"
+    ],
+    "collocations_pinyin": [
+      "Lí jiā yuǎn",
+      "Hěn yuǎn"
+    ],
+    "collocations_my": [
+      "အိမ်နဲ့ ဝေးတယ်",
+      "အရမ်းဝေးတယ်"
+    ],
+    "collocation_ids": {
+      "离家远": "484_col01",
+      "很远": "484_col02"
+    },
+    "examples": [
+      {
+        "id": "484_ex01",
+        "hanzi": "机场离我家很远。",
+        "pinyin": "Jīchǎng lí wǒ jiā hěn yuǎn.",
+        "burmese": "လေဆိပ်က ကျွန်တော့်အိမ်နဲ့ အရမ်းဝေးတယ်။"
+      },
+      {
+        "id": "484_ex02",
+        "hanzi": "这里离学校不远。",
+        "pinyin": "Zhè lǐ lí xué xiào bù yuǎn.",
+        "burmese": "ဒီနေရာက ကျောင်းနဲ့ မဝေးဘူး။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယွမ်"
+  },
+  {
+    "id": 485,
+    "hanzi": "运动",
+    "pinyin": "yùndòng",
+    "burmese": "အားကစား၊ ကိုယ်လက်လှုပ်ရှားမှု၊ အားကစားလုပ်တယ်",
+    "collocations": [
+      "喜欢运动",
+      "每天运动"
+    ],
+    "collocations_pinyin": [
+      "Xǐhuan yùndòng",
+      "Měitiān yùndòng"
+    ],
+    "collocations_my": [
+      "အားကစားလုပ်ရတာ ကြိုက်တယ်",
+      "နေ့တိုင်း လေ့ကျင့်ခန်းလုပ်တယ်"
+    ],
+    "collocation_ids": {
+      "喜欢运动": "485_col01",
+      "每天运动": "485_col02"
+    },
+    "examples": [
+      {
+        "id": "485_ex01",
+        "hanzi": "我每天都运动。",
+        "pinyin": "Wǒ měitiān dōu yùndòng.",
+        "burmese": "နေ့တိုင်း လေ့ကျင့်ခန်းလုပ်တယ်။"
+      },
+      {
+        "id": "485_ex02",
+        "hanzi": "运动对身体好。",
+        "pinyin": "Yùndòng duì shēntǐ hǎo.",
+        "burmese": "ကိုယ်လက်လှုပ်ရှားတာ ကျန်းမာရေးအတွက် ကောင်းတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ယွင် တုန်း"
+  },
+  {
+    "id": 486,
+    "hanzi": "站",
+    "pinyin": "zhàn",
+    "burmese": "ဘူတာရုံ၊ ယာဉ်မှတ်တိုင် (ဒီအဆင့်မှာ နာမ်အသုံး)",
+    "collocations": [
+      "公交车站",
+      "地铁站"
+    ],
+    "collocations_pinyin": [
+      "Gōngjiāochē zhàn",
+      "Dìtiě zhàn"
+    ],
+    "collocations_my": [
+      "ဘတ်စ်ကားမှတ်တိုင်",
+      "မြေအောက်ရထားဘူတာ"
+    ],
+    "collocation_ids": {
+      "公交车站": "486_col01",
+      "地铁站": "486_col02"
+    },
+    "examples": [
+      {
+        "id": "486_ex01",
+        "hanzi": "我在公交车站等车。",
+        "pinyin": "Wǒ zài gōngjiāochē zhàn děng chē.",
+        "burmese": "ဘတ်စ်ကားမှတ်တိုင်မှာ ကားစောင့်နေတယ်။"
+      },
+      {
+        "id": "486_ex02",
+        "hanzi": "我们在哪一站下车？",
+        "pinyin": "Wǒ men zài nǎ yí zhàn xià chē?",
+        "burmese": "ဘယ်မှတ်တိုင်မှာ ဆင်းကြမလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျန်"
+  },
+  {
+    "id": 487,
+    "hanzi": "丈夫",
+    "pinyin": "zhàngfu",
+    "burmese": "ခင်ပွန်း၊ အမျိုးသား (အိမ်ထောင်ဖက်)",
+    "collocations": [
+      "我的丈夫",
+      "丈夫和妻子"
+    ],
+    "collocations_pinyin": [
+      "Wǒ de zhàngfu",
+      "Zhàngfu hé qīzi"
+    ],
+    "collocations_my": [
+      "ကျွန်မရဲ့ခင်ပွန်း",
+      "လင်နဲ့မယား"
+    ],
+    "collocation_ids": {
+      "我的丈夫": "487_col01",
+      "丈夫和妻子": "487_col02"
+    },
+    "examples": [
+      {
+        "id": "487_ex01",
+        "hanzi": "我丈夫今天不上班。",
+        "pinyin": "Wǒ zhàng fu jīn tiān bú shàng bān.",
+        "burmese": "ကျွန်မအမျိုးသား ဒီနေ့ အလုပ်မတက်ဘူး။"
+      },
+      {
+        "id": "487_ex02",
+        "hanzi": "我丈夫是医生。",
+        "pinyin": "Wǒ zhàngfu shì yīshēng.",
+        "burmese": "ကျွန်မအမျိုးသားက ဆရာဝန်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျန်း ဖူ"
+  },
+  {
+    "id": 490,
+    "hanzi": "着",
+    "pinyin": "zhe",
+    "burmese": "…နေတယ်၊ …ထားတယ် (လုပ်ရပ်၊ အခြေအနေ ဆက်ရှိနေတာကို ဖော်ပြတယ်)",
+    "collocations": [
+      "门开着",
+      "坐着看书"
+    ],
+    "collocations_pinyin": [
+      "Mén kāizhe",
+      "Zuòzhe kàn shū"
+    ],
+    "collocations_my": [
+      "တံခါး ပွင့်နေတယ်",
+      "ထိုင်ရင်း စာအုပ်ဖတ်တယ်"
+    ],
+    "collocation_ids": {
+      "门开着": "490_col01",
+      "坐着看书": "490_col02"
+    },
+    "examples": [
+      {
+        "id": "490_ex01",
+        "hanzi": "门开着。",
+        "pinyin": "Mén kāizhe.",
+        "burmese": "တံခါး ဖွင့်ထားတယ်။"
+      },
+      {
+        "id": "490_ex02",
+        "hanzi": "他坐着看书。",
+        "pinyin": "Tā zuòzhe kàn shū.",
+        "burmese": "သူ ထိုင်ပြီး စာဖတ်နေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျ"
+  },
+  {
+    "id": 488,
+    "hanzi": "这么",
+    "pinyin": "zhème",
+    "burmese": "ဒီလောက်၊ ဒီလို",
+    "collocations": [
+      "这么大",
+      "这么贵"
+    ],
+    "collocations_pinyin": [
+      "Zhème dà",
+      "Zhème guì"
+    ],
+    "collocations_my": [
+      "ဒီလောက်ကြီးတယ်",
+      "ဒီလောက် ဈေးကြီးတယ်"
+    ],
+    "collocation_ids": {
+      "这么大": "488_col01",
+      "这么贵": "488_col02"
+    },
+    "examples": [
+      {
+        "id": "488_ex01",
+        "hanzi": "这个包怎么这么贵？",
+        "pinyin": "Zhège bāo zěnme zhème guì?",
+        "burmese": "ဒီအိတ်က ဘာလို့ ဒီလောက် ဈေးကြီးတာလဲ။"
+      },
+      {
+        "id": "488_ex02",
+        "hanzi": "今天怎么这么热？",
+        "pinyin": "Jīntiān zěnme zhème rè?",
+        "burmese": "ဒီနေ့ ဘာလို့ ဒီလောက် ပူတာလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျ မ"
+  },
+  {
+    "id": 491,
+    "hanzi": "正",
+    "pinyin": "zhèng",
+    "burmese": "အခု…နေတယ် (လုပ်နေဆဲ အခြေအနေကို ဖော်ပြတယ်)",
+    "collocations": [
+      "正吃饭",
+      "正上课"
+    ],
+    "collocations_pinyin": [
+      "Zhèng chī fàn",
+      "Zhèng shàngkè"
+    ],
+    "collocations_my": [
+      "အခု ထမင်းစားနေတယ်",
+      "အခု စာသင်နေတယ်"
+    ],
+    "collocation_ids": {
+      "正吃饭": "491_col01",
+      "正上课": "491_col02"
+    },
+    "examples": [
+      {
+        "id": "491_ex01",
+        "hanzi": "我正吃饭呢。",
+        "pinyin": "Wǒ zhèng chī fàn ne.",
+        "burmese": "အခု ထမင်းစားနေတာ။"
+      },
+      {
+        "id": "491_ex02",
+        "hanzi": "他正准备出门。",
+        "pinyin": "Tā zhèng zhǔn bèi chū mén.",
+        "burmese": "သူ အခု အပြင်ထွက်ဖို့ ပြင်ဆင်နေတယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျန်း"
+  },
+  {
+    "id": 489,
+    "hanzi": "这样",
+    "pinyin": "zhèyàng",
+    "burmese": "ဒီလို၊ ဒီပုံစံ",
+    "collocations": [
+      "这样做",
+      "这样说"
+    ],
+    "collocations_pinyin": [
+      "Zhèyàng zuò",
+      "Zhèyàng shuō"
+    ],
+    "collocations_my": [
+      "ဒီလို လုပ်တယ်",
+      "ဒီလို ပြောတယ်"
+    ],
+    "collocation_ids": {
+      "这样做": "489_col01",
+      "这样说": "489_col02"
+    },
+    "examples": [
+      {
+        "id": "489_ex01",
+        "hanzi": "请不要这样做。",
+        "pinyin": "Qǐng búyào zhèyàng zuò.",
+        "burmese": "ဒီလို မလုပ်ပါနဲ့။"
+      },
+      {
+        "id": "489_ex02",
+        "hanzi": "这样说对吗？",
+        "pinyin": "Zhèyàng shuō duì ma?",
+        "burmese": "ဒီလိုပြောတာ မှန်လား။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျ ယန်း"
+  },
+  {
+    "id": 492,
+    "hanzi": "周",
+    "pinyin": "zhōu",
+    "burmese": "အပတ်၊ ရက်သတ္တပတ်",
+    "collocations": [
+      "这周",
+      "下周"
+    ],
+    "collocations_pinyin": [
+      "Zhè zhōu",
+      "Xià zhōu"
+    ],
+    "collocations_my": [
+      "ဒီအပတ်",
+      "နောက်အပတ်"
+    ],
+    "collocation_ids": {
+      "这周": "492_col01",
+      "下周": "492_col02"
+    },
+    "examples": [
+      {
+        "id": "492_ex01",
+        "hanzi": "这周我很忙。",
+        "pinyin": "Zhè zhōu wǒ hěn máng.",
+        "burmese": "ဒီတစ်ပတ် အလုပ်များတယ်။"
+      },
+      {
+        "id": "492_ex02",
+        "hanzi": "我每周工作六天。",
+        "pinyin": "Wǒ měi zhōu gōng zuò liù tiān.",
+        "burmese": "တစ်ပတ်ကို ခြောက်ရက် အလုပ်လုပ်တယ်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျိုး"
+  },
+  {
+    "id": 493,
+    "hanzi": "准备",
+    "pinyin": "zhǔnbèi",
+    "burmese": "ပြင်ဆင်တယ်၊ အဆင်သင့်လုပ်တယ်",
+    "collocations": [
+      "准备考试",
+      "准备出门"
+    ],
+    "collocations_pinyin": [
+      "Zhǔnbèi kǎoshì",
+      "Zhǔnbèi chūmén"
+    ],
+    "collocations_my": [
+      "စာမေးပွဲအတွက် ပြင်ဆင်တယ်",
+      "အပြင်ထွက်ဖို့ ပြင်ဆင်တယ်"
+    ],
+    "collocation_ids": {
+      "准备考试": "493_col01",
+      "准备出门": "493_col02"
+    },
+    "examples": [
+      {
+        "id": "493_ex01",
+        "hanzi": "我在准备考试。",
+        "pinyin": "Wǒ zài zhǔnbèi kǎoshì.",
+        "burmese": "စာမေးပွဲအတွက် ပြင်ဆင်နေတယ်။"
+      },
+      {
+        "id": "493_ex02",
+        "hanzi": "我准备好了。",
+        "pinyin": "Wǒ zhǔnbèi hǎo le.",
+        "burmese": "အဆင်သင့်ဖြစ်ပြီ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ကျွင် ပေ"
+  },
+  {
+    "id": 494,
+    "hanzi": "自己",
+    "pinyin": "zìjǐ",
+    "burmese": "ကိုယ်၊ ကိုယ့်ကိုယ်ကို၊ ကိုယ်တိုင်",
+    "collocations": [
+      "我自己",
+      "自己做饭"
+    ],
+    "collocations_pinyin": [
+      "Wǒ zìjǐ",
+      "Zìjǐ zuò fàn"
+    ],
+    "collocations_my": [
+      "ကျွန်တော်ကိုယ်တိုင်",
+      "ကိုယ်တိုင် ထမင်းဟင်းချက်တယ်"
+    ],
+    "collocation_ids": {
+      "我自己": "494_col01",
+      "自己做饭": "494_col02"
+    },
+    "examples": [
+      {
+        "id": "494_ex01",
+        "hanzi": "我自己做饭。",
+        "pinyin": "Wǒ zìjǐ zuò fàn.",
+        "burmese": "ကိုယ်တိုင် ထမင်းဟင်းချက်တယ်။"
+      },
+      {
+        "id": "494_ex02",
+        "hanzi": "这是我自己买的。",
+        "pinyin": "Zhè shì wǒ zìjǐ mǎi de.",
+        "burmese": "ဒါ ကိုယ်တိုင် ဝယ်ထားတာပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဇီ ကျီ"
+  },
+  {
+    "id": 495,
+    "hanzi": "走",
+    "pinyin": "zǒu",
+    "burmese": "သွားတယ်၊ လမ်းလျှောက်တယ်၊ ထွက်သွားတယ်",
+    "collocations": [
+      "走吧",
+      "往前走"
+    ],
+    "collocations_pinyin": [
+      "Zǒu ba",
+      "Wǎng qián zǒu"
+    ],
+    "collocations_my": [
+      "သွားကြစို့",
+      "ရှေ့ကို လမ်းလျှောက်သွားတယ်"
+    ],
+    "collocation_ids": {
+      "走吧": "495_col01",
+      "往前走": "495_col02"
+    },
+    "examples": [
+      {
+        "id": "495_ex01",
+        "hanzi": "我们走吧。",
+        "pinyin": "Wǒmen zǒu ba.",
+        "burmese": "သွားကြရအောင်။"
+      },
+      {
+        "id": "495_ex02",
+        "hanzi": "请往前走。",
+        "pinyin": "Qǐng wǎng qián zǒu.",
+        "burmese": "ရှေ့ကို လျှောက်သွားပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဇိုး"
+  },
+  {
+    "id": 496,
+    "hanzi": "走路",
+    "pinyin": "zǒulù",
+    "burmese": "လမ်းလျှောက်တယ်",
+    "collocations": [
+      "走路上学",
+      "走路回家"
+    ],
+    "collocations_pinyin": [
+      "Zǒulù shàngxué",
+      "Zǒulù huí jiā"
+    ],
+    "collocations_my": [
+      "လမ်းလျှောက် ကျောင်းသွားတယ်",
+      "လမ်းလျှောက် အိမ်ပြန်တယ်"
+    ],
+    "collocation_ids": {
+      "走路上学": "496_col01",
+      "走路回家": "496_col02"
+    },
+    "examples": [
+      {
+        "id": "496_ex01",
+        "hanzi": "我每天走路上学。",
+        "pinyin": "Wǒ měitiān zǒulù shàngxué.",
+        "burmese": "နေ့တိုင်း ကျောင်းကို လမ်းလျှောက်သွားတယ်။"
+      },
+      {
+        "id": "496_ex02",
+        "hanzi": "我们走路回家吧。",
+        "pinyin": "Wǒmen zǒulù huí jiā ba.",
+        "burmese": "အိမ်ကို လမ်းလျှောက်ပြန်ကြရအောင်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဇိုး လု"
+  },
+  {
+    "id": 498,
+    "hanzi": "最",
+    "pinyin": "zuì",
+    "burmese": "အ…ဆုံး (အမြင့်ဆုံး အတိုင်းအတာကို ဖော်ပြတယ်)",
+    "collocations": [
+      "最喜欢",
+      "最好"
+    ],
+    "collocations_pinyin": [
+      "Zuì xǐhuan",
+      "Zuì hǎo"
+    ],
+    "collocations_my": [
+      "အကြိုက်ဆုံး",
+      "အကောင်းဆုံး"
+    ],
+    "collocation_ids": {
+      "最喜欢": "498_col01",
+      "最好": "498_col02"
+    },
+    "examples": [
+      {
+        "id": "498_ex01",
+        "hanzi": "我最喜欢这个。",
+        "pinyin": "Wǒ zuì xǐhuan zhège.",
+        "burmese": "ဒီဟာကို အကြိုက်ဆုံးပဲ။"
+      },
+      {
+        "id": "498_ex02",
+        "hanzi": "你最想去哪里？",
+        "pinyin": "Nǐ zuì xiǎng qù nǎ lǐ?",
+        "burmese": "ဘယ်ကို သွားချင်ဆုံးလဲ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဇွေ့"
+  },
+  {
+    "id": 499,
+    "hanzi": "左",
+    "pinyin": "zuǒ",
+    "burmese": "ဘယ်ဘက်",
+    "collocations": [
+      "往左走",
+      "左手"
+    ],
+    "collocations_pinyin": [
+      "Wǎng zuǒ zǒu",
+      "Zuǒ shǒu"
+    ],
+    "collocations_my": [
+      "ဘယ်ဘက်ကို သွားတယ်",
+      "ဘယ်လက်"
+    ],
+    "collocation_ids": {
+      "往左走": "499_col01",
+      "左手": "499_col02"
+    },
+    "examples": [
+      {
+        "id": "499_ex01",
+        "hanzi": "请往左走。",
+        "pinyin": "Qǐng wǎng zuǒ zǒu.",
+        "burmese": "ဘယ်ဘက်ကို သွားပါ။"
+      },
+      {
+        "id": "499_ex02",
+        "hanzi": "这是我的左手。",
+        "pinyin": "Zhè shì wǒ de zuǒ shǒu.",
+        "burmese": "ဒါ ကျွန်တော့်ဘယ်လက်ပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဇွော"
+  },
+  {
+    "id": 500,
+    "hanzi": "左边",
+    "pinyin": "zuǒbian",
+    "burmese": "ဘယ်ဘက်၊ ဘယ်ဘက်မှာ",
+    "collocations": [
+      "在左边",
+      "左边的门"
+    ],
+    "collocations_pinyin": [
+      "Zài zuǒbian",
+      "Zuǒbian de mén"
+    ],
+    "collocations_my": [
+      "ဘယ်ဘက်မှာ",
+      "ဘယ်ဘက်က တံခါး"
+    ],
+    "collocation_ids": {
+      "在左边": "500_col01",
+      "左边的门": "500_col02"
+    },
+    "examples": [
+      {
+        "id": "500_ex01",
+        "hanzi": "学校在左边。",
+        "pinyin": "Xuéxiào zài zuǒbian.",
+        "burmese": "ကျောင်းက ဘယ်ဘက်မှာ။"
+      },
+      {
+        "id": "500_ex02",
+        "hanzi": "请走左边的门。",
+        "pinyin": "Qǐng zǒu zuǒbian de mén.",
+        "burmese": "ဘယ်ဘက်က တံခါးကနေ သွားပါ။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဇွော ပျန်"
+  },
+  {
+    "id": 497,
+    "hanzi": "足球",
+    "pinyin": "zúqiú",
+    "burmese": "ဘောလုံး၊ ဘောလုံးကစားနည်း",
+    "collocations": [
+      "踢足球",
+      "一个足球"
+    ],
+    "collocations_pinyin": [
+      "Tī zúqiú",
+      "Yí ge zúqiú"
+    ],
+    "collocations_my": [
+      "ဘောလုံးကန်တယ်",
+      "ဘောလုံးတစ်လုံး"
+    ],
+    "collocation_ids": {
+      "踢足球": "497_col01",
+      "一个足球": "497_col02"
+    },
+    "examples": [
+      {
+        "id": "497_ex01",
+        "hanzi": "弟弟喜欢踢足球。",
+        "pinyin": "Dìdi xǐhuan tī zúqiú.",
+        "burmese": "ညီလေး ဘောလုံးကန်ရတာ ကြိုက်တယ်။"
+      },
+      {
+        "id": "497_ex02",
+        "hanzi": "我们一起踢足球吧。",
+        "pinyin": "Wǒ men yì qǐ tī zú qiú ba.",
+        "burmese": "အတူတူ ဘောလုံးကန်ကြရအောင်။"
+      }
+    ],
+    "level": "2",
+    "phonetic_my": "ဇု ချိုး"
+  }
+]
