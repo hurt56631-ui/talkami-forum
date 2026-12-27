@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { createServer } from "node:http"
-import { mkdtemp, writeFile, rm } from "node:fs/promises"
+import { mkdtemp, writeFile, mkdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { learningOrigin, remoteLearningPath, localLearningPath, serveLearning } from "./learning-assets.mjs"
@@ -38,5 +38,28 @@ test("local learning shell and streaming cloud assets use the same origin with i
   assert.equal(calls[0].headers.get("cookie"),null);assert.equal(calls[0].headers.get("authorization"),null);assert.equal(calls[0].headers.get("range"),"bytes=0-2")
   assert.equal((await fetch(base+"/api/libretts",{method:"POST"})).status,405)
   assert.equal((await fetch(base+"/reader/redirect",{redirect:"manual"})).status,502)
+ }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
+})
+
+test("public snapshot works before a domain exists and range streaming is correct",async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),"talkami-learning-"))
+ await mkdir(path.join(directory,"learning/words"),{recursive:true})
+ await mkdir(path.join(directory,"reader"),{recursive:true})
+ await writeFile(path.join(directory,"learning/words/catalog.json"),'{"public":true}')
+ await writeFile(path.join(directory,"reader/index.html"),"Reader")
+ await writeFile(path.join(directory,"reader/test.mjs"),"0123456789")
+ const server=createServer(async(req,res)=>{
+  const handled=await serveLearning(req,res,new URL(req.url,"http://test.local"),{directory,origin:null})
+  if(!handled){res.writeHead(404);res.end()}
+ })
+ await new Promise(done=>server.listen(0,"127.0.0.1",done))
+ const base="http://127.0.0.1:"+server.address().port
+ try{
+  assert.deepEqual(await (await fetch(base+"/learning/words/catalog.json")).json(),{public:true})
+  assert.equal(await (await fetch(base+"/reader/")).text(),"Reader")
+  const r=await fetch(base+"/reader/test.mjs",{headers:{Range:"bytes=2-4"}})
+  assert.equal(r.status,206);assert.equal(await r.text(),"234");assert.equal(r.headers.get("content-range"),"bytes 2-4/10");assert.match(r.headers.get("content-type"),/javascript/)
+  assert.equal((await fetch(base+"/learning/words/missing.json")).status,503)
+  assert.equal((await fetch(base+"/content/private.json")).status,404)
  }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
 })

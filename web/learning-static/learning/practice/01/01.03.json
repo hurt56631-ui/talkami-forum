@@ -1,0 +1,2049 @@
+{
+  "schemaVersion": 3,
+  "themeId": "01",
+  "unitId": "01.03",
+  "status": "draft_native_pending",
+  "questions": [
+    {
+      "id": "q-01.03-1-0003",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "နားလည်တယ်၊ ရှင်းတယ်",
+      "options": [
+        "明白",
+        "忘记",
+        "怀疑",
+        "拒绝"
+      ],
+      "answer": "明白",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“明白” = နားလည်တယ်၊ ရှင်းတယ်",
+      "sourceRefs": [
+        "HSK3:771"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "明白": "míngbai",
+        "忘记": "wàng jì",
+        "怀疑": "huái yí",
+        "拒绝": "jù jué"
+      }
+    },
+    {
+      "id": "q-01.03-order-0001",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ပြောတာမှန်တယ်။",
+      "options": [],
+      "answer": "你说得对。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "你说得对。 = ပြောတာမှန်တယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0010"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "你",
+        "说",
+        "得",
+        "对"
+      ],
+      "pinyin": {
+        "你说得对。": "nǐ shuō de duì",
+        "你": "nǐ",
+        "说": "shuō",
+        "得": "de",
+        "对": "duì"
+      }
+    },
+    {
+      "id": "q-01.03-3-0002",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "没问题。",
+        "我不知道。",
+        "我没听懂。",
+        "我不同意。"
+      ],
+      "answer": "没问题。",
+      "acceptedAnswers": [],
+      "ttsText": "没问题。",
+      "explanation": "“没问题。” = ပြဿနာမရှိဘူး။",
+      "sourceRefs": [
+        "p-01.03.01-0016"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "没问题。": "méi wèntí",
+        "我不知道。": "wǒ bù zhīdào",
+        "我没听懂。": "wǒ méi tīng dǒng。",
+        "我不同意。": "wǒ bù tóng yì。"
+      }
+    },
+    {
+      "id": "q-01.03-match-0001",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "type": "match",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "明白=နားလည်တယ်၊ ရှင်းတယ် | 问题=ပြဿနာ၊ မေးခွန်း | 同意=သဘောတူတယ် | 不是=မဟုတ်ဘူး",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "စကားလုံးတွေကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "HSK3:771",
+        "HSK1:220",
+        "HSK3:860",
+        "分类01:1000204"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "明白",
+          "my": "နားလည်တယ်၊ ရှင်းတယ်",
+          "sourceRefs": [
+            "HSK3:771"
+          ],
+          "pinyin": "míngbai"
+        },
+        {
+          "zh": "问题",
+          "my": "ပြဿနာ၊ မေးခွန်း",
+          "sourceRefs": [
+            "HSK1:220"
+          ],
+          "pinyin": "wèn tí"
+        },
+        {
+          "zh": "同意",
+          "my": "သဘောတူတယ်",
+          "sourceRefs": [
+            "HSK3:860"
+          ],
+          "pinyin": "tóng yì"
+        },
+        {
+          "zh": "不是",
+          "my": "မဟုတ်ဘူး",
+          "sourceRefs": [
+            "分类01:1000204"
+          ],
+          "pinyin": "bú shì"
+        }
+      ],
+      "pinyin": {
+        "明白": "míngbai",
+        "问题": "wèn tí",
+        "同意": "tóng yì",
+        "不是": "bú shì"
+      }
+    },
+    {
+      "id": "q-01.03-4-0002",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မနက်ဖြန် အတူသွားလို့ရမလား။\n明天一起去，可以____？",
+      "options": [
+        "吗",
+        "的",
+        "把",
+        "地"
+      ],
+      "answer": "吗",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "ဟုတ်၊ မဟုတ် ဖြေရတဲ့ မေးခွန်းမှာ 吗 သုံးလို့ရပါတယ်။",
+      "sourceRefs": [
+        "HSK1-004"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "မနက်ဖြန် အတူသွားလို့ရမလား။\n明天一起去，可以____？": "míng tiān yī qǐ qù， kěyǐ ____？",
+        "吗": "ma",
+        "的": "de",
+        "把": "bǎ",
+        "地": "de"
+      }
+    },
+    {
+      "id": "q-01.03-5-0002",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 5,
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "နားလည်ပြီ။",
+      "options": [],
+      "answer": "明白了。",
+      "acceptedAnswers": [
+        "明白了",
+        "我明白了",
+        "懂了",
+        "我懂了"
+      ],
+      "ttsText": "",
+      "explanation": "“明白了。” = နားလည်ပြီ။",
+      "sourceRefs": [
+        "p-01.03.01-0023"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "明白了。": "míngbai le",
+        "明白了": "míngbai le",
+        "我明白了": "wǒ míngbai le",
+        "懂了": "dǒng le",
+        "我懂了": "wǒ dǒng le"
+      }
+    },
+    {
+      "id": "q-01.03-5-0006",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "明天八点到，别迟到。",
+      "options": [
+        "知道了。",
+        "我姓李。",
+        "这个多少钱？",
+        "我住三楼。"
+      ],
+      "answer": "知道了。",
+      "acceptedAnswers": [],
+      "ttsText": "明天八点到，别迟到。",
+      "explanation": "ညွှန်ကြားချက်ကို သိပြီလို့ ပြန်ပြောတာပါ။",
+      "sourceRefs": [
+        "p-01.03.01-0022"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "明天八点到，别迟到。": "míng tiān bā diǎn dào， bié chí dào。",
+        "知道了。": "zhīdào le",
+        "我姓李。": "wǒ xìng…… lǐ。",
+        "这个多少钱？": "zhè gè duō shao qián？",
+        "我住三楼。": "wǒ zhù sān lóu。"
+      }
+    },
+    {
+      "id": "q-01.03-2-0002",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပြဿနာမရှိဘူး။",
+      "options": [
+        "没问题。",
+        "我不知道。",
+        "我没听懂。",
+        "我不同意。"
+      ],
+      "answer": "没问题。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“没问题。” = ပြဿနာမရှိဘူး။",
+      "sourceRefs": [
+        "p-01.03.01-0016"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "没问题。": "méi wèntí",
+        "我不知道。": "wǒ bù zhīdào",
+        "我没听懂。": "wǒ méi tīng dǒng。",
+        "我不同意。": "wǒ bù tóng yì。"
+      }
+    },
+    {
+      "id": "q-01.03-order-0003",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "အဲဒီလို မဟုတ်ဘူး။",
+      "options": [],
+      "answer": "不是这样的。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不是这样的。 = အဲဒီလို မဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0013"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "不是",
+        "这样",
+        "的"
+      ],
+      "pinyin": {
+        "不是这样的。": "bú shì zhèyàng de",
+        "不是": "bú shì",
+        "这样": "zhè yàng",
+        "的": "de"
+      }
+    },
+    {
+      "id": "q-01.03-3-0005",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "知道了。",
+        "忘了。",
+        "没看见。",
+        "没听清。"
+      ],
+      "answer": "知道了。",
+      "acceptedAnswers": [],
+      "ttsText": "知道了。",
+      "explanation": "“知道了。” = သိပြီ။",
+      "sourceRefs": [
+        "p-01.03.01-0022"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "知道了。": "zhīdào le",
+        "忘了。": "wàng le。",
+        "没看见。": "méi kàn jiàn。",
+        "没听清。": "méi tīng qīng。"
+      }
+    },
+    {
+      "id": "q-01.03-match-0002",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "type": "match",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "知道了。=သိပြီ။ | 当然可以。=ရတာပေါ့။ | 你说得对。=ပြောတာမှန်တယ်။ | 绝对不行。=လုံးဝမရဘူး။",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "စကားလုံးတွေကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "p-01.03.01-0022",
+        "p-01.03.02-0002",
+        "p-01.03.02-0010",
+        "p-01.03.03-0018"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "知道了。",
+          "my": "သိပြီ။",
+          "sourceRefs": [
+            "p-01.03.01-0022"
+          ],
+          "pinyin": "zhīdào le"
+        },
+        {
+          "zh": "当然可以。",
+          "my": "ရတာပေါ့။",
+          "sourceRefs": [
+            "p-01.03.02-0002"
+          ],
+          "pinyin": "dāngrán kěyǐ"
+        },
+        {
+          "zh": "你说得对。",
+          "my": "ပြောတာမှန်တယ်။",
+          "sourceRefs": [
+            "p-01.03.02-0010"
+          ],
+          "pinyin": "nǐ shuō de duì"
+        },
+        {
+          "zh": "绝对不行。",
+          "my": "လုံးဝမရဘူး။",
+          "sourceRefs": [
+            "p-01.03.03-0018"
+          ],
+          "pinyin": "juéduì bù xíng"
+        }
+      ],
+      "pinyin": {
+        "知道了。": "zhīdào le",
+        "当然可以。": "dāngrán kěyǐ",
+        "你说得对。": "nǐ shuō de duì",
+        "绝对不行。": "juéduì bù xíng"
+      }
+    },
+    {
+      "id": "q-01.03-4-0003",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျွန်တော်လည်း သဘောတူပါတယ်။\n我____同意。",
+      "options": [
+        "也",
+        "没",
+        "不",
+        "很"
+      ],
+      "answer": "也",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "也 က လည်း ဆိုတဲ့သဘောပါ။",
+      "sourceRefs": [
+        "HSK1-013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "ကျွန်တော်လည်း သဘောတူပါတယ်။\n我____同意。": "wǒ ____ tóng yì。",
+        "也": "yě",
+        "没": "méi",
+        "不": "bù",
+        "很": "hěn"
+      }
+    },
+    {
+      "id": "q-01.03-5-0005",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 5,
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "ကျွန်တော် မဟုတ်ဘူး။\nကျွန်မ မဟုတ်ဘူး။",
+      "options": [],
+      "answer": "不是我。",
+      "acceptedAnswers": [
+        "不是我",
+        "不是我做的"
+      ],
+      "ttsText": "",
+      "explanation": "“不是我。” = ကျွန်တော် မဟုတ်ဘူး။\nကျွန်မ မဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0014"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不是我。": "bú shì wǒ",
+        "不是我": "bú shì wǒ",
+        "不是我做的": "bú shì wǒ zuò de"
+      }
+    },
+    {
+      "id": "q-01.03-5-0007",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "我们一起去吃饭吧。",
+      "options": [
+        "好啊。",
+        "我叫阿明。",
+        "这是谁的书？",
+        "今天星期三。"
+      ],
+      "answer": "好啊。",
+      "acceptedAnswers": [],
+      "ttsText": "我们一起去吃饭吧。",
+      "explanation": "သဘောတူရင် 好啊 လို့ ပြန်ပြောလို့ရပါတယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0002"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我们一起去吃饭吧。": "wǒ men yī qǐ qù chī fàn ba。",
+        "好啊。": "hǎo a",
+        "我叫阿明。": "wǒ jiào…… Ā Míng。",
+        "这是谁的书？": "zhè shì shéi de shū？",
+        "今天星期三。": "jīn tiān xīng qī sān。"
+      }
+    },
+    {
+      "id": "q-01.03-1-0004",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သိတယ်",
+      "options": [
+        "知道",
+        "等待",
+        "寻找",
+        "决定"
+      ],
+      "answer": "知道",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“知道” = သိတယ်",
+      "sourceRefs": [
+        "HSK1:288"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "知道": "zhīdao",
+        "等待": "děng dài",
+        "寻找": "xún zhǎo",
+        "决定": "jué dìng"
+      }
+    },
+    {
+      "id": "q-01.03-3-0007",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "那就好。",
+        "那怎么办？",
+        "那是谁？",
+        "那是什么？"
+      ],
+      "answer": "那就好。",
+      "acceptedAnswers": [],
+      "ttsText": "那就好。",
+      "explanation": "“那就好。” = ဒါဆို ကောင်းတာပေါ့။",
+      "sourceRefs": [
+        "p-01.03.01-0027"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "那就好。": "nà jiù hǎo",
+        "那怎么办？": "nà zěnme bàn",
+        "那是谁？": "nà shì shéi？",
+        "那是什么？": "nà shì shénme？"
+      }
+    },
+    {
+      "id": "q-01.03-4-0004",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျွန်တော် မသွားချင်ဘူး။\n我____想去。",
+      "options": [
+        "不",
+        "很",
+        "都",
+        "也"
+      ],
+      "answer": "不",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "မလုပ်ချင်တာကို ပြောဖို့ 不想 သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK1-002"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "ကျွန်တော် မသွားချင်ဘူး။\n我____想去。": "wǒ ____ xiǎng qù。",
+        "不": "bù",
+        "很": "hěn",
+        "都": "dōu",
+        "也": "yě"
+      }
+    },
+    {
+      "id": "q-01.03-5-0008",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "这件事是你做的吗？",
+      "options": [
+        "不是我。",
+        "十块钱。",
+        "明天见。",
+        "我住二楼。"
+      ],
+      "answer": "不是我。",
+      "acceptedAnswers": [],
+      "ttsText": "这件事是你做的吗？",
+      "explanation": "ကိုယ်လုပ်တာ မဟုတ်ကြောင်း ပြောတာပါ။",
+      "sourceRefs": [
+        "p-01.03.03-0014"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "这件事是你做的吗？": "zhè jiàn shì shì nǐ zuò de ma？",
+        "不是我。": "bú shì wǒ",
+        "十块钱。": "shí kuài qián。",
+        "明天见。": "míng tiān jiàn",
+        "我住二楼。": "wǒ zhù èr lóu。"
+      }
+    },
+    {
+      "id": "q-01.03-2-0003",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "တော်တော်ကောင်းတယ်။",
+      "options": [
+        "挺好的。",
+        "太贵了。",
+        "不太好。",
+        "没时间。"
+      ],
+      "answer": "挺好的。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“挺好的。” = တော်တော်ကောင်းတယ်။",
+      "sourceRefs": [
+        "p-01.03.01-0017"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "挺好的。": "tǐng hǎo de",
+        "太贵了。": "tài guì le。",
+        "不太好。": "bù tài hǎo。",
+        "没时间。": "méi shí jiān。"
+      }
+    },
+    {
+      "id": "q-01.03-3-0015",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "你说得对。",
+        "你听错了。",
+        "你来晚了。",
+        "你走错了。"
+      ],
+      "answer": "你说得对。",
+      "acceptedAnswers": [],
+      "ttsText": "你说得对。",
+      "explanation": "“你说得对。” = ပြောတာမှန်တယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你说得对。": "nǐ shuō de duì",
+        "你听错了。": "nǐ tīng cuò le。",
+        "你来晚了。": "nǐ lái wǎn le。",
+        "你走错了。": "nǐ zǒu cuò le。"
+      }
+    },
+    {
+      "id": "q-01.03-1-0005",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပြဿနာ၊ မေးခွန်း",
+      "options": [
+        "问题",
+        "办法",
+        "时间",
+        "地方"
+      ],
+      "answer": "问题",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“问题” = ပြဿနာ၊ မေးခွန်း",
+      "sourceRefs": [
+        "HSK1:220"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "问题": "wèn tí",
+        "办法": "bàn fǎ",
+        "时间": "shí jiān",
+        "地方": "dìfang"
+      }
+    },
+    {
+      "id": "q-01.03-3-0020",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "不是这样的。",
+        "就是这样的。",
+        "我也是。",
+        "我知道了。"
+      ],
+      "answer": "不是这样的。",
+      "acceptedAnswers": [],
+      "ttsText": "不是这样的。",
+      "explanation": "“不是这样的。” = အဲဒီလို မဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不是这样的。": "bú shì zhèyàng de",
+        "就是这样的。": "jiù shì zhè yàng de。",
+        "我也是。": "wǒ yě shì",
+        "我知道了。": "wǒ zhīdào le。"
+      }
+    },
+    {
+      "id": "q-01.03-2-0005",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သိပြီ။",
+      "options": [
+        "知道了。",
+        "忘了。",
+        "没看见。",
+        "没听清。"
+      ],
+      "answer": "知道了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“知道了。” = သိပြီ။",
+      "sourceRefs": [
+        "p-01.03.01-0022"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "知道了。": "zhīdào le",
+        "忘了。": "wàng le。",
+        "没看见。": "méi kàn jiàn。",
+        "没听清。": "méi tīng qīng。"
+      }
+    },
+    {
+      "id": "q-01.03-3-0022",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "绝对不行。",
+        "当然可以。",
+        "我同意。",
+        "没问题。"
+      ],
+      "answer": "绝对不行。",
+      "acceptedAnswers": [],
+      "ttsText": "绝对不行。",
+      "explanation": "“绝对不行。” = လုံးဝမရဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0018"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "绝对不行。": "juéduì bù xíng",
+        "当然可以。": "dāngrán kěyǐ",
+        "我同意。": "wǒ tóngyì",
+        "没问题。": "méi wèntí"
+      }
+    },
+    {
+      "id": "q-01.03-1-0007",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သဘောတူတယ်",
+      "options": [
+        "同意",
+        "反对",
+        "拒绝",
+        "忘记"
+      ],
+      "answer": "同意",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“同意” = သဘောတူတယ်",
+      "sourceRefs": [
+        "HSK3:860"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "同意": "tóng yì",
+        "反对": "fǎn duì",
+        "拒绝": "jù jué",
+        "忘记": "wàng jì"
+      }
+    },
+    {
+      "id": "q-01.03-2-0006",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "နားလည်ပြီ။",
+      "options": [
+        "明白了。",
+        "我还没懂。",
+        "我没听见。",
+        "我不记得了。"
+      ],
+      "answer": "明白了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“明白了。” = နားလည်ပြီ။",
+      "sourceRefs": [
+        "p-01.03.01-0023"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "明白了。": "míngbai le",
+        "我还没懂。": "wǒ hái méi dǒng。",
+        "我没听见。": "wǒ méi tīng jiàn。",
+        "我不记得了。": "wǒ bú jìde le"
+      }
+    },
+    {
+      "id": "q-01.03-1-0013",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မရှိဘူး၊ မ…ဘူး၊ မ…ရသေးဘူး (လုပ်ရပ် မဖြစ်တာ၊ မဖြစ်သေးတာကို ပြောတဲ့အခါ)",
+      "options": [
+        "没有",
+        "已经",
+        "一起",
+        "一定"
+      ],
+      "answer": "没有",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“没有” = မရှိဘူး၊ မ…ဘူး၊ မ…ရသေးဘူး (လုပ်ရပ် မဖြစ်တာ၊ မဖြစ်သေးတာကို ပြောတဲ့အခါ)",
+      "sourceRefs": [
+        "HSK1:122"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "没有": "méiyǒu",
+        "已经": "yǐ jīng",
+        "一起": "yī qǐ",
+        "一定": "yī dìng"
+      }
+    },
+    {
+      "id": "q-01.03-2-0007",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ဒါဆို ကောင်းတာပေါ့။",
+      "options": [
+        "那就好。",
+        "那怎么办？",
+        "那是谁？",
+        "那是什么？"
+      ],
+      "answer": "那就好。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“那就好。” = ဒါဆို ကောင်းတာပေါ့။",
+      "sourceRefs": [
+        "p-01.03.01-0027"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "那就好。": "nà jiù hǎo",
+        "那怎么办？": "nà zěnme bàn",
+        "那是谁？": "nà shì shéi？",
+        "那是什么？": "nà shì shénme？"
+      }
+    },
+    {
+      "id": "q-01.03-1-0014",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မဟုတ်ဘူး",
+      "options": [
+        "不是",
+        "不用",
+        "不会",
+        "不能"
+      ],
+      "answer": "不是",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“不是” = မဟုတ်ဘူး",
+      "sourceRefs": [
+        "分类01:1000204"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不是": "bú shì",
+        "不用": "bú yòng",
+        "不会": "bú huì",
+        "不能": "bù néng"
+      }
+    },
+    {
+      "id": "q-01.03-2-0010",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ရတာပေါ့။",
+      "options": [
+        "当然可以。",
+        "当然不行。",
+        "我不知道。",
+        "我没时间。"
+      ],
+      "answer": "当然可以。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“当然可以。” = ရတာပေါ့။",
+      "sourceRefs": [
+        "p-01.03.02-0002"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "当然可以。": "dāngrán kěyǐ",
+        "当然不行。": "dāngrán bù xíng。",
+        "我不知道。": "wǒ bù zhīdào",
+        "我没时间。": "wǒ méi shíjiān"
+      }
+    },
+    {
+      "id": "q-01.03-1-0015",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မရဘူး၊ မဖြစ်ဘူး",
+      "options": [
+        "不行",
+        "不懂",
+        "不忙",
+        "不累"
+      ],
+      "answer": "不行",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“不行” = မရဘူး၊ မဖြစ်ဘူး",
+      "sourceRefs": [
+        "HSK3:543"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不行": "bù xíng",
+        "不懂": "bù dǒng",
+        "不忙": "bù máng",
+        "不累": "bù lèi"
+      }
+    },
+    {
+      "id": "q-01.03-2-0015",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပြောတာမှန်တယ်။",
+      "options": [
+        "你说得对。",
+        "你听错了。",
+        "你来晚了。",
+        "你走错了。"
+      ],
+      "answer": "你说得对。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“你说得对。” = ပြောတာမှန်တယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "你说得对。": "nǐ shuō de duì",
+        "你听错了。": "nǐ tīng cuò le。",
+        "你来晚了。": "nǐ lái wǎn le。",
+        "你走错了。": "nǐ zǒu cuò le。"
+      }
+    },
+    {
+      "id": "q-01.03-2-0016",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သဘောတူပါတယ်။",
+      "options": [
+        "我同意。",
+        "我反对。",
+        "我忘了。",
+        "我不认识。"
+      ],
+      "answer": "我同意。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“我同意。” = သဘောတူပါတယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我同意。": "wǒ tóngyì",
+        "我反对。": "wǒ fǎn duì。",
+        "我忘了。": "wǒ wàng le",
+        "我不认识。": "wǒ bù rènshi。"
+      }
+    },
+    {
+      "id": "q-01.03-2-0020",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အဲဒီလို မဟုတ်ဘူး။",
+      "options": [
+        "不是这样的。",
+        "就是这样的。",
+        "我也是。",
+        "我知道了。"
+      ],
+      "answer": "不是这样的。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“不是这样的。” = အဲဒီလို မဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不是这样的。": "bú shì zhèyàng de",
+        "就是这样的。": "jiù shì zhè yàng de。",
+        "我也是。": "wǒ yě shì",
+        "我知道了。": "wǒ zhīdào le。"
+      }
+    },
+    {
+      "id": "q-01.03-2-0021",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျွန်တော် မဟုတ်ဘူး။\nကျွန်မ မဟုတ်ဘူး။",
+      "options": [
+        "不是我。",
+        "是我。",
+        "是他的吗？",
+        "我不知道。"
+      ],
+      "answer": "不是我。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“不是我。” = ကျွန်တော် မဟုတ်ဘူး။\nကျွန်မ မဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0014"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不是我。": "bú shì wǒ",
+        "是我。": "shì wǒ。",
+        "是他的吗？": "shì tā de ma？",
+        "我不知道。": "wǒ bù zhīdào"
+      }
+    },
+    {
+      "id": "q-01.03-2-0022",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "လုံးဝမရဘူး။",
+      "options": [
+        "绝对不行。",
+        "当然可以。",
+        "我同意。",
+        "没问题。"
+      ],
+      "answer": "绝对不行。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“绝对不行。” = လုံးဝမရဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0018"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "绝对不行。": "juéduì bù xíng",
+        "当然可以。": "dāngrán kěyǐ",
+        "我同意。": "wǒ tóngyì",
+        "没问题。": "méi wèntí"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-01-0020",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ဒီလိုပါပဲ။",
+      "options": [
+        "一般般。",
+        "老样子。",
+        "记住了。",
+        "没了。"
+      ],
+      "answer": "一般般。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "一般般。 — ဒီလိုပါပဲ။",
+      "sourceRefs": [
+        "p-01.03.01-0020"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "一般般。": "yìbān bān",
+        "老样子。": "lǎo yàngzi",
+        "记住了。": "jìzhù le",
+        "没了。": "méi le"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-01-0021",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အရင်အတိုင်းပါပဲ။",
+      "options": [
+        "一般般。",
+        "老样子。",
+        "记住了。",
+        "没了。"
+      ],
+      "answer": "老样子。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "老样子。 — အရင်အတိုင်းပါပဲ။",
+      "sourceRefs": [
+        "p-01.03.01-0021"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "一般般。": "yìbān bān",
+        "老样子。": "lǎo yàngzi",
+        "记住了。": "jìzhù le",
+        "没了。": "méi le"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-01-0026",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မှတ်ထားပြီ။",
+      "options": [
+        "一般般。",
+        "老样子。",
+        "记住了。",
+        "没了。"
+      ],
+      "answer": "记住了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "记住了。 — မှတ်ထားပြီ။",
+      "sourceRefs": [
+        "p-01.03.01-0026"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "一般般。": "yìbān bān",
+        "老样子。": "lǎo yàngzi",
+        "记住了。": "jìzhù le",
+        "没了。": "méi le"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-03-0005",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မရှိတော့ဘူး။",
+      "options": [
+        "一般般。",
+        "老样子。",
+        "记住了。",
+        "没了。"
+      ],
+      "answer": "没了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "没了。 — မရှိတော့ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0005"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "一般般。": "yìbān bān",
+        "老样子。": "lǎo yàngzi",
+        "记住了。": "jìzhù le",
+        "没了。": "méi le"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-02-0009",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပြောတာလည်း ဟုတ်သားပဲ။",
+      "options": [
+        "有道理。",
+        "我也是。",
+        "不会。",
+        "不重要。"
+      ],
+      "answer": "有道理。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "有道理。 — ပြောတာလည်း ဟုတ်သားပဲ။",
+      "sourceRefs": [
+        "p-01.03.02-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "有道理。": "yǒu dàolǐ",
+        "我也是。": "wǒ yě shì",
+        "不会。": "bú huì",
+        "不重要。": "bú zhòngyào"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-02-0011",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျွန်တော်လည်း အဲဒီလိုပဲ။",
+      "options": [
+        "有道理。",
+        "我也是。",
+        "不会。",
+        "不重要。"
+      ],
+      "answer": "我也是。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "我也是。 — ကျွန်တော်လည်း အဲဒီလိုပဲ။",
+      "sourceRefs": [
+        "p-01.03.02-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "有道理。": "yǒu dàolǐ",
+        "我也是。": "wǒ yě shì",
+        "不会。": "bú huì",
+        "不重要。": "bú zhòngyào"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-03-0008",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မတတ်ဘူး။",
+      "options": [
+        "有道理。",
+        "我也是。",
+        "不会。",
+        "不重要。"
+      ],
+      "answer": "不会。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不会。 — မတတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0008"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "有道理。": "yǒu dàolǐ",
+        "我也是。": "wǒ yě shì",
+        "不会。": "bú huì",
+        "不重要。": "bú zhòngyào"
+      }
+    },
+    {
+      "id": "q-01.03-exp-my_to_zh-03-0017",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အရေးမကြီးဘူး။",
+      "options": [
+        "有道理。",
+        "我也是。",
+        "不会。",
+        "不重要。"
+      ],
+      "answer": "不重要。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不重要。 — အရေးမကြီးဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0017"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "有道理。": "yǒu dàolǐ",
+        "我也是。": "wǒ yě shì",
+        "不会。": "bú huì",
+        "不重要。": "bú zhòngyào"
+      }
+    },
+    {
+      "id": "q-01.03-exp-listen_to_zh-02-0013",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "我也这么想。",
+        "不可能。",
+        "不一样。",
+        "不是我的错。"
+      ],
+      "answer": "我也这么想。",
+      "acceptedAnswers": [],
+      "ttsText": "我也这么想。",
+      "explanation": "我也这么想。 — ကျွန်တော်လည်း အဲဒီလိုပဲ ထင်တယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我也这么想。": "wǒ yě zhème xiǎng",
+        "不可能。": "bù kěnéng",
+        "不一样。": "bù yíyàng",
+        "不是我的错。": "bú shì wǒ de cuò"
+      }
+    },
+    {
+      "id": "q-01.03-exp-listen_to_zh-03-0011",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "我也这么想。",
+        "不可能。",
+        "不一样。",
+        "不是我的错。"
+      ],
+      "answer": "不可能。",
+      "acceptedAnswers": [],
+      "ttsText": "不可能。",
+      "explanation": "不可能。 — မဖြစ်နိုင်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我也这么想。": "wǒ yě zhème xiǎng",
+        "不可能。": "bù kěnéng",
+        "不一样。": "bù yíyàng",
+        "不是我的错。": "bú shì wǒ de cuò"
+      }
+    },
+    {
+      "id": "q-01.03-exp-listen_to_zh-03-0015",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "我也这么想。",
+        "不可能。",
+        "不一样。",
+        "不是我的错。"
+      ],
+      "answer": "不一样。",
+      "acceptedAnswers": [],
+      "ttsText": "不一样。",
+      "explanation": "不一样。 — မတူဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我也这么想。": "wǒ yě zhème xiǎng",
+        "不可能。": "bù kěnéng",
+        "不一样。": "bù yíyàng",
+        "不是我的错。": "bú shì wǒ de cuò"
+      }
+    },
+    {
+      "id": "q-01.03-exp-listen_to_zh-03-0022",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "我也这么想。",
+        "不可能。",
+        "不一样。",
+        "不是我的错。"
+      ],
+      "answer": "不是我的错。",
+      "acceptedAnswers": [],
+      "ttsText": "不是我的错。",
+      "explanation": "不是我的错。 — ကျွန်တော့်အပြစ် မဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0022"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我也这么想。": "wǒ yě zhème xiǎng",
+        "不可能。": "bù kěnéng",
+        "不一样。": "bù yíyàng",
+        "不是我的错。": "bú shì wǒ de cuò"
+      }
+    },
+    {
+      "id": "q-01.03-exp-word_order-03-0021",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ကျွန်တော် လုပ်တာမဟုတ်ဘူး။",
+      "options": [],
+      "answer": "不是我干的。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不是我干的。 — ကျွန်တော် လုပ်တာမဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0021"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "不是",
+        "我",
+        "干",
+        "的"
+      ],
+      "pinyin": {
+        "不是我干的。": "bú shì wǒ gàn de",
+        "不是": "bú shì",
+        "我": "wǒ",
+        "干": "gàn",
+        "的": "de"
+      }
+    },
+    {
+      "id": "q-01.03-exp-word_order-03-0020",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "အဲဒီလောက် မလွယ်ဘူး။",
+      "options": [],
+      "answer": "没那么简单。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "没那么简单。 — အဲဒီလောက် မလွယ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0020"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "没",
+        "那么",
+        "简单"
+      ],
+      "pinyin": {
+        "没那么简单。": "méi nàme jiǎndān",
+        "没": "méi",
+        "那么": "nà me",
+        "简单": "jiǎn dān"
+      }
+    },
+    {
+      "id": "q-01.03-exp-match-0001",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "type": "match",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "一般般。=ဒီလိုပါပဲ။ | 老样子。=အရင်အတိုင်းပါပဲ။ | 记住了。=မှတ်ထားပြီ။ | 没了。=မရှိတော့ဘူး။",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "တရုတ်စာနဲ့ မြန်မာစာကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "p-01.03.01-0020",
+        "p-01.03.01-0021",
+        "p-01.03.01-0026",
+        "p-01.03.03-0005"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "一般般。",
+          "my": "ဒီလိုပါပဲ။",
+          "sourceRefs": [
+            "p-01.03.01-0020"
+          ],
+          "pinyin": "yìbān bān"
+        },
+        {
+          "zh": "老样子。",
+          "my": "အရင်အတိုင်းပါပဲ။",
+          "sourceRefs": [
+            "p-01.03.01-0021"
+          ],
+          "pinyin": "lǎo yàngzi"
+        },
+        {
+          "zh": "记住了。",
+          "my": "မှတ်ထားပြီ။",
+          "sourceRefs": [
+            "p-01.03.01-0026"
+          ],
+          "pinyin": "jìzhù le"
+        },
+        {
+          "zh": "没了。",
+          "my": "မရှိတော့ဘူး။",
+          "sourceRefs": [
+            "p-01.03.03-0005"
+          ],
+          "pinyin": "méi le"
+        }
+      ],
+      "pinyin": {
+        "一般般。": "yìbān bān",
+        "老样子。": "lǎo yàngzi",
+        "记住了。": "jìzhù le",
+        "没了。": "méi le"
+      }
+    },
+    {
+      "id": "q-01.03-context-fill_choice-0001",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ကျွန်တော်လည်း အဲဒီလိုပဲ ထင်တယ်။\nကျွန်မလည်း အဲဒီလိုပဲ ထင်တယ်။\n我____这么想。",
+      "options": [
+        "也",
+        "和",
+        "跟",
+        "把"
+      ],
+      "answer": "也",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "我也这么想。 (wǒ yě zhème xiǎng) — ကျွန်တော်လည်း အဲဒီလိုပဲ ထင်တယ်။\nကျွန်မလည်း အဲဒီလိုပဲ ထင်တယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "也": "yě",
+        "ကျွန်တော်လည်း အဲဒီလိုပဲ ထင်တယ်။\nကျွန်မလည်း အဲဒီလိုပဲ ထင်တယ်။\n我____这么想。": "wǒ ____ zhème xiǎng.",
+        "和": "hé",
+        "跟": "gēn",
+        "把": "bǎ"
+      }
+    },
+    {
+      "id": "q-01.03-context-dialogue_choice-0001",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "朋友：今天真冷啊！你也觉得冷。",
+      "options": [
+        "我也是。",
+        "不行。",
+        "不是我。",
+        "记住了。"
+      ],
+      "answer": "我也是。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "我也是。 (wǒ yě shì) — ကျွန်တော်လည်း အဲဒီလိုပဲ။\nကျွန်မလည်း အဲဒီလိုပဲ။",
+      "sourceRefs": [
+        "p-01.03.02-0011",
+        "p-01.03.03-0007",
+        "p-01.03.03-0014",
+        "p-01.03.01-0026"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "朋友：今天真冷啊！你也觉得冷。": "péngyou: jīntiān zhēn lěng a! nǐ yě juéde lěng.",
+        "我也是。": "wǒ yě shì",
+        "不行。": "bù xíng",
+        "不是我。": "bú shì wǒ",
+        "记住了。": "jìzhù le"
+      }
+    },
+    {
+      "id": "q-01.03-context-fill_choice-0002",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ပြောတာမှန်တယ်။\n你说____对。",
+      "options": [
+        "得",
+        "的",
+        "地",
+        "吗"
+      ],
+      "answer": "得",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "你说得对。 (nǐ shuō de duì) — ပြောတာမှန်တယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "得": "de",
+        "ပြောတာမှန်တယ်။\n你说____对。": "nǐ shuō ____ duì.",
+        "的": "de",
+        "地": "de",
+        "吗": "ma"
+      }
+    },
+    {
+      "id": "q-01.03-context-dialogue_choice-0002",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "朋友：你会开车吗？你没有学过。",
+      "options": [
+        "不会。",
+        "我同意。",
+        "知道了。",
+        "不是我的错。"
+      ],
+      "answer": "不会。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不会。 (bú huì) — မတတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0008",
+        "p-01.03.02-0012",
+        "p-01.03.01-0022",
+        "p-01.03.03-0022"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "朋友：你会开车吗？你没有学过。": "péngyou: nǐ huì kāichē ma? nǐ méiyǒu xué guo.",
+        "不会。": "bú huì",
+        "我同意。": "wǒ tóngyì",
+        "知道了。": "zhīdào le",
+        "不是我的错。": "bú shì wǒ de cuò"
+      }
+    },
+    {
+      "id": "q-01.03-context-fill_choice-0003",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ကျွန်တော် လုပ်တာမဟုတ်ဘူး။\nကျွန်မ လုပ်တာမဟုတ်ဘူး။\n不是我干____。",
+      "options": [
+        "的",
+        "地",
+        "得",
+        "着"
+      ],
+      "answer": "的",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不是我干的。 (bú shì wǒ gàn de) — ကျွန်တော် လုပ်တာမဟုတ်ဘူး။\nကျွန်မ လုပ်တာမဟုတ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0021"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "的": "de",
+        "ကျွန်တော် လုပ်တာမဟုတ်ဘူး။\nကျွန်မ လုပ်တာမဟုတ်ဘူး။\n不是我干____。": "bú shì wǒ gàn ____.",
+        "地": "de",
+        "得": "de",
+        "着": "zhe"
+      }
+    },
+    {
+      "id": "q-01.03-context-dialogue_choice-0003",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.01",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "老师又解释了一遍，你现在听懂了。",
+      "options": [
+        "明白了。",
+        "不是这样的。",
+        "没必要。",
+        "没有。"
+      ],
+      "answer": "明白了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "明白了。 (míngbai le) — နားလည်ပြီ။",
+      "sourceRefs": [
+        "p-01.03.01-0023",
+        "p-01.03.03-0013",
+        "p-01.03.03-0016",
+        "p-01.03.03-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "老师又解释了一遍，你现在听懂了。": "lǎoshī yòu jiěshì le yí biàn, nǐ xiànzài tīng dǒng le.",
+        "明白了。": "míngbai le",
+        "不是这样的。": "bú shì zhèyàng de",
+        "没必要。": "méi bìyào",
+        "没有。": "méiyǒu"
+      }
+    },
+    {
+      "id": "q-01.03-context-fill_choice-0004",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "အဲဒီလောက် မလွယ်ဘူး။\n没____简单。",
+      "options": [
+        "那么",
+        "什么",
+        "哪里",
+        "谁的"
+      ],
+      "answer": "那么",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "没那么简单。 (méi nàme jiǎndān) — အဲဒီလောက် မလွယ်ဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0020"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "那么": "nàme",
+        "အဲဒီလောက် မလွယ်ဘူး။\n没____简单。": "méi ____ jiǎndān.",
+        "什么": "shénme",
+        "哪里": "nǎlǐ",
+        "谁的": "shéi de"
+      }
+    },
+    {
+      "id": "q-01.03-context-dialogue_choice-0004",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.03",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "朋友：这两件衣服颜色一样吗？你想说颜色不同。",
+      "options": [
+        "不一样。",
+        "没问题。",
+        "我同意。",
+        "没有。"
+      ],
+      "answer": "不一样。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不一样。 (bù yíyàng) — မတူဘူး။",
+      "sourceRefs": [
+        "p-01.03.03-0015",
+        "p-01.03.01-0016",
+        "p-01.03.02-0012",
+        "p-01.03.03-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "朋友：这两件衣服颜色一样吗？你想说颜色不同。": "péngyou: zhè liǎng jiàn yīfu yánsè yíyàng ma? nǐ xiǎng shuō yánsè bùtóng.",
+        "不一样。": "bù yíyàng",
+        "没问题。": "méi wèntí",
+        "我同意。": "wǒ tóngyì",
+        "没有。": "méiyǒu"
+      }
+    },
+    {
+      "id": "q-01.03-context-word_order-0001",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ကျွန်တော်လည်း အဲဒီလိုပဲ ထင်တယ်။\nကျွန်မလည်း အဲဒီလိုပဲ ထင်တယ်။",
+      "options": [],
+      "answer": "我也这么想。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "我也这么想。 (wǒ yě zhème xiǎng) — ကျွန်တော်လည်း အဲဒီလိုပဲ ထင်တယ်။\nကျွန်မလည်း အဲဒီလိုပဲ ထင်တယ်။",
+      "sourceRefs": [
+        "p-01.03.02-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我也这么想。": "wǒ yě zhème xiǎng",
+        "我": "wǒ",
+        "也": "yě",
+        "这么": "zhème",
+        "想": "xiǎng"
+      },
+      "tokens": [
+        "我",
+        "也",
+        "这么",
+        "想"
+      ]
+    },
+    {
+      "id": "q-01.03-context-speaking-0001",
+      "themeId": "01",
+      "unitId": "01.03",
+      "lessonId": "01.03.02",
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "ကျွန်တော်လည်း အဲဒီလိုပဲ။\nကျွန်မလည်း အဲဒီလိုပဲ။",
+      "options": [],
+      "answer": "我也是。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "我也是。 (wǒ yě shì) — ကျွန်တော်လည်း အဲဒီလိုပဲ။\nကျွန်မလည်း အဲဒီလိုပဲ။",
+      "sourceRefs": [
+        "p-01.03.02-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我也是。": "wǒ yě shì"
+      }
+    }
+  ]
+}

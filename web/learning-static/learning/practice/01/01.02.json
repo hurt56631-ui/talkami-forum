@@ -1,0 +1,2373 @@
+{
+  "schemaVersion": 3,
+  "themeId": "01",
+  "unitId": "01.02",
+  "status": "draft_native_pending",
+  "questions": [
+    {
+      "id": "q-01.02-1-0002",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကူညီတယ်၊ အကူအညီပေးတယ်",
+      "options": [
+        "帮忙",
+        "等待",
+        "休息",
+        "拒绝"
+      ],
+      "answer": "帮忙",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“帮忙” = ကူညီတယ်၊ အကူအညီပေးတယ်",
+      "sourceRefs": [
+        "HSK2:306"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "帮忙": "bāngmáng",
+        "等待": "děng dài",
+        "休息": "xiū xī",
+        "拒绝": "jù jué"
+      }
+    },
+    {
+      "id": "q-01.02-order-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။",
+      "options": [],
+      "answer": "谢谢你帮忙。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "谢谢你帮忙。 = ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0013"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "谢谢",
+        "你",
+        "帮忙"
+      ],
+      "pinyin": {
+        "谢谢你帮忙。": "xièxie nǐ bāngmáng",
+        "谢谢": "xièxie",
+        "你": "nǐ",
+        "帮忙": "bāngmáng"
+      }
+    },
+    {
+      "id": "q-01.02-3-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "谢谢。",
+        "对不起。",
+        "再见。",
+        "请进。"
+      ],
+      "answer": "谢谢。",
+      "acceptedAnswers": [],
+      "ttsText": "谢谢。",
+      "explanation": "“谢谢。” = ကျေးဇူးတင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "谢谢。": "xièxie",
+        "对不起。": "duì bu qǐ",
+        "再见。": "zàijiàn",
+        "请进。": "qǐng jìn"
+      }
+    },
+    {
+      "id": "q-01.02-match-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "match",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "帮忙=ကူညီတယ်၊ အကူအညီပေးတယ် | 迟到=နောက်ကျတယ်၊ နောက်ကျမှ ရောက်တယ် | 原谅=ခွင့်လွှတ်တယ် | 方便=အဆင်ပြေတယ်၊ လွယ်ကူတယ်",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "စကားလုံးတွေကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "HSK2:306",
+        "HSK3:561",
+        "HSK4:1901",
+        "HSK3:619"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "帮忙",
+          "my": "ကူညီတယ်၊ အကူအညီပေးတယ်",
+          "sourceRefs": [
+            "HSK2:306"
+          ],
+          "pinyin": "bāngmáng"
+        },
+        {
+          "zh": "迟到",
+          "my": "နောက်ကျတယ်၊ နောက်ကျမှ ရောက်တယ်",
+          "sourceRefs": [
+            "HSK3:561"
+          ],
+          "pinyin": "chí dào"
+        },
+        {
+          "zh": "原谅",
+          "my": "ခွင့်လွှတ်တယ်",
+          "sourceRefs": [
+            "HSK4:1901"
+          ],
+          "pinyin": "yuán liàng"
+        },
+        {
+          "zh": "方便",
+          "my": "အဆင်ပြေတယ်၊ လွယ်ကူတယ်",
+          "sourceRefs": [
+            "HSK3:619"
+          ],
+          "pinyin": "fāngbiàn"
+        }
+      ],
+      "pinyin": {
+        "帮忙": "bāngmáng",
+        "迟到": "chí dào",
+        "原谅": "yuán liàng",
+        "方便": "fāngbiàn"
+      }
+    },
+    {
+      "id": "q-01.02-4-0003",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျေးဇူးပြုပြီး ကျွန်တော့်ကို ကူညီပြီး ဒီစာကို ဖတ်ပေးပါ။\n请____我读一下这封信。",
+      "options": [
+        "帮",
+        "比",
+        "离",
+        "从"
+      ],
+      "answer": "帮",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "帮 + လူ + လုပ်ဆောင်ချက် ဆိုတဲ့ပုံစံကို သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK2-016"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "ကျေးဇူးပြုပြီး ကျွန်တော့်ကို ကူညီပြီး ဒီစာကို ဖတ်ပေးပါ။\n请____我读一下这封信。": "qǐng ____ wǒ dú yī xià zhè fēng xìn。",
+        "帮": "bāng",
+        "比": "bǐ",
+        "离": "lí",
+        "从": "cóng"
+      }
+    },
+    {
+      "id": "q-01.02-5-0004",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 5,
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "နောက်တစ်ခါ အဲဒီလို မလုပ်တော့ပါဘူး။",
+      "options": [],
+      "answer": "下次不会了。",
+      "acceptedAnswers": [
+        "下次不会了",
+        "下次不会这样了",
+        "下次不这样了"
+      ],
+      "ttsText": "",
+      "explanation": "“下次不会了。” = နောက်တစ်ခါ အဲဒီလို မလုပ်တော့ပါဘူး။",
+      "sourceRefs": [
+        "p-01.02.02-0017"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "下次不会了。": "xiàcì bú huì le",
+        "下次不会了": "xiàcì bú huì le",
+        "下次不会这样了": "xià cì bú huì zhè yàng le",
+        "下次不这样了": "xià cì bù zhè yàng le"
+      }
+    },
+    {
+      "id": "q-01.02-5-0006",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "谢谢你帮忙！",
+      "options": [
+        "不客气。",
+        "我没吃饭。",
+        "我明天上班。",
+        "他不在家。"
+      ],
+      "answer": "不客气。",
+      "acceptedAnswers": [],
+      "ttsText": "谢谢你帮忙！",
+      "explanation": "ကျေးဇူးတင်တဲ့အခါ 不客气 လို့ ပြန်ပြောလို့ရပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "谢谢你帮忙！": "xièxie nǐ bāngmáng",
+        "不客气。": "bú kèqi",
+        "我没吃饭。": "wǒ méi chī fàn。",
+        "我明天上班。": "wǒ míng tiān shàng bān。",
+        "他不在家。": "tā bù zài jiā。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျေးဇူးတင်ပါတယ်။",
+      "options": [
+        "谢谢。",
+        "对不起。",
+        "再见。",
+        "请进。"
+      ],
+      "answer": "谢谢。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“谢谢。” = ကျေးဇူးတင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0001"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "谢谢。": "xièxie",
+        "对不起。": "duì bu qǐ",
+        "再见。": "zàijiàn",
+        "请进。": "qǐng jìn"
+      }
+    },
+    {
+      "id": "q-01.02-order-0002",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "နောက်ကျသွားလို့ တောင်းပန်ပါတယ်။",
+      "options": [],
+      "answer": "不好意思，来晚了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不好意思，来晚了。 = နောက်ကျသွားလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0012"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "不好意思",
+        "来",
+        "晚",
+        "了"
+      ],
+      "pinyin": {
+        "不好意思，来晚了。": "bù hǎoyìsi, lái wǎn le",
+        "不好意思": "bù hǎoyìsi",
+        "来": "lái",
+        "晚": "wǎn",
+        "了": "le"
+      }
+    },
+    {
+      "id": "q-01.02-3-0005",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "辛苦了。",
+        "早点休息。",
+        "请稍等。",
+        "明天见。"
+      ],
+      "answer": "辛苦了。",
+      "acceptedAnswers": [],
+      "ttsText": "辛苦了。",
+      "explanation": "“辛苦了。” = ပင်ပန်းသွားပြီနော်၊ ကျေးဇူးပါ။",
+      "sourceRefs": [
+        "p-01.02.01-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "辛苦了。": "xīnkǔ le",
+        "早点休息。": "zǎo diǎn xiū xī。",
+        "请稍等。": "qǐng shāoděng",
+        "明天见。": "míng tiān jiàn"
+      }
+    },
+    {
+      "id": "q-01.02-match-0002",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "match",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "谢谢。=ကျေးဇူးတင်ပါတယ်။ | 辛苦了。=ပင်ပန်းသွားပြီနော်၊ ကျေးဇူးပါ။ | 对不起。=တောင်းပန်ပါတယ်။ | 请稍等。=ခဏလောက် စောင့်ပေးပါ။",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "စကားလုံးတွေကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "p-01.02.01-0001",
+        "p-01.02.01-0009",
+        "p-01.02.02-0002",
+        "p-01.02.03-0014"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "谢谢。",
+          "my": "ကျေးဇူးတင်ပါတယ်။",
+          "sourceRefs": [
+            "p-01.02.01-0001"
+          ],
+          "pinyin": "xièxie"
+        },
+        {
+          "zh": "辛苦了。",
+          "my": "ပင်ပန်းသွားပြီနော်၊ ကျေးဇူးပါ။",
+          "sourceRefs": [
+            "p-01.02.01-0009"
+          ],
+          "pinyin": "xīnkǔ le"
+        },
+        {
+          "zh": "对不起。",
+          "my": "တောင်းပန်ပါတယ်။",
+          "sourceRefs": [
+            "p-01.02.02-0002"
+          ],
+          "pinyin": "duì bu qǐ"
+        },
+        {
+          "zh": "请稍等。",
+          "my": "ခဏလောက် စောင့်ပေးပါ။",
+          "sourceRefs": [
+            "p-01.02.03-0014"
+          ],
+          "pinyin": "qǐng shāoděng"
+        }
+      ],
+      "pinyin": {
+        "谢谢。": "xièxie",
+        "辛苦了。": "xīnkǔ le",
+        "对不起。": "duì bu qǐ",
+        "请稍等。": "qǐng shāoděng"
+      }
+    },
+    {
+      "id": "q-01.02-4-0004",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မနေ့က ကျွန်တော် မလာခဲ့ဘူး။\n昨天我____来。",
+      "options": [
+        "没",
+        "很",
+        "都",
+        "也"
+      ],
+      "answer": "没",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "ဖြစ်မလာခဲ့တဲ့ လုပ်ဆောင်ချက်ကို ငြင်းဆိုဖို့ 没 ကို သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK1-003"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "မနေ့က ကျွန်တော် မလာခဲ့ဘူး။\n昨天我____来。": "zuó tiān wǒ ____ lái。",
+        "没": "méi",
+        "很": "hěn",
+        "都": "dōu",
+        "也": "yě"
+      }
+    },
+    {
+      "id": "q-01.02-5-0005",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 5,
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "စကားပြောလို့ အဆင်ပြေလား။",
+      "options": [],
+      "answer": "方便说话吗？",
+      "acceptedAnswers": [
+        "方便说话吗",
+        "现在方便说话吗",
+        "现在方便讲话吗"
+      ],
+      "ttsText": "",
+      "explanation": "“方便说话吗？” = စကားပြောလို့ အဆင်ပြေလား။",
+      "sourceRefs": [
+        "p-01.02.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "方便说话吗？": "fāngbiàn shuōhuà ma",
+        "方便说话吗": "fāngbiàn shuōhuà ma",
+        "现在方便说话吗": "xiàn zài fāngbiàn shuōhuà ma",
+        "现在方便讲话吗": "xiàn zài fāngbiàn jiǎng huà ma"
+      }
+    },
+    {
+      "id": "q-01.02-5-0007",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "不好意思，来晚了。",
+      "options": [
+        "没关系，进来吧。",
+        "我姓王。",
+        "一共十块。",
+        "明天发工资。"
+      ],
+      "answer": "没关系，进来吧。",
+      "acceptedAnswers": [],
+      "ttsText": "不好意思，来晚了。",
+      "explanation": "တောင်းပန်လာတဲ့သူကို 没关系 လို့ ပြန်ပြောလို့ရပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，来晚了。": "bù hǎoyìsi, lái wǎn le",
+        "没关系，进来吧。": "méi guānxi， jìnlái ba。",
+        "我姓王。": "wǒ xìng…… wáng。",
+        "一共十块。": "yī gòng shí kuài。",
+        "明天发工资。": "míng tiān fā gōng zī。"
+      }
+    },
+    {
+      "id": "q-01.02-1-0005",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပင်ပန်းတယ်၊ ခက်ခဲတယ်",
+      "options": [
+        "辛苦",
+        "开心",
+        "方便",
+        "着急"
+      ],
+      "answer": "辛苦",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“辛苦” = ပင်ပန်းတယ်၊ ခက်ခဲတယ်",
+      "sourceRefs": [
+        "HSK4:1820"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "辛苦": "xīn kǔ",
+        "开心": "kāi xīn",
+        "方便": "fāngbiàn",
+        "着急": "zháojí"
+      }
+    },
+    {
+      "id": "q-01.02-order-0003",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။",
+      "options": [],
+      "answer": "不好意思，让你久等了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不好意思，让你久等了。 = အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0013"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "不好意思",
+        "让",
+        "你",
+        "久等",
+        "了"
+      ],
+      "pinyin": {
+        "不好意思，让你久等了。": "bù hǎoyìsi, ràng nǐ jiǔ děng le",
+        "不好意思": "bù hǎoyìsi",
+        "让": "ràng",
+        "你": "nǐ",
+        "久等": "jiǔ děng",
+        "了": "le"
+      }
+    },
+    {
+      "id": "q-01.02-3-0007",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "谢谢你帮忙。",
+        "谢谢你提醒我。",
+        "谢谢你等我。",
+        "谢谢你来看我。"
+      ],
+      "answer": "谢谢你帮忙。",
+      "acceptedAnswers": [],
+      "ttsText": "谢谢你帮忙。",
+      "explanation": "“谢谢你帮忙。” = ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "谢谢你帮忙。": "xièxie nǐ bāngmáng",
+        "谢谢你提醒我。": "xièxie nǐ tí xǐng wǒ。",
+        "谢谢你等我。": "xièxie nǐ děng wǒ。",
+        "谢谢你来看我。": "xièxie nǐ lái kàn wǒ。"
+      }
+    },
+    {
+      "id": "q-01.02-4-0005",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 4,
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျေးဇူးပြုပြီး ထိုင်ပါဦး။\n____坐。",
+      "options": [
+        "请",
+        "把",
+        "被",
+        "很"
+      ],
+      "answer": "请",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "ယဉ်ယဉ်ကျေးကျေး ဖိတ်ခေါ်တဲ့အခါ 请 ကို သုံးပါတယ်။",
+      "sourceRefs": [
+        "HSK1-028"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "ကျေးဇူးပြုပြီး ထိုင်ပါဦး။\n____坐。": "____ zuò。",
+        "请": "qǐng",
+        "把": "bǎ",
+        "被": "bèi",
+        "很": "hěn"
+      }
+    },
+    {
+      "id": "q-01.02-5-0008",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 5,
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "请问，现在方便说话吗？",
+      "options": [
+        "方便，你说吧。",
+        "我买了两件。",
+        "他今年二十岁。",
+        "我住在三楼。"
+      ],
+      "answer": "方便，你说吧。",
+      "acceptedAnswers": [],
+      "ttsText": "请问，现在方便说话吗？",
+      "explanation": "စကားပြောဖို့ အဆင်ပြေရင် ဒီလို ပြန်ဖြေလို့ရပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "请问，现在方便说话吗？": "qǐngwèn， xiàn zài fāngbiàn shuōhuà ma？",
+        "方便，你说吧。": "fāngbiàn， nǐ shuō ba。",
+        "我买了两件。": "wǒ mǎi le liǎng jiàn。",
+        "他今年二十岁。": "tā jīn nián èr shí suì。",
+        "我住在三楼。": "wǒ zhù zài sān lóu。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0003",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ရပါတယ်၊ အားမနာပါနဲ့။",
+      "options": [
+        "不客气。",
+        "谢谢。",
+        "请坐。",
+        "慢走。"
+      ],
+      "answer": "不客气。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“不客气。” = ရပါတယ်၊ အားမနာပါနဲ့။",
+      "sourceRefs": [
+        "p-01.02.01-0005"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不客气。": "bú kèqi",
+        "谢谢。": "xièxie",
+        "请坐。": "qǐng zuò",
+        "慢走。": "mànzǒu"
+      }
+    },
+    {
+      "id": "q-01.02-order-0004",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "နောက်တစ်ခါ အဲဒီလို မလုပ်တော့ပါဘူး။",
+      "options": [],
+      "answer": "下次不会了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "下次不会了。 = နောက်တစ်ခါ အဲဒီလို မလုပ်တော့ပါဘူး။",
+      "sourceRefs": [
+        "p-01.02.02-0017"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "下次",
+        "不会",
+        "了"
+      ],
+      "pinyin": {
+        "下次不会了。": "xiàcì bú huì le",
+        "下次": "xià cì",
+        "不会": "bú huì",
+        "了": "le"
+      }
+    },
+    {
+      "id": "q-01.02-3-0012",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "没关系。",
+        "我不同意。",
+        "我不知道。",
+        "我没听懂。"
+      ],
+      "answer": "没关系。",
+      "acceptedAnswers": [],
+      "ttsText": "没关系。",
+      "explanation": "“没关系。” = ကိစ္စမရှိပါဘူး။",
+      "sourceRefs": [
+        "p-01.02.02-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "没关系。": "méi guānxi",
+        "我不同意。": "wǒ bù tóng yì。",
+        "我不知道。": "wǒ bù zhīdào",
+        "我没听懂。": "wǒ méi tīng dǒng。"
+      }
+    },
+    {
+      "id": "q-01.02-1-0010",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "နောက်ကျတယ်၊ နောက်ကျမှ ရောက်တယ်",
+      "options": [
+        "迟到",
+        "早到",
+        "出发",
+        "回家"
+      ],
+      "answer": "迟到",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“迟到” = နောက်ကျတယ်၊ နောက်ကျမှ ရောက်တယ်",
+      "sourceRefs": [
+        "HSK3:561"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "迟到": "chí dào",
+        "早到": "zǎo dào",
+        "出发": "chū fā",
+        "回家": "huí jiā"
+      }
+    },
+    {
+      "id": "q-01.02-order-0005",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "စကားပြောလို့ အဆင်ပြေလား။",
+      "options": [],
+      "answer": "方便说话吗？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "方便说话吗？ = စကားပြောလို့ အဆင်ပြေလား။",
+      "sourceRefs": [
+        "p-01.02.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "方便",
+        "说话",
+        "吗"
+      ],
+      "pinyin": {
+        "方便说话吗？": "fāngbiàn shuōhuà ma",
+        "方便": "fāngbiàn",
+        "说话": "shuō huà",
+        "吗": "ma"
+      }
+    },
+    {
+      "id": "q-01.02-3-0014",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "不好意思，来晚了。",
+        "不好意思，我忘了。",
+        "不好意思，我走错了。",
+        "不好意思，我没听清。"
+      ],
+      "answer": "不好意思，来晚了。",
+      "acceptedAnswers": [],
+      "ttsText": "不好意思，来晚了。",
+      "explanation": "“不好意思，来晚了。” = နောက်ကျသွားလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，来晚了。": "bù hǎoyìsi, lái wǎn le",
+        "不好意思，我忘了。": "bù hǎoyìsi， wǒ wàng le。",
+        "不好意思，我走错了。": "bù hǎoyìsi， wǒ zǒu cuò le。",
+        "不好意思，我没听清。": "bù hǎoyìsi， wǒ méi tīngqīng。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0005",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ပင်ပန်းသွားပြီနော်၊ ကျေးဇူးပါ။",
+      "options": [
+        "辛苦了。",
+        "早点休息。",
+        "请稍等。",
+        "明天见。"
+      ],
+      "answer": "辛苦了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“辛苦了。” = ပင်ပန်းသွားပြီနော်၊ ကျေးဇူးပါ။",
+      "sourceRefs": [
+        "p-01.02.01-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "辛苦了。": "xīnkǔ le",
+        "早点休息。": "zǎo diǎn xiū xī。",
+        "请稍等。": "qǐng shāoděng",
+        "明天见。": "míng tiān jiàn"
+      }
+    },
+    {
+      "id": "q-01.02-3-0016",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "下次不会了。",
+        "下次再说吧。",
+        "下次早点来。",
+        "下次我请客。"
+      ],
+      "answer": "下次不会了。",
+      "acceptedAnswers": [],
+      "ttsText": "下次不会了。",
+      "explanation": "“下次不会了。” = နောက်တစ်ခါ အဲဒီလို မလုပ်တော့ပါဘူး။",
+      "sourceRefs": [
+        "p-01.02.02-0017"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "下次不会了。": "xiàcì bú huì le",
+        "下次再说吧。": "xià cì zài shuō ba。",
+        "下次早点来。": "xià cì zǎo diǎn lái。",
+        "下次我请客。": "xià cì wǒ qǐng kè。"
+      }
+    },
+    {
+      "id": "q-01.02-1-0011",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သတိထားတယ်၊ အာရုံစိုက်တယ်",
+      "options": [
+        "注意",
+        "忘记",
+        "离开",
+        "同意"
+      ],
+      "answer": "注意",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“注意” = သတိထားတယ်၊ အာရုံစိုက်တယ်",
+      "sourceRefs": [
+        "HSK3:988"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "注意": "zhù yì",
+        "忘记": "wàng jì",
+        "离开": "lí kāi",
+        "同意": "tóng yì"
+      }
+    },
+    {
+      "id": "q-01.02-3-0021",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "方便说话吗？",
+        "方便见面吗？",
+        "方便出门吗？",
+        "方便付款吗？"
+      ],
+      "answer": "方便说话吗？",
+      "acceptedAnswers": [],
+      "ttsText": "方便说话吗？",
+      "explanation": "“方便说话吗？” = စကားပြောလို့ အဆင်ပြေလား။",
+      "sourceRefs": [
+        "p-01.02.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "方便说话吗？": "fāngbiàn shuōhuà ma",
+        "方便见面吗？": "fāngbiàn jiàn miàn ma？",
+        "方便出门吗？": "fāngbiàn chū mén ma？",
+        "方便付款吗？": "fāngbiàn fù kuǎn ma？"
+      }
+    },
+    {
+      "id": "q-01.02-2-0006",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အလုပ်ရှုပ်စေမိလို့ အားနာပါတယ်။",
+      "options": [
+        "麻烦你了。",
+        "我来帮你。",
+        "你先走吧。",
+        "我不认识你。"
+      ],
+      "answer": "麻烦你了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“麻烦你了。” = အလုပ်ရှုပ်စေမိလို့ အားနာပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "麻烦你了。": "máfan nǐ le",
+        "我来帮你。": "wǒ lái bāng nǐ",
+        "你先走吧。": "nǐ xiān zǒu ba。",
+        "我不认识你。": "wǒ bù rènshi nǐ。"
+      }
+    },
+    {
+      "id": "q-01.02-3-0024",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 3,
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "请稍等。",
+        "请进。",
+        "请慢走。",
+        "请坐。"
+      ],
+      "answer": "请稍等。",
+      "acceptedAnswers": [],
+      "ttsText": "请稍等。",
+      "explanation": "“请稍等。” = ခဏလောက် စောင့်ပေးပါ။",
+      "sourceRefs": [
+        "p-01.02.03-0014"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "请稍等。": "qǐng shāoděng",
+        "请进。": "qǐng jìn",
+        "请慢走。": "qǐng mànzǒu。",
+        "请坐。": "qǐng zuò"
+      }
+    },
+    {
+      "id": "q-01.02-1-0012",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ခွင့်လွှတ်တယ်",
+      "options": [
+        "原谅",
+        "责怪",
+        "拒绝",
+        "怀疑"
+      ],
+      "answer": "原谅",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“原谅” = ခွင့်လွှတ်တယ်",
+      "sourceRefs": [
+        "HSK4:1901"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "原谅": "yuán liàng",
+        "责怪": "zé guài",
+        "拒绝": "jù jué",
+        "怀疑": "huái yí"
+      }
+    },
+    {
+      "id": "q-01.02-2-0007",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။",
+      "options": [
+        "谢谢你帮忙。",
+        "谢谢你提醒我。",
+        "谢谢你等我。",
+        "谢谢你来看我。"
+      ],
+      "answer": "谢谢你帮忙。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“谢谢你帮忙。” = ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "谢谢你帮忙。": "xièxie nǐ bāngmáng",
+        "谢谢你提醒我。": "xièxie nǐ tí xǐng wǒ。",
+        "谢谢你等我。": "xièxie nǐ děng wǒ。",
+        "谢谢你来看我。": "xièxie nǐ lái kàn wǒ。"
+      }
+    },
+    {
+      "id": "q-01.02-1-0015",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "စောင့်တယ်",
+      "options": [
+        "等",
+        "走",
+        "坐",
+        "站"
+      ],
+      "answer": "等",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“等” = စောင့်တယ်",
+      "sourceRefs": [
+        "HSK2:334"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "等": "děng",
+        "走": "zǒu",
+        "坐": "zuò",
+        "站": "zhàn"
+      }
+    },
+    {
+      "id": "q-01.02-2-0010",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "တောင်းပန်ပါတယ်။",
+      "options": [
+        "对不起。",
+        "谢谢你。",
+        "请进。",
+        "明天见。"
+      ],
+      "answer": "对不起。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“对不起。” = တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0002"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "对不起。": "duì bu qǐ",
+        "谢谢你。": "xièxie nǐ",
+        "请进。": "qǐng jìn",
+        "明天见。": "míng tiān jiàn"
+      }
+    },
+    {
+      "id": "q-01.02-1-0017",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 1,
+      "type": "my_to_zh",
+      "contentType": "word",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အဆင်ပြေတယ်၊ လွယ်ကူတယ်",
+      "options": [
+        "方便",
+        "危险",
+        "复杂",
+        "困难"
+      ],
+      "answer": "方便",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“方便” = အဆင်ပြေတယ်၊ လွယ်ကူတယ်",
+      "sourceRefs": [
+        "HSK3:619"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "方便": "fāngbiàn",
+        "危险": "wēi xiǎn",
+        "复杂": "fù zá",
+        "困难": "kùn nán"
+      }
+    },
+    {
+      "id": "q-01.02-2-0012",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကိစ္စမရှိပါဘူး။",
+      "options": [
+        "没关系。",
+        "我不同意。",
+        "我不知道。",
+        "我没听懂。"
+      ],
+      "answer": "没关系。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“没关系。” = ကိစ္စမရှိပါဘူး။",
+      "sourceRefs": [
+        "p-01.02.02-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "没关系。": "méi guānxi",
+        "我不同意。": "wǒ bù tóng yì。",
+        "我不知道。": "wǒ bù zhīdào",
+        "我没听懂。": "wǒ méi tīng dǒng。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0013",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "မှားသွားပါတယ်။",
+      "options": [
+        "我错了。",
+        "我忘了。",
+        "我到了。",
+        "我懂了。"
+      ],
+      "answer": "我错了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“我错了。” = မှားသွားပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "我错了。": "wǒ cuò le",
+        "我忘了。": "wǒ wàng le",
+        "我到了。": "wǒ dào le。",
+        "我懂了。": "wǒ dǒng le。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0014",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "နောက်ကျသွားလို့ တောင်းပန်ပါတယ်။",
+      "options": [
+        "不好意思，来晚了。",
+        "不好意思，我忘了。",
+        "不好意思，我走错了。",
+        "不好意思，我没听清。"
+      ],
+      "answer": "不好意思，来晚了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“不好意思，来晚了。” = နောက်ကျသွားလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，来晚了。": "bù hǎoyìsi, lái wǎn le",
+        "不好意思，我忘了。": "bù hǎoyìsi， wǒ wàng le。",
+        "不好意思，我走错了。": "bù hǎoyìsi， wǒ zǒu cuò le。",
+        "不好意思，我没听清。": "bù hǎoyìsi， wǒ méi tīngqīng。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0015",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။",
+      "options": [
+        "不好意思，让你久等了。",
+        "不好意思，我来早了。",
+        "不好意思，我没带钱。",
+        "不好意思，我找错人了。"
+      ],
+      "answer": "不好意思，让你久等了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“不好意思，让你久等了。” = အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，让你久等了。": "bù hǎoyìsi, ràng nǐ jiǔ děng le",
+        "不好意思，我来早了。": "bù hǎoyìsi， wǒ lái zǎo le。",
+        "不好意思，我没带钱。": "bù hǎoyìsi， wǒ méi dài qián。",
+        "不好意思，我找错人了。": "bù hǎoyìsi， wǒ zhǎo cuò rén le。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0016",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "နောက်တစ်ခါ အဲဒီလို မလုပ်တော့ပါဘူး။",
+      "options": [
+        "下次不会了。",
+        "下次再说吧。",
+        "下次早点来。",
+        "下次我请客。"
+      ],
+      "answer": "下次不会了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“下次不会了。” = နောက်တစ်ခါ အဲဒီလို မလုပ်တော့ပါဘူး။",
+      "sourceRefs": [
+        "p-01.02.02-0017"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "下次不会了。": "xiàcì bú huì le",
+        "下次再说吧。": "xià cì zài shuō ba。",
+        "下次早点来。": "xià cì zǎo diǎn lái。",
+        "下次我请客。": "xià cì wǒ qǐng kè。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0017",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "တစ်ခုလောက် မေးလို့ရမလား။",
+      "options": [
+        "请问一下。",
+        "请坐一下。",
+        "请看一下。",
+        "请等一下。"
+      ],
+      "answer": "请问一下。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“请问一下。” = တစ်ခုလောက် မေးလို့ရမလား။",
+      "sourceRefs": [
+        "p-01.02.03-0002"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "请问一下。": "qǐngwèn yí xià",
+        "请坐一下。": "qǐng zuò yī xià。",
+        "请看一下。": "qǐng kàn yī xià。",
+        "请等一下。": "qǐng děng yí xià。"
+      }
+    },
+    {
+      "id": "q-01.02-2-0021",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "စကားပြောလို့ အဆင်ပြေလား။",
+      "options": [
+        "方便说话吗？",
+        "方便见面吗？",
+        "方便出门吗？",
+        "方便付款吗？"
+      ],
+      "answer": "方便说话吗？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“方便说话吗？” = စကားပြောလို့ အဆင်ပြေလား။",
+      "sourceRefs": [
+        "p-01.02.03-0006"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "方便说话吗？": "fāngbiàn shuōhuà ma",
+        "方便见面吗？": "fāngbiàn jiàn miàn ma？",
+        "方便出门吗？": "fāngbiàn chū mén ma？",
+        "方便付款吗？": "fāngbiàn fù kuǎn ma？"
+      }
+    },
+    {
+      "id": "q-01.02-2-0023",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ဝင်လာပါ။",
+      "options": [
+        "请进。",
+        "请坐。",
+        "请出去。",
+        "请稍等。"
+      ],
+      "answer": "请进。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“请进。” = ဝင်လာပါ။",
+      "sourceRefs": [
+        "p-01.02.03-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "请进。": "qǐng jìn",
+        "请坐。": "qǐng zuò",
+        "请出去。": "qǐng chūqu。",
+        "请稍等。": "qǐng shāoděng"
+      }
+    },
+    {
+      "id": "q-01.02-2-0024",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "stage": 2,
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ခဏလောက် စောင့်ပေးပါ။",
+      "options": [
+        "请稍等。",
+        "请进。",
+        "请慢走。",
+        "请坐。"
+      ],
+      "answer": "请稍等。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "“请稍等。” = ခဏလောက် စောင့်ပေးပါ။",
+      "sourceRefs": [
+        "p-01.02.03-0014"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "请稍等。": "qǐng shāoděng",
+        "请进。": "qǐng jìn",
+        "请慢走。": "qǐng mànzǒu。",
+        "请坐。": "qǐng zuò"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-01-0012",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ရပါတယ်၊ လုပ်ပေးရမှာပေါ့။",
+      "options": [
+        "应该的。",
+        "多亏了你。",
+        "我没注意。",
+        "借过一下。"
+      ],
+      "answer": "应该的。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "应该的。 — ရပါတယ်၊ လုပ်ပေးရမှာပေါ့။",
+      "sourceRefs": [
+        "p-01.02.01-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "应该的。": "yīnggāi de",
+        "多亏了你。": "duōkuī le nǐ",
+        "我没注意。": "wǒ méi zhùyì",
+        "借过一下。": "jièguò yí xià"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-01-0014",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကူညီပေးလို့သာ အဆင်ပြေသွားတာ။",
+      "options": [
+        "应该的。",
+        "多亏了你。",
+        "我没注意。",
+        "借过一下。"
+      ],
+      "answer": "多亏了你。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "多亏了你。 — ကူညီပေးလို့သာ အဆင်ပြေသွားတာ။",
+      "sourceRefs": [
+        "p-01.02.01-0014"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "应该的。": "yīnggāi de",
+        "多亏了你。": "duōkuī le nǐ",
+        "我没注意。": "wǒ méi zhùyì",
+        "借过一下。": "jièguò yí xià"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-02-0011",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "သတိမထားမိလိုက်ဘူး။",
+      "options": [
+        "应该的。",
+        "多亏了你。",
+        "我没注意。",
+        "借过一下。"
+      ],
+      "answer": "我没注意。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "我没注意。 — သတိမထားမိလိုက်ဘူး။",
+      "sourceRefs": [
+        "p-01.02.02-0011"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "应该的。": "yīnggāi de",
+        "多亏了你。": "duōkuī le nǐ",
+        "我没注意。": "wǒ méi zhùyì",
+        "借过一下。": "jièguò yí xià"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-03-0010",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ခဏလောက် ဖြတ်သွားပါရစေဦး။",
+      "options": [
+        "应该的。",
+        "多亏了你。",
+        "我没注意。",
+        "借过一下。"
+      ],
+      "answer": "借过一下。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "借过一下。 — ခဏလောက် ဖြတ်သွားပါရစေဦး။",
+      "sourceRefs": [
+        "p-01.02.03-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "应该的。": "yīnggāi de",
+        "多亏了你。": "duōkuī le nǐ",
+        "我没注意。": "wǒ méi zhùyì",
+        "借过一下。": "jièguò yí xià"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-02-0014",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "အနှောင့်အယှက်ပေးမိလို့ တောင်းပန်ပါတယ်။",
+      "options": [
+        "不好意思，打扰了。",
+        "不好意思，吵到你了。",
+        "麻烦你帮我看看。",
+        "请坐。"
+      ],
+      "answer": "不好意思，打扰了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不好意思，打扰了。 — အနှောင့်အယှက်ပေးမိလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0014"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，打扰了。": "bù hǎoyìsi, dǎrǎo le",
+        "不好意思，吵到你了。": "bù hǎoyìsi, chǎo dào nǐ le",
+        "麻烦你帮我看看。": "máfan nǐ bāng wǒ kànkan",
+        "请坐。": "qǐng zuò"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-02-0015",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ဆူညံပြီး အနှောင့်အယှက်ပေးမိလို့ တောင်းပန်ပါတယ်။",
+      "options": [
+        "不好意思，打扰了。",
+        "不好意思，吵到你了。",
+        "麻烦你帮我看看。",
+        "请坐。"
+      ],
+      "answer": "不好意思，吵到你了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不好意思，吵到你了。 — ဆူညံပြီး အနှောင့်အယှက်ပေးမိလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，打扰了。": "bù hǎoyìsi, dǎrǎo le",
+        "不好意思，吵到你了。": "bù hǎoyìsi, chǎo dào nǐ le",
+        "麻烦你帮我看看。": "máfan nǐ bāng wǒ kànkan",
+        "请坐。": "qǐng zuò"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-03-0008",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ကျေးဇူးပြုပြီး ကြည့်ပေးပါဦး။",
+      "options": [
+        "不好意思，打扰了。",
+        "不好意思，吵到你了。",
+        "麻烦你帮我看看。",
+        "请坐。"
+      ],
+      "answer": "麻烦你帮我看看。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "麻烦你帮我看看。 — ကျေးဇူးပြုပြီး ကြည့်ပေးပါဦး။",
+      "sourceRefs": [
+        "p-01.02.03-0008"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，打扰了。": "bù hǎoyìsi, dǎrǎo le",
+        "不好意思，吵到你了。": "bù hǎoyìsi, chǎo dào nǐ le",
+        "麻烦你帮我看看。": "máfan nǐ bāng wǒ kànkan",
+        "请坐。": "qǐng zuò"
+      }
+    },
+    {
+      "id": "q-01.02-exp-my_to_zh-03-0013",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "my_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဖြေမှန်ကို ရွေးပါ။",
+      "question": "ထိုင်ပါ။",
+      "options": [
+        "不好意思，打扰了。",
+        "不好意思，吵到你了。",
+        "麻烦你帮我看看。",
+        "请坐。"
+      ],
+      "answer": "请坐。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "请坐。 — ထိုင်ပါ။",
+      "sourceRefs": [
+        "p-01.02.03-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "不好意思，打扰了。": "bù hǎoyìsi, dǎrǎo le",
+        "不好意思，吵到你了。": "bù hǎoyìsi, chǎo dào nǐ le",
+        "麻烦你帮我看看。": "máfan nǐ bāng wǒ kànkan",
+        "请坐。": "qǐng zuò"
+      }
+    },
+    {
+      "id": "q-01.02-exp-listen_to_zh-01-0010",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "辛苦你了。",
+        "现在方便吗？",
+        "不用了，谢谢。",
+        "你先请。"
+      ],
+      "answer": "辛苦你了。",
+      "acceptedAnswers": [],
+      "ttsText": "辛苦你了。",
+      "explanation": "辛苦你了。 — ပင်ပန်းခံပေးလို့ ကျေးဇူးပါနော်။",
+      "sourceRefs": [
+        "p-01.02.01-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "辛苦你了。": "xīnkǔ nǐ le",
+        "现在方便吗？": "xiànzài fāngbiàn ma",
+        "不用了，谢谢。": "bú yòng le, xièxie",
+        "你先请。": "nǐ xiān qǐng"
+      }
+    },
+    {
+      "id": "q-01.02-exp-listen_to_zh-03-0005",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "辛苦你了。",
+        "现在方便吗？",
+        "不用了，谢谢。",
+        "你先请。"
+      ],
+      "answer": "现在方便吗？",
+      "acceptedAnswers": [],
+      "ttsText": "现在方便吗？",
+      "explanation": "现在方便吗？ — အခု အဆင်ပြေလား။",
+      "sourceRefs": [
+        "p-01.02.03-0005"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "辛苦你了。": "xīnkǔ nǐ le",
+        "现在方便吗？": "xiànzài fāngbiàn ma",
+        "不用了，谢谢。": "bú yòng le, xièxie",
+        "你先请。": "nǐ xiān qǐng"
+      }
+    },
+    {
+      "id": "q-01.02-exp-listen_to_zh-03-0009",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "辛苦你了。",
+        "现在方便吗？",
+        "不用了，谢谢。",
+        "你先请。"
+      ],
+      "answer": "不用了，谢谢。",
+      "acceptedAnswers": [],
+      "ttsText": "不用了，谢谢。",
+      "explanation": "不用了，谢谢。 — မလိုတော့ပါဘူး၊ ကျေးဇူးတင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.03-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "辛苦你了。": "xīnkǔ nǐ le",
+        "现在方便吗？": "xiànzài fāngbiàn ma",
+        "不用了，谢谢。": "bú yòng le, xièxie",
+        "你先请。": "nǐ xiān qǐng"
+      }
+    },
+    {
+      "id": "q-01.02-exp-listen_to_zh-03-0015",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "listen_to_zh",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "နားထောင်ပြီး အဖြေမှန်ကို ရွေးပါ။",
+      "question": "",
+      "options": [
+        "辛苦你了。",
+        "现在方便吗？",
+        "不用了，谢谢。",
+        "你先请。"
+      ],
+      "answer": "你先请。",
+      "acceptedAnswers": [],
+      "ttsText": "你先请。",
+      "explanation": "你先请。 — အရင်သွားပါ။",
+      "sourceRefs": [
+        "p-01.02.03-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "辛苦你了。": "xīnkǔ nǐ le",
+        "现在方便吗？": "xiànzài fāngbiàn ma",
+        "不用了，谢谢。": "bú yòng le, xièxie",
+        "你先请。": "nǐ xiān qǐng"
+      }
+    },
+    {
+      "id": "q-01.02-exp-word_order-01-0016",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ကူညီပေးလို့ တော်သေးတာပေါ့။",
+      "options": [],
+      "answer": "还好有你帮忙。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "还好有你帮忙。 — ကူညီပေးလို့ တော်သေးတာပေါ့။",
+      "sourceRefs": [
+        "p-01.02.01-0016"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "还好",
+        "有",
+        "你",
+        "帮忙"
+      ],
+      "pinyin": {
+        "还好有你帮忙。": "hái hǎo yǒu nǐ bāngmáng",
+        "还好": "hái hǎo",
+        "有": "yǒu",
+        "你": "nǐ",
+        "帮忙": "bāngmáng"
+      }
+    },
+    {
+      "id": "q-01.02-exp-word_order-02-0016",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "နောက်တစ်ခါ သတိထားနော်။",
+      "options": [],
+      "answer": "下次注意点。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "下次注意点。 — နောက်တစ်ခါ သတိထားနော်။",
+      "sourceRefs": [
+        "p-01.02.02-0016"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "下次",
+        "注意",
+        "点"
+      ],
+      "pinyin": {
+        "下次注意点。": "xiàcì zhùyì diǎn",
+        "下次": "xià cì",
+        "注意": "zhù yì",
+        "点": "diǎn"
+      }
+    },
+    {
+      "id": "q-01.02-exp-word_order-03-0007",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "နည်းနည်းလောက် ပြောပြလို့ရမလား။",
+      "options": [],
+      "answer": "方便说一下吗？",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "方便说一下吗？ — နည်းနည်းလောက် ပြောပြလို့ရမလား။",
+      "sourceRefs": [
+        "p-01.02.03-0007"
+      ],
+      "review": "draft_native_pending",
+      "tokens": [
+        "方便",
+        "说",
+        "一下",
+        "吗"
+      ],
+      "pinyin": {
+        "方便说一下吗？": "fāngbiàn shuō yí xià ma",
+        "方便": "fāngbiàn",
+        "说": "shuō",
+        "一下": "yī xià",
+        "吗": "ma"
+      }
+    },
+    {
+      "id": "q-01.02-exp-match-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "match",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "အဓိပ္ပာယ်တူတဲ့ တရုတ်စာနဲ့ မြန်မာစာကို တွဲပါ။",
+      "question": "",
+      "options": [],
+      "answer": "应该的。=ရပါတယ်၊ လုပ်ပေးရမှာပေါ့။ | 多亏了你。=ကူညီပေးလို့သာ အဆင်ပြေသွားတာ။ | 我没注意。=သတိမထားမိလိုက်ဘူး။ | 借过一下。=ခဏလောက် ဖြတ်သွားပါရစေဦး။",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "တရုတ်စာနဲ့ မြန်မာစာကို အဓိပ္ပာယ်အလိုက် တွဲပါ။",
+      "sourceRefs": [
+        "p-01.02.01-0012",
+        "p-01.02.01-0014",
+        "p-01.02.02-0011",
+        "p-01.02.03-0010"
+      ],
+      "review": "draft_native_pending",
+      "pairs": [
+        {
+          "zh": "应该的。",
+          "my": "ရပါတယ်၊ လုပ်ပေးရမှာပေါ့။",
+          "sourceRefs": [
+            "p-01.02.01-0012"
+          ],
+          "pinyin": "yīnggāi de"
+        },
+        {
+          "zh": "多亏了你。",
+          "my": "ကူညီပေးလို့သာ အဆင်ပြေသွားတာ။",
+          "sourceRefs": [
+            "p-01.02.01-0014"
+          ],
+          "pinyin": "duōkuī le nǐ"
+        },
+        {
+          "zh": "我没注意。",
+          "my": "သတိမထားမိလိုက်ဘူး။",
+          "sourceRefs": [
+            "p-01.02.02-0011"
+          ],
+          "pinyin": "wǒ méi zhùyì"
+        },
+        {
+          "zh": "借过一下。",
+          "my": "ခဏလောက် ဖြတ်သွားပါရစေဦး။",
+          "sourceRefs": [
+            "p-01.02.03-0010"
+          ],
+          "pinyin": "jièguò yí xià"
+        }
+      ],
+      "pinyin": {
+        "应该的。": "yīnggāi de",
+        "多亏了你。": "duōkuī le nǐ",
+        "我没注意。": "wǒ méi zhùyì",
+        "借过一下。": "jièguò yí xià"
+      }
+    },
+    {
+      "id": "q-01.02-context-fill_choice-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။\n谢谢你____忙。",
+      "options": [
+        "帮",
+        "的",
+        "地",
+        "把"
+      ],
+      "answer": "帮",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "谢谢你帮忙。 (xièxie nǐ bāngmáng) — ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.01-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "帮": "bāng",
+        "ကူညီပေးလို့ ကျေးဇူးတင်ပါတယ်။\n谢谢你____忙。": "xièxie nǐ ____ máng.",
+        "的": "de",
+        "地": "de",
+        "把": "bǎ"
+      }
+    },
+    {
+      "id": "q-01.02-context-dialogue_choice-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "同事帮你搬了很多东西。你想谢谢他。",
+      "options": [
+        "辛苦了。",
+        "我错了。",
+        "借过一下。",
+        "请坐。"
+      ],
+      "answer": "辛苦了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "辛苦了。 (xīnkǔ le) — ပင်ပန်းသွားပြီနော်၊ ကျေးဇူးပါ။",
+      "sourceRefs": [
+        "p-01.02.01-0009",
+        "p-01.02.02-0009",
+        "p-01.02.03-0010",
+        "p-01.02.03-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "同事帮你搬了很多东西。你想谢谢他。": "tóngshì bāng nǐ bān le hěn duō dōngxi. nǐ xiǎng xièxie tā.",
+        "辛苦了。": "xīnkǔ le",
+        "我错了。": "wǒ cuò le",
+        "借过一下。": "jièguò yí xià",
+        "请坐。": "qǐng zuò"
+      }
+    },
+    {
+      "id": "q-01.02-context-fill_choice-0002",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။\n不好意思，____你久等了。",
+      "options": [
+        "让",
+        "从",
+        "比",
+        "把"
+      ],
+      "answer": "让",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不好意思，让你久等了。 (bù hǎoyìsi, ràng nǐ jiǔ děng le) — အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0013"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "让": "ràng",
+        "အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။\n不好意思，____你久等了。": "bù hǎoyìsi, ____ nǐ jiǔ děng le.",
+        "从": "cóng",
+        "比": "bǐ",
+        "把": "bǎ"
+      }
+    },
+    {
+      "id": "q-01.02-context-dialogue_choice-0002",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.02",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "朋友等了你半小时。你想向他道歉。",
+      "options": [
+        "不好意思，让你久等了。",
+        "不客气。",
+        "请进。",
+        "你先请。"
+      ],
+      "answer": "不好意思，让你久等了。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "不好意思，让你久等了。 (bù hǎoyìsi, ràng nǐ jiǔ děng le) — အကြာကြီး စောင့်ခိုင်းမိလို့ တောင်းပန်ပါတယ်။",
+      "sourceRefs": [
+        "p-01.02.02-0013",
+        "p-01.02.01-0005",
+        "p-01.02.03-0012",
+        "p-01.02.03-0015"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "朋友等了你半小时。你想向他道歉。": "péngyou děng le nǐ bàn xiǎoshí. nǐ xiǎng xiàng tā dàoqiàn.",
+        "不好意思，让你久等了。": "bù hǎoyìsi, ràng nǐ jiǔ děng le",
+        "不客气。": "bú kèqi",
+        "请进。": "qǐng jìn",
+        "你先请。": "nǐ xiān qǐng"
+      }
+    },
+    {
+      "id": "q-01.02-context-fill_choice-0003",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "အရင်သွားပါခင်ဗျာ။\nအရင်သွားပါရှင်။\n____先请。",
+      "options": [
+        "您",
+        "您的",
+        "给您",
+        "对您"
+      ],
+      "answer": "您",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "您先请。 (nín xiān qǐng) — အရင်သွားပါခင်ဗျာ။\nအရင်သွားပါရှင်။",
+      "sourceRefs": [
+        "p-01.02.03-0016"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "您": "nín",
+        "အရင်သွားပါခင်ဗျာ။\nအရင်သွားပါရှင်။\n____先请。": "____ xiān qǐng.",
+        "您的": "nín de",
+        "给您": "gěi nín",
+        "对您": "duì nín"
+      }
+    },
+    {
+      "id": "q-01.02-context-dialogue_choice-0003",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "前面有人挡路，你想从他身边过去。",
+      "options": [
+        "借过一下。",
+        "谢谢。",
+        "我错了。",
+        "请进。"
+      ],
+      "answer": "借过一下。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "借过一下。 (jièguò yí xià) — ခဏလောက် ဖြတ်သွားပါရစေဦး။",
+      "sourceRefs": [
+        "p-01.02.03-0010",
+        "p-01.02.01-0001",
+        "p-01.02.02-0009",
+        "p-01.02.03-0012"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "前面有人挡路，你想从他身边过去。": "qiánmiàn yǒu rén dǎng lù, nǐ xiǎng cóng tā shēnbiān guòqu.",
+        "借过一下。": "jièguò yí xià",
+        "谢谢。": "xièxie",
+        "我错了。": "wǒ cuò le",
+        "请进。": "qǐng jìn"
+      }
+    },
+    {
+      "id": "q-01.02-context-fill_choice-0004",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.01",
+      "type": "fill_choice",
+      "contentType": "grammar",
+      "difficulty": 1,
+      "prompt": "မြန်မာလို အဓိပ္ပာယ်အတိုင်း ကွက်လပ်ဖြည့်ပါ။",
+      "question": "ကူညီပေးလို့ တော်သေးတာပေါ့။\n还好____你帮忙。",
+      "options": [
+        "有",
+        "是",
+        "去",
+        "把"
+      ],
+      "answer": "有",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "还好有你帮忙。 (hái hǎo yǒu nǐ bāngmáng) — ကူညီပေးလို့ တော်သေးတာပေါ့။",
+      "sourceRefs": [
+        "p-01.02.01-0016"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "有": "yǒu",
+        "ကူညီပေးလို့ တော်သေးတာပေါ့။\n还好____你帮忙。": "hái hǎo ____ nǐ bāngmáng.",
+        "是": "shì",
+        "去": "qù",
+        "把": "bǎ"
+      }
+    },
+    {
+      "id": "q-01.02-context-dialogue_choice-0004",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "dialogue_choice",
+      "contentType": "dialogue",
+      "difficulty": 2,
+      "prompt": "စကားပြောအတွက် အသင့်တော်ဆုံး တုံ့ပြန်ချက်ကို ရွေးပါ။",
+      "question": "客人站在门口，你想请他坐下。",
+      "options": [
+        "请坐。",
+        "对不起。",
+        "请稍等。",
+        "不用了，谢谢。"
+      ],
+      "answer": "请坐。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "请坐。 (qǐng zuò) — ထိုင်ပါ။",
+      "sourceRefs": [
+        "p-01.02.03-0013",
+        "p-01.02.02-0002",
+        "p-01.02.03-0014",
+        "p-01.02.03-0009"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "客人站在门口，你想请他坐下。": "kèrén zhàn zài ménkǒu, nǐ xiǎng qǐng tā zuòxià.",
+        "请坐。": "qǐng zuò",
+        "对不起。": "duìbuqǐ",
+        "请稍等。": "qǐng shāoděng",
+        "不用了，谢谢。": "bú yòng le, xièxie"
+      }
+    },
+    {
+      "id": "q-01.02-context-word_order-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "word_order",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "စကားလုံးတွေကို အစဉ်လိုက် စီပါ။",
+      "question": "ကျေးဇူးပြုပြီး ကြည့်ပေးပါဦး။",
+      "options": [],
+      "answer": "麻烦你帮我看看。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "麻烦你帮我看看。 (máfan nǐ bāng wǒ kànkan) — ကျေးဇူးပြုပြီး ကြည့်ပေးပါဦး။",
+      "sourceRefs": [
+        "p-01.02.03-0008"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "麻烦你帮我看看。": "máfan nǐ bāng wǒ kànkan",
+        "麻烦": "máfan",
+        "你": "nǐ",
+        "帮": "bāng",
+        "我": "wǒ",
+        "看看": "kànkan"
+      },
+      "tokens": [
+        "麻烦",
+        "你",
+        "帮",
+        "我",
+        "看看"
+      ]
+    },
+    {
+      "id": "q-01.02-context-speaking-0001",
+      "themeId": "01",
+      "unitId": "01.02",
+      "lessonId": "01.02.03",
+      "type": "speaking",
+      "contentType": "phrase",
+      "difficulty": 1,
+      "prompt": "တရုတ်လို ပြောပါ။",
+      "question": "ခဏလောက် ဖြတ်သွားပါရစေဦး။",
+      "options": [],
+      "answer": "借过一下。",
+      "acceptedAnswers": [],
+      "ttsText": "",
+      "explanation": "借过一下。 (jièguò yí xià) — ခဏလောက် ဖြတ်သွားပါရစေဦး။",
+      "sourceRefs": [
+        "p-01.02.03-0010"
+      ],
+      "review": "draft_native_pending",
+      "pinyin": {
+        "借过一下。": "jièguò yí xià"
+      }
+    }
+  ]
+}

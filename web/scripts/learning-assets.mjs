@@ -28,10 +28,36 @@ export function localLearningPath(pathname) {
 }
 function type(file) {
   const ext=path.extname(file)
-  return ({".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webmanifest":"application/manifest+json",".json":"application/json",".png":"image/png"})[ext]||"application/octet-stream"
+  return ({".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".webmanifest":"application/manifest+json",".json":"application/json",".png":"image/png",".mjs":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg",".jpeg":"image/jpeg",".woff2":"font/woff2",".woff":"font/woff",".ttf":"font/ttf",".pdf":"application/pdf",".mp3":"audio/mpeg",".wav":"audio/wav",".txt":"text/plain; charset=utf-8",".md":"text/plain; charset=utf-8",".wasm":"application/wasm"})[ext]||"application/octet-stream"
 }
 function fail(res,status,message) {
   res.writeHead(status,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"});res.end(message)
+}
+// Local public snapshot works on a plain IP before Cloudflare is configured.
+async function serveSnapshot(req,res,pathname,directory) {
+  if(pathname.startsWith("/api/"))return false
+  if(pathname==="/reader"){res.writeHead(308,{Location:"/reader/"});res.end();return true}
+  const decoded=decodeURIComponent(pathname)
+  let file=path.resolve(directory,"."+decoded)
+  const root=path.resolve(directory)+path.sep
+  if(!file.startsWith(root))return false
+  let stat
+  try{stat=statSync(file);if(stat.isDirectory()){file=path.join(file,"index.html");stat=statSync(file)}if(!stat.isFile())return false}catch{return false}
+  let start=0,end=stat.size-1,status=200
+  const headers={"Content-Type":type(file),"Accept-Ranges":"bytes","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}
+  const range=req.headers.range
+  if(range){
+    const m=/^bytes=(\d*)-(\d*)$/.exec(range)
+    if(!m||(!m[1]&&!m[2])){res.writeHead(416,{"Content-Range":"bytes */"+stat.size});res.end();return true}
+    if(!m[1])start=Math.max(0,stat.size-Number(m[2]));else {start=Number(m[1]);if(m[2])end=Math.min(end,Number(m[2]))}
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end||start>=stat.size){res.writeHead(416,{"Content-Range":"bytes */"+stat.size});res.end();return true}
+    status=206;headers["Content-Range"]="bytes "+start+"-"+end+"/"+stat.size
+  }
+  headers["Content-Length"]=stat.size===0?0:end-start+1
+  res.writeHead(status,headers)
+  if(req.method==="HEAD"||stat.size===0)res.end()
+  else try{await pipeline(createReadStream(file,{start,end}),res)}catch{res.destroy()}
+  return true
 }
 export async function serveLearning(req,res,url,{directory,origin,fetcher=fetch}) {
   const pathname=url.pathname
@@ -56,7 +82,8 @@ export async function serveLearning(req,res,url,{directory,origin,fetcher=fetch}
   }
   if (!remoteLearningPath(pathname)) return false
   if (!["GET","HEAD"].includes(req.method)) {fail(res,405,"Method not allowed");return true}
-  if (!origin) {fail(res,503,"Learning resource origin has not been configured");return true}
+  if ((!origin || pathname.startsWith("/reader/")) && await serveSnapshot(req,res,pathname,directory))return true
+  if (!origin) {fail(res,503,"This resource is not in the local snapshot; configure the Cloudflare resource address");return true}
   // Fixed public resource origin. Never send the BBSGo session, Authorization, or user identifiers.
   const upstream=new URL(pathname.slice(1)+url.search,origin)
   const headers=new Headers()
