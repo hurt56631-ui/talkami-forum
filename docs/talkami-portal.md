@@ -1,9 +1,8 @@
-# Talkami portal preview
-
-The matching HSK Worker feature branch provides the public "/#learn", "/#practice" and "/#me" pages. Existing BBSGo React routes serve classroom and messages under the same browser origin, with existing Go accounts and storage. The five-tab chrome is opt-in (the edge sets X-Talkami-Portal on forwarded requests); the header affects presentation only, never authorization.
-
-The direct inbox pins the existing classroom/interaction notification entry above conversation rows and provides the partner directory at top right. Existing chat, SSE, cursor paging, recording and translation remain intact.
-
-Stranger protection is enforced by the Go send transaction: 3 messages until the recipient responds; at most 10 new peer contacts per rolling 24 hours; opt-out, blocking and link restrictions. Sender row locking and stable pair locks serialize concurrent sends. The existing relationship model does not prove teacher–student enrollment, so the safe protection applies to teachers too until a verified enrollment relation exists. Historical reciprocal conversations continue without a new quota.
-
-This is a same-origin integration, not a rewrite of every HSK component into React 19. The existing learning cache and assets remain in Cloudflare. No VPS/VPN changes are necessary for code review; live deployment requires explicit configuration and end-to-end testing.
+# Talkami unified image (BBSGo)
+- The single BBSGo Docker image owns the public homepage and forum, login, classroom, direct chat, notifications and partner discovery.
+- Learning shell, public phrase projection, grammar/practical/scene readers, LibreTTS client and the original word/pinyin React components are vendored from the HSK main snapshot 10422f09b4713b7faffd38c925d54a398a398f6e. The original HSK repository is unchanged.
+- The original word and pinyin UI uses the existing same-origin isolated document; the classroom and chat use the React Router application. No separate website, iframe crossing to the old domain, or independent IM service is needed.
+- Set TALKAMI_LEARNING_ORIGIN to the actual existing HTTPS Cloudflare HSK website origin (a base path is also supported). Only already-public static content, Folio resources, and specific audio APIs are streamed from this resource origin. Never put private content/ or raw paid material in this public repository. No forum session or token is sent upstream.
+- Existing device-local learning keys remain intact. An old browser origin cannot transfer IndexedDB or localStorage automatically; offline packs may need to be downloaded again on the new domain. The learning SW caches only known public learning resources, never BBSGo API responses or private chat.
+- Public short phrases retain the existing first-three-course access policy. The old HSK project does not provide paid membership data or authorization. BBSGo account display is integrated, but paid course unlocking, verified enrollment exemption and cross-device study synchronization are not implemented.
+- Run node --test web/scripts/learning-assets.test.mjs. The Docker builder compiles word/pinyin UI locally, tests resource routing and runs the existing Go tests. Verify the actual Cloudflare origin, Folio and mobile microphone before production use.

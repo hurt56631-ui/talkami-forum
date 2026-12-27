@@ -1,0 +1,475 @@
+/* Talkami Telegram Mini App V9.
+   Strictly scoped to .tg-shell-telegram; standalone browser (.tg-shell-web)
+   keeps the existing markup, geometry, and interactions unchanged. */
+
+/* 1. Put the vocabulary four-button row visually INSIDE the reading card.
+   The card and toolbar animate together as one swipeable reading surface. */
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn > main.tg-word-study-reader.is-v8-word {
+  --tg-mini-learning-top-clearance: max(68px, calc(var(--talkami-safe-top, env(safe-area-inset-top,0px)) + 30px));
+  background: #e3f3e9 !important;
+  position: relative !important;
+  isolation: isolate;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn .tg-word-study-reader.is-v8-word > .tg-word-study-header.is-minimal {
+  order: 0;
+  flex: 0 0 calc(44px + var(--tg-mini-learning-top-clearance)) !important;
+  height: calc(44px + var(--tg-mini-learning-top-clearance)) !important;
+  min-height: calc(44px + var(--tg-mini-learning-top-clearance)) !important;
+  padding: calc(2px + var(--tg-mini-learning-top-clearance)) 13px 3px !important;
+  background: #f3faf5 !important;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn .tg-word-study-reader.is-v8-word > .tg-word-study-progress.is-top {
+  background: #cce8d5 !important;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn .tg-word-study-reader.is-v8-word > .tg-word-study-stage {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  position: relative !important;
+  box-sizing: border-box;
+  padding: 6px 10px calc(12px + var(--talkami-safe-bottom,env(safe-area-inset-bottom,0px))) !important;
+  background: #e3f3e9 !important;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn .tg-word-study-reader.is-v8-word .tg-word-card-shell {
+  position: relative !important;
+  height: 100% !important;
+  border: 1px solid #ebf1eb !important;
+  border-radius: 24px !important;
+  background: linear-gradient(to bottom, #fff 0%, #fff calc(100% - 132px), #e4f5e9 calc(100% - 132px), #e4f5e9 100%) !important;
+  box-shadow: 0 8px 24px rgba(27,79,48,.07) !important;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn .tg-word-study-reader.is-v8-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+  padding: clamp(12px,2vh,20px) 14px calc(143px + var(--talkami-safe-bottom,env(safe-area-inset-bottom,0px))) !important;
+  scrollbar-width: none;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn .tg-word-study-reader.is-v8-word .tg-word-card-shell > nav.tg-word-v7-bottom-actions {
+  position: absolute !important;
+  z-index: 20 !important;
+  order: 3;
+  inset: auto 12px calc(43px + var(--talkami-safe-bottom,env(safe-area-inset-bottom,0px))) 12px !important;
+  width: calc(100% - 24px) !important;
+  max-width: 620px;
+  min-height: 58px;
+  height: 58px !important;
+  margin: 0 auto !important;
+  padding: 2px 4px !important;
+  background: transparent !important;
+  border: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: clamp(13px,4.5vw,23px);
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  transform-origin: center;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn .tg-word-study-reader.is-v8-word .tg-word-v7-bottom-actions > .tg-word-side-button {
+  flex: 0 0 51px !important;
+  width: 51px !important;
+  min-width: 51px !important;
+  height: 51px !important;
+  min-height: 51px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 5px 16px rgba(34,75,55,.10);
+}
+/* The entire card follows the finger, then eases away as a unit.
+   Overrides the 250/300 ms legacy motion only inside the Telegram Mini App. */
+#root .tg-shell.tg-shell-telegram .tg-word-study-reader.is-v8-word .tg-word-card-shell.leave-up,
+#root .tg-shell.tg-shell-telegram .tg-word-study-reader.is-v8-word .tg-word-card-shell.leave-down {
+  animation-duration: 440ms !important;
+  animation-timing-function: cubic-bezier(.32,.18,.62,1) !important;
+}
+#root .tg-shell.tg-shell-telegram .tg-word-study-reader.is-v8-word .tg-word-card-shell.enter-from-bottom,
+#root .tg-shell.tg-shell-telegram .tg-word-study-reader.is-v8-word .tg-word-card-shell.enter-from-top {
+  animation-duration: 440ms !important;
+  animation-timing-function: cubic-bezier(.18,.74,.28,1) !important;
+}
+/* The toolbar is a real child of the sliding word card, so no separate
+   animation or fixed bottom overlay can drift away from the card. */
+/* Avoid clipped 100vh overlays on small Telegram in-app windows. */
+@media (max-height: 710px) {
+  .tg-shell-telegram .tg-word-study-reader.is-v8-word .tg-word-back-head.tg-word-centered-head {
+    padding-bottom: 8px !important;
+    margin-bottom: 5px !important;
+  }
+  .tg-shell-telegram .tg-word-study-reader.is-v8-word .tg-word-example-lines > button {
+    padding: 8px 4px !important;
+  }
+}
+
+/* Use the independent CSS translate property: older V8 styles apply
+   transform:none !important to the floating toolbar. Percent transforms
+   would move only the 58px toolbar, not the full vocabulary page. */
+@keyframes talkami-v9-tools-leave-up {
+  from { translate:0 0;opacity:1; }
+  to { translate:0 calc(-100dvh + 164px);opacity:.08; }
+}
+@keyframes talkami-v9-tools-leave-down {
+  from { translate:0 0;opacity:1; }
+  to { translate:0 calc(100dvh - 164px);opacity:.08; }
+}
+@keyframes talkami-v9-tools-enter-bottom {
+  from { translate:0 calc(100dvh - 164px);opacity:.08; }
+  to { translate:0 0;opacity:1; }
+}
+@keyframes talkami-v9-tools-enter-top {
+  from { translate:0 calc(-100dvh + 164px);opacity:.08; }
+  to { translate:0 0;opacity:1; }
+}
+/* 2. Mini App word catalog: two cards per row, pictorial HSK covers,
+   and no displayed word counts. Browser layout remains three per row. */
+.tg-miniapp-hsk-cover-illustration { display: none; }
+.tg-shell-telegram .tg-word-library-v5 {
+  padding-top: max(68px, calc(var(--talkami-safe-top, env(safe-area-inset-top,0px)) + 30px)) !important;
+}
+.tg-shell-telegram .tg-word-library-v5 .tg-learning-category-list.tg-word-category-list-grouped {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  width: min(100%,640px);
+  max-width: 640px;
+  gap: 15px 12px !important;
+  padding: 0 2px 22px !important;
+}
+.tg-shell-telegram .tg-word-library-v5 .tg-word-category-list-grouped > .tg-word-category-cover-card {
+  min-width: 0;
+  display: flex !important;
+  align-items: center;
+  text-align: center;
+  padding: 12px 9px 14px !important;
+  gap: 10px;
+  border: 1px solid #e3e9ed !important;
+  background: #fff !important;
+  border-radius: 22px;
+  box-shadow: 0 5px 16px rgba(30,57,87,.055) !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art {
+  width: 86px !important;
+  height: 86px !important;
+  flex: 0 0 86px;
+  max-width: 100%;
+  aspect-ratio: 1 !important;
+  padding: 9px !important;
+  border-radius: 23px !important;
+  background: linear-gradient(150deg,#e9f1ff,#f6f9ff) !important;
+  border: 1px solid #dfe8f8 !important;
+  box-shadow: none !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art::before,
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art::after,
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-mark,
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-foot {
+  display: none !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk .tg-word-cover-symbol {
+  display: none !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk .tg-miniapp-hsk-cover-illustration {
+  display: grid !important;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: #3e72d6;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-miniapp-hsk-cover-illustration svg {
+  width: 54px;
+  height: 54px;
+  stroke: currentColor;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk-2 {
+  background: linear-gradient(145deg,#e4f7f1,#f4fffb) !important;
+  border-color: #d7eee6 !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk-2 .tg-miniapp-hsk-cover-illustration {
+  color: #238c76;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk-3 {
+  background: linear-gradient(145deg,#f2eaff,#faf5ff) !important;
+  border-color: #e9dcff !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk-3 .tg-miniapp-hsk-cover-illustration {
+  color: #8261c5;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk-4 {
+  background: linear-gradient(145deg,#fff0e5,#fff9f2) !important;
+  border-color: #fae4d4 !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-hsk-4 .tg-miniapp-hsk-cover-illustration {
+  color: #d98d53;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-art.is-practical .tg-word-cover-symbol {
+  font-size: 41px !important;
+  line-height: 1.15;
+  text-shadow: none !important;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-caption {
+  align-items: center !important;
+  text-align: center;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-caption > strong {
+  font-size: 14px !important;
+  min-height: 0 !important;
+  line-height: 1.55 !important;
+  text-align: center;
+  color: #23334a;
+}
+.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-caption > span {
+  display: none !important;
+}
+
+/* 3. Mini App learning home: no 'start here', 'recommended' or
+   'HSK Interactive' labels. Upgrade existing vector icons only in Telegram. */
+.tg-shell-telegram .tl3-home .tl2-starters > .tl2-section-head,
+.tg-shell-telegram .tl3-home .tl7-starter-grid .tl2-feature-tag,
+.tg-shell-telegram .tl3-home .tl7-starter-grid .tl2-hsk-label {
+  display: none !important;
+}
+.tg-shell-telegram .tl3-home .tl7-starter-grid {
+  gap: 12px !important;
+}
+.tg-shell-telegram .tl3-home .tl7-starter-grid > .tl2-feature {
+  min-height: 158px !important;
+  padding: 17px 10px !important;
+  justify-content: center !important;
+  text-align: center;
+  border-radius: 23px !important;
+}
+.tg-shell-telegram .tl3-home .tl7-starter-grid .tl2-feature-copy,
+.tg-shell-telegram .tl3-home .tl7-starter-grid .tl2-hsk-copy {
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.tg-shell-telegram .tl3-home .tl7-starter-grid .tl4-phrase-icon,
+.tg-shell-telegram .tl3-home .tl7-starter-grid .tl2-hsk-icon {
+  flex: 0 0 70px !important;
+  width: 70px !important;
+  height: 70px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(86,126,210,.16);
+  box-shadow: 0 8px 16px rgba(27,62,101,.08);
+  margin: 0 auto 11px !important;
+}
+.tg-shell-telegram .tl3-home .tl7-starter-grid svg {
+  width: 42px !important;
+  height: 42px !important;
+  stroke-width: 2.35px !important;
+}
+.tg-shell-telegram .tl3-home .tl2-tools .tl2-tool {
+  min-height: 160px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  border-radius: 23px;
+}
+.tg-shell-telegram .tl3-home .tl2-tools .tl2-tool-icon {
+  flex: 0 0 65px !important;
+  width: 65px !important;
+  height: 65px !important;
+  border-radius: 21px !important;
+}
+.tg-shell-telegram .tl3-home .tl2-tools .tl2-tool-icon svg {
+  width: 39px !important;
+  height: 39px !important;
+  stroke-width: 2.3px;
+}
+.tg-shell-telegram .tl3-home .tl2-tools .tl2-tool > strong {
+  text-align: center;
+  font-size: 16px;
+}
+.tg-shell-telegram .tl3-home .tl2-tools .tl2-tool > small {
+  text-align: center;
+  line-height: 1.65;
+}
+
+/* 4. Prevent Telegram's floating back/collapse controls covering the
+   Pinyin, Pattern, Practice learning subpages (without touching web mode). */
+.tg-shell-telegram .tg-shell-content-learn {
+  --tg-mini-learning-clearance: max(68px, calc(var(--talkami-safe-top, env(safe-area-inset-top,0px)) + 30px));
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn > main.tg-pinyin-learning-page {
+  box-sizing: border-box !important;
+  padding-top: var(--tg-mini-learning-clearance) !important;
+}
+.tg-shell-telegram .tg-pattern-learning {
+  box-sizing: border-box !important;
+  padding-top: var(--tg-mini-learning-clearance) !important;
+}
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn > .tg-practice-library,
+#root .tg-shell.tg-shell-telegram .tg-shell-content-learn > main.tg-practice-library {
+  box-sizing: border-box !important;
+  padding-top: var(--tg-mini-learning-clearance) !important;
+}
+.tg-shell-telegram .tg-practice-map-page {
+  box-sizing: border-box !important;
+  padding-top: var(--tg-mini-learning-clearance) !important;
+}
+.tg-shell-telegram .tg-practice-map-topbar {
+  top: var(--tg-mini-learning-clearance) !important;
+}
+.tg-shell-telegram .tg-practice-unit-card {
+  top: calc(46px + var(--tg-mini-learning-clearance)) !important;
+}
+
+/* Preserve dark theme contrast in Telegram (regular web theme unaffected). */
+.tg-shell-telegram :is(.theme-dark, [data-theme="dark"]) .tg-word-category-cover-card,
+.tg-shell-telegram.theme-dark .tg-word-category-cover-card {
+  background: #1a2940 !important;
+  color: #f3f6fc !important;
+}
+@media (max-height: 680px) {
+  .tg-shell-telegram .tg-shell-content-learn {
+    --tg-mini-learning-clearance: max(60px, calc(var(--talkami-safe-top, env(safe-area-inset-top,0px)) + 26px));
+  }
+}
+
+/* Telegram respects both a dark root and Telegram's dark shell palette.
+   These have higher specificity than the miniapp's light theme overrides. */
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+  #root .tg-shell.tg-shell-telegram .tg-shell-content-learn > main.tg-word-study-reader.is-v8-word,
+#root .tg-shell.tg-shell-telegram.theme-dark .tg-shell-content-learn > main.tg-word-study-reader.is-v8-word {
+  background:#122a24 !important;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+  #root .tg-shell.tg-shell-telegram .tg-word-study-reader.is-v8-word > .tg-word-study-header.is-minimal,
+#root .tg-shell.tg-shell-telegram.theme-dark .tg-word-study-reader.is-v8-word > .tg-word-study-header.is-minimal {
+  background:#152b26 !important;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+  #root .tg-shell.tg-shell-telegram .tg-word-study-reader.is-v8-word > .tg-word-study-stage,
+#root .tg-shell.tg-shell-telegram.theme-dark .tg-word-study-reader.is-v8-word > .tg-word-study-stage {
+  background:#122a24 !important;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+  #root .tg-shell.tg-shell-telegram .tg-word-study-reader.is-v8-word .tg-word-card-shell,
+#root .tg-shell.tg-shell-telegram.theme-dark .tg-word-study-reader.is-v8-word .tg-word-card-shell {
+  border-color:#27443b !important;
+  background:linear-gradient(to bottom,#172738 0%,#172738 calc(100% - 132px),#183c30 calc(100% - 132px),#183c30 100%) !important;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+  #root .tg-shell.tg-shell-telegram .tg-word-library-v5 .tg-word-category-list-grouped > .tg-word-category-cover-card,
+#root .tg-shell.tg-shell-telegram.theme-dark .tg-word-library-v5 .tg-word-category-list-grouped > .tg-word-category-cover-card {
+  background:#19283b !important;
+  border-color:#304054 !important;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+  #root .tg-shell.tg-shell-telegram .tg-word-category-cover-card .tg-word-cover-caption > strong,
+#root .tg-shell.tg-shell-telegram.theme-dark .tg-word-category-cover-card .tg-word-cover-caption > strong {
+  color:#edf4ff !important;
+}
+
+/* 5. Spoken Chinese: ten editorial zones are the category UI.
+   The underlying sixty theme IDs and lesson IDs are NOT renumbered.
+   Match the two-column vocabulary category cards in Telegram mode only. */
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-grid {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:calc(100% - 28px)!important;
+  max-width:640px!important;
+  gap:13px 12px!important;
+  margin:0 auto 26px!important;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile {
+  min-width:0;
+  min-height:151px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  padding:16px 9px 14px!important;
+  gap:11px!important;
+  text-align:center!important;
+  border:1px solid #e3e9ed!important;
+  border-radius:22px!important;
+  background:#fff!important;
+  box-shadow:0 5px 16px rgba(30,57,87,.055)!important;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile > .talkami-course-artwork {
+  width:80px!important;
+  height:80px!important;
+  min-width:80px;
+  flex:0 0 80px!important;
+  border-radius:23px!important;
+  box-shadow:none!important;
+  background:linear-gradient(145deg,#e8f2ff,#f4f8ff);
+  border:1px solid #dce9f9!important;
+  color:#3979c9;
+}
+.tg-shell-telegram .talkami-spoken-book .tsb-category-tile:nth-child(5n+2) > .talkami-course-artwork {
+  background:linear-gradient(145deg,#e9f8f1,#f3fbf7);
+  border-color:#d8efe6!important;
+  color:#238a70;
+}
+.tg-shell-telegram .talkami-spoken-book .tsb-category-tile:nth-child(5n+3) > .talkami-course-artwork {
+  background:linear-gradient(145deg,#f2eeff,#faf7ff);
+  border-color:#e8defa!important;
+  color:#8064c8;
+}
+.tg-shell-telegram .talkami-spoken-book .tsb-category-tile:nth-child(5n+4) > .talkami-course-artwork {
+  background:linear-gradient(145deg,#fff0e5,#fff9f3);
+  border-color:#fae7d7!important;
+  color:#cf8656;
+}
+.tg-shell-telegram .talkami-spoken-book .tsb-category-tile:nth-child(5n+5) > .talkami-course-artwork {
+  background:linear-gradient(145deg,#e8f8f9,#f5fcfd);
+  border-color:#d7eef0!important;
+  color:#3b929b;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile > .talkami-course-artwork svg {
+  width:56px!important;
+  height:56px!important;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile .tsb-category-copy {
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  text-align:center!important;
+  width:100%!important;
+  min-width:0;
+  gap:0!important;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile .tsb-category-copy > strong {
+  font-size:15px!important;
+  font-weight:850!important;
+  line-height:1.5!important;
+  color:#20354a!important;
+  overflow-wrap:anywhere;
+  text-align:center!important;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile .tsb-category-arrow,
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile .tsb-category-index,
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile .tsb-category-copy > small {
+  display:none!important;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-directory-heading {
+  padding:13px 16px 13px!important;
+  text-align:left;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-directory-heading h1 {
+  font-size:21px!important;
+}
+#root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-footer {
+  display:none;
+}
+@media(max-width:355px) {
+ #root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile {
+   min-height:140px!important;
+   padding:12px 7px!important;
+ }
+ #root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile > .talkami-course-artwork {
+   width:70px!important;height:70px!important;min-width:70px;flex-basis:70px!important;
+ }
+ #root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile > .talkami-course-artwork svg {
+   width:51px!important;height:51px!important;
+ }
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+ #root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile,
+#root .tg-shell.tg-shell-telegram.theme-dark .talkami-spoken-book .tsb-category-tile {
+ background:#19283b!important;border-color:#304054!important;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"])
+ #root .tg-shell.tg-shell-telegram .talkami-spoken-book .tsb-category-tile .tsb-category-copy > strong,
+#root .tg-shell.tg-shell-telegram.theme-dark .talkami-spoken-book .tsb-category-tile .tsb-category-copy > strong {
+ color:#f0f6ff!important;
+}

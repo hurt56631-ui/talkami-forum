@@ -1,0 +1,22 @@
+
+.talkami-course-artwork {
+  display:grid;
+  place-items:center;
+  width:54px;
+  height:54px;
+  flex:0 0 54px;
+  border-radius:15px;
+  color:#468a7e;
+  background:linear-gradient(135deg,#e5f5ef 0%,#e8f3fc 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px rgba(255,255,255,.85);
+}
+.talkami-course-artwork svg { width:49px;height:49px;display:block; }
+.talkami-course-artwork.art-1 { color:#4b99a8;background:linear-gradient(135deg,#e7f9fb,#daeff9); }
+.talkami-course-artwork.art-2 { color:#55a18e;background:linear-gradient(135deg,#e7fbf3,#d9f2ec); }
+.talkami-course-artwork.art-3 { color:#688aa5;background:linear-gradient(135deg,#edf4fa,#e5f2ef); }
+.talkami-course-artwork.art-4 { color:#8e9d6d;background:linear-gradient(135deg,#f2f6e7,#eff7ee); }
+@media (max-width:360px) {
+ .talkami-course-artwork { width:53px;height:53px;flex-basis:53px;border-radius:16px; }
+ .talkami-course-artwork svg { width:49px;height:49px; }
+}

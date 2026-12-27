@@ -1,0 +1,42 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { createServer } from "node:http"
+import { mkdtemp, writeFile, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { learningOrigin, remoteLearningPath, localLearningPath, serveLearning } from "./learning-assets.mjs"
+
+test("only public learning resources can reach the upstream",()=>{
+  assert.equal(localLearningPath("/"),"/index.html")
+  for(const p of ["/learning/words/catalog.json","/learning/grammar/markdown-my-hsk-7-9.json","/learning/practice/01/01.03.json","/api/libretts","/api/word-audio/hsk1_3_0/3_ex01.mp3","/reader/js/main.js","/audio/strokes/%E6%8D%BA.mp3"])assert.equal(remoteLearningPath(p),true,p)
+  for(const p of ["/api/user/current","/api/direct/live","/dashboard","/topics","/learning/practice/01/01.04.json","/content/phrases/chapters/01.json","/reader/%2e%2e/private","/reader/%5cprivate"])assert.equal(remoteLearningPath(p),false,p)
+  for(const u of ["http://example.org","https://user:pw@example.org","https://example.org/?x=1","https://localhost"])assert.equal(learningOrigin(u),null,u)
+})
+
+test("local learning shell and streaming cloud assets use the same origin with isolated auth",async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),"talkami-learning-"))
+ await writeFile(path.join(directory,"index.html"),"LEARNING")
+ const origin=learningOrigin("https://learn.example.org")
+ const calls=[]
+ const server=createServer(async(req,res)=>{
+  const handled=await serveLearning(req,res,new URL(req.url,"http://test.local"),{directory,origin,fetcher:async(url,opts)=>{
+    calls.push({url:String(url),headers:opts.headers,method:opts.method})
+    if(url.pathname==="/reader/redirect")return new Response(null,{status:302,headers:{Location:"https://elsewhere.example.org/secret"}})
+    return new Response("abc",{status:206,headers:{"Content-Type":"audio/mpeg","Content-Range":"bytes 0-2/6","Cache-Control":"public, max-age=60","Set-Cookie":"bad=1"}})
+  }})
+  if(!handled){res.writeHead(200);res.end("FORUM")}
+ })
+ await new Promise(done=>server.listen(0,"127.0.0.1",done))
+ const base="http://127.0.0.1:"+server.address().port
+ try {
+  assert.equal(await (await fetch(base+"/")).text(),"LEARNING")
+  assert.match(await (await fetch(base+"/talkami-portal-config.js")).text(),/TALKAMI_LEARNING_READY=true/)
+  assert.equal(await (await fetch(base+"/api/user/current")).text(),"FORUM")
+  const result=await fetch(base+"/api/word-pack/hsk1_3_0.zip",{headers:{Cookie:"session=secret",Authorization:"Bearer secret",Range:"bytes=0-2"}})
+  assert.equal(result.status,206);assert.equal(result.headers.get("content-range"),"bytes 0-2/6");assert.equal(result.headers.get("set-cookie"),null);assert.equal(await result.text(),"abc")
+  assert.equal(calls[0].url,"https://learn.example.org/api/word-pack/hsk1_3_0.zip")
+  assert.equal(calls[0].headers.get("cookie"),null);assert.equal(calls[0].headers.get("authorization"),null);assert.equal(calls[0].headers.get("range"),"bytes=0-2")
+  assert.equal((await fetch(base+"/api/libretts",{method:"POST"})).status,405)
+  assert.equal((await fetch(base+"/reader/redirect",{redirect:"manual"})).status,502)
+ }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
+})

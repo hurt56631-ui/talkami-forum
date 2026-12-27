@@ -1,0 +1,197 @@
+/* Compact, readable house icon across learning-subpage headers. */
+button.talkami-learning-home-button {
+  display: inline-grid !important;
+  flex: 0 0 38px;
+  place-items: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: rgba(239, 246, 243, .94) !important;
+  color: #26745e !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.talkami-learning-home-button svg { width: 19px; height: 19px; display: block; }
+button.talkami-learning-home-button:focus-visible { outline: 2px solid #2c9474; outline-offset: 2px; }
+button.talkami-learning-home-button:active { background: #d8eee3 !important; }
+.talkami-learning-topbar-trailing { display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; }
+.talkami-learning-topbar-trailing > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #7b8492; }
+.tg-learning-topbar.is-learning-home-enabled { grid-template-columns: 44px minmax(0,1fr) auto; }
+.tg-learning-topbar.is-learning-home-enabled > .talkami-learning-topbar-trailing { margin-left: 3px; }
+.tg-speaking-android-directory .tg-speaking-android-header-actions { display: flex; align-items: center; gap: 5px; }
+.tg-speaking-android-directory .tg-speaking-android-header-actions > .talkami-learning-home-button { flex: 0 0 38px; }
+.tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 { display: flex !important; align-items: center; gap: 1px; }
+.tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 {
+  display: flex !important; grid-template-columns: none !important;
+}
+.tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 button.talkami-learning-home-button {
+  flex: 0 0 34px; width: 34px !important; height: 38px !important; min-width: 34px !important; min-height: 38px !important;
+}
+.tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 button.tg-phrase-reading-settings-trigger {
+  flex: 0 0 34px; width: 34px !important; min-width: 34px !important;
+}
+.tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 button.is-favorite,
+.tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 button.is-share {
+  flex: 0 0 34px; width: 34px !important; min-width: 34px !important;
+}
+.tg-word-study-header.is-minimal { grid-template-columns: 42px minmax(0,1fr) auto !important; }
+.tg-word-header-right-controls { display: flex; align-items: center; gap: 1px; }
+.tg-word-header-right-controls > button.talkami-learning-home-button { width: 34px !important; min-width: 34px !important; flex: 0 0 34px; background: transparent !important; }
+.tg-word-library-topbar-v5 > button.talkami-learning-home-button { justify-self: end; }
+.tg-pattern-topbar-trailing { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+.tg-pattern-topbar-trailing > span { font-size: 11px; color: #8e98a6; }
+.tg-pattern-learning .tg-learning-topbar:has(.tg-pattern-topbar-trailing) { grid-template-columns: 44px minmax(0,1fr) auto; }
+.tg-practice-map-topbar > button.talkami-learning-home-button,
+.tg-practice-library-topbar > button.talkami-learning-home-button,
+.tg-practice-topbar > button.talkami-learning-home-button {
+  justify-self: end; background: #edf6f1 !important;
+}
+.talkami-books-topbar > button.talkami-learning-home-button,
+.tsb-topbar > button.talkami-learning-home-button { font-size: inherit !important; }
+@media(max-width: 380px) {
+  .tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 { grid-template-columns: 37px minmax(0,1fr) auto !important; gap: 2px !important; }
+  .tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 button {
+    width: 33px !important; min-width: 33px !important; flex-basis: 33px !important;
+  }
+  .tg-word-header-right-controls { gap: 0; }
+  .talkami-learning-topbar-trailing > span { display: none; }
+}
+
+/* Readers have up to four trailing actions (speech settings, home, favorite, share).
+ * Their grid must size to CONTENT rather than retain the old 92px track. */
+.tg-speaking-reader-v2.is-one-screen.is-android-phrase .tg-speaking-topbar-v2 {
+  grid-template-columns: 40px minmax(0, 1fr) auto !important;
+}
+.tg-speaking-reader-v2.is-one-screen.is-android-phrase .tg-speaking-topbar-title-v2 strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-speaking-reader-v2.is-one-screen.is-android-phrase .tg-speaking-topbar-actions-v5 {
+  transform: none !important;
+  grid-template-columns: none !important;
+  display: flex !important;
+  align-items: center;
+  gap: 0 !important;
+}
+.tsb-header-actions {
+  display: flex;
+  gap: 3px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+}
+.tg-word-header-right-controls { justify-content: flex-end; }
+.tg-word-header-right-controls .tg-word-header-settings { flex: 0 0 42px; }
+.tg-learning-topbar.is-learning-home-enabled > .talkami-learning-home-button,
+.tg-practice-library-topbar > .talkami-learning-home-button {
+  justify-self: end;
+}
+
+/* Home sits immediately to the LEFT of each centered page title.
+ * Keep the far-left back arrow and far-right existing controls untouched. */
+.tg-learning-header-center {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+}
+.tg-learning-header-center > strong,
+.tg-learning-header-center > .tg-learning-header-label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-learning-header-center > button.talkami-learning-home-button {
+  display: inline-grid !important;
+  flex: 0 0 34px !important;
+  min-width: 34px !important;
+  width: 34px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 11px !important;
+  background: #eef7f3 !important;
+}
+.tg-learning-header-label > strong,
+.tg-learning-header-label > span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-learning-header-label > span { font-size: 10px; color: #87918f; font-weight: 650; }
+.tg-learning-topbar.is-learning-home-enabled:has(> .tg-learning-header-center),
+.tg-learning-topbar:has(> .tg-learning-header-center) {
+  grid-template-columns: 44px minmax(0,1fr) 44px !important;
+}
+.tg-word-study-header .tg-word-header-title.tg-learning-header-center,
+.tg-speaking-topbar-v2 .tg-speaking-topbar-title-v2.tg-learning-header-center {
+  display: flex !important;
+  flex-direction: row !important;
+  min-width: 0 !important;
+  gap: 4px !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+.tg-word-study-header .tg-word-header-title.tg-learning-header-center { max-width: 100%; }
+.tg-word-study-header .tg-word-header-right-controls {
+  display: flex; justify-content: flex-end; align-items: center; min-width: 0;
+}
+.tg-speaking-reader-v2.is-one-screen.is-android-phrase .tg-speaking-topbar-v2 {
+  grid-template-columns: 40px minmax(0,1fr) auto !important;
+}
+.tg-speaking-reader-v2.is-android-phrase .tg-speaking-topbar-v2 .tg-speaking-topbar-actions-v5 {
+  display: flex !important;
+  grid-template-columns: none !important;
+  flex: 0 0 auto;
+  gap: 0 !important;
+}
+.tg-speaking-android-directory .tg-speaking-android-directory-topbar:has(> .tg-learning-header-center) {
+  grid-template-columns: 44px minmax(0,1fr) auto !important;
+}
+.tg-speaking-android-directory .tg-speaking-android-directory-topbar .tg-learning-header-center > strong {
+  font-size: 22px !important; font-weight: 800; color: #151925; text-align: center;
+}
+.tg-speaking-android-directory .tg-speaking-android-header-actions { display: flex; align-items: center; }
+.tg-speaking-reader-v2 .tg-speaking-topbar-title-v2 .tg-learning-header-label { min-width: 0; }
+.tg-speaking-reader-v2 .tg-speaking-topbar-title-v2 .tg-learning-header-label > strong { font-size: 13px; }
+.talkami-spoken-book .tsb-topbar > .tg-learning-header-center,
+.talkami-books .talkami-books-topbar > .tg-learning-header-center { flex: 1 1 auto; min-width: 0; }
+.tg-practice-map-topbar > .tg-learning-header-center,
+.tg-practice-library-topbar > .tg-learning-header-center,
+.tg-practice-topbar > .tg-learning-header-center { min-width: 0; }
+.tg-practice-map-topbar .tg-learning-header-label > strong,
+.tg-practice-library-topbar .tg-learning-header-label > strong,
+.tg-practice-topbar .tg-learning-header-label > strong {
+  display: block; font-size: 14px; font-weight: 850; line-height: 1.25;
+  color: #33495c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tg-practice-map-topbar .tg-learning-header-label > span,
+.tg-practice-library-topbar .tg-learning-header-label > span,
+.tg-practice-topbar .tg-learning-header-label > span { display: block; font-size: 10px; color: #8b96a5; }
+.tg-practice-topbar .tg-learning-header-label > b { display: block; height: 7px; border-radius: 6px; overflow: hidden; background: #e9eafb; margin-top: 4px; }
+.tg-practice-topbar .tg-learning-header-label > b em { display: block; height: 100%; background: #697cec; }
+@media (max-width: 380px) {
+  .tg-learning-header-center { gap: 2px !important; }
+  .tg-learning-header-center > button.talkami-learning-home-button { min-width: 30px !important; width: 30px !important; flex-basis: 30px !important; }
+  .tg-speaking-reader-v2 .tg-speaking-topbar-title-v2 .tg-learning-header-label > strong { font-size: 12px; }
+}

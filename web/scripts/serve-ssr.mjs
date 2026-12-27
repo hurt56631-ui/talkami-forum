@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { createRequestListener } from "@react-router/node"
+import { learningOrigin, serveLearning } from "./learning-assets.mjs"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const envPath = path.join(root, ".env")
@@ -10,6 +11,8 @@ if (existsSync(envPath)) {
   process.loadEnvFile(envPath)
 }
 
+const learningDirectory = path.join(root, "learning-static")
+const sourceOrigin = learningOrigin(process.env.TALKAMI_LEARNING_ORIGIN)
 const clientDir = path.join(root, "build/client")
 const serverBuildPath = path.join(root, "build/server/index.js")
 const port = Number(process.env.PORT || 3000)
@@ -71,6 +74,8 @@ function shouldProxyToServer(pathname) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host}`)
+
+  if (await serveLearning(req,res,url,{directory:learningDirectory,origin:sourceOrigin})) return
 
   if (shouldProxyToServer(url.pathname)) {
     try {

@@ -1,0 +1,1014 @@
+/* Pinyin learning base styles moved out of telegram_miniapp.css on 2026-09-19.
+   Keep all pinyin presentation owned by this file so later dock changes do not
+   fight a second global cascade. */
+
+/* ==================== pinyin compact recorder + basic audio cache v33 ==================== */
+
+.tg-shell-content-learn > .tg-pinyin-learning-page {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+}
+
+.tg-pinyin-learning-page .tg-learning-topbar {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.tg-pinyin-learning-page .tg-learning-topbar > span {
+  max-width: 48%;
+  font-size: 10px;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-tabs {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-tabs button {
+  min-height: 36px;
+  padding: 7px 5px;
+  border: 1px solid rgba(105, 118, 168, .08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .88);
+  color: #707a96;
+  font-size: 12px;
+  font-weight: 850;
+  box-shadow: 0 7px 16px rgba(37, 51, 91, .055);
+}
+
+.tg-pinyin-learning-page .tg-pinyin-tabs button.active {
+  border-color: rgba(100, 93, 225, .16);
+  background: linear-gradient(135deg, #6259df, #7774ef);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(98, 89, 223, .20);
+}
+
+
+
+.tg-pinyin-grid-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 2px 2px 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tg-pinyin-grid-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  align-content: start;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid button {
+  min-width: 0;
+  min-height: 52px;
+  padding: 7px 4px 8px;
+  border: 1px solid rgba(111, 124, 164, .075);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .94);
+  color: #202b43;
+  box-shadow: 0 7px 17px rgba(32, 45, 82, .055);
+  overflow: visible;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid button.active {
+  border-color: rgba(99, 90, 224, .34);
+  background: linear-gradient(180deg, #f0efff, #fff);
+  color: #554bd2;
+  box-shadow: 0 7px 18px rgba(88, 77, 207, .13);
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid button strong {
+  display: block;
+  padding: 1px 1px 4px;
+  overflow: visible;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.34;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid-tones {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid-tones button {
+  min-height: 44px;
+  padding: 4px 2px 6px;
+  border-radius: 13px;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid-tones button strong {
+  padding-bottom: 3px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+
+
+
+
+.tg-pinyin-learning-page .tg-pinyin-error {
+  margin-top: 7px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  font-size: 9px;
+}
+
+@media (min-width: 520px) {
+  .tg-pinyin-learning-page .tg-pinyin-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tg-pinyin-learning-page .tg-pinyin-grid-tones {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .tg-pinyin-learning-page .tg-pinyin-grid button {
+    min-height: 54px;
+  }
+
+  .tg-pinyin-learning-page .tg-pinyin-grid-tones button {
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 370px) {
+  .tg-pinyin-learning-page {
+    gap: 6px !important;
+  }
+
+  .tg-pinyin-learning-page .tg-pinyin-tabs button {
+    min-height: 34px;
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+
+.tg-pinyin-learning-page .tg-pinyin-grid button {
+    min-height: 48px;
+    border-radius: 13px;
+  }
+
+  .tg-pinyin-learning-page .tg-pinyin-grid button strong {
+    font-size: 18px;
+  }
+
+  .tg-pinyin-learning-page .tg-pinyin-grid-tones {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tg-pinyin-learning-page .tg-pinyin-grid-tones button strong {
+    font-size: 15px;
+  }
+}
+
+/* ========================================================================== */
+/* 2026-09-17 pinyin glass bottom dock v36                                   */
+/* ========================================================================== */
+
+.tg-shell-content-learn > .tg-pinyin-learning-page {
+  position: relative;
+  gap: 10px !important;
+  padding-top: calc(7px + env(safe-area-inset-top)) !important;
+}
+
+.tg-pinyin-learning-page .tg-learning-topbar {
+  margin-top: 0 !important;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-tabs {
+  margin-top: 2px;
+  padding-top: 0;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid-scroll {
+  padding: 4px 2px 0 !important;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid button {
+  min-height: 54px;
+  border-color: rgba(123, 126, 155, .06) !important;
+  background: rgba(255, 255, 255, .78) !important;
+  box-shadow: 0 6px 16px rgba(39, 46, 74, .045) !important;
+}
+
+.tg-pinyin-learning-page .tg-pinyin-grid button.active {
+  border-color: rgba(133, 112, 216, .16) !important;
+  background: linear-gradient(180deg, rgba(248, 241, 250, .96), rgba(255, 255, 255, .92)) !important;
+  color: #6b59cf !important;
+  box-shadow: 0 9px 20px rgba(120, 100, 206, .10) !important;
+}
+
+.tg-pinyin-bottom-panel {
+  padding: 7px 14px 12px;
+  border: 1px solid rgba(255, 255, 255, .72);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 14% 0%, rgba(231, 206, 226, .26), transparent 34%),
+    radial-gradient(circle at 100% 10%, rgba(244, 214, 221, .18), transparent 28%),
+    linear-gradient(180deg, rgba(255,255,255,.72), rgba(249,246,250,.58));
+  box-shadow:
+    0 22px 52px rgba(44, 45, 70, .14),
+    0 6px 16px rgba(49, 52, 85, .06),
+    inset 0 1px 0 rgba(255,255,255,.85);
+  backdrop-filter: blur(26px) saturate(1.12);
+  -webkit-backdrop-filter: blur(26px) saturate(1.12);
+  overflow: hidden;
+}
+
+.tg-pinyin-bottom-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 42%, rgba(255,255,255,.12)),
+    radial-gradient(circle at 30% 30%, rgba(255, 219, 227, .15), transparent 34%);
+}
+
+.tg-pinyin-panel-handle {
+  position: relative;
+  z-index: 1;
+  width: 42px;
+  height: 4px;
+  margin: 0 auto 6px;
+  border-radius: 999px;
+  background: rgba(154, 154, 169, .28);
+}
+
+.tg-pinyin-focus-row {
+  position: relative;
+  z-index: 1;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tg-pinyin-selected-block {
+  min-width: 80px;
+  max-width: 48%;
+  padding-left: 4px;
+}
+
+.tg-pinyin-selected-block > span {
+  display: block;
+  margin-bottom: 2px;
+  color: #98a0af;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .09em;
+}
+
+.tg-pinyin-selected-block > strong {
+  display: block;
+  color: #1b233d;
+  font-size: clamp(40px, 8vw, 54px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.tg-pinyin-focus-letter {
+  animation: tg-pinyin-focus-pop 220ms cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes tg-pinyin-focus-pop {
+  0% { transform: translateY(4px) scale(.88); opacity: .45; }
+  70% { transform: translateY(-1px) scale(1.05); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.tg-pinyin-recorder-status {
+  min-width: 0;
+  max-width: 58%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 18px;
+  color: #8f96a8;
+  background: rgba(255, 255, 255, .38);
+  box-shadow: inset 0 0 0 1px rgba(123, 124, 155, .06);
+}
+
+.tg-pinyin-recorder-status.is-live {
+  background: rgba(255, 235, 241, .45);
+  box-shadow: inset 0 0 0 1px rgba(233, 106, 142, .07);
+}
+
+.tg-pinyin-recorder-status.is-ready {
+  background: rgba(244, 241, 255, .44);
+  box-shadow: inset 0 0 0 1px rgba(108, 97, 200, .06);
+}
+
+.tg-pinyin-recorder-status-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.tg-pinyin-recorder-status-copy > span {
+  max-width: 210px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #8d95a8;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.tg-pinyin-recorder-status-copy > b {
+  color: #6858cd;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.tg-pinyin-recorder-status.is-live .tg-pinyin-recorder-status-copy > b {
+  color: #df5672;
+}
+
+.tg-pinyin-live-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+  opacity: .35;
+}
+
+.tg-pinyin-live-bars i {
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(155, 161, 181, .55);
+}
+
+.tg-pinyin-live-bars.is-visible i {
+  background: #e26481;
+  animation: tg-pinyin-live-bar .7s ease-in-out infinite alternate;
+}
+
+.tg-pinyin-live-bars.is-visible i:nth-child(2) { animation-delay: .08s; }
+.tg-pinyin-live-bars.is-visible i:nth-child(3) { animation-delay: .16s; }
+.tg-pinyin-live-bars.is-visible i:nth-child(4) { animation-delay: .24s; }
+.tg-pinyin-live-bars.is-visible i:nth-child(5) { animation-delay: .32s; }
+
+@keyframes tg-pinyin-live-bar {
+  0% { height: 6px; }
+  100% { height: 16px; }
+}
+
+.tg-pinyin-control-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 70px;
+  padding-top: 2px;
+}
+
+.tg-pinyin-panel-action {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #646d86;
+  background: rgba(245, 244, 251, .78);
+  box-shadow: 0 7px 16px rgba(36, 43, 74, .07), inset 0 1px 0 rgba(255, 255, 255, .82);
+}
+
+.tg-pinyin-panel-action.is-ear {
+  color: #7b63d7;
+  background: rgba(244, 236, 248, .86);
+}
+
+.tg-pinyin-panel-action.is-ear svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tg-pinyin-panel-action.is-ear.is-playing {
+  color: #fff;
+  background: linear-gradient(145deg, #9a7ae1, #b68ce4);
+}
+
+.tg-pinyin-listen-ripple {
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid rgba(182, 140, 228, .42);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: tg-pinyin-listen-ripple 1.05s ease-out infinite;
+}
+
+@keyframes tg-pinyin-listen-ripple {
+  0% { transform: scale(.9); opacity: .8; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+
+.tg-pinyin-panel-action.is-record {
+  width: 64px;
+  height: 64px;
+  color: #fff;
+  background: linear-gradient(145deg, #7365e9, #5146cb);
+  box-shadow: 0 12px 26px rgba(87, 71, 202, .24), inset 0 0 0 4px rgba(255,255,255,.9);
+}
+
+.tg-pinyin-panel-action.is-record.is-pausing {
+  background: linear-gradient(145deg, #f16f93, #ea587d);
+  box-shadow: 0 12px 26px rgba(228, 94, 129, .24), inset 0 0 0 4px rgba(255,255,255,.9);
+}
+
+.tg-pinyin-panel-action.is-record svg {
+  position: relative;
+  z-index: 1;
+}
+
+.tg-pinyin-record-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 1.5px solid rgba(238, 116, 152, .32);
+  animation: tg-pinyin-record-pulse 1s ease-out infinite;
+}
+
+@keyframes tg-pinyin-record-pulse {
+  0% { transform: scale(.94); opacity: .82; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+.tg-pinyin-mini-chip {
+  min-width: 62px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #737c92;
+  background: rgba(245, 246, 249, .8);
+  box-shadow: inset 0 0 0 1px rgba(126, 132, 156, .06);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tg-pinyin-mini-chip.is-disabled {
+  opacity: .46;
+}
+
+.tg-pinyin-bottom-meta-row {
+  position: relative;
+  z-index: 1;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tg-pinyin-bottom-tip {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #8f97aa;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+
+
+
+
+
+.tg-pinyin-speed-slider-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(136, 140, 162, .10);
+}
+
+.tg-pinyin-speed-slider-row > span {
+  color: #7f879b;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.tg-pinyin-speed-slider-row > b {
+  color: #6858cd;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.tg-pinyin-speed-slider-row input[type="range"] {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tg-pinyin-speed-slider-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b79eb 0 var(--tg-pinyin-speed-progress), rgba(214, 217, 228, .86) var(--tg-pinyin-speed-progress) 100%);
+}
+
+.tg-pinyin-speed-slider-row input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6.5px;
+  border: 3px solid rgba(255,255,255,.98);
+  border-radius: 999px;
+  background: #7f6ae3;
+  box-shadow: 0 3px 10px rgba(96, 84, 196, .22);
+  -webkit-appearance: none;
+}
+
+.tg-pinyin-speed-slider-row input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(214, 217, 228, .86);
+}
+
+.tg-pinyin-speed-slider-row input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: #8b79eb;
+}
+
+.tg-pinyin-speed-slider-row input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(255,255,255,.98);
+  border-radius: 999px;
+  background: #7f6ae3;
+  box-shadow: 0 3px 10px rgba(96, 84, 196, .22);
+}
+
+.tg-pinyin-bottom-panel .tg-pinyin-error {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 238, 241, .55);
+  color: #bb4460;
+  font-size: 10px;
+}
+
+@media (max-width: 420px) {
+  .tg-shell-content-learn > .tg-pinyin-learning-page {
+    padding-top: calc(7px + env(safe-area-inset-top)) !important;
+  }
+
+  .tg-pinyin-bottom-panel {
+    padding: 7px 11px 10px;
+    border-radius: 24px;
+  }
+
+  .tg-pinyin-focus-row {
+    min-height: 62px;
+    gap: 8px;
+  }
+
+  .tg-pinyin-selected-block {
+    max-width: 42%;
+  }
+
+  .tg-pinyin-selected-block > strong {
+    font-size: 36px;
+  }
+
+  .tg-pinyin-recorder-status {
+    max-width: 60%;
+    padding: 7px 9px;
+  }
+
+  .tg-pinyin-recorder-status-copy > span {
+    max-width: 150px;
+    font-size: 9px;
+  }
+
+  .tg-pinyin-control-row {
+    gap: 14px;
+    min-height: 64px;
+  }
+
+  .tg-pinyin-panel-action {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tg-pinyin-panel-action.is-record {
+    width: 58px;
+    height: 58px;
+  }
+
+  .tg-pinyin-mini-chip {
+    min-width: 58px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .tg-pinyin-bottom-tip {
+    max-width: 46%;
+  }
+}
+
+@media (max-width: 350px) {
+  .tg-pinyin-bottom-tip {
+    display: none;
+  }
+
+  .tg-pinyin-recorder-status-copy > span {
+    max-width: 110px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-pinyin-focus-letter,
+  .tg-pinyin-listen-ripple,
+  .tg-pinyin-record-pulse,
+  .tg-pinyin-live-bars.is-visible i {
+    animation: none !important;
+  }
+}
+
+
+/* Pinyin learning overrides kept separate so the Telegram Mini App can evolve
+   without making the already-large shared stylesheet harder to maintain. */
+
+#root .tg-pinyin-learning-page {
+  --tg-pinyin-dock-reserve: 370px;
+}
+
+/* Final authority for the pinyin dock position. Keep it roughly 76px (~2cm at
+   CSS 96dpi) higher than the previous dock, above Telegram/Android gesture chrome,
+   and reserve the same extra space in the scrolling grid. */
+#root .tg-pinyin-learning-page .tg-pinyin-bottom-panel {
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(174px + var(--talkami-safe-bottom, env(safe-area-inset-bottom))) !important;
+  z-index: 90 !important;
+  max-width: 760px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+#root .tg-shell-content-learn > .tg-pinyin-learning-page {
+  padding-bottom: calc(var(--tg-pinyin-dock-reserve) + var(--talkami-safe-bottom, env(safe-area-inset-bottom))) !important;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-grid-scroll {
+  padding-bottom: calc(var(--tg-pinyin-dock-reserve) + 10px) !important;
+  scroll-padding-bottom: calc(var(--tg-pinyin-dock-reserve) + 10px) !important;
+}
+
+/* Keep the selected card obvious without filling the whole page with purple. */
+#root .tg-pinyin-learning-page .tg-learning-topbar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-grid button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  touch-action: manipulation;
+  will-change: transform;
+  transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-grid button:active {
+  transform: scale(.94);
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-grid button.active {
+  border-color: rgba(104, 88, 205, .28) !important;
+  background: linear-gradient(180deg, rgba(242, 239, 255, .96), rgba(255, 255, 255, .98)) !important;
+  color: #5749bd !important;
+  box-shadow: 0 9px 22px rgba(91, 74, 186, .14), 0 0 0 1px rgba(104, 88, 205, .08) !important;
+  transform: translateY(-1px);
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-grid button.active strong {
+  color: #5749bd !important;
+  font-weight: 950 !important;
+  text-shadow: none;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-focus-letter {
+  color: #5144bd !important;
+  font-weight: 950 !important;
+  text-shadow: 0 4px 18px rgba(87, 66, 213, .12);
+}
+
+/* The card itself shows which original recording is actually playing. */
+#root .tg-pinyin-learning-page .tg-pinyin-card-playing {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #6558c8;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-card-playing svg {
+  width: 22px;
+  height: 18px;
+  overflow: visible;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-card-playing .wave {
+  transform-origin: 12px 12px;
+  animation: tg-pinyin-card-wave 900ms ease-in-out infinite;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-card-playing .wave-2 {
+  animation-delay: 110ms;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-card-playing .wave-3 {
+  animation-delay: 220ms;
+}
+
+@keyframes tg-pinyin-card-wave {
+  0%, 100% { opacity: .28; }
+  45% { opacity: 1; }
+}
+
+/* Auto play belongs with listening, beside the ear, not in a separate settings row. */
+#root .tg-pinyin-learning-page .tg-pinyin-listen-cluster {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-auto-near-ear {
+  min-width: 48px;
+  height: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #777e91;
+  background: rgba(246, 246, 250, .86);
+  box-shadow: inset 0 0 0 1px rgba(112, 116, 139, .07);
+  font-size: 10px;
+  font-weight: 850;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-auto-near-ear svg {
+  width: 15px;
+  height: 15px;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-auto-near-ear.is-on {
+  color: #5548bc;
+  background: rgba(237, 233, 255, .94);
+  box-shadow: inset 0 0 0 1px rgba(93, 77, 190, .12);
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-bottom-meta-row {
+  justify-content: center;
+  min-height: 25px;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-bottom-tip {
+  max-width: 100%;
+  color: #5d6272 !important;
+  font-weight: 750 !important;
+  text-align: center;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-bottom-panel.is-autoplaying {
+  box-shadow: 0 -2px 0 rgba(111, 91, 225, .06), 0 14px 34px rgba(61, 48, 142, .12) !important;
+}
+
+#root .tg-pinyin-learning-page .tg-pinyin-error {
+  background: rgba(255, 95, 109, .10);
+  color: #c54758;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  #root .tg-pinyin-learning-page {
+    --tg-pinyin-dock-reserve: 364px;
+  }
+
+  #root .tg-pinyin-learning-page .tg-pinyin-bottom-panel {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(170px + var(--talkami-safe-bottom, env(safe-area-inset-bottom))) !important;
+  }
+
+  #root .tg-pinyin-learning-page .tg-pinyin-control-row {
+    gap: 11px;
+  }
+
+  #root .tg-pinyin-learning-page .tg-pinyin-auto-near-ear {
+    min-width: 44px;
+    padding: 0 7px;
+  }
+}
+
+@media (max-height: 700px) {
+  #root .tg-pinyin-learning-page {
+    --tg-pinyin-dock-reserve: 338px;
+  }
+
+  #root .tg-pinyin-learning-page .tg-pinyin-bottom-panel {
+    bottom: calc(154px + var(--talkami-safe-bottom, env(safe-area-inset-bottom))) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .tg-pinyin-learning-page .tg-pinyin-card-playing .wave {
+    animation: none !important;
+    opacity: .8;
+  }
+}
+
+/* 2026-11-07: normal pinyin groups fit the screen. The 160-tone group
+   is the only vertically scrollable group, and scrolls only on overflow. */
+#root .tg-shell-content-learn > .tg-pinyin-learning-page:not(.is-tones) {
+  --tg-pinyin-dock-reserve: 248px;
+  padding-bottom:calc(248px + var(--talkami-safe-bottom,env(safe-area-inset-bottom,0px)))!important;
+}
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid-scroll {
+  flex:0 0 auto!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+  padding:3px 2px 0!important;
+  scroll-padding-bottom:0!important;
+  overscroll-behavior:none!important;
+}
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid {
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:5px!important;
+}
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid button {
+  min-height:43px!important;
+  padding:4px 2px!important;
+}
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid button strong {
+  font-size:clamp(15px,4.2vw,19px)!important;
+}
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-bottom-panel {
+  bottom:calc(17px + var(--talkami-safe-bottom,env(safe-area-inset-bottom,0px)))!important;
+}
+#root .tg-pinyin-learning-page.is-tones .tg-pinyin-grid-scroll {
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding-bottom:0!important;
+  scroll-padding-bottom:8px!important;
+}
+@media(max-height:690px){
+  #root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid {
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    gap:4px!important;
+  }
+  #root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid button {
+    min-height:36px!important;
+    padding:2px 1px!important;
+  }
+  #root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-bottom-panel {
+    bottom:calc(8px + var(--talkami-safe-bottom,env(safe-area-inset-bottom,0px)))!important;
+  }
+}
+
+/* Very short phone windows: four 8-column rows fit without an inert
+   scrollbar while the tone group continues to use overflow:auto. */
+@media(max-height:560px){
+  #root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid {
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    gap:3px!important;
+  }
+  #root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid button {
+    min-height:32px!important;padding:1px!important;
+  }
+  #root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid button strong {
+    font-size:13px!important;
+  }
+}
+
+/* V16: keep every pinyin group at exactly four readable cards per row.
+ * Older height-dependent rules forced 6/7/8 and squeezed the characters;
+ * the scroll area must be scrollable again when four columns make more rows. */
+#root .tg-pinyin-learning-page .tg-pinyin-grid,
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:9px!important;
+}
+#root .tg-pinyin-learning-page .tg-pinyin-grid button {
+  min-height:56px!important;
+  padding:7px 5px!important;
+  border-radius:15px!important;
+}
+#root .tg-pinyin-learning-page .tg-pinyin-grid button strong {
+  font-size:clamp(18px,5vw,23px)!important;
+  line-height:1.34!important;
+}
+#root .tg-pinyin-learning-page .tg-pinyin-grid-tones button strong {
+  font-size:clamp(16px,4.5vw,20px)!important;
+}
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid-scroll {
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  padding:4px 2px 12px!important;
+  scroll-padding-bottom:12px!important;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-height:620px) {
+  #root .tg-pinyin-learning-page .tg-pinyin-grid button {
+    min-height:49px!important;
+    padding:5px 3px!important;
+  }
+  #root .tg-pinyin-learning-page .tg-pinyin-grid {
+    gap:7px!important;
+  }
+}
+
+
+/* V17: four cards also on tablet and in short-window landscape mode.
+   Keep the grid independently scrollable rather than forcing 6-8 columns. */
+#root .tg-pinyin-learning-page .tg-pinyin-grid,
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+#root .tg-pinyin-learning-page:not(.is-tones) .tg-pinyin-grid-scroll,
+#root .tg-pinyin-learning-page.is-tones .tg-pinyin-grid-scroll {
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  touch-action:pan-y!important;
+  -webkit-overflow-scrolling:touch;
+}

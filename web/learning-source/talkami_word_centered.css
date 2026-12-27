@@ -1,0 +1,1858 @@
+/* Talkami word reader – centred single-face lesson.
+   A small, isolated override: category covers, course data and actions are unchanged.
+   Pinyin → Hanzi → Myanmar meaning → audio, all on the same centre axis. */
+
+.tg-word-study-reader .tg-word-card-shell,
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-face-back {
+  background: #f9fbfe;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start !important;
+  box-sizing: border-box;
+  width: 100%;
+  padding: clamp(16px, 4vh, 34px) clamp(57px, 15vw, 90px)
+           calc(158px + env(safe-area-inset-bottom)) !important;
+  text-align: center;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-head.tg-word-centered-head {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  min-height: clamp(240px, 42svh, 370px);
+  width: min(100%, 620px);
+  padding: 17px 0 24px;
+  margin: 0 auto 15px;
+  border-bottom: 1px solid #e3eaf3;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-single-heading {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  gap: 0;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-wordline {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-pinyin {
+  order: 0;
+  max-width: 100%;
+  margin: 0 !important;
+  color: #556f9d;
+  font-size: clamp(18px, 5.2vw, 23px) !important;
+  font-weight: 650;
+  letter-spacing: .065em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-title {
+  order: 1;
+  max-width: 100%;
+  margin: 0 !important;
+  color: #1f2e4e;
+  font-size: clamp(42px, 11vw, 72px) !important;
+  font-weight: 850;
+  letter-spacing: .045em;
+  line-height: 1.32 !important;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-burmese {
+  width: min(100%, 560px) !important;
+  margin: 15px auto 0 !important;
+  padding: 0 4px 3px !important;
+  color: #315f68 !important;
+  font-size: clamp(17px, 4.5vw, 21px) !important;
+  line-height: 1.7 !important;
+  text-align: center !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-single-phonetic {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  width: 100%;
+  margin: 8px auto 0;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-single-speaker {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  margin: 16px auto 0;
+  border: 1px solid #dce6ff;
+  border-radius: 50%;
+  background: #e9efff;
+  color: #3756bc;
+  box-shadow: 0 4px 12px rgba(51, 86, 170, .10);
+  cursor: pointer;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-single-speaker:focus-visible {
+  outline: 3px solid #5575d4;
+  outline-offset: 3px;
+}
+
+/* Detail sections share the centre axis without losing readable word wrapping.
+   Interactive collocations and examples keep their existing click handlers. */
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-flat-section,
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-practical-subcategory {
+  box-sizing: border-box;
+  width: min(100%, 600px);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-section-title {
+  text-align: center;
+  color: #637696;
+  line-height: 1.6;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-definition-line,
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-breakdown-items,
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-collocation-items {
+  justify-content: center;
+  text-align: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-definition-line {
+  flex-wrap: wrap;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-breakdown-items > *,
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-collocation-items > button {
+  text-align: center;
+  align-items: center;
+}
+
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-example-lines > button {
+  grid-template-columns: 19px minmax(0, 1fr) 24px;
+  text-align: center;
+}
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-example-lines > button > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding-inline: 53px !important;
+  }
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-title {
+    font-size: clamp(38px, 10.8vw, 48px) !important;
+  }
+}
+
+@media (max-height: 660px) {
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-head.tg-word-centered-head {
+    min-height: 205px;
+    padding-top: 5px;
+    padding-bottom: 16px;
+  }
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding-top: 8px !important;
+    padding-bottom: calc(125px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Desktop overrides must win over legacy asymmetric .tg-shell-web padding. */
+@media screen and (min-width: 768px) {
+  .tg-shell-web .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding: 24px 79px 94px !important;
+    align-items: center;
+  }
+  .tg-shell-web .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-head.tg-word-centered-head {
+    min-height: 255px;
+  }
+}
+
+/* The surrounding website has its own theme controls. Support explicit
+   dark roots and Telegram's built-in dark color scheme. */
+:is(html.dark, body.dark, html[data-theme="dark"], body[data-theme="dark"], .theme-dark)
+  .tg-word-study-reader .tg-word-card-shell,
+:is(html.dark, body.dark, html[data-theme="dark"], body[data-theme="dark"], .theme-dark)
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-face-back {
+  background: #141e30;
+}
+:is(html.dark, body.dark, html[data-theme="dark"], body[data-theme="dark"], .theme-dark)
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-title { color: #f4f7ff; }
+:is(html.dark, body.dark, html[data-theme="dark"], body[data-theme="dark"], .theme-dark)
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-pinyin { color: #a9bfff; }
+:is(html.dark, body.dark, html[data-theme="dark"], body[data-theme="dark"], .theme-dark)
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-burmese { color: #a4e4d8 !important; }
+:is(html.dark, body.dark, html[data-theme="dark"], body[data-theme="dark"], .theme-dark)
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-head.tg-word-centered-head { border-bottom-color: #334359; }
+
+html[data-talkami-language="my"] .tg-word-study-reader
+  .tg-word-flip-card.is-single-face :is(.tg-word-back-burmese, .tg-word-single-phonetic) {
+  font-family: "Noto Sans Myanmar", "Myanmar Text", Padauk, Pyidaungsu, sans-serif;
+  line-height: 1.7 !important;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-single-speaker {
+    transition: none;
+  }
+}
+
+/* No word cards. All learning text lives on the page itself. */
+.tg-word-study-reader,
+.tg-word-study-reader .tg-word-study-stage,
+.tg-word-study-reader .tg-word-card-shell,
+.tg-word-study-reader .tg-word-flip-card.is-single-face,
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-face-back {
+  background:#f7f9fd !important;
+  box-shadow:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+}
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-content {
+  background:transparent !important;
+}
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-head.tg-word-centered-head {
+  min-height:clamp(230px,43svh,365px);
+  padding:22px 0 26px;
+  border-bottom:1px solid #e0e7f2;
+}
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-title {
+  font-size:clamp(44px,13vw,78px) !important;
+}
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-back-burmese {margin-top:19px !important;}
+.tg-word-study-reader .tg-word-side-actions {
+  right:max(7px,env(safe-area-inset-right));
+  gap:11px;
+}
+.tg-word-study-reader .tg-word-side-actions .tg-word-side-button {
+  display:grid;
+  place-items:center;
+  width:46px;
+  min-width:46px;
+  height:46px;
+  min-height:46px;
+  padding:0 !important;
+  border:1px solid #e2e8f4;
+  border-radius:50%;
+  color:#52698d;
+  background:#fff;
+  box-shadow:0 3px 11px rgba(37,61,110,.06);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  font-size:0;
+}
+.tg-word-study-reader .tg-word-side-actions .tg-word-side-button svg {
+  display:block;width:23px;height:23px;
+}
+.tg-word-study-reader .tg-word-side-actions .tg-word-side-spelling-symbol {
+  display:grid;place-items:center;font-size:17px;line-height:1;font-weight:800;
+}
+.tg-word-study-reader .tg-word-side-actions .tg-word-side-button.is-on,
+.tg-word-study-reader .tg-word-side-actions .tg-word-side-button.is-active {
+  color:#4265d3;background:#e8eeff;border-color:#cedbfd;
+}
+.tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-flat-section {
+  border-radius:0 !important;background:transparent !important;box-shadow:none !important;
+}
+@media screen and (min-width:768px) {
+ .tg-shell-web .tg-word-study-reader .tg-word-side-actions .tg-word-side-button {
+   width:46px !important;min-width:46px !important;
+   min-height:46px !important;height:46px !important;
+   border-radius:50% !important;padding:0 !important;
+ }
+}
+@media(max-width:360px) {
+ .tg-word-study-reader .tg-word-side-actions .tg-word-side-button {
+   width:42px;min-width:42px;height:42px;min-height:42px;
+ }
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark) .tg-word-study-reader,
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark) .tg-word-study-reader .tg-word-card-shell,
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark) .tg-word-study-reader .tg-word-flip-card.is-single-face .tg-word-face-back {
+  background:#0f1728 !important;
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark) .tg-word-study-reader .tg-word-side-actions .tg-word-side-button {
+  background:#1d2a41;color:#b9cbed;border-color:#35455e;
+}
+
+/* V7 word reader: full page, small section divider, one bottom row of four independent circles.
+   Keep existing native audio, favorites, stroke dialog and pronunciation comparison actions. */
+.tg-word-study-reader.is-v7-word {
+  background:#f7f9fd; overscroll-behavior:none;
+  padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));
+}
+.tg-word-study-reader.is-v7-word .tg-word-study-stage {
+  flex:1 1 auto; min-height:0; padding:0; perspective:none; overflow:hidden;
+}
+.tg-word-study-reader.is-v7-word .tg-word-card-shell {
+  width:100%; height:100%; max-height:none; min-height:0; border:0;
+  border-radius:0; box-shadow:none; background:transparent;
+}
+.tg-word-study-reader.is-v7-word .tg-word-flip-card.is-single-face,
+.tg-word-study-reader.is-v7-word .tg-word-flip-card.is-single-face .tg-word-face-back,
+.tg-word-study-reader.is-v7-word .tg-word-flip-card.is-single-face .tg-word-flip-inner {
+  background:transparent; border:0; border-radius:0; box-shadow:none; height:100%;
+}
+.tg-word-study-reader.is-v7-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+  padding:clamp(15px,3svh,28px) 16px calc(112px + env(safe-area-inset-bottom,0px))!important;
+  overflow-y:auto!important; overscroll-behavior:contain; touch-action:pan-y;
+  scroll-behavior:auto; align-items:center; text-align:center;
+  background:transparent;
+}
+.tg-word-study-reader.is-v7-word .tg-word-back-head.tg-word-centered-head {
+  min-height:clamp(232px,39svh,355px); width:100%; max-width:620px;
+  margin:0 auto 15px; padding:15px 16px 26px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:0!important; border-bottom:1px solid #e0e7f1;
+}
+.tg-word-study-reader.is-v7-word .tg-word-back-wordline {
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.tg-word-study-reader.is-v7-word .tg-word-back-pinyin {
+  font-size:clamp(20px,5vw,25px)!important;
+  line-height:1.5!important;color:#4567cf;text-align:center;
+}
+.tg-word-study-reader.is-v7-word .tg-word-back-title {
+  font-size:clamp(50px,12vw,86px)!important;line-height:1.3!important;
+  color:#1b2742;text-align:center;
+}
+.tg-word-study-reader.is-v7-word .tg-word-back-burmese {
+  font-size:clamp(19px,4.8vw,24px)!important;line-height:1.75!important;
+  color:#237a68!important;margin:13px auto 0!important;text-align:center;
+}
+.tg-word-study-reader.is-v7-word .tg-word-single-phonetic {
+  font-size:12px;line-height:1.65;opacity:.82;
+  margin:8px auto 0;justify-content:center;text-align:center;
+}
+.tg-word-study-reader.is-v7-word .tg-word-flat-section {
+  width:min(100%,600px); background:transparent; box-shadow:none;
+  border:0; border-radius:0; padding:7px 0 5px; margin:0 auto; text-align:center;
+}
+.tg-word-study-reader.is-v7-word .tg-word-flat-section.is-collocations,
+.tg-word-study-reader.is-v7-word .tg-word-flat-section.is-breakdown,
+.tg-word-study-reader.is-v7-word .tg-word-flat-section.is-meaning,
+.tg-word-study-reader.is-v7-word .tg-word-practical-subcategory {display:none!important;}
+.tg-word-study-reader.is-v7-word .tg-word-section-title {
+  color:#64748e;font-size:13px;line-height:1.55;
+  text-align:center; margin-bottom:10px;
+}
+.tg-word-study-reader.is-v7-word .tg-word-example-lines {
+  display:flex;flex-direction:column;gap:0;
+  width:100%;margin:0;padding:0;
+}
+.tg-word-study-reader.is-v7-word .tg-word-example-lines > button {
+  width:100%;min-height:82px;display:flex;justify-content:center;align-items:center;
+  padding:14px 6px;border:0!important;border-radius:0;box-shadow:none;
+  background:transparent;text-align:center;
+}
+.tg-word-study-reader.is-v7-word .tg-word-example-lines > button > i,
+.tg-word-study-reader.is-v7-word .tg-word-example-lines > button > svg {display:none!important;}
+.tg-word-study-reader.is-v7-word .tg-word-example-lines > button > span {
+  width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;
+  text-align:center;
+}
+.tg-word-study-reader.is-v7-word .tg-word-example-lines strong {
+  font-size:17px;line-height:1.5;color:#1c2c48;
+}
+.tg-word-study-reader.is-v7-word .tg-word-example-lines small {
+  font-size:12px;line-height:1.5;color:#4a67bd;
+}
+.tg-word-study-reader.is-v7-word .tg-word-example-lines em {
+  font-size:13px;line-height:1.75;color:#687a91;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions {
+  position:relative;z-index:10; flex:0 0 auto;
+  display:flex;flex-direction:row!important;align-items:center;justify-content:center;
+  gap:clamp(12px,4vw,24px);width:100%;
+  margin:0 auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));
+  border:0;border-radius:0;box-shadow:none;background:transparent;
+  transform:none;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button {
+  width:52px!important;height:52px!important;min-height:52px!important;
+  min-width:52px!important;max-width:52px;
+  padding:0!important; margin:0;
+  display:grid;place-items:center;
+  background:#fff!important;border:1px solid #dfe6f1!important;border-radius:50%!important;
+  box-shadow:0 6px 18px rgba(37,63,108,.09);
+  color:#55719c;transition:transform .16s ease;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button svg {
+  width:24px;height:24px;stroke-width:1.9;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button:active {transform:scale(.93)}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button:first-child {
+  background:#fff1f7!important;color:#cf527a;border-color:#ffe0e9!important;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button:nth-child(2) {
+  background:#edf1ff!important;color:#526ac8;border-color:#dfe6ff!important;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button:nth-child(3) {
+  background:#e8f8f3!important;color:#278673;border-color:#d2f0e6!important;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button:nth-child(4) {
+  background:#eaf2ff!important;color:#4275cf;border-color:#d9e8ff!important;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button.is-on {
+  background:#ffd5e5!important;color:#ae2f63;
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v7-word,
+.tg-word-study-reader.is-v7-word[data-theme="dark"] {background:#101b2c;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v7-word .tg-word-back-title {color:#f1f5ff;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v7-word .tg-word-example-lines strong {color:#f1f5ff;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v7-word .tg-word-example-lines em {color:#b8c8da;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button {
+   box-shadow:0 5px 14px rgba(0,0,0,.27);
+}
+@media (max-height:680px) {
+ .tg-word-study-reader.is-v7-word .tg-word-back-head.tg-word-centered-head {min-height:205px;padding-top:6px;padding-bottom:13px;}
+ .tg-word-study-reader.is-v7-word .tg-word-flip-card.is-single-face .tg-word-back-content {padding-top:7px!important;}
+}
+@media screen and (min-width:768px) {
+ .tg-shell-web .tg-word-study-reader.is-v7-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+   padding:23px 28px calc(112px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
+
+/* Safely reset old absolute side-rail positioning: bottom actions participate
+   in the reader flex layout and never cover a long example or Burmese text. */
+.tg-word-study-reader.is-v7-word > nav.tg-word-v7-bottom-actions {
+  position:relative!important; top:auto!important; right:auto!important;
+  bottom:auto!important; left:auto!important; inset:auto!important;
+  order:3; flex-shrink:0; box-sizing:border-box;
+}
+.tg-word-study-reader.is-v7-word .tg-word-study-stage {order:2;}
+.tg-word-study-reader.is-v7-word .tg-word-study-header {order:0;}
+.tg-word-study-reader.is-v7-word .tg-word-study-progress.is-top {order:1;}
+@media(max-width:400px) {
+ .tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions {gap:12px;}
+ .tg-word-study-reader.is-v7-word .tg-word-v7-bottom-actions .tg-word-side-button {
+   width:49px!important;min-width:49px!important;height:49px!important;min-height:49px!important;
+ }
+}
+
+.tg-word-study-reader.is-v7-word .tg-word-v7-learning-settings {
+  display:flex; flex-direction:column; gap:8px; margin:10px 0 14px;
+  border-top:1px solid #e1e7f0; padding:13px 0 0;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-learning-settings > strong {
+  color:#65778e;font-size:13px;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-learning-settings > div {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+.tg-word-study-reader.is-v7-word .tg-word-v7-learning-settings button {
+  min-height:44px;border-radius:13px;border:1px solid #dfe6f2;
+  color:#3756a3;background:#eff4ff;font-size:13px;font-weight:700;
+}
+
+/* V8 – Telegram Mini App word reader: remove absolute-stage collision,
+   compact the front-facing content and fly the WHOLE page between words.
+   Scoped to the word reader; other course screens remain unchanged. */
+#root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v8-word {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: #e5f4e9 !important;
+  overscroll-behavior: none;
+}
+.tg-word-study-reader.is-v8-word > .tg-word-study-header.is-minimal {
+  order: 0;
+  position: relative !important;
+  flex: 0 0 calc(47px + var(--talkami-safe-top, env(safe-area-inset-top,0px))) !important;
+  height: calc(47px + var(--talkami-safe-top, env(safe-area-inset-top,0px))) !important;
+  min-height: calc(47px + var(--talkami-safe-top, env(safe-area-inset-top,0px))) !important;
+  width: 100%;
+  padding: calc(3px + var(--talkami-safe-top, env(safe-area-inset-top,0px))) 12px 3px !important;
+  gap: 4px;
+  z-index: 10;
+  background: #f5faf6;
+  border-bottom: 0;
+}
+.tg-word-study-reader.is-v8-word .tg-word-header-back,
+.tg-word-study-reader.is-v8-word .tg-word-header-settings {
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  min-width: 36px !important;
+  box-shadow: none;
+}
+.tg-word-study-reader.is-v8-word .tg-word-header-title .tg-learning-header-label strong {
+  font-size: 15px;
+  line-height: 1.25;
+}
+.tg-word-study-reader.is-v8-word > .tg-word-study-progress.is-top {
+  order: 1;
+  flex: 0 0 3px;
+  position: relative !important;
+  z-index: 4;
+  height: 3px !important;
+  min-height: 3px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: #d5e8da;
+}
+.tg-word-study-reader.is-v8-word .tg-word-study-progress.is-top > span {
+  background: #39a76f;
+  height: 100%;
+  border-radius: 0;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v8-word > .tg-word-study-stage {
+  order: 2;
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  display: block !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
+  box-sizing: border-box;
+  padding: 4px 9px 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #e5f4e9 !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-card-shell {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  border-radius: 17px 17px 5px 5px !important;
+  background: #fafcfb !important;
+  box-shadow: 0 2px 9px rgba(35,98,58,.06) !important;
+  transform-origin: center !important;
+  will-change: transform, opacity;
+}
+.tg-word-study-reader.is-v8-word .tg-word-flip-card.is-single-face,
+.tg-word-study-reader.is-v8-word .tg-word-flip-card.is-single-face .tg-word-flip-inner,
+.tg-word-study-reader.is-v8-word .tg-word-flip-card.is-single-face .tg-word-face-back {
+  height: 100% !important;
+  background: transparent !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-flip-card.is-single-face {
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  height: 100%;
+  width: 100%;
+  padding: clamp(12px,2svh,20px) 13px 28px !important;
+  box-sizing: border-box;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: auto;
+}
+.tg-word-study-reader.is-v8-word .tg-word-back-head.tg-word-centered-head {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 620px;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 4px 5px 15px !important;
+  margin: 0 auto 8px !important;
+  justify-content: flex-start !important;
+  border-bottom: 1px solid rgba(100,140,115,.17) !important;
+  text-align: center;
+}
+.tg-word-study-reader.is-v8-word .tg-word-back-wordline {
+  width: 100%;gap: 5px !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-back-pinyin {
+  font-size: clamp(21px,5.6vw,27px) !important;
+  line-height: 1.4 !important;
+  color: #53729a !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-back-title {
+  font-size: clamp(60px,13vw,86px) !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  color: #162843 !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-back-burmese {
+  margin: 10px auto 0 !important;
+  padding: 0 !important;
+  font-size: clamp(21px,5.4vw,26px) !important;
+  line-height: 1.65 !important;
+  color: #286a61 !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-single-phonetic {
+  width: 100%;
+  margin: 7px auto 0 !important;
+  justify-content: center !important;
+  font-family: "Noto Sans Myanmar", "Myanmar Text", Padauk, system-ui, sans-serif;
+  font-size: clamp(18px,4.7vw,23px) !important;
+  font-weight: 850 !important;
+  line-height: 1.6 !important;
+  color: #52647a !important;
+  opacity: 1 !important;
+  text-align: center !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-single-phonetic > span {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-flat-section.is-examples {
+  flex: 0 0 auto !important;
+  width: min(100%,620px);
+  padding: 1px 0 0 !important;
+  margin: 0 auto !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-flat-section.is-examples > .tg-word-section-title {
+  display:none!important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-example-lines {
+  gap: 0 !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-example-lines > button {
+  min-height: 0 !important;
+  padding: 11px 4px !important;
+  margin: 0 auto !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-example-lines strong {
+  font-size: clamp(16px,4.3vw,19px);
+  font-weight: 850;
+  line-height: 1.4;
+}
+.tg-word-study-reader.is-v8-word .tg-word-example-lines small {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.tg-word-study-reader.is-v8-word .tg-word-example-lines em {
+  font-size: clamp(13px,3.6vw,16px);
+  line-height: 1.6;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v8-word > nav.tg-word-v7-bottom-actions {
+  order: 3;
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  z-index: 12;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 70px;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 8px 12px calc(9px + env(safe-area-inset-bottom,0px)) !important;
+  gap: clamp(12px,5vw,25px);
+  background: #e5f4e9 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.tg-word-study-reader.is-v8-word .tg-word-v7-bottom-actions > .tg-word-side-button {
+  flex: 0 0 49px !important;
+  width: 49px !important;
+  height: 49px !important;
+  min-height: 49px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 4px 12px rgba(31,85,58,.10);
+}
+.tg-word-study-reader.is-v8-word .tg-word-card-shell.leave-up {
+  animation: talkami-v8-page-leave-up 260ms cubic-bezier(.4,.0,.78,.46) both !important;
+  pointer-events: none;
+}
+.tg-word-study-reader.is-v8-word .tg-word-card-shell.leave-down {
+  animation: talkami-v8-page-leave-down 260ms cubic-bezier(.4,.0,.78,.46) both !important;
+  pointer-events: none;
+}
+.tg-word-study-reader.is-v8-word .tg-word-card-shell.enter-from-bottom {
+  animation: talkami-v8-page-enter-bottom 315ms cubic-bezier(.16,.8,.28,1) both !important;
+  pointer-events: none;
+}
+.tg-word-study-reader.is-v8-word .tg-word-card-shell.enter-from-top {
+  animation: talkami-v8-page-enter-top 315ms cubic-bezier(.16,.8,.28,1) both !important;
+  pointer-events: none;
+}
+@keyframes talkami-v8-page-leave-up {
+  from{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+  to{transform:translate3d(0,-110%,0) rotate(-1.5deg);opacity:.14}
+}
+@keyframes talkami-v8-page-leave-down {
+  from{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+  to{transform:translate3d(0,110%,0) rotate(1.5deg);opacity:.14}
+}
+@keyframes talkami-v8-page-enter-bottom {
+  from{transform:translate3d(0,108%,0) rotate(1.5deg);opacity:.14}
+  to{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+}
+@keyframes talkami-v8-page-enter-top {
+  from{transform:translate3d(0,-108%,0) rotate(-1.5deg);opacity:.14}
+  to{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+}
+@media (max-height:720px) {
+ .tg-word-study-reader.is-v8-word .tg-word-back-head.tg-word-centered-head{
+   padding-top:0!important;padding-bottom:9px!important;margin-bottom:5px!important;
+ }
+ .tg-word-study-reader.is-v8-word .tg-word-back-title{font-size:clamp(53px,12vw,75px)!important;}
+ .tg-word-study-reader.is-v8-word .tg-word-example-lines > button{padding:7px 4px!important;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .tg-word-study-reader.is-v8-word .tg-word-card-shell.leave-up,
+ .tg-word-study-reader.is-v8-word .tg-word-card-shell.leave-down,
+ .tg-word-study-reader.is-v8-word .tg-word-card-shell.enter-from-bottom,
+ .tg-word-study-reader.is-v8-word .tg-word-card-shell.enter-from-top{
+   animation-duration:1ms!important;
+ }
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v8-word .tg-word-back-head.tg-word-centered-head {
+  border-color:rgba(205,231,220,.19)!important;
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v8-word .tg-word-card-shell {background:#17273a!important;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v8-word .tg-word-back-title {color:#f2f8ff!important;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v8-word .tg-word-single-phonetic {color:#c8d1de!important;}
+
+/* V9: unified vocabulary sheet. Scoped to the React web + Telegram reader. */
+.tg-word-library-v9 .tg-word-v9-catalog-intro {
+  width:100%;box-sizing:border-box;
+  max-width:680px;margin:0 auto;
+  padding:calc(17px + var(--talkami-safe-top, env(safe-area-inset-top,0px))) 17px 6px;
+}
+.tg-word-library-v9 .tg-word-v9-catalog-intro h1 {
+  margin:0 0 5px;color:var(--tg-theme-text-color,#223047);
+  font-size:22px;line-height:1.4;font-weight:850;
+}
+.tg-word-library-v9 .tg-word-v9-catalog-intro p {
+  margin:0;color:var(--tg-theme-hint-color,#84919f);
+  font-size:12px;line-height:1.65;
+}
+.tg-word-library-v9 .tg-word-category-list-grouped > .tg-word-category-group-title:first-child {margin-top:10px;}
+#root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v9-word {
+  --word-v9-sheet:#ffffff;
+  --word-v9-peek:#e5f4e9;
+  height:100dvh!important;max-height:100dvh!important;
+  /* Even the loading screen stays white: green is only under the moving sheet. */
+  background:var(--word-v9-sheet)!important;
+  padding:0!important;overflow:hidden!important;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word > .tg-word-study-stage {
+  order:2;flex:1 1 0%!important;min-height:0!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+  background:var(--word-v9-peek)!important;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word .tg-word-card-shell {
+  box-sizing:border-box;display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  border:0!important;border-radius:0!important;
+  background:var(--word-v9-sheet)!important;
+  box-shadow:none!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-study-progress.is-top {
+  position:relative!important;order:0!important;z-index:3;
+  flex:0 0 2px!important;width:100%!important;height:2px!important;
+  min-height:2px!important;margin:0!important;
+  background:rgba(45,100,67,.06)!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-study-progress.is-top > span {
+  background:#51b783!important;height:100%!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v9-inline-controls {
+  position:absolute;z-index:60;
+  top:calc(9px + var(--talkami-safe-top, env(safe-area-inset-top,0px)));
+  left:13px;right:13px;min-height:40px;
+  display:grid;grid-template-columns:42px minmax(0,1fr) 42px;
+  align-items:center;gap:5px;
+  pointer-events:none;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v9-inline-controls button {
+  pointer-events:auto;display:grid;place-items:center;
+  width:40px!important;height:40px!important;min-height:40px!important;
+  border:0!important;border-radius:50%!important;
+  background:transparent!important;color:#64758a!important;
+  box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v9-inline-controls .tg-word-header-back {
+  font-size:29px!important;font-weight:400;line-height:1;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v9-inline-controls .tg-word-header-settings svg {
+  width:21px;height:21px;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v9-counter {
+  font-size:11px;font-weight:750;line-height:1.5;text-align:center;
+  color:#9ca9b9;user-select:none;
+}
+.tg-word-study-reader.is-v9-word .tg-word-flip-card.is-single-face {
+  order:1;flex:1 1 0%!important;min-height:0!important;
+  height:auto!important;width:100%!important;
+  touch-action:none!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+  padding:calc(57px + var(--talkami-safe-top, env(safe-area-inset-top,0px))) 15px 14px!important;
+  height:100%;min-height:0;box-sizing:border-box;
+  background:var(--word-v9-sheet)!important;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word .tg-word-card-shell > nav.tg-word-v7-bottom-actions {
+  order:2;position:relative!important;inset:auto!important;
+  flex:0 0 auto!important;box-sizing:border-box;
+  width:100%!important;min-height:68px!important;
+  margin:0!important;padding:8px 12px calc(11px + env(safe-area-inset-bottom,0px))!important;
+  border:0!important;border-radius:0!important;
+  background:var(--word-v9-sheet)!important;
+  box-shadow:none!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-settings-panel {
+  top:calc(55px + var(--talkami-safe-top, env(safe-area-inset-top,0px)))!important;
+  right:12px!important;left:auto!important;z-index:90!important;
+  max-width:min(340px,calc(100vw - 24px));
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v9-word,
+.tg-word-study-reader.is-v9-word[data-theme="dark"] {
+  --word-v9-sheet:#17273a!important;
+  --word-v9-peek:#244b3e!important;
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v9-word .tg-word-v9-inline-controls button,
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v9-word .tg-word-v9-counter {
+  color:#b6c6d5!important;
+}
+@media (max-height:690px) {
+  .tg-word-study-reader.is-v9-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding-top:calc(49px + var(--talkami-safe-top, env(safe-area-inset-top,0px)))!important;
+  }
+}
+
+/* V10 reader polish: clear pinyin, bottom page number, deeper peek green. */
+#root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v9-word {
+  --word-v9-sheet:#ffffff;
+  --word-v9-peek:#167c58;
+}
+.tg-word-study-reader.is-v9-word .tg-word-study-progress.is-top > span {background:#197d55!important;}
+.tg-word-study-reader.is-v9-word .tg-word-v9-inline-controls {
+  display:flex!important;justify-content:flex-end!important;
+  align-items:center;grid-template-columns:none!important;
+  left:auto!important;right:12px!important;
+  width:44px!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+  padding-top:calc(24px + var(--talkami-safe-top, env(safe-area-inset-top,0px)))!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-card-shell > .tg-word-v10-bottom-counter {
+  order:2; flex:0 0 24px; height:24px;
+  display:flex;align-items:center;justify-content:center;
+  color:#64758c; font-size:12px; line-height:24px; font-weight:800;
+  background:var(--word-v9-sheet);letter-spacing:.015em;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v10-bottom-counter span {
+  color:#9eabba;font-weight:650;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word .tg-word-card-shell > nav.tg-word-v7-bottom-actions {
+  order:3; background:#fff!important; padding-top:6px!important;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v10-speed-setting {
+  display:flex;flex-direction:column;gap:10px; padding:14px 4px 12px;
+  border-top:1px solid #e7edf2;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v10-speed-setting > span {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.tg-word-study-reader.is-v9-word .tg-word-v10-speed-setting strong {color:#263a4e;font-size:13px;}
+.tg-word-study-reader.is-v9-word .tg-word-v10-speed-setting b {font-size:13px;color:#207756;}
+.tg-word-study-reader.is-v9-word .tg-word-v10-speed-setting input {
+  width:100%;accent-color:#187c55;min-height:28px;cursor:pointer;
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v9-word,
+.tg-word-study-reader.is-v9-word[data-theme="dark"] {
+  --word-v9-peek:#17553f;
+  --word-v9-sheet:#17273a;
+}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v9-word .tg-word-v10-speed-setting strong {color:#e5effc;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v9-word .tg-word-v10-speed-setting b {color:#8bd0ad;}
+:is(html.dark,body.dark,html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word .tg-word-card-shell > nav.tg-word-v7-bottom-actions {
+  background:var(--word-v9-sheet)!important;
+}
+
+/* Match the high-specificity root rule for dark mode and keep the contrasting
+   green swipe underlay deep without turning the main study surface green. */
+#root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v9-word {
+  --word-v9-peek:#0e704b;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"],.theme-dark)
+ #root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v9-word {
+  --word-v9-sheet:#17273a;
+  --word-v9-peek:#10503b;
+}
+
+/* V12 word reading: full-bleed page rather than a tall rounded white card
+   floating on mint. Preserve deep green only while the word is swiping. */
+#root .tg-shell.tg-shell-learning-detail-open
+ .tg-shell-content-learn:has(> main.tg-word-study-reader.is-v9-word) {
+  padding:0!important; margin:0!important; background:#fff!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v9-word {
+  height:100%!important;max-height:100%!important;min-height:0!important;
+  width:100%!important;max-width:none!important;
+  padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:var(--word-v9-sheet)!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v9-word > .tg-word-study-stage {
+  background:var(--word-v9-sheet)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v9-word > .tg-word-study-stage:has(
+   .tg-word-card-shell.leave-up, .tg-word-card-shell.leave-down,
+   .tg-word-card-shell.enter-from-bottom, .tg-word-card-shell.enter-from-top
+ ) {
+  background:var(--word-v9-peek)!important;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+ .tg-word-card-shell,
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+ .tg-word-flip-card.is-single-face,
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+ .tg-word-flip-card.is-single-face .tg-word-face-back {
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+ .tg-word-flip-card.is-single-face .tg-word-back-content {
+  /* Telegram's top corner controls occupy the first ~65px; pinyin belongs
+     below them, with deliberate breathing room. */
+  padding-top:calc(clamp(98px,14svh,136px) + var(--talkami-safe-top,0px))!important;
+  padding-bottom:18px!important;
+  background:var(--word-v9-sheet)!important;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+ .tg-word-back-head.tg-word-centered-head {
+  border-top:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+ .tg-word-card-shell > .tg-word-v10-bottom-counter,
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+ .tg-word-card-shell > nav.tg-word-v7-bottom-actions {
+  background:var(--word-v9-sheet)!important;
+}
+:is(html.dark,html[data-theme="dark"],body.dark,body[data-theme="dark"],.theme-dark)
+ #root .tg-shell.tg-shell-learning-detail-open
+ .tg-shell-content-learn:has(> main.tg-word-study-reader.is-v9-word) {
+  background:#17273a!important;
+}
+@media(max-height:620px){
+  #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v9-word
+   .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding-top:calc(84px + var(--talkami-safe-top,0px))!important;
+  }
+}
+
+/* V13: center the actual vocabulary content as one reading unit.
+ * V8 forces flex-start and V12 adds large top padding, which together leave
+ * the word/header/examples hugging the top on tall Telegram phone screens.
+ * A real layout wrapper centers short lessons while growing naturally for
+ * longer ones (so Burmese examples are never clipped).
+ */
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v13-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:calc(70px + var(--talkami-safe-top,0px)) 16px 20px!important;
+  overscroll-behavior-y:contain!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v13-word .tg-word-v13-reading-stack {
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  box-sizing:border-box;
+  min-height:100%;
+  width:100%;
+  max-width:670px;
+  margin:0 auto;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v13-word .tg-word-v13-reading-stack > .tg-word-back-head {
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:0!important;
+  height:auto!important;
+  width:100%!important;
+  padding:4px 5px 18px!important;
+  margin:0 auto 19px!important;
+  border-bottom:1px solid rgba(74,111,133,.14)!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v13-word .tg-word-v13-reading-stack > .tg-word-flat-section {
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:620px;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v13-word .tg-word-v13-reading-stack .tg-word-example-lines,
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v13-word .tg-word-v13-reading-stack .tg-word-example-lines > button {
+  width:100%;
+  text-align:center!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v13-word .tg-word-v13-reading-stack .tg-word-example-lines > button > span {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  text-align:center!important;
+}
+/* Long examples remain scrollable rather than being cut off by forced centering. */
+@media (max-height:690px) {
+  #root .tg-shell .tg-shell-content-learn
+   .tg-word-study-reader.is-v13-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding-top:calc(63px + var(--talkami-safe-top,0px))!important;
+  }
+  #root .tg-shell .tg-shell-content-learn
+   .tg-word-study-reader.is-v13-word .tg-word-v13-reading-stack > .tg-word-back-head {
+    margin-bottom:11px!important;padding-bottom:11px!important;
+  }
+}
+
+
+/* Current layout owns all reader positioning. Legacy V7/V8/V9/V13 selectors
+   are not mounted on this component and therefore cannot fight this block. */
+#root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v19-word {
+  --word-v9-sheet:#fff;
+  --word-v9-peek:#a5d7b6;
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:var(--word-v9-peek)!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-study-progress.is-top {
+  position:relative!important;
+  z-index:3!important;
+  order:0!important;
+  flex:0 0 3px!important;
+  width:100%!important;
+  height:3px!important;
+  min-height:3px!important;
+  margin:0!important;
+  background:rgba(45,100,67,.07)!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-study-progress.is-top > span {
+  height:100%!important;
+  background:#197d55!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v9-inline-controls {
+  position:absolute!important;
+  z-index:60!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  width:44px!important;
+  min-height:40px!important;
+  left:auto!important;
+  right:10px!important;
+  top:8px!important;
+  pointer-events:none!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v9-inline-controls button {
+  display:grid!important;
+  place-items:center!important;
+  width:40px!important;
+  height:40px!important;
+  min-height:40px!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  color:#64758a!important;
+  box-shadow:none!important;
+  pointer-events:auto!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v9-inline-controls svg {
+  width:21px;
+  height:21px;
+}
+.tg-word-study-reader.is-v19-word .tg-word-settings-panel {
+  top:calc(55px + var(--talkami-safe-top,env(safe-area-inset-top,0px)))!important;
+  right:12px!important;
+  left:auto!important;
+  z-index:90!important;
+  max-width:min(340px,calc(100vw - 24px));
+}
+.tg-word-study-reader.is-v19-word .tg-word-v10-bottom-counter {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  color:#64758c!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  letter-spacing:.015em;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v10-bottom-counter span {
+  color:#9eabba!important;
+  font-weight:650;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions {
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(12px,4vw,24px)!important;
+  transform:none!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions .tg-word-side-button {
+  display:grid!important;
+  place-items:center!important;
+  width:46px!important;
+  min-width:46px!important;
+  max-width:46px!important;
+  height:46px!important;
+  padding:0!important;
+  margin:0!important;
+  border:1px solid #dfe6f1!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  color:#55719c!important;
+  box-shadow:0 4px 12px rgba(37,63,108,.08)!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions .tg-word-side-button:first-child {
+  background:#fff1f7!important;
+  color:#cf527a!important;
+  border-color:#ffe0e9!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions .tg-word-side-button:nth-child(2) {
+  background:#edf1ff!important;
+  color:#526ac8!important;
+  border-color:#dfe6ff!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions .tg-word-side-button:nth-child(3) {
+  background:#e8f8f3!important;
+  color:#278673!important;
+  border-color:#d2f0e6!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions .tg-word-side-button:nth-child(4) {
+  background:#eaf2ff!important;
+  color:#4275cf!important;
+  border-color:#d9e8ff!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions .tg-word-side-button.is-on {
+  background:#ffd5e5!important;
+  color:#ae2f63!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions .tg-word-side-button svg {
+  width:23px;
+  height:23px;
+}
+.tg-word-study-reader.is-v19-word .tg-word-back-wordline {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  gap:5px!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-back-pinyin {
+  margin:0!important;
+  color:#53729a!important;
+  font-size:clamp(20px,5.5vw,27px)!important;
+  line-height:1.4!important;
+  text-align:center!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-back-title {
+  color:#162843!important;
+  font-size:clamp(52px,12vw,76px)!important;
+  font-weight:900!important;
+  line-height:1.2!important;
+  text-align:center!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-back-head.tg-word-centered-head {
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  border-bottom:1px solid rgba(100,140,115,.17)!important;
+  text-align:center!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-single-phonetic {
+  display:flex!important;
+  justify-content:center!important;
+  width:100%!important;
+  font-size:clamp(17px,4.7vw,22px)!important;
+  text-align:center!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-flat-section.is-collocations,
+.tg-word-study-reader.is-v19-word .tg-word-flat-section.is-breakdown,
+.tg-word-study-reader.is-v19-word .tg-word-flat-section.is-meaning,
+.tg-word-study-reader.is-v19-word .tg-word-practical-subcategory {
+  display:none!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  width:100%!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines > button {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  text-align:center!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines > button > span {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  width:100%!important;
+  gap:3px!important;
+  text-align:center!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines > button > i,
+.tg-word-study-reader.is-v19-word .tg-word-example-lines > button > svg {
+  display:none!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines strong {
+  color:#1c2c48!important;
+  font-size:clamp(16px,4.3vw,19px)!important;
+  font-weight:850!important;
+  line-height:1.45!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines small {
+  color:#4a67bd!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v10-speed-setting {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:10px!important;
+  padding:14px 4px 12px!important;
+  border-top:1px solid #e7edf2!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v10-speed-setting > span {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v10-speed-setting input {
+  width:100%;
+  min-height:28px;
+  accent-color:#187c55;
+}
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ #root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v19-word {
+  --word-v9-sheet:#17273a;
+  --word-v9-peek:#356654;
+  background:var(--word-v9-peek)!important;
+}
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v19-word .tg-word-back-title,
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v19-word .tg-word-example-lines strong {
+  color:#f1f5ff!important;
+}
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v19-word .tg-word-example-lines small {
+  color:#a9bfff!important;
+}
+
+/* V19 canonical word card layout.
+   This REPLACES V14/V16/V17/V18 overrides; do not stack another
+   fullscreen/compact rule on this page. One sheet takes 80% of the screen,
+   centered in a stage with visible margins above and below the entire card.
+   The stage captures swipes while its reading pane scrolls long examples. */
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word > .tg-word-study-stage {
+  position:relative!important;
+  inset:auto!important;
+  flex:1 1 0%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:calc(18px + var(--talkami-safe-top,0px)) 14px calc(18px + var(--talkami-safe-bottom,0px))!important;
+  overflow:hidden!important;
+  background:var(--word-v9-peek)!important;
+  touch-action:none!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word > .tg-word-study-stage.is-switching {
+  background:var(--word-v9-peek)!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell {
+  position:relative!important;
+  inset:auto!important;
+  z-index:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  flex:0 1 auto!important;
+  box-sizing:border-box!important;
+  width:min(100%,680px)!important;
+  max-width:680px!important;
+  height:min(80svh,100%)!important;
+  max-height:100%!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid rgba(70,108,86,.13)!important;
+  border-radius:20px!important;
+  background:var(--word-v9-sheet,#fff)!important;
+  box-shadow:0 6px 23px rgba(31,80,55,.11)!important;
+  transform-origin:50% 50%!important;
+  will-change:transform,opacity!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-flip-card.is-single-face,
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-flip-card.is-single-face .tg-word-flip-inner,
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-flip-card.is-single-face .tg-word-face-back {
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  min-height:0!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-flip-card.is-single-face {
+  flex:1 1 0%!important;
+  height:auto!important;
+  touch-action:none!important;
+  overscroll-behavior:contain!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-flip-card.is-single-face .tg-word-back-content {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  padding:52px 16px 16px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch;
+  background:var(--word-v9-sheet,#fff)!important;
+  touch-action:none!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-v13-reading-stack {
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  min-height:100%!important;
+  width:100%!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v9-inline-controls {
+  top:8px!important;
+  right:10px!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell > .tg-word-v10-bottom-counter {
+  order:2!important;
+  flex:0 0 21px!important;
+  height:21px!important;
+  line-height:21px!important;
+  background:var(--word-v9-sheet,#fff)!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell > nav.tg-word-v7-bottom-actions {
+  order:3!important;
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 68px!important;
+  box-sizing:border-box!important;
+  min-height:68px!important;
+  height:68px!important;
+  width:100%!important;
+  margin:0!important;
+  padding:3px 12px 19px!important;
+  background:var(--word-v9-sheet,#fff)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v7-bottom-actions > .tg-word-side-button {
+  width:46px!important;
+  height:46px!important;
+  min-width:46px!important;
+  min-height:46px!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v13-reading-stack > .tg-word-back-head {
+  min-height:0!important;
+  height:auto!important;
+  margin-bottom:3px!important;
+  padding:2px 5px 4px!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines > button {
+  min-height:48px!important;
+  padding:4px 4px!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-v13-reading-stack > .tg-word-flat-section {
+  margin-top:0!important;
+  margin-bottom:0!important;
+  padding:2px 0 4px!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-back-burmese {
+  font-size:clamp(22px,5.8vw,30px)!important;
+  font-weight:600!important;
+  line-height:1.65!important;
+  color:#111827!important;
+  opacity:1!important;
+}
+.tg-word-study-reader.is-v19-word .tg-word-example-lines em {
+  font-size:clamp(16px,4.5vw,21px)!important;
+  font-weight:500!important;
+  line-height:1.65!important;
+  color:#111827!important;
+  opacity:1!important;
+}
+/* Both the exit and the entry act on the outer card, not its text. */
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell.leave-up {
+  animation:talkami-word-sheet-up 240ms cubic-bezier(.4,0,.8,.46) both!important;
+  pointer-events:none!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell.leave-down {
+  animation:talkami-word-sheet-down 240ms cubic-bezier(.4,0,.8,.46) both!important;
+  pointer-events:none!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell.enter-from-bottom {
+  animation:talkami-word-sheet-from-bottom 290ms cubic-bezier(.16,.78,.28,1) both!important;
+  pointer-events:none!important;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell.enter-from-top {
+  animation:talkami-word-sheet-from-top 290ms cubic-bezier(.16,.78,.28,1) both!important;
+  pointer-events:none!important;
+}
+@keyframes talkami-word-sheet-up {
+  from {transform:translate3d(0,0,0);opacity:1}
+  to {transform:translate3d(0,-112%,0);opacity:1}
+}
+@keyframes talkami-word-sheet-down {
+  from {transform:translate3d(0,0,0);opacity:1}
+  to {transform:translate3d(0,112%,0);opacity:1}
+}
+@keyframes talkami-word-sheet-from-bottom {
+  from {transform:translate3d(0,105%,0);opacity:1}
+  to {transform:translate3d(0,0,0);opacity:1}
+}
+@keyframes talkami-word-sheet-from-top {
+  from {transform:translate3d(0,-105%,0);opacity:1}
+  to {transform:translate3d(0,0,0);opacity:1}
+}
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word > .tg-word-study-stage {
+  background:var(--word-v9-peek)!important;
+}
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word > .tg-word-study-stage.is-switching {
+  background:var(--word-v9-peek)!important;
+}
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v19-word .tg-word-back-burmese,
+:is(html.dark,body.dark,body[theme-mode="dark"],html[data-theme="dark"],body[data-theme="dark"],.theme-dark)
+ .tg-word-study-reader.is-v19-word .tg-word-example-lines em {
+  color:#f7f9ff!important;
+}
+@media (max-height:620px) {
+  #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word > .tg-word-study-stage {
+    padding-top:calc(9px + var(--talkami-safe-top,0px))!important;
+    padding-bottom:calc(9px + var(--talkami-safe-bottom,0px))!important;
+  }
+  #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word
+   .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding-top:42px!important;
+    padding-bottom:10px!important;
+  }
+  #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word
+   .tg-word-card-shell > nav.tg-word-v7-bottom-actions {
+    flex-basis:62px!important;
+    min-height:62px!important;
+    height:62px!important;
+    padding-bottom:14px!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word
+   .tg-word-card-shell:is(.leave-up,.leave-down,.enter-from-bottom,.enter-from-top) {
+    animation-duration:1ms!important;
+  }
+}
+
+/* Word reader: final specificity override; avoid earlier v9/v19 green rules. */
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word {
+  --word-v9-peek:#348967;
+  background:#348967!important;
+}
+#root .tg-shell .tg-word-study-reader.is-v19-word .tg-word-study-progress.is-top {
+  background:rgba(134,86,216,.16)!important;
+}
+#root .tg-shell .tg-word-study-reader.is-v19-word .tg-word-study-progress.is-top > span {
+  background:#8656d8!important;
+}
+.tg-word-category-cover-card .tg-word-cover-art { position:relative; }
+.tg-word-category-cover-card .tg-word-cover-count {
+  position:absolute;right:8px;top:8px;z-index:2;
+  padding:3px 7px;border-radius:999px;
+  background:rgba(255,255,255,.92);color:#34446a;
+  font-size:11px;font-weight:800;line-height:1.3;
+  box-shadow:0 2px 6px rgba(0,0,0,.09);
+}
+
+/* 2026-11-10: visibly deeper green word-reader background. */
+#root .tg-shell .tg-shell-content-learn .tg-word-study-reader.is-v19-word {
+  --word-v9-peek:#087447!important;
+  background:#087447!important;
+}
+
+/* Desktop word reader appearance, November 2026. The card stays opaque for
+ * readability; only the surrounding large stage changes. Mobile/Telegram
+ * keep the original green swipe-reveal background. */
+@media screen and (min-width: 768px) {
+  #root .tg-shell-web.tg-shell-learning-detail-open .tg-shell-content-learn:has(> main.tg-word-study-reader.is-v19-word) {
+    background: #e9f0eb !important;
+  }
+  #root .tg-shell-web .tg-shell-content-learn > main.tg-word-study-reader.is-v19-word,
+  #root .tg-shell-web .tg-shell-content-learn .tg-word-study-reader.is-v19-word > .tg-word-study-stage,
+  #root .tg-shell-web .tg-shell-content-learn .tg-word-study-reader.is-v19-word > .tg-word-study-stage.is-switching {
+    background: var(--word-desktop-bg, #e9f0eb) !important;
+  }
+  #root .tg-shell-web .tg-shell-content-learn .tg-word-study-reader.is-v19-word.has-desktop-background-image > .tg-word-study-stage,
+  #root .tg-shell-web .tg-shell-content-learn .tg-word-study-reader.is-v19-word.has-desktop-background-image > .tg-word-study-stage.is-switching {
+    background-color: #e9f0eb !important;
+    background-image: linear-gradient(rgba(240, 245, 241, .36), rgba(240, 245, 241, .36)), var(--word-desktop-image) !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+  }
+  #root .tg-shell-web .tg-word-study-reader.is-v19-word .tg-word-settings-panel {
+    max-height: min(82dvh, 720px);
+    overflow-y: auto;
+  }
+  #root .tg-shell-web .tg-word-study-reader.is-v19-word .tg-word-desktop-background-settings {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 13px 10px;
+    border: 1px solid #e0e9e1;
+    border-radius: 13px;
+    color: #253b33;
+    background: #f7faf7;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-settings > strong {
+    font-size: 13px;
+    font-weight: 800;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-swatches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-swatch {
+    min-width: 0;
+    min-height: 56px;
+    padding: 7px 3px;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    border: 2px solid rgba(50, 70, 65, .12);
+    border-radius: 11px;
+    color: #243b38;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-swatch[aria-pressed="true"] {
+    outline: 2px solid #25896e;
+    outline-offset: 1px;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-swatch[title="深灰蓝"] {
+    color: white;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-actions > button {
+    padding: 7px 9px;
+    border: 1px solid #c9dcd1;
+    border-radius: 9px;
+    color: #25634f;
+    background: white;
+    font-size: 11px;
+    font-weight: 720;
+    cursor: pointer;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-actions > button:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+  #root .tg-shell-web .tg-word-desktop-background-settings > small {
+    color: #698075;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+}
+.tg-word-desktop-background-settings { display: none; }
+.tg-word-desktop-background-file { display: none; }
+
+
+/* Independent vertical capture view for desktop livestreaming.
+ * Open from the word reader's "9:16" button and capture that window, not the
+ * full widescreen desktop. This does not run in a regular reader or Telegram.
+ */
+.tg-word-desktop-live-launch { display:none; }
+@media screen and (min-width:768px) {
+  #root .tg-shell-web .tg-shell-content-learn
+  > .tg-word-study-reader.is-v19-word > .tg-word-desktop-live-launch {
+    display:flex;
+    position:absolute;
+    z-index:120;
+    top:12px;
+    left:12px;
+    align-items:center;
+    gap:6px;
+    padding:7px 12px;
+    border:1px solid #cadfd2;
+    border-radius:999px;
+    background:rgba(255,255,255,.94);
+    color:#236449;
+    font-size:12px;
+    font-weight:750;
+    cursor:pointer;
+    box-shadow:0 3px 10px rgba(30,70,50,.08);
+  }
+  #root .tg-shell-web .tg-word-desktop-live-launch span {
+    font-size:10px;
+    color:#fff;
+    background:#27815c;
+    padding:2px 5px;
+    border-radius:5px;
+  }
+}
+/* In a narrow popup the CSS viewport should be 9:16. Eliminate the ordinary
+ * desktop shell chrome without changing the word card, swipe or speech code.
+ * Capture the popup itself in the livestream software.
+ */
+@supports selector(body:has(.is-word-live-portrait)) {
+  body:has(.is-word-live-portrait),
+  html:has(.is-word-live-portrait),
+  body:has(.is-word-live-portrait) #root {
+    margin:0!important;
+    padding:0!important;
+    width:100%!important;
+    height:100%!important;
+    overflow:hidden!important;
+  }
+  body:has(.is-word-live-portrait) .tg-shell-web,
+  body:has(.is-word-live-portrait) .tg-shell,
+  body:has(.is-word-live-portrait) .tg-shell-content-learn {
+    width:100%!important;
+    max-width:none!important;
+    height:100dvh!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+    background:#e9f0eb!important;
+  }
+  body:has(.is-word-live-portrait) .tg-shell-header,
+  body:has(.is-word-live-portrait) .tg-shell-sidebar,
+  body:has(.is-word-live-portrait) .tg-shell-nav,
+  body:has(.is-word-live-portrait) .tg-shell-bottom-nav {
+    display:none!important;
+  }
+  #root .tg-shell .tg-shell-content-learn > main.tg-word-study-reader.is-v19-word.is-word-live-portrait {
+    position:fixed!important;
+    inset:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    width:100vw!important;
+    max-width:100vw!important;
+    height:100dvh!important;
+    max-height:100dvh!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:var(--word-desktop-bg,#e9f0eb)!important;
+    box-shadow:none!important;
+  }
+  #root .tg-shell .tg-shell-content-learn
+  > main.tg-word-study-reader.is-v19-word.is-word-live-portrait > .tg-word-study-stage {
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    flex:1 1 auto!important;
+    margin:0!important;
+    padding:18px 14px!important;
+    background:var(--word-desktop-bg,#e9f0eb)!important;
+  }
+  #root .tg-shell .tg-shell-content-learn .is-word-live-portrait .tg-word-card-shell {
+    width:100%!important;
+    max-width:min(100%,490px)!important;
+    height:min(88dvh,100%)!important;
+    max-height:100%!important;
+    min-height:0!important;
+  }
+  #root .tg-shell .tg-shell-content-learn
+  .is-word-live-portrait .tg-word-flip-card.is-single-face .tg-word-back-content {
+    padding-top:32px!important;
+    padding-bottom:12px!important;
+  }
+  #root .tg-shell .tg-shell-content-learn
+  .is-word-live-portrait .tg-word-v7-bottom-actions {
+    padding-bottom:12px!important;
+  }
+  #root .tg-shell .tg-shell-content-learn
+  .is-word-live-portrait .tg-word-v9-inline-controls { top:8px!important; }
+  body:has(.is-word-live-portrait) .tg-word-desktop-live-launch {display:none!important;}
+}
+
+/* 2026-11-12: keep vocabulary sheets at a genuine 9:16 portrait ratio.
+ * The stage owns overflow on short browser windows instead of cropping the
+ * card or shrinking its controls to an unusable height. */
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word > .tg-word-study-stage {
+  justify-content: safe center !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
+  scrollbar-width: thin;
+}
+#root .tg-shell .tg-shell-content-learn
+ .tg-word-study-reader.is-v19-word .tg-word-card-shell {
+  flex: 0 0 auto !important;
+  width: min(100%, 420px, max(320px, 45svh)) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 9 / 16 !important;
+}
+@media screen and (max-height: 620px) {
+  #root .tg-shell .tg-shell-content-learn
+   .tg-word-study-reader.is-v19-word > .tg-word-study-stage {
+    justify-content: flex-start !important;
+  }
+}
