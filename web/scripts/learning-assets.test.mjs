@@ -73,6 +73,8 @@ test("one persistent portal nav and hidden child navigation", async()=>{
  assert.match(html,/nav.hidden=window.parent!==window/)
  assert.match(html,/source:'talkami-learning'/)
  assert.match(chrome,/learning-app.html/)
+ assert.match(html,/portalSyncHash===current/)
+ assert.match(html,/action:'ready'/)
  assert.match(chrome,/display:learning\?"block":"none"/)
  assert.match(chrome,/event.source!==frame.current\?\.contentWindow/)
  assert.match(nav,/label: "社区"/)

@@ -25,7 +25,7 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
   const loaded=React.useRef(false)
   const [visited,setVisited]=React.useState(learning)
   const [language,setLanguage]=React.useState("zh")
-  const initialHash=React.useRef(wanted)
+  const initialHash=React.useRef("#learn")
   const mounted=visited||learning
   const state=React.useRef({learning,wanted})
   state.current={learning,wanted}
