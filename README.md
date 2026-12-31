@@ -25,14 +25,14 @@ bbs-go 提供官方 Docker 镜像，并提供内置 MySQL 或 PostgreSQL 的 Doc
 MySQL：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mlogclub/bbs-go/master/docker-compose.yml -o docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/hurt56631-ui/talkami-forum/master/docker-compose.yml -o docker-compose.yml
 docker compose up -d
 ```
 
 PostgreSQL：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mlogclub/bbs-go/master/docker-compose.postgresql.yml -o docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/hurt56631-ui/talkami-forum/master/docker-compose.postgresql.yml -o docker-compose.yml
 docker compose up -d
 ```
 
@@ -76,14 +76,14 @@ git push origin master
 bash /opt/bbs-go/repo/deploy/remote-deploy.sh
 ```
 
-脚本会依次完成：拉取镜像 → 校验 compose → 重建容器 → 健康检查（最多 90 秒），失败时输出容器日志便于排查。对应服务器上的 compose 文件为 `/opt/bbs-go/docker-compose.yml`（镜像已指向 `ghcr.io/<owner>/bbs-go:latest`）。
+脚本会依次完成：拉取镜像 → 校验 compose → 重建容器 → 健康检查（最多 90 秒），失败时输出容器日志便于排查。对应服务器上的 compose 文件为 `/opt/bbs-go/docker-compose.yml`（镜像已指向 `ghcr.io/hurt56631-ui/talkami-forum:latest`）。
 
 ### 回滚
 
 ```bash
 # 服务器上执行：拉取上一个可用镜像 tag 并重建
-docker pull ghcr.io/<owner>/bbs-go:sha-<上一个正常 commit>
-docker compose -f /opt/bbs-go/docker-compose.yml up -d --no-deps
+BBSGO_IMAGE_TAG=sha-07f8fb8 docker compose -f /opt/bbs-go/docker-compose.yml pull bbs-go
+BBSGO_IMAGE_TAG=sha-07f8fb8 docker compose -f /opt/bbs-go/docker-compose.yml up -d --no-deps bbs-go
 ```
 
 ## 为什么选择 bbs-go

@@ -63,3 +63,17 @@ test("public snapshot works before a domain exists and range streaming is correc
   assert.equal((await fetch(base+"/content/private.json")).status,404)
  }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
 })
+
+test("bundled home and forum expose all five portal tabs", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const html = await readFile(new URL("../learning-static/index.html", import.meta.url), "utf8")
+  const nav = await readFile(new URL("../components/layout/portal-nav.tsx", import.meta.url), "utf8")
+  const root = await readFile(new URL("../app/root.tsx", import.meta.url), "utf8")
+  assert.match(html, /id="bottom-nav"/)
+  assert.match(html, /src="\/talkami-portal-config\.js"/)
+  assert.match(root, /portal: true/)
+  for (const [id, label, href] of [["learn","学习","/#learn"],["practice","练习","/#practice"],["classroom","课堂","/topics"],["messages","消息","/direct"],["me","我的","/#me"]]) {
+    assert.ok(html.includes("['" + id + "','" + label + "',"), id)
+    assert.ok(nav.includes('id: "' + id + '", label: "' + label + '", href: "' + href + '"'), id)
+  }
+})
