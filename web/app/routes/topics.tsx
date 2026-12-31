@@ -3,7 +3,8 @@ import { localizedTitle, rootDataFromMatches, sitePageMeta } from "@/lib/seo"
 
 import { TopicListRoute } from "./_index"
 
-export { clientLoader } from "./_index"
+import { loadTopicListRouteData } from "../route-helpers/loaders"
+export async function clientLoader() { return loadTopicListRouteData() }
 export { loader } from "../route-helpers/loaders"
 
 export function meta({

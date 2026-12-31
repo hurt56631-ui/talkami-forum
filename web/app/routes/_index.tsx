@@ -14,15 +14,11 @@ import { rootDataFromMatches, siteHomeMeta } from "@/lib/seo"
 import { useDocumentTitle } from "@/lib/use-document-title"
 
 import {
-  loadTopicListRouteData,
   type TopicListRouteData,
 } from "../route-helpers/loaders"
 
-export { loader } from "../route-helpers/loaders"
+export function loader() { return null }
 
-export async function clientLoader() {
-  return loadTopicListRouteData()
-}
 
 export function meta({
   matches,
@@ -82,5 +78,5 @@ export function TopicListRoute({ title }: { title?: string }) {
 }
 
 export default function IndexRoute() {
-  return <TopicListRoute />
+  return null
 }

@@ -638,3 +638,13 @@ main#app:has(>#viewport[data-page=grammar]){max-width:920px}
  .reader-header .ai-provider-control select{width:80px}
 }
 @media(max-width:350px){.reader-header .ai-provider-control select{width:65px}.reader-header:has(.ai-provider-control) .speed{width:51px}.reader-header:has(.ai-provider-control) .controls{gap:3px}}
+
+/* Grammar and practical patterns share the phrase directory's fixed chips and scroll surface. */
+#viewport[data-page=grammar]:is([data-detail=""],[data-detail="patterns"]){display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.grammar-directory-header{flex:none;width:100%;padding:calc(9px + env(safe-area-inset-top,0px)) 14px 9px;background:var(--bg,#f4f5f4);border-bottom:1px solid #e9e9ea;z-index:2}
+.grammar-directory-tabs.quick-filters{margin:0;padding:0;gap:7px;touch-action:pan-y}
+.grammar-directory-tabs .quick-chip{color:#5c6266;background:#eeefed;font-size:13px;font-weight:600;min-height:36px;padding-inline:16px}
+.grammar-directory-tabs .quick-chip.active{color:#535b9b;background:#e8e8f5}
+#viewport[data-page=grammar]>.grammar-directory-scroll{flex:1 1 0;min-height:0;width:100%;max-width:800px;margin:0 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-top:12px;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.grammar-directory-scroll::-webkit-scrollbar{display:none}
+.grammar-directory-scroll .grammar-v10-row{touch-action:pan-y pinch-zoom}

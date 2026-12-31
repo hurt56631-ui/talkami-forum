@@ -3,7 +3,7 @@ import { createReadStream, statSync } from "node:fs"
 import { pipeline } from "node:stream/promises"
 import { Readable } from "node:stream"
 
-const localFiles = new Set(["/index.html","/app-v7.js","/app-v7.css","/grammar-v10.js","/libretts.js","/phrase-data-v3.js","/practical-sync-v1.js","/scene-practice.css","/scene-practice.js","/study.css","/study.js","/tutor-chat.js","/tutor.css","/tutor.js","/manifest.webmanifest","/word-learning.html","/sw.js","/learning-ui/word-app.js","/learning-ui/word-app.css"])
+const localFiles = new Set(["/index.html","/patterns-v2.js","/patterns-v2.css","/shuotts-worker.js","/app-v7.js","/app-v7.css","/grammar-v10.js","/libretts.js","/phrase-data-v3.js","/practical-sync-v1.js","/scene-practice.css","/scene-practice.js","/study.css","/study.js","/tutor-chat.js","/tutor.css","/tutor.js","/manifest.webmanifest","/word-learning.html","/sw.js","/learning-ui/word-app.js","/learning-ui/word-app.css"])
 
 export function learningOrigin(value) {
   if (!value) return null
@@ -18,12 +18,12 @@ export function remoteLearningPath(raw) {
   let pathname
   try { pathname=decodeURIComponent(raw) } catch { return false }
   if (pathname.includes("\\")||pathname.includes("\0")||pathname.split("/").some(part=>part==="."||part==="..")) return false
-  return /^\/learning\/(?:words\/[\w./%-]+\.json|grammar\/markdown-(?:my-)?hsk-(?:[1-6]|7-9)\.json|practice\/01\/01\.0[1-3]\.json|hanzi\/[\w./%-]+)$/.test(pathname) ||
+  return /^\/shuotts\/v3\.1\.0\/(?:shuotts\.wasm|model\.part[01]|LICENSE|NOTICE|THIRD_PARTY_LICENSES\.md|Vocos-MIT\.txt)$/.test(pathname) || /^\/learning\/(?:words\/[\w./%-]+\.json|patterns\/catalog\.json|grammar\/markdown-(?:my-)?hsk-(?:[1-6]|7-9)\.json|practice\/01\/01\.0[1-3]\.json|hanzi\/[\w./%-]+)$/.test(pathname) ||
     /^\/(?:reader|vendor|icons|audio)(?:\/|$)/.test(pathname) ||
     /^\/api\/(?:word-audio\/[\w/-]+\.mp3|word-pack\/[\w-]+\.zip|libretts)$/.test(pathname)
 }
 export function localLearningPath(pathname) {
-  if(pathname === "/") return "/index.html"
+  if(pathname === "/learning-app.html") return "/index.html"
   return localFiles.has(pathname) ? pathname : null
 }
 function type(file) {
@@ -82,7 +82,7 @@ export async function serveLearning(req,res,url,{directory,origin,fetcher=fetch}
   }
   if (!remoteLearningPath(pathname)) return false
   if (!["GET","HEAD"].includes(req.method)) {fail(res,405,"Method not allowed");return true}
-  if ((!origin || pathname.startsWith("/reader/")) && await serveSnapshot(req,res,pathname,directory))return true
+  if ((!origin || pathname.startsWith("/reader/") || pathname.startsWith("/shuotts/")) && await serveSnapshot(req,res,pathname,directory))return true
   if (!origin) {fail(res,503,"This resource is not in the local snapshot; configure the Cloudflare resource address");return true}
   // Fixed public resource origin. Never send the BBSGo session, Authorization, or user identifiers.
   const upstream=new URL(pathname.slice(1)+url.search,origin)

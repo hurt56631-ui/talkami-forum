@@ -7,7 +7,7 @@ import {
   unlockLearningAudio,
 } from './TelegramLearningContent';
 import { uiText, useTelegramUILanguage } from './TelegramUILanguage';
-import { playRecordedWordAudio, stopRecordedWordAudio } from './TelegramWordAudio';
+import { playRecordedWordAudio, playRecordingThenSpeech, stopRecordedWordAudio } from './TelegramWordAudio';
 
 type Props = {
   open: boolean;
@@ -143,9 +143,12 @@ export default function TelegramWordPronunciationCompare({ open, word, phrase, p
           setError(L('标准音暂时无法播放', 'မူရင်းအသံ ယာယီ ဖွင့်မရပါ'));
         }
       } else if (word) {
-        const recorded = await playRecordedWordAudio(word, 0.85);
-        if (sourceRunRef.current !== runID) return;
-        if (!recorded) await speakChineseChild(word.hanzi, 0.85);
+        const played = await playRecordingThenSpeech(
+          () => playRecordedWordAudio(word, 0.85),
+          () => speakChineseChild(word.hanzi, 0.85),
+          () => sourceRunRef.current === runID,
+        );
+        if (!played && sourceRunRef.current === runID) setError(L('标准音暂时无法播放', 'မူရင်းအသံ ယာယီ ဖွင့်မရပါ'));
       }
     } finally {
       if (sourceRunRef.current === runID) setOriginalPlaying(false);

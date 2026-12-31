@@ -699,7 +699,14 @@ export function stopRecordedWordAudio(): void {
 }
 
 type AudioTrace = (stage: string, detail?: string) => void;
-async function fetchCachedAudio(url: string, signal: AbortSignal, trace: AudioTrace): Promise<string> {
+async function fetchCachedAudio(url: string, parentSignal: AbortSignal, trace: AudioTrace): Promise<string> {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (parentSignal.aborted) abort();
+  parentSignal.addEventListener('abort', abort, { once: true });
+  const signal = controller.signal;
+  const timer = setTimeout(abort, 6000);
+  try {
   if (typeof window === 'undefined' || !('caches' in window)) {
     trace('缓存不可用', '直接由浏览器加载');
     return url;
@@ -740,6 +747,7 @@ async function fetchCachedAudio(url: string, signal: AbortSignal, trace: AudioTr
   const src = URL.createObjectURL(blob);
   trace('Blob地址就绪');
   return src;
+  } finally { clearTimeout(timer); parentSignal.removeEventListener('abort', abort); }
 }
 
 function playURL(url: string, run: PlaybackRun, rate: number, trace: AudioTrace): Promise<boolean> {
@@ -793,6 +801,17 @@ function playURL(url: string, run: PlaybackRun, rate: number, trace: AudioTrace)
   });
 }
 
+// A cancelled/stale recording is not a missing recording. Never start or report
+// another utterance on behalf of an obsolete card, even if a promise rejects.
+export async function playRecordingThenSpeech(record: () => Promise<boolean>, speech: () => Promise<boolean>, isCurrent: () => boolean): Promise<boolean> {
+  if (!isCurrent()) return false;
+  let recorded = false;
+  try { recorded = await record(); } catch (_) { /* missing or unreadable recording */ }
+  if (!isCurrent()) return false;
+  if (recorded) return true;
+  try { return (await speech()) && isCurrent(); } catch (_) { return false; }
+}
+
 export async function playRecordedWordAudio(
   word: LearningWord, rate = 0.9, kind: HSKWordAudioKind = 'word', itemID?: string,
 ): Promise<boolean> {
@@ -834,6 +853,10 @@ export async function playRecordedWordAudio(
         source = await fetchCachedAudio(candidate, run.controller.signal, trace);
         if (run.cancelled) return false;
         if (await playURL(source, run, rate, trace)) return true;
+        // An undecodable cached file must not block subsequent attempts.
+        if (!run.cancelled && source.startsWith('blob:')) {
+          try { const cache = await caches.open(WORD_AUDIO_CACHE); await cache.delete(candidate); } catch (_) { /* optional cache */ }
+        }
       } catch (error: any) {
         if (!run.cancelled) trace('读取失败', String(error?.message || 'network/media error'));
       } finally {

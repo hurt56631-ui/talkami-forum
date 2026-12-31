@@ -17,6 +17,7 @@ import { loadDesktopImportedWordPacks, parseDesktopWordJSON, saveDesktopImported
 import TelegramWordPronunciationCompare, { WordPronunciationCompareIcon } from './TelegramWordPronunciationCompare';
 import {
   playRecordedWordAudio,
+  playRecordingThenSpeech,
   stopRecordedWordAudio,
   unlockRecordedWordAudio,
   playRecordedSpellingClip,
@@ -543,11 +544,18 @@ export default function TelegramWordLearning({ onBack, favoritesOnly = false, re
   };
 
 
-  const playWordChinese = async (currentWord: LearningWord, rate = 0.9): Promise<boolean> => {
+  const playWordChinese = async (currentWord: LearningWord, rate = 0.9, automatic = false): Promise<boolean> => {
     const runID = spellingRun.current;
-    const recorded = await playRecordedWordAudio(currentWord, rate);
-    if (runID !== spellingRun.current) return false;
-    return recorded || speakChineseDevice(currentWord.hanzi, rate);
+    return playRecordingThenSpeech(
+      () => playRecordedWordAudio(currentWord, rate),
+      () => {
+        const tts = (window as any).TalkamiLibreTTS;
+        // Opening a pack must not trigger a first-time model download.
+        if (automatic && tts?.localSelected?.() && tts.status?.().phase !== 'ready') return Promise.resolve(false);
+        return speakChineseDevice(currentWord.hanzi, rate);
+      },
+      () => runID === spellingRun.current,
+    );
   };
 
   const showToast = (message: string) => {
@@ -563,6 +571,7 @@ export default function TelegramWordLearning({ onBack, favoritesOnly = false, re
     // Prime playback permission from the pack tap without fetching any word audio.
     // The visible front card may then auto-read; spelling remains tap-only.
     unlockRecordedWordAudio();
+    unlockLearningAudio();
     prewarmPinyinSpellingManifest();
     // Start small stroke dependencies while the selected word pack loads.
     void prewarmHanziStroke();
@@ -673,7 +682,7 @@ export default function TelegramWordLearning({ onBack, favoritesOnly = false, re
     const currentWord = word;
     const timer = window.setTimeout(() => {
       stopAllWordAudio();
-      void playWordChinese(currentWord, playbackRate);
+      void playWordChinese(currentWord, playbackRate, true);
     }, 180);
     return () => {
       window.clearTimeout(timer);
@@ -1131,10 +1140,14 @@ export default function TelegramWordLearning({ onBack, favoritesOnly = false, re
     const runID=spellingRun.current;
     setActiveExampleIndex(exampleIndex);
     try {
-      const recorded = word && example.id ? await playRecordedWordAudio(word, playbackRate, 'example', example.id) : false;
-      if (runID===spellingRun.current && !recorded && !(await speakChineseDevice(String(example.hanzi || ''), playbackRate))) showToast(L('此例句暂无可用录音', 'ဤဥပမာဝါကျအတွက် အသံဖိုင် မရှိသေးပါ'));
+      const played = await playRecordingThenSpeech(
+        () => word && example.id ? playRecordedWordAudio(word, playbackRate, 'example', example.id) : Promise.resolve(false),
+        () => speakChineseDevice(String(example.hanzi || ''), playbackRate),
+        () => runID === spellingRun.current,
+      );
+      if (runID === spellingRun.current && !played) showToast(L('暂时无法朗读，请检查网络或设备语音', 'အသံဖွင့်၍ မရသေးပါ။ အင်တာနက် သို့မဟုတ် စက်ရဲ့အသံကို စစ်ဆေးပါ'));
     } finally {
-      setActiveExampleIndex(null);
+      if (runID === spellingRun.current) setActiveExampleIndex(null);
     }
   };
 
@@ -1150,10 +1163,14 @@ export default function TelegramWordLearning({ onBack, favoritesOnly = false, re
     setActiveCollocationIndex(collocationIndex);
     try {
       const clipID = word?.collocation_ids?.[text];
-      const recorded = word && clipID ? await playRecordedWordAudio(word, playbackRate, 'collocation', clipID) : false;
-      if (runID===spellingRun.current && !recorded && !(await speakChineseDevice(text, playbackRate))) showToast(L('此搭配暂无可用录音', 'ဤစကားစုအတွက် အသံဖိုင် မရှိသေးပါ'));
+      const played = await playRecordingThenSpeech(
+        () => word && clipID ? playRecordedWordAudio(word, playbackRate, 'collocation', clipID) : Promise.resolve(false),
+        () => speakChineseDevice(text, playbackRate),
+        () => runID === spellingRun.current,
+      );
+      if (runID === spellingRun.current && !played) showToast(L('暂时无法朗读，请检查网络或设备语音', 'အသံဖွင့်၍ မရသေးပါ။ အင်တာနက် သို့မဟုတ် စက်ရဲ့အသံကို စစ်ဆေးပါ'));
     } finally {
-      setActiveCollocationIndex(null);
+      if (runID === spellingRun.current) setActiveCollocationIndex(null);
     }
   };
 

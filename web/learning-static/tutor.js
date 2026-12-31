@@ -28,6 +28,7 @@ const phraseTutor = (() => {
   }
   // Direct handoff stays synchronous. Clipboard mode never includes questions in URLs.
   const prefKey='talkami-independent:tutor:v1';
+  const aiPrefs=()=>{const p=load(prefKey,{});return {...p,provider:p.provider||(p.custom===true?'custom':'google')}};
   const externalServices=Object.freeze({
     duck:{name:'Duck.ai',home:'https://duck.ai/',direct:'https://duck.ai/'},
     chatgpt:{name:'ChatGPT',home:'https://chatgpt.com/',direct:'https://chatgpt.com/'},
@@ -76,9 +77,10 @@ const phraseTutor = (() => {
   function googleQuestion(item,prefs){
     const [zh,my]=googleTasks[teachingKind(item)];
     const target=teachingTarget(item);
+    // Google receives a compact teaching question, not the full private chat context.
     const question=prefs.lang==='zh'
-      ? '用简单中文解释'+target+zh+'。'
-      : target+' '+my+' မြန်မာလို တိုတိုရှင်းပြပေးပါ။';
+      ? '用简单中文解释'+target+zh+'。以缅语为母语的中文初学者为对象，讲真实用法、汉缅语序或表达差异和易错点；例句用简体中文、带声调拼音和自然缅语译文，不编造差异。'
+      : target+' '+my+' မြန်မာလို တိုတိုရှင်းပြပေးပါ။ မြန်မာကျောင်းသားတွေ တရုတ်စာ စလေ့လာတဲ့အဆင့်အတွက် သဘာဝကျတဲ့ စကားပြောဟန်နဲ့ ရှင်းပြပါ။ လက်တွေ့သုံးပုံနဲ့ မြန်မာစကားနဲ့ ကွာလို့ မှားလွယ်တာရှိရင် ပြောပါ။ ဥပမာမှာ တရုတ်စာ၊ အသံအမှတ်ပါတဲ့ Pinyin နဲ့ မြန်မာပြန် ထည့်ပါ။';
     const extra=clip(prefs.prompt,180);
     return extra?question+'\n'+extra:question;
   }
@@ -116,7 +118,7 @@ const phraseTutor = (() => {
       : T('带问题打开 '+name+'（实验）；可能需要登录或手动发送。','မေးခွန်းနဲ့ '+name+' ဖွင့်မယ် (စမ်းသပ်ဆဲ)။ Login လုပ်ဖို့၊ ကိုယ်တိုင်ပို့ဖို့ လိုနိုင်ပါတယ်။');
   }
   // The quick selector changes only the provider, keeping API, language and web-mode settings.
-  function readerProviderOptions(prefs=load(prefKey,{})){
+  function readerProviderOptions(prefs=aiPrefs()){
     const options=[['internal',prefs.custom===true?T('自定义 API','ကိုယ်ပိုင် API'):'Kilo'],...Object.keys(externalServices).map(p=>[p,p==='google'?'Google AI':p==='copilot'?'Copilot':service(p).name])];
     const selected=isExternal(prefs.provider)?prefs.provider:'internal';
     return options.map(([p,name])=>'<option value="'+p+'"'+(selected===p?' selected':'')+'>'+escapeHTML(name)+'</option>').join('');
@@ -126,14 +128,14 @@ const phraseTutor = (() => {
   }
   function setReaderProvider(value){
     if(value!=='internal'&&!isExternal(value))return;
-    const prefs=load(prefKey,{});
+    const prefs=aiPrefs();
     const provider=value==='internal'?(prefs.custom===true?'custom':'kilo'):value;
     try{localStorage.setItem(prefKey,JSON.stringify({...prefs,provider}));}
     catch{toast(T('无法保存 AI 选择，请允许本地存储。','AI ရွေးချယ်မှုကို မသိမ်းနိုင်ပါ။ စက်ထဲမှာ သိမ်းဖို့ ခွင့်ပြုပါ။'));}
     refreshReaderHint();
   }
   function readerHint(){
-    const prefs=load(prefKey,{});
+    const prefs=aiPrefs();
     return isExternal(prefs.provider)?'<p class="ta-google-hint">'+webHint(prefs.provider,webMode(prefs.provider,prefs)==='paste')+'</p>':'';
   }
   function refreshReaderHint(){
@@ -152,7 +154,7 @@ const phraseTutor = (() => {
     document.body.append(link);link.click();link.remove();
   }
   let copying=false;
-  async function openExternal(item,prefs=load(prefKey,{}),status){
+  async function openExternal(item,prefs=aiPrefs(),status){
     const provider=prefs.provider,info=service(provider);
     if(!item?.cn||!Object.hasOwn(googleTasks,item.kind)||!info||copying)return;
     const question=provider==='google'?googleQuestion(item,prefs):teachingQuestion(item,prefs);
@@ -182,7 +184,7 @@ const phraseTutor = (() => {
     visitWeb(info.home);
   }
   function open(item){
-    const prefs=load(prefKey,{});
+    const prefs=aiPrefs();
     if(isExternal(prefs.provider)){
       if(!document.querySelector('dialog.ta-dialog[open]'))openExternal(item,prefs);
       return;

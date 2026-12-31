@@ -7,7 +7,8 @@ import path from "node:path"
 import { learningOrigin, remoteLearningPath, localLearningPath, serveLearning } from "./learning-assets.mjs"
 
 test("only public learning resources can reach the upstream",()=>{
-  assert.equal(localLearningPath("/"),"/index.html")
+  assert.equal(localLearningPath("/"),null)
+  assert.equal(localLearningPath("/learning-app.html"),"/index.html")
   for(const p of ["/learning/words/catalog.json","/learning/grammar/markdown-my-hsk-7-9.json","/learning/practice/01/01.03.json","/api/libretts","/api/word-audio/hsk1_3_0/3_ex01.mp3","/reader/js/main.js","/audio/strokes/%E6%8D%BA.mp3"])assert.equal(remoteLearningPath(p),true,p)
   for(const p of ["/api/user/current","/api/direct/live","/dashboard","/topics","/learning/practice/01/01.04.json","/content/phrases/chapters/01.json","/reader/%2e%2e/private","/reader/%5cprivate"])assert.equal(remoteLearningPath(p),false,p)
   for(const u of ["http://example.org","https://user:pw@example.org","https://example.org/?x=1","https://localhost"])assert.equal(learningOrigin(u),null,u)
@@ -29,7 +30,7 @@ test("local learning shell and streaming cloud assets use the same origin with i
  await new Promise(done=>server.listen(0,"127.0.0.1",done))
  const base="http://127.0.0.1:"+server.address().port
  try {
-  assert.equal(await (await fetch(base+"/")).text(),"LEARNING")
+  assert.equal(await (await fetch(base+"/learning-app.html")).text(),"LEARNING")
   assert.match(await (await fetch(base+"/talkami-portal-config.js")).text(),/TALKAMI_LEARNING_READY=true/)
   assert.equal(await (await fetch(base+"/api/user/current")).text(),"FORUM")
   const result=await fetch(base+"/api/word-pack/hsk1_3_0.zip",{headers:{Cookie:"session=secret",Authorization:"Bearer secret",Range:"bytes=0-2"}})
@@ -64,16 +65,34 @@ test("public snapshot works before a domain exists and range streaming is correc
  }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
 })
 
-test("bundled home and forum expose all five portal tabs", async () => {
-  const { readFile } = await import("node:fs/promises")
-  const html = await readFile(new URL("../learning-static/index.html", import.meta.url), "utf8")
-  const nav = await readFile(new URL("../components/layout/portal-nav.tsx", import.meta.url), "utf8")
-  const root = await readFile(new URL("../app/root.tsx", import.meta.url), "utf8")
-  assert.match(html, /id="bottom-nav"/)
-  assert.match(html, /src="\/talkami-portal-config\.js"/)
-  assert.match(root, /portal: true/)
-  for (const [id, label, href] of [["learn","学习","/#learn"],["practice","练习","/#practice"],["classroom","课堂","/topics"],["messages","消息","/direct"],["me","我的","/#me"]]) {
-    assert.ok(html.includes("['" + id + "','" + label + "',"), id)
-    assert.ok(nav.includes('id: "' + id + '", label: "' + label + '", href: "' + href + '"'), id)
-  }
+test("one persistent portal nav and hidden child navigation", async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const html=await readFile(new URL("../learning-static/index.html",import.meta.url),"utf8")
+ const chrome=await readFile(new URL("../components/layout/layout-chrome.tsx",import.meta.url),"utf8")
+ const nav=await readFile(new URL("../components/layout/portal-nav.tsx",import.meta.url),"utf8")
+ assert.match(html,/nav.hidden=window.parent!==window/)
+ assert.match(html,/source:'talkami-learning'/)
+ assert.match(chrome,/learning-app.html/)
+ assert.match(html,/portalSyncHash===current/)
+ assert.match(html,/action:'ready'/)
+ assert.match(chrome,/display:learning\?"block":"none"/)
+ assert.match(chrome,/event.source!==frame.current\?\.contentWindow/)
+ assert.match(nav,/label: "社区"/)
+ assert.match(nav,/MessageCircle/)
+ assert.doesNotMatch(nav,/reloadDocument/)
+ assert.equal(remoteLearningPath("/learning/patterns/catalog.json"),true)
+ assert.equal(remoteLearningPath("/shuotts/v3.1.0/model.part0"),true)
+ assert.equal(remoteLearningPath("/content/patterns/V2/01.json"),false)
+})
+
+test("public projections do not contain locked patterns or private lesson files",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const p=JSON.parse(await readFile(new URL("../learning-static/learning/patterns/catalog.json",import.meta.url),"utf8"))
+ const rows=p.categories.flatMap(c=>c.items)
+ assert.equal(rows.length,3)
+ assert.equal(p.release,'free-starter-v1')
+ assert.equal(rows.filter(x=>x.access==="free").length,3)
+ assert.equal(rows.filter(x=>x.access==="free").flatMap(x=>x.examples).length,15)
+ assert.ok(rows.filter(x=>x.access!=="free").every(x=>!x.examples?.length&&!x.usage_my&&!x.pattern))
+ for(const id of ["01.01","01.02","01.03"]){const d=JSON.parse(await readFile(new URL("../learning-static/learning/practice/01/"+id+".json",import.meta.url),"utf8"));assert.equal(d.unitId,id);assert.ok(d.questions.length>0)}
 })
