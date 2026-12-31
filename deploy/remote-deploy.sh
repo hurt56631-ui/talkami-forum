@@ -1,68 +1,44 @@
 #!/usr/bin/env bash
-#
-# bbs-go 远程部署脚本（服务器侧执行）
-#
-# 前提：
-#   - CI（GitHub Actions）已将最新镜像推送到 GHCR：
-#     ghcr.io/aishangwuji/bbs-go:latest
-#   - 服务器已有 /opt/bbs-go/docker-compose.yml（image 指向 GHCR）
-#
-# 用法：
-#   bash /opt/bbs-go/repo/deploy/remote-deploy.sh
-#
-# 该脚本在服务器上执行（不在 CI 中），由部署者手动触发，保证可控可回滚。
-
+# Run manually on the existing server; never replaces compose or database volumes.
 set -euo pipefail
-
 DEPLOY_DIR=${BBSGO_DEPLOY_DIR:-/opt/bbs-go}
 COMPOSE_FILE="${DEPLOY_DIR}/docker-compose.yml"
-IMAGE=ghcr.io/aishangwuji/bbs-go:latest
-
-log() {
-  echo "[deploy] $(date '+%Y-%m-%d %H:%M:%S') $*"
-}
-
-if [[ ! -f "${COMPOSE_FILE}" ]]; then
-  echo "错误：未找到 ${COMPOSE_FILE}，请检查 BBSGO_DEPLOY_DIR" >&2
+REPO=ghcr.io/hurt56631-ui/talkami-forum
+log() { echo "[deploy] $(date '+%Y-%m-%d %H:%M:%S') $*"; }
+[[ -f "$COMPOSE_FILE" ]] || { echo "Missing $COMPOSE_FILE" >&2; exit 1; }
+cd "$DEPLOY_DIR"
+compose() { docker compose -f "$COMPOSE_FILE" "$@"; }
+compose config --quiet
+# Refuse to update an upstream image by accident. Let Compose resolve the tag.
+images=$(compose config --images bbs-go)
+if ! grep -Eq "^$REPO(:[^[:space:]]+|@sha256:[0-9a-f]{64})?$" <<<"$images"; then
+  echo "The bbs-go service must use $REPO. Edit only its image field in the existing compose file, preserving ports/volumes." >&2
   exit 1
 fi
-
-if ! command -v docker >/dev/null 2>&1; then
-  echo "错误：未安装 docker" >&2
-  exit 1
-fi
-
-cd "${DEPLOY_DIR}"
-
-log "开始部署 bbs-go（${IMAGE}）"
-
-# 1. 拉取最新镜像
-log "拉取镜像：${IMAGE}"
-docker pull "${IMAGE}"
-
-# 2. 校验 compose 文件
-log "校验 docker compose 配置"
-docker compose -f "${COMPOSE_FILE}" config --quiet
-
-# 3. 滚动重建容器（仅当镜像变化时重建）
-log "重建容器"
-docker compose -f "${COMPOSE_FILE}" up -d --no-deps
-
-# 4. 健康检查（最多等 90 秒）
-log "等待健康检查（最多 90 秒）"
+log "Pulling the configured Talkami image"
+compose pull bbs-go
+compose up -d --no-deps bbs-go
 for i in $(seq 1 45); do
-  STATUS=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' bbs-go 2>/dev/null || echo "unknown")
-  if [[ "${STATUS}" == "healthy" ]]; then
-    log "部署完成，bbs-go 状态 healthy"
-    exit 0
+  cid=$(compose ps -q bbs-go)
+  status=unknown
+  if [[ -n "$cid" ]]; then
+    status=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$cid" 2>/dev/null || echo unknown)
   fi
-  if [[ "${STATUS}" != "starting" && "${STATUS}" != "running" && "${STATUS}" != "unknown" ]]; then
-    log "bbs-go 状态异常：${STATUS}"
-    docker logs bbs-go --tail 50 || true
+  if [[ "$status" == healthy ]]; then
+    log "Talkami is healthy"
+    # Verify the actual unified frontend, not only the Go API health endpoint.
+    if compose exec -T bbs-go sh -c 'wget -qO- http://127.0.0.1:3000/talkami-portal-config.js | grep -q "TALKAMI_PORTAL=true" && wget -qO- http://127.0.0.1:3000/ | grep -q "id=\"bottom-nav\""' ; then
+      log "Talkami five-tab portal is present on port 3000"
+      exit 0
+    fi
+    echo "Healthy API but Talkami frontend is missing" >&2
+    exit 1
+  fi
+  if [[ "$status" != starting && "$status" != running && "$status" != unknown ]]; then
+    compose logs --tail 50 bbs-go
     exit 1
   fi
   sleep 2
 done
-
-log "健康检查超时，请查看容器日志：docker logs bbs-go --tail 200"
+compose logs --tail 200 bbs-go
 exit 1

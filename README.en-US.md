@@ -27,14 +27,14 @@ bbs-go provides an official Docker image and Docker Compose deployments with bui
 MySQL:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mlogclub/bbs-go/master/docker-compose.yml -o docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/hurt56631-ui/talkami-forum/master/docker-compose.yml -o docker-compose.yml
 docker compose up -d
 ```
 
 PostgreSQL:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mlogclub/bbs-go/master/docker-compose.postgresql.yml -o docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/hurt56631-ui/talkami-forum/master/docker-compose.postgresql.yml -o docker-compose.yml
 docker compose up -d
 ```
 
@@ -76,14 +76,14 @@ Watch the Actions tab for build progress. A green checkmark means the image is o
 bash /opt/bbs-go/repo/deploy/remote-deploy.sh
 ```
 
-The script runs: pull image → validate compose → recreate container → health check (up to 90s), printing container logs on failure. The server compose file is `/opt/bbs-go/docker-compose.yml` (image points to `ghcr.io/<owner>/bbs-go:latest`).
+The script runs: pull image → validate compose → recreate container → health check (up to 90s), printing container logs on failure. The server compose file is `/opt/bbs-go/docker-compose.yml` (image points to `ghcr.io/hurt56631-ui/talkami-forum:latest`).
 
 ### Rollback
 
 ```bash
 # On the server: pull a previous image tag and recreate
-docker pull ghcr.io/<owner>/bbs-go:sha-<previous-good-commit>
-docker compose -f /opt/bbs-go/docker-compose.yml up -d --no-deps
+BBSGO_IMAGE_TAG=sha-07f8fb8 docker compose -f /opt/bbs-go/docker-compose.yml pull bbs-go
+BBSGO_IMAGE_TAG=sha-07f8fb8 docker compose -f /opt/bbs-go/docker-compose.yml up -d --no-deps bbs-go
 ```
 
 ## Why Choose bbs-go

@@ -22,7 +22,7 @@ services:
     # build:
     #   context: .
     #   dockerfile: Dockerfile
-    image: mlogclub/bbs-go:${BBSGO_IMAGE_TAG:-latest}
+    image: ghcr.io/hurt56631-ui/talkami-forum:${BBSGO_IMAGE_TAG:-latest}
     restart: unless-stopped
     depends_on:
       postgresql:
@@ -46,6 +46,7 @@ services:
       BBSGO_DOCKER_BUILTIN_POSTGRESQL_DATABASE: ${BBSGO_DOCKER_POSTGRESQL_DATABASE:-bbsgo}
       BBSGO_DOCKER_BUILTIN_POSTGRESQL_USERNAME: ${BBSGO_DOCKER_POSTGRESQL_USER:-bbsgo}
       BBSGO_DOCKER_BUILTIN_POSTGRESQL_PASSWORD: ${BBSGO_DOCKER_POSTGRESQL_PASSWORD:-bbsgo_password}
+      TALKAMI_LEARNING_ORIGIN: ${TALKAMI_LEARNING_ORIGIN:-}
       TZ: Asia/Shanghai
 
 volumes:

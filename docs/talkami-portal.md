@@ -7,3 +7,10 @@
 - Without a Cloudflare origin, the image serves its bundled public snapshot (HSK1/2 word data and first three practice lessons). Folio and missing unbundled resources require configuration. Missing unbundled resources return 503 until configured. HTTP on a non-localhost IP does not generally support microphone permission or service-worker offline caching; use HTTPS for production.
 - Public short phrases retain the existing first-three-course access policy. The old HSK project does not provide paid membership data or authorization. BBSGo account display is integrated, but paid course unlocking, verified enrollment exemption and cross-device study synchronization are not implemented.
 - Run node --test web/scripts/learning-assets.test.mjs. The Docker builder compiles word/pinyin UI locally, tests resource routing and runs the existing Go tests. Verify the actual Cloudflare origin, Folio and mobile microphone before production use.
+
+## Upgrade and missing navigation
+- Use `ghcr.io/hurt56631-ui/talkami-forum:latest`, not upstream `mlogclub/bbs-go` or another fork.
+- For an existing installation, change only the application image in the current Compose configuration; preserve the database, volumes, ports and environment. Use `docker compose pull bbs-go && docker compose up -d --no-deps bbs-go`.
+- The public reverse proxy must target the Node frontend (container port 3000), not the internal Go API/SPA fallback (8082). Check `/talkami-portal-config.js` for `TALKAMI_PORTAL=true` and the root HTML for `id="bottom-nav"`.
+- The five tabs are available on the learning overview, practice overview, classroom list, message list and profile overview. Install/admin, lesson details and private-chat conversations intentionally use immersive views.
+- No need to delete browser learning storage, database volumes, or existing uploaded content. Refresh the page after upgrading.
