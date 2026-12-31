@@ -1,8 +1,5 @@
 /* Talkami independent learning UI: flat topics, grouped readers, practice and PWA. */
 const navShapes={
- learn:'<path d="M3 4h6c2 0 3 1 3 3 0-2 1-3 3-3h6v15h-6c-2 0-3 1-3 2 0-1-1-2-3-2H3z"/>',
- classroom:'<path d="M12 2 1 8l11 6 11-6zm-7 10v6l7 4 7-4v-6l-7 4z"/>',
- messages:'<path d="M3 4h18v13H9l-6 4z"/>',
  words:'<path d="M2.2 5.1c3.3-.9 6.2-.2 9.1 1.7v14c-2.9-1.9-5.8-2.6-9.1-1.7V5.1ZM21.8 5.1c-3.3-.9-6.2-.2-9.1 1.7v14c2.9-1.9 5.8-2.6 9.1-1.7V5.1Z"/>',
  phrases:'<path d="M10 3C4.7 3 1 6.3 1 10.1c0 2.2 1.2 4.1 3.2 5.3l-1.1 3.1 4.1-1.8c.9.2 1.9.4 2.8.4 5.2 0 9-3.3 9-7S15.2 3 10 3Z"/><path d="M20.2 8.5c.2.6.3 1.2.3 1.8 0 4.1-3.6 7.5-8.7 8.2 1.2.8 2.8 1.3 4.5 1.3.8 0 1.5-.1 2.3-.3l3.6 1.7-.9-2.8c1.7-1.1 2.7-2.7 2.7-4.6 0-2.2-1.5-4.2-3.8-5.3Z"/>',
  grammar:'<path fill-rule="evenodd" d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2.2 5h9.6v2H7.2V7Zm0 4h9.6v2H7.2v-2Zm0 4h6.2v2H7.2v-2Z"/>',
@@ -70,8 +67,8 @@ function searchResults(q) {
  }
  return html+(empty?'<div class="empty-state">'+T('没有找到相关内容','ကိုက်ညီသော အကြောင်းအရာ မရှိပါ')+'</div>':'');
 }
-function folioPreviewLink(){
- return '<a class="folio-preview-link" href="./reader/?v=5"><span class="folio-preview-icon">'+svg('book')+'</span><span class="folio-preview-copy"><strong>'+T('3D 电子书阅读器','3D စာအုပ်ဖတ်စက်')+'</strong><small>'+T('PDF · TXT · 图片','PDF · TXT · ပုံများ')+'</small></span><span class="folio-preview-arrow" aria-hidden="true">'+svg('chevron')+'</span></a>';
+function booksEntryLink(){
+ return '<a class="folio-preview-link" href="./reader/?v=5"><span class="folio-preview-icon">'+svg('book')+'</span><span class="folio-preview-copy"><strong>'+T('书籍','စာအုပ်များ')+'</strong></span><span class="folio-preview-arrow" aria-hidden="true">'+svg('chevron')+'</span></a>';
 }
 function renderPhraseDirectory(){
  const body=$('#phrase-directory');if(!body)return;
@@ -130,7 +127,7 @@ function legacyWordFavoriteCount(){
 let persistentWordLibrary=null,wordReturn=null;
 function syncWordLibraryVisibility(){
  const show=route.tab==='words'&&!route.detail;
- if(persistentWordLibrary) persistentWordLibrary.hidden=!show;const entry=document.getElementById('word-folio-entry');if(entry)entry.hidden=!show;
+ if(persistentWordLibrary) persistentWordLibrary.hidden=!show;
 }
 function legacyWordPage(mode,value){
  if(mode==='library'){
@@ -147,9 +144,7 @@ function legacyWordPage(mode,value){
    persistentWordLibrary.src='./word-learning.html?'+new URLSearchParams({mode:'library',lang:pref.lang});
   }
   viewport.replaceChildren();persistentWordLibrary.hidden=false;
-  let entry=document.getElementById('word-folio-entry');if(!entry){entry=document.createElement('div');entry.id='word-folio-entry';entry.style.cssText='position:absolute;top:0;left:0;right:0;z-index:3;padding:8px 12px;background:var(--surface,#fff)';document.getElementById('app').append(entry);}
-  entry.innerHTML=folioPreviewLink();entry.hidden=false;
-  const adjust=()=>{if(!entry.hidden){persistentWordLibrary.style.top=entry.offsetHeight+'px';persistentWordLibrary.style.height='calc(100% - '+entry.offsetHeight+'px)'}};adjust();requestAnimationFrame(adjust);return;
+  return;
  }
  const frame=document.createElement('iframe');frame.id='legacy-learning-frame';frame.title=T('单词与拼音','ဝေါဟာရနှင့် ပင်ယင်');frame.setAttribute('allow','microphone; clipboard-write');
  const q=new URLSearchParams({mode,lang:pref.lang});if(mode==='pack'){const [pack,word]=value.split('@');q.set('pack',pack);if(word)q.set('word',word)}if(mode==='pinyin')q.set('group',value);
@@ -357,8 +352,16 @@ function swipeDirection(dx,dy,elapsed,vertical){
  return dx<0?1:-1;
 }
 function bindTopicSwipe(surface){
+ bindDirectorySwipe(surface,()=>route.tab==='phrases'&&!route.detail&&!phraseQuery.trim(),direction=>{
+  const n=quickFilters.findIndex(f=>f[0]===phraseFilter)+direction;
+  if(n<0||n>=quickFilters.length)return;
+  phraseFilter=quickFilters[n][0];phraseListScroll=0;renderPhraseDirectory();surface.scrollTop=0;revealActiveTopicChip();
+ });
+}
+// Reuse the short-phrase gesture thresholds and vertical scroll protection.
+function bindDirectorySwipe(surface,enabled,onDirection){
+ if(!surface)return;
  let start=null,suppressClick=false;
- const enabled=()=>route.tab==='phrases'&&!route.detail&&!phraseQuery.trim();
  function begin(id,x,y){suppressClick=false;start=enabled()?{id,x,y,at:Date.now(),axis:''}:null}
  function move(id,x,y){if(!start||start.id!==id)return false;const dx=x-start.x,dy=y-start.y;
   if(!start.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=12){
@@ -373,9 +376,7 @@ function bindTopicSwipe(surface){
   const direction=swipeDirection(x-a.x,y-a.y,Date.now()-a.at,a.axis==='y');
   if(!direction)return;
   suppressClick=true;if(event.cancelable)event.preventDefault();
-  const n=quickFilters.findIndex(f=>f[0]===phraseFilter)+direction;
-  if(n<0||n>=quickFilters.length)return;
-  phraseFilter=quickFilters[n][0];phraseListScroll=0;renderPhraseDirectory();surface.scrollTop=0;revealActiveTopicChip();
+  onDirection(direction);
  }
  surface.addEventListener('click',e=>{if(suppressClick){suppressClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
  if('PointerEvent' in window){
@@ -456,5 +457,4 @@ function bindPhraseCardPress(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPhraseHold()});
 }
 function initViewportHeight(){const sync=()=>{const h=Math.min(window.innerHeight||Infinity,window.visualViewport?.height||Infinity);if(Number.isFinite(h)&&h>100)document.documentElement.style.setProperty('--app-height',Math.floor(h)+'px')};sync();window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',sync,{passive:true})}
-
 

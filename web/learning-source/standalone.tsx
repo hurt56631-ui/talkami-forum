@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { createRoot } from 'react-dom/client';
+import {createRoot} from 'react-dom/client';
 import './telegram_miniapp.css';
 import './telegram_product_polish.css';
 import './talkami_telegram_learning_v9.css';
@@ -59,7 +59,7 @@ function App(){
   const goBack=()=>notify('back');
   const handleBack=()=>{if(!backRef.current?.())goBack()};
   useEffect(()=>{
-    const onMessage=(e:MessageEvent)=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.source!=='talkami-host')return;
+    const onMessage=(e:MessageEvent)=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.source!=='talkami-host')return;if(e.data.action==='pause'){stopLearningSpeech();stopRecordedWordAudio();return;}
       if(e.data.action==='back')handleBack();
     };
     const home=()=>notify('home');
@@ -81,6 +81,5 @@ function App(){
     </section>
   </div>;
 }
-const root = document.getElementById('root');
-if (root) createRoot(root).render(<App/>);
+createRoot(document.getElementById('root')!).render(<App/>);
 

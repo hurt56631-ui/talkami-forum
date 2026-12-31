@@ -1,5 +1,16 @@
 # syntax=docker/dockerfile:1.7
 
+FROM node:24-bookworm AS speech-builder
+WORKDIR /src/web
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates build-essential pkg-config && rm -rf /var/lib/apt/lists/*
+COPY web/scripts/build-shuotts.mjs scripts/build-shuotts.mjs
+COPY web/licenses/shuotts-vocos-MIT.txt licenses/shuotts-vocos-MIT.txt
+RUN node scripts/build-shuotts.mjs
+COPY web/scripts/build-reader.mjs scripts/build-reader.mjs
+COPY web/reader-books/ reader-books/
+COPY web/learning-static/libretts.js web/learning-static/shuotts-worker.js learning-static/
+RUN npm install --prefix /tmp/talkami-build-tools --no-audit --no-fund esbuild@0.25.12 && node scripts/build-reader.mjs
+
 FROM node:24-alpine AS web-builder
 WORKDIR /src/web
 
@@ -8,6 +19,8 @@ COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml web/.npmrc ./
 RUN pnpm install --frozen-lockfile
 
 COPY web/ ./
+COPY --from=speech-builder /src/web/learning-static/shuotts ./learning-static/shuotts
+COPY --from=speech-builder /src/web/learning-static/reader ./learning-static/reader
 RUN node scripts/build-learning.mjs \
 	&& node --test scripts/learning-assets.test.mjs \
 	&& pnpm build:ssr \

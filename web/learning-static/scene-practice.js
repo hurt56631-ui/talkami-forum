@@ -11,8 +11,11 @@ function installScenePractice(){
  const toggleAudio=()=>'<button type="button" class="scene-pinyin-toggle" data-scene-auto aria-pressed="'+autoRead+'">'+T('自动朗读','အလိုအလျောက်ဖတ်')+' · '+T(autoRead?'开':'关',autoRead?'ဖွင့်':'ပိတ်')+'</button>';
  const icon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>';
  const audioButton=(key,label)=>'<button type="button" class="scene-sound" data-scene-read="'+key+'" aria-label="'+esc(label)+'">'+icon+'</button>';
- const promptText=q=>q.type==='listen_to_zh'?q.ttsText:q.type==='dialogue_choice'||q.type==='fill_choice'?
-  (q.ttsText||q.question||'').split('\n').filter(line=>/\p{Script=Han}/u.test(line)).join('。').replace(/_+/g,'，'):'';
+ const isListening=q=>q.type==='listen_to_zh'||q.type==='listen_to_my';
+ const chinese=text=>typeof text==='string'&&/\p{Script=Han}/u.test(text)&&!/\p{Script=Myanmar}/u.test(text);
+ const promptText=q=>isListening(q)?q.ttsText:q.type==='zh_to_my'?q.question:
+  q.type==='dialogue_choice'&&q.questionType==='scene_my'?'':q.type==='dialogue_choice'||q.type==='fill_choice'?
+  (q.ttsText||q.questionZh||q.question||'').split('\n').filter(chinese).join('。').replace(/_+/g,'，'):'';
  function play(text,key,button){
   if(!text)return;
   cancelVoice();
@@ -30,12 +33,20 @@ function installScenePractice(){
  const topicsFor=u=>typeof phraseGroups!=='undefined'?phraseGroups.filter(g=>g.chapterId===u.id):u.topics;
  const units=()=>mapUnits.flatMap(topicsFor);
  const group=id=>units().find(g=>g.topicId===id);
- // Only the existing published practice bank is available. Never request locked units.
- const allowed=id=>/^01\.\d{2}$/.test(id)&&!!group(id)&&isFreePhraseTopic(group(id));
+ // All 97 banks are static assets. This is intentionally a UI lock, not server authorization.
+ // The existing free range remains the single entry gate, including direct hash navigation.
+ const allowed=id=>/^(0[1-9]|1[0-4])\.\d{2}$/.test(id)&&!!group(id)&&isFreePhraseTopic(group(id));
  const key=(id,n)=>id+':'+n;
  const unitKey=(id,review=false)=>id+':mixed'+(review?':review':'');
  const MAP_KEY='talkami:scene-practice:map-position';
  const hues=[155,215,24,278,178,344,43,237,105,8,195,310,72,259];
+ const themeIcons=['💬','👤','🤝','🏠','🛍️','🍜','🚌','👥','📱','🩺','📋','📚','💼','🧰'];
+ const themeIcon=u=>themeIcons[mapUnits.indexOf(u)%themeIcons.length];
+ function connector(i,total){
+  if(i===total-1)return '';
+  const a=110+pathOffsets[i%pathOffsets.length],b=110+pathOffsets[(i+1)%pathOffsets.length];
+  return '<svg aria-hidden="true" class="scene-connector" viewBox="0 0 220 100" preserveAspectRatio="none"><path d="M '+a+' 0 C '+a+' 44 '+b+' 56 '+b+' 100" vector-effect="non-scaling-stroke"/></svg>';
+ }
  const themeStyle=u=>'--scene-hue:'+hues[mapUnits.indexOf(u)%hues.length];
  let mapPosition=load(MAP_KEY,null),mapFrame=0,restoring=false,renderVersion=0;
  const mapSections=()=>Array.from(viewport.querySelectorAll?.('[data-scene-section]')||[]);
@@ -107,15 +118,15 @@ function installScenePractice(){
   const last=state.last,focus=available.find(g=>g.topicId===last?.id&&!summary(g.topicId).complete)||available.find(g=>!summary(g.topicId).complete);
   const nodes=topics.map((g,i)=>{
    const id=g.topicId,open=allowed(id),info=summary(id),here=focus?.topicId===id;
-   const status=!open?'locked':info.complete?'mastered':here?'current':'available';
+   const status=!open?'locked':info.complete?'mastered':info.due?'review':here?'current':'available';
    const resume=last?.id===id||!!state.sessions[unitKey(id)];
    const label=!open?T('暂未开放','မဖွင့်ရသေးပါ'):info.complete?T('已掌握 · 可复习','သိပြီးသား · ပြန်လေ့ကျင့်ရန်'):info.due?T('待复习','ပြန်လေ့ကျင့်ရန်'):info.total?info.done+' / '+info.total:T('开始学习','စလေ့လာရန်');
    const icon=!open?' <span class="scene-lock" aria-hidden="true"></span>':info.complete?'✓':'<span class="scene-play" aria-hidden="true"></span>';
    return '<li class="scene-step '+status+'" style="--offset:'+pathOffsets[i%pathOffsets.length]+'px"><button type="button" class="scene-node '+status+'" data-scene-unit="'+esc(id)+'" '+(open?'':'disabled')+' '+(here?'aria-current="step"':'')+' aria-label="'+esc(mapName(g)+' · '+label)+'">'+
     (here?'<span class="scene-callout">'+(resume?T('继续学习','ဆက်လေ့လာရန်'):T('开始学习','စလေ့လာရန်'))+'</span>':'')+
-    '<span class="scene-disc">'+icon+'</span><strong>'+esc(mapName(g))+'</strong><small>'+esc(label)+'</small></button></li>';
+    '<span class="scene-disc">'+icon+'</span><strong>'+esc(mapName(g))+'</strong><small>'+esc(label)+'</small></button>'+connector(i,topics.length)+'</li>';
   }).join('');
-  return '<section class="scene-theme" data-scene-section="'+unit.id+'" style="'+themeStyle(unit)+'"><div class="scene-banner"><div><strong>'+esc(titleFor(unit))+'</strong><small>'+T(topics.length+' 个单元', 'သင်ခန်းစာ '+topics.length+' ခု')+'</small></div><div class="scene-theme-progress"><span>'+completed+' / '+topics.length+'</span><div class="scene-meter"><i style="width:'+Math.round(completed/Math.max(1,topics.length)*100)+'%"></i></div></div></div><ol class="scene-route" aria-label="'+esc(titleFor(unit))+'">'+nodes+'</ol></section>';
+  return '<section class="scene-theme" data-scene-section="'+unit.id+'" style="'+themeStyle(unit)+'"><div class="scene-banner"><span class="scene-theme-icon" aria-hidden="true">'+themeIcon(unit)+'</span><div class="scene-theme-title"><strong>'+esc(titleFor(unit))+'</strong><small>'+T(topics.length+' 个单元 · '+available.length+' 个免费', 'သင်ခန်းစာ '+topics.length+' ခု · အခမဲ့ '+available.length+' ခု')+'</small></div><div class="scene-theme-progress"><span>'+completed+' / '+topics.length+'</span><div class="scene-meter"><i style="width:'+Math.round(completed/Math.max(1,topics.length)*100)+'%"></i></div></div></div><ol class="scene-route" aria-label="'+esc(titleFor(unit))+'">'+nodes+'</ol></section>';
   }).join('');
   restoring=true;
   const version=++renderVersion;
@@ -128,27 +139,27 @@ function installScenePractice(){
  }
  // Interleave the five source pools; the pupil sees one continuous unit.
  function mixedQuestions(bank){
-  if(bank.schemaVersion===3)return bank.questions;
+  if(bank.schemaVersion>=3)return bank.questions;
   const pools=bank.stages.slice().sort((a,b)=>a.stage-b.stage).map(s=>s.questions);
   const output=[];for(let i=0;i<Math.max(...pools.map(p=>p.length));i++)for(const p of pools)if(p[i])output.push(p[i]);
   return output;
  }
  function valid(data,id){
-  if(!data||data.unitId!==id||![2,3].includes(data.schemaVersion))throw Error('invalid bank');
+  if(!data||data.unitId!==id||![2,3,4].includes(data.schemaVersion))throw Error('invalid bank');
   if(data.schemaVersion===2&&(!Array.isArray(data.stages)||data.stages.length!==5||data.stages.some(s=>!s.questions?.length)))throw Error('invalid legacy bank');
   const questions=mixedQuestions(data);
   if(!Array.isArray(questions)||!questions.length)throw Error('empty bank');
   const ids=new Set();
   for(const q of questions){
-   if(!q.id||ids.has(q.id)||q.unitId!==id||typeof q.answer!=='string'||!q.answer||!['my_to_zh','listen_to_zh','fill_choice','dialogue_choice','speaking','word_order','match'].includes(q.type))throw Error('invalid question');
+   if(!q.id||ids.has(q.id)||q.unitId!==id||typeof q.answer!=='string'||!q.answer||!['my_to_zh','zh_to_my','listen_to_zh','listen_to_my','fill_choice','dialogue_choice','speaking','word_order','match'].includes(q.type))throw Error('invalid question');
    ids.add(q.id);
    if(q.type==='speaking'){if(!Array.isArray(q.acceptedAnswers))throw Error('invalid speaking')}
    else if(q.type==='word_order'){
-    if(!Array.isArray(q.tokens)||q.tokens.length<3||q.tokens.some(t=>typeof t!=='string'||!t)||normalize(q.tokens.join(''))!==normalize(q.answer)||!Array.isArray(q.acceptedAnswers))throw Error('invalid order');
+    if(!Array.isArray(q.tokens)||q.tokens.length<(data.schemaVersion>=3?2:3)||q.tokens.some(t=>typeof t!=='string'||!t)||Array.from(normalize(q.tokens.join(''))).sort().join('')!==Array.from(normalize(q.answer)).sort().join('')||!Array.isArray(q.acceptedAnswers))throw Error('invalid order');
    }else if(q.type==='match'){
-    if(!Array.isArray(q.pairs)||q.pairs.length<3||q.pairs.length>5||q.pairs.some(p=>typeof p.zh!=='string'||!p.zh||typeof p.my!=='string'||!p.my)||new Set(q.pairs.map(p=>p.zh)).size!==q.pairs.length||new Set(q.pairs.map(p=>p.my)).size!==q.pairs.length)throw Error('invalid pairs');
+    if(!Array.isArray(q.pairs)||q.pairs.length<(data.schemaVersion===4?2:3)||q.pairs.length>5||q.pairs.some(p=>typeof p.zh!=='string'||!p.zh||typeof p.my!=='string'||!p.my)||new Set(q.pairs.map(p=>p.zh)).size!==q.pairs.length||new Set(q.pairs.map(p=>p.my)).size!==q.pairs.length)throw Error('invalid pairs');
    }else if(!Array.isArray(q.options)||!q.options.includes(q.answer)||new Set(q.options).size!==q.options.length)throw Error('invalid options');
-   if(q.type==='listen_to_zh'&&!q.ttsText)throw Error('missing audio');
+   if(isListening(q)&&!chinese(q.ttsText))throw Error('missing audio');
   }
   return data;
  }
@@ -233,14 +244,14 @@ function installScenePractice(){
    (c.done<c.total?'<button class="quiz-primary" data-scene-unit="'+s.id+'">'+T('继续未掌握题','မသိသေးတာ ဆက်လေ့ကျင့်ရန်')+'</button>':'')+
    '<button class="quiz-secondary" data-scene-unit="'+s.id+'" data-scene-review="1">'+T('全部复习','အားလုံး ပြန်လေ့ကျင့်ရန်')+'</button><button class="quiz-secondary" data-back>'+T('返回地图','မြေပုံသို့ ပြန်ရန်')+'</button></div>';return;
   }
-  const answered=s.result!==null,listen=q.type==='listen_to_zh',speech=q.type==='speaking',ordering=q.type==='word_order',matching=q.type==='match';
+  const answered=s.result!==null,listen=isListening(q),speech=q.type==='speaking',ordering=q.type==='word_order',matching=q.type==='match';
   if(!s.options||s.options.id!==q.id)s.options={id:q.id,values:shuffle(q.options||[])};
   const total=s.questions.length,done=total-s.queue.length+s.index;
   const fresh=s.readIndex!==s.index;s.readIndex=s.index;
-  const line=matching?'':listen?'<button class="scene-audio" data-scene-listen aria-label="'+T('播放中文','အသံဖွင့်ရန်')+'">'+icon+'</button>': '<div class="scene-prompt" lang="'+(q.type==='dialogue_choice'?'zh-CN':'my')+'">'+esc(q.question||'')+pyText(q,q.question)+(promptText(q)?audioButton('prompt',T('朗读题目','မေးခွန်းကို ဖတ်ရန်')):'')+'</div>';
+  const line=matching?'':listen?'<button class="scene-audio" data-scene-listen aria-label="'+T('播放中文','အသံဖွင့်ရန်')+'">'+icon+'</button>': '<div class="scene-prompt" lang="'+(chinese(q.question)?'zh-CN':'my')+'">'+esc(q.question||'')+pyText(q,q.question)+(promptText(q)?audioButton('prompt',T('朗读题目','မေးခွန်းကို ဖတ်ရန်')):'')+'</div>';
   viewport.innerHTML=s.header+'<div class="scene-screen"><div class="scene-progress"><span>'+T('单元进度','တိုးတက်မှု')+' '+Math.max(0,done)+' / '+total+'</span><span>'+T('答对','မှန်')+' '+s.correct+'</span>'+'<div class="scene-prefs">'+pyToggle()+toggleAudio()+'</div>'+'</div><div class="quiz-track"><i style="width:'+Math.min(100,done/total*100)+'%"></i></div><section class="scene-question"><small>'+esc(q.prompt||T('选择正确答案','အဖြေမှန်ကို ရွေးပါ။'))+'</small>'+line+'</section>'+
    (ordering?orderUI(s,q,answered):matching?matchUI(s,q,answered):speech?(answered?'':voicePanel()):
-   '<div class="quiz-options">'+s.options.values.map((v,i)=>'<div class="scene-choice-row"><button type="button" class="quiz-option '+(answered?(v===q.answer?'correct':s.result.value===v?'wrong':''):'')+'" data-scene-choice="'+i+'" '+(answered?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span><strong>'+esc(v)+pyText(q,v,!listen||answered)+'</strong></button>'+(listen?'':audioButton('choice:'+i,T('朗读选项 ','အသံဖွင့်ရန် ')+String.fromCharCode(65+i)))+'</div>').join('')+'</div>')+
+   '<div class="quiz-options">'+s.options.values.map((v,i)=>'<div class="scene-choice-row"><button type="button" class="quiz-option '+(answered?(v===q.answer?'correct':s.result.value===v?'wrong':''):'')+'" data-scene-choice="'+i+'" '+(answered?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span><strong>'+esc(v)+pyText(q,v,!listen||answered)+'</strong></button>'+(listen||!chinese(v)?'':audioButton('choice:'+i,T('朗读选项 ','အသံဖွင့်ရန် ')+String.fromCharCode(65+i)))+'</div>').join('')+'</div>')+
    (answered?'<div class="scene-feedback '+(s.result.ok?'ok':'bad')+'" role="status"><strong>'+T(s.result.ok?'回答正确':matching?'配对完成，下轮再练':'正确答案',s.result.ok?'အဖြေမှန်ပါတယ်':matching?'တွဲပြီးပါပြီ။ နောက်တစ်ကြိမ် ထပ်လေ့ကျင့်ပါ။':'အဖြေမှန်')+'</strong>'+(matching?'<div class="scene-pair-solution">'+q.pairs.map(p=>'<div>'+esc(p.zh)+pyText(q,p.zh)+' — '+esc(p.my)+'</div>').join('')+'</div>':'<div>'+esc(q.answer)+pyText(q,q.answer)+'</div><p>'+esc(q.explanation||'')+'</p>')+'</div><button class="quiz-primary" data-scene-next>'+T('继续','ဆက်ရန်')+'</button>':
    ((speech||listen)?'<button class="'+(speech?'scene-skip':'quiz-secondary')+'" data-scene-skip>'+T('跳过','ကျော်မယ်')+'</button>':'') )+'</div>';
   if(fresh&&!answered)autoPrompt(q);
@@ -323,9 +334,10 @@ function installScenePractice(){
   }
   if(d.sceneRead!==undefined){
    const [kind,id]=d.sceneRead.split(':'),i=Number(id);
-   if(q.type==='listen_to_zh'||(kind==='word'&&(s.result||s.order?.used.includes(i))))return;
+   if(isListening(q)||(kind==='word'&&(s.result||s.order?.used.includes(i))))return;
    const text=kind==='prompt'?promptText(q):kind==='choice'?s.options.values[i]:
     kind==='pair'?q.pairs?.[i]?.zh:kind==='word'?q.tokens?.[i]:'';
+   if(!chinese(text))return;
    play(text,kind==='prompt'?q.id:q.id+'-'+d.sceneRead,b);return;
   }
   if(b.hasAttribute('data-scene-pinyin')){showPinyin=!showPinyin;write(PY_KEY,showPinyin);draw();return}
@@ -334,7 +346,7 @@ function installScenePractice(){
   else if(q.type==='word_order'&&!s.result&&b.hasAttribute('data-scene-order-submit')){const o=s.order;if(o?.used.length===q.tokens.length){const value=o.used.map(i=>o.bank.find(t=>t.id===i).text).join('');answer(value,[q.answer,...q.acceptedAnswers].map(normalize).includes(normalize(value)))}}
   else if(q.type==='match'&&!s.result&&d.sceneMatchSide){matchPick(d.sceneMatchSide,Number(d.sceneMatchIndex))}
   else if(d.sceneChoice!==undefined&&!s.result&&!['match','word_order','speaking'].includes(q.type)){const value=s.options.values[Number(d.sceneChoice)];if(value!==undefined)answer(value,value===q.answer)}
-  else if(b.hasAttribute('data-scene-listen')&&q.type==='listen_to_zh')play(q.ttsText,q.id,b);
+  else if(b.hasAttribute('data-scene-listen')&&isListening(q))play(q.ttsText,q.id,b);
   else if(b.hasAttribute('data-scene-mic'))mic();
   else if(b.hasAttribute('data-scene-next')&&s.result)next();
   else if(b.hasAttribute('data-scene-skip')&&!s.result)next(true);

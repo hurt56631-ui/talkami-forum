@@ -845,6 +845,7 @@ function getLearningAudioElement(): HTMLAudioElement | null {
  * makes later automatic word reading much more reliable in iOS/Telegram WebView.
  */
 export function unlockLearningAudio(): boolean {
+  (window as any).TalkamiLibreTTS?.unlock?.();
   const audio = getLearningAudioElement();
   if (!audio) return false;
   releaseActiveAudio();
@@ -1094,6 +1095,16 @@ async function playSpeech(
   builtInStudy = false,
 ): Promise<boolean> {
   if (runID !== speechRun || !text.trim()) return false;
+  const builtIn = (window as any).TalkamiLibreTTS;
+  if (builtInStudy && builtIn?.localSelected?.()) {
+    const p = builtIn.play(text, undefined, getLearningAudioElement());
+    const cancel = () => p.cancel();
+    cancelActiveSpeech = cancel;
+    publishLearningSpeechPlayback(true, text);
+    try { return await p.done; }
+    catch (_) { return false; }
+    finally { if (cancelActiveSpeech === cancel) { cancelActiveSpeech = null; publishLearningSpeechPlayback(false); } }
+  }
   const audio = getLearningAudioElement();
   if (!audio) return false;
 
@@ -1244,9 +1255,13 @@ function playSpoken5000CachedClip(blob: Blob, text: string, rate: number, runID:
   const objectURL = URL.createObjectURL(blob);
   return new Promise<boolean>(resolve => {
     let finished = false;
+    const timer = setTimeout(() => finish(false), 15000);
     const finish = (played: boolean) => {
       if (finished) return;
       finished = true;
+      clearTimeout(timer);
+      audio.onended = null;
+      audio.onerror = null;
       URL.revokeObjectURL(objectURL);
       if (activeAudio === audio) {
         activeAudio = null;
@@ -1279,9 +1294,12 @@ export async function speakPhraseLearningText(text: string, rate = 0.9): Promise
   const locale = containsMyanmarScript(value) ? 'my-MM' : 'zh-CN';
   const runID = speechRun;
   if (locale === 'zh-CN') {
-    const recorded = await resolveSpoken5000RecordedText(value);
+    try {
+      const recorded = await resolveSpoken5000RecordedText(value);
+      if (runID !== speechRun) return false;
+      if (recorded && await playSpoken5000CachedClip(recorded, value, rate, runID)) return true;
+    } catch (_) { /* unreadable recording, continue with the configured TTS */ }
     if (runID !== speechRun) return false;
-    if (recorded) return playSpoken5000CachedClip(recorded, value, rate, runID);
   }
   if (locale === 'zh-CN') {
     const played = await playSpeech(value, LEARNING_OMNI_VOICE, locale, rate, runID, true, true, true, true);
@@ -1418,7 +1436,7 @@ export async function speakChineseStrokeName(text: string, rate = 0.82): Promise
   const runID = speechRun;
   const recorded=await playLocalStroke(stroke,rate,runID);
   if(recorded||runID!==speechRun)return recorded;
-  const played = await playSpeech(stroke, LEARNING_STROKE_VOICE, 'zh-CN', rate, runID);
+  const played = await playSpeech(stroke, LEARNING_STROKE_VOICE, 'zh-CN', rate, runID, true, true, true, true);
   if (played || runID !== speechRun) return played;
   return speakStrokeWithBrowserVoice(stroke, rate, runID);
 }

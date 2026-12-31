@@ -128,7 +128,7 @@ window.talkamiTutorChat = (() => {
     const saved = load(prefKey,{});
     const custom = saved.custom === true && !!endpoint(String(saved.base || ''));
     const base = custom ? endpoint(String(saved.base || '')) : gateway;
-    return {googleOpen:phraseTutor.webMode('google',saved),webModes:phraseTutor.webModes(saved),provider:phraseTutor.isExternal(saved.provider)?saved.provider:custom?'custom':'kilo',custom,base,model:custom ? String(saved.model || '') : freeModelID(saved.freeModel),freeModel:freeModelID(saved.freeModel),maxTokens:customBudget(saved.maxTokens),
+    return {googleOpen:phraseTutor.webMode('google',saved),webModes:phraseTutor.webModes(saved),provider:phraseTutor.isExternal(saved.provider)?saved.provider:custom?'custom':saved.provider?'kilo':'google',custom,base,model:custom ? String(saved.model || '') : freeModelID(saved.freeModel),freeModel:freeModelID(saved.freeModel),maxTokens:customBudget(saved.maxTokens),
       key:custom && token?.base===base ? token.value : '',stream:saved.stream!==false,
       lang:saved.lang==='zh'?'zh':'my',font:[0,1,2].includes(saved.font)?saved.font:1,history:saved.history===true,prompt:typeof saved.prompt==='string'?saved.prompt.slice(0,1200):'',
       tts:ttsConfig(saved.tts)};
