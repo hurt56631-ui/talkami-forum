@@ -71,7 +71,7 @@ export default function TopicCreateRoute() {
     <main className="main">
       <div className="container">
         <TopicCreateForm
-          key={`${type}:${contentType}:${categoryId}`}
+          key={`${currentUser.id}:${type}:${contentType}:${categoryId}`}
           contentType={contentType as "html" | "markdown" | "text"}
           currentUser={currentUser}
           config={config}

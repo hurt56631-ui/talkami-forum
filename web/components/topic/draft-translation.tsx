@@ -19,6 +19,10 @@ export function DraftTranslation({owner,value,html=false,title=false,apply}:{
   const [result,setResult] = React.useState("")
   const [error,setError] = React.useState("")
   const [busy,setBusy] = React.useState(false)
+  const [undo,setUndo] = React.useState<{original:string; applied:string}>()
+  React.useEffect(()=>{
+    setUndo(old=>old?.applied===value ? old : undefined)
+  },[value])
   const request = React.useRef(0)
   function reset() {
     request.current++
@@ -36,7 +40,6 @@ export function DraftTranslation({owner,value,html=false,title=false,apply}:{
     }
     const id = request.current
     const language = target || preferredTarget(text)
-    setTarget(language)
     setBusy(true)
     try {
       const data = await translateText(owner,text,language)
@@ -51,11 +54,17 @@ export function DraftTranslation({owner,value,html=false,title=false,apply}:{
     const paragraph = document.createElement("p")
     paragraph.textContent = result
     const translated = html ? paragraph.outerHTML.replace(/\n/g,"<br>") : result
-    apply(append ? value+(html?"":"\n\n")+translated : translated)
+    const applied = append ? value+(html?"":"\n\n")+translated : translated
+    setUndo({original:value,applied})
+    apply(applied)
     reset()
   }
   return <div className="mt-1.5 space-y-2 text-sm">
     <div className="flex flex-wrap items-center justify-end gap-2">
+      {undo && undo.applied===value && <button type="button" className="mr-auto text-xs text-primary" onClick={()=>{
+        apply(undo.original)
+        setUndo(undefined)
+      }}>{tr("撤销翻译")}</button>}
       <select aria-label={tr("草稿目标语言")} className="max-w-32 rounded-lg bg-muted px-2 py-1.5 text-xs" value={target}
         onChange={e=>{reset();setTarget(e.target.value)}}>
         <option value="">{tr("自动选择")}</option>
@@ -67,6 +76,7 @@ export function DraftTranslation({owner,value,html=false,title=false,apply}:{
     </div>
     {error && <p role="alert" className="text-destructive">{error}</p>}
     {result && <div className="rounded-xl bg-muted p-3">
+      {title && Array.from(result).length>128 && <p role="alert" className="text-destructive">{tr("标题最多 128 个字")}</p>}
       <p className="whitespace-pre-wrap break-words">{result}</p>
       <div className="mt-2 flex flex-wrap items-center gap-3 text-primary">
         {!title && <button type="button" onClick={()=>insert(true)}>{tr("追加译文")}</button>}

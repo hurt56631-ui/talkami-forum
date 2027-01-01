@@ -783,13 +783,21 @@ export function TopicCreateForm({
     window.addEventListener("pagehide",save)
     return ()=>{clearTimeout(timer);window.removeEventListener("pagehide",save)}
   },[draftKey,form])
+  const chosenBoards = React.useRef(new Map<number, number>())
+  function switchMode(next: number) {
+    if (next === form.type) return
+    chosenBoards.current.set(form.type, effectiveCategoryId)
+    updateForm({type: next, categoryId: chosenBoards.current.get(next) ?? categoryId ?? 0})
+  }
+  const titleLength = Array.from(form.title).length
+  const titleTooLong = form.type !== 1 && titleLength > 128
   const canAsk = Boolean(config?.modules?.qa)
   const canPost = Boolean(config?.modules?.topic)
   const modes = form.type!==1 && <div className="inline-flex rounded-xl bg-muted p-1">
     {[0,2].filter(n=>n===2?canAsk:canPost).map(n=>
       <button key={n} type="button" aria-pressed={form.type===n} disabled={publishing||audioBusy||attachmentUploading}
         className="rounded-lg px-4 py-2 text-sm font-semibold aria-pressed:bg-background aria-pressed:text-indigo-600 aria-pressed:shadow-sm"
-        onClick={()=>updateForm({type:n})}>{n===2?tr("提问"):tr("发帖")}</button>)}
+        onClick={()=>switchMode(n)}>{n===2?tr("提问"):tr("发帖")}</button>)}
   </div>
 
   const availableNodes = React.useMemo(
@@ -845,7 +853,7 @@ export function TopicCreateForm({
   async function publish(
     captcha?: ReturnType<CaptchaChallengeHandle["getCaptcha"]>
   ) {
-    if (publishing) return
+    if (publishing || titleTooLong) return
     const now = Date.now()
     if (now - lastSubmitAtRef.current < 500) {
       return
@@ -1029,12 +1037,17 @@ export function TopicCreateForm({
         {form.type !== 1 ? (
           <div className="field">
             <Input
+              aria-invalid={titleTooLong}
+              aria-describedby="topic-title-count"
               value={form.title}
               placeholder={form.type===2?tr("问题标题"):t("pages.topic.create.titlePlaceholder")}
               onChange={(event) =>
                 updateForm({ title: event.currentTarget.value })
               }
             />
+            <div id="topic-title-count" className={titleTooLong?"mt-1 text-right text-xs text-destructive":"mt-1 text-right text-xs text-muted-foreground"}>
+              {titleTooLong && tr("标题最多 128 个字")} {titleLength}/128
+            </div>
             <DraftTranslation owner={currentUser.id} title value={form.title} apply={title=>updateForm({title})}/>
           </div>
         ) : null}
@@ -1189,7 +1202,7 @@ export function TopicCreateForm({
           <Button
             type="button"
             disabled={
-              audioBusy || publishing || attachmentUploading || simpleEditorUploading
+              titleTooLong || audioBusy || publishing || attachmentUploading || simpleEditorUploading
             }
             onClick={submit}
           >
