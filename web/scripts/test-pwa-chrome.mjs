@@ -12,7 +12,9 @@ const html=await readFile("build/spa/index.html","utf8")
 const manifest=html.match(/<link\s[^>]*rel="manifest"[^>]*>/)?.[0]
 assert.match(manifest||"",/href="\/manifest.webmanifest"/)
 assert.match(html,/<script[^>]*src="\/pwa.js"/)
+let disconnected=false
 const server=createServer(async(req,res)=>{
+ if(disconnected){req.socket.destroy();return}
  try{
   const url=new URL(req.url,"http://localhost")
   if(await serveLearning(req,res,url,{directory:path.resolve("learning-static"),origin:null}))return
@@ -70,9 +72,11 @@ try{
  await evaluate("Promise.all([fetch('/api/direct/messages'),fetch('/private-lesson.json')]).then(()=>true)")
  const cacheKeys=await evaluate("(async()=>{const cache=await caches.open('talkami-pwa-v1');return (await cache.keys()).map(r=>new URL(r.url).pathname).sort()})()")
  assert.deepEqual(cacheKeys,["/icons/icon-192.png","/icons/icon-512.png","/manifest.webmanifest","/offline.html"])
- await cdp("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0})
- await cdp("Page.navigate",{url:origin+"/direct?peer=fixture"})
- await eventually(()=>evaluate("document.body?.textContent.includes('暂时离线')"))
+ disconnected=true
+ server.closeAllConnections()
+ const nav=await cdp("Page.navigate",{url:origin+"/direct?peer=fixture"})
+ try{await eventually(()=>evaluate("document.body?.textContent.includes('暂时离线')"))}
+ catch(e){console.error("Offline navigation",nav,await evaluate("({url:location.href,body:document.body?.textContent.slice(0,300),controller:!!navigator.serviceWorker?.controller})"));throw e}
  console.log("Chrome offline navigation and private response cache isolation: passed")
 }catch(e){console.error(stderr);throw e}
 finally{
