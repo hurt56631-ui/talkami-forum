@@ -15,6 +15,7 @@ import Link from "@/components/common/link"
 
 import { useTopicRead } from "@/lib/topic-read"
 import { useAppConfig, useCurrentUser } from "@/components/app/app-provider"
+import { TeacherBadge } from "@/components/topic/teacher-badge"
 import { UserAvatar } from "@/components/common/avatar"
 import { TopicLikeButton } from "@/components/topic/topic-like-button"
 import { TopicVoteCard } from "@/components/topic/topic-vote-card"
@@ -181,7 +182,7 @@ export const TopicListItem = memo(function TopicListItem({
                   href={`/user/${topic.user.id}`}
                   className="max-w-28 truncate hover:text-foreground"
                 >
-                  {displayName}
+                  {displayName}{topic.user.isTeacher && <TeacherBadge />}
                 </Link>
                 <span className="text-border">•</span>
                 <span>{prettyDate(topic.createTime, t)}</span>
@@ -217,7 +218,7 @@ export const TopicListItem = memo(function TopicListItem({
               href={`/user/${topic.user.id}`}
               className="max-w-32 truncate text-sm font-medium leading-[1.8] text-foreground hover:underline"
             >
-              {displayName}
+              {displayName}{topic.user.isTeacher && <TeacherBadge />}
             </Link>
             <span className="truncate text-muted-foreground">
               {prettyDate(topic.createTime, t)}

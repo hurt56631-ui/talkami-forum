@@ -133,3 +133,40 @@ func TestCommentService_DeleteByUserAllowsOwner(t *testing.T) {
 		t.Fatalf("expected comment status deleted, got %d", got.Status)
 	}
 }
+
+func TestTopicAuthorOnly(t *testing.T) {
+	setupCommentServiceTestDB(t)
+	add := func(kind string, id, user int64) int64 {
+		return mustCreateComment(t, &models.Comment{EntityType: kind, EntityId: id, UserId: user, Content: "hello", ContentType: constants.ContentTypeText}).Id
+	}
+	parent := add(constants.EntityTopic, 50, 2)
+	first := add(constants.EntityComment, parent, 1)
+	add(constants.EntityComment, add(constants.EntityTopic, 51, 2), 1)
+	last := add(constants.EntityTopic, 50, 1)
+	add(constants.EntityComment, last, 2)
+	items, cursor, more := CommentService.GetComments(constants.EntityTopic, 50, 0, 1)
+	if len(items) != 2 || items[0].Id != first || cursor != last || more {
+		t.Fatalf("unexpected author results: %+v", items)
+	}
+	items, _, _ = CommentService.GetComments(constants.EntityTopic, 50, first, 1)
+	if len(items) != 1 || items[0].Id != last {
+		t.Fatal("incorrect author pagination")
+	}
+}
+
+func TestTeacherRoleSync(t *testing.T) {
+	setupCommentServiceTestDB(t)
+	for i := 0; i < 2; i++ {
+		if err := PermissionService.SyncDefinitions(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var roles []models.Role
+	if err := sqls.DB().Where("code = ?", "teacher").Find(&roles).Error; err != nil || len(roles) != 1 || roles[0].Name != "老师" || roles[0].Type != constants.RoleTypeSystem {
+		t.Fatalf("teacher registration: %+v %v", roles, err)
+	}
+	var grants int64
+	if err := sqls.DB().Model(&models.RolePermission{}).Where("role_id = ?", roles[0].Id).Count(&grants).Error; err != nil || grants != 0 {
+		t.Fatal("unexpected teacher grants")
+	}
+}

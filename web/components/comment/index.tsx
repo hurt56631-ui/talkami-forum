@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react"
 
+import { TeacherBadge } from "@/components/topic/teacher-badge"
 import { UserAvatar } from "@/components/common/avatar"
 import {
   ConfirmDialog,
@@ -160,6 +161,7 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
 }
 
 type ReplyTarget = { parentId: number; recipient: Comment; quoteId?: number }
+const AuthorOnly = React.createContext(false)
 const SelectReply = React.createContext<((target: ReplyTarget) => void) | null>(null)
 
 function chronological(items: Comment[]) {
@@ -491,7 +493,7 @@ function CommentSubList({
                   >
                     {comment.user.nickname ||
                       comment.user.username ||
-                      comment.user.id}
+                      comment.user.id}{comment.user.isTeacher && <TeacherBadge />}
                   </Link>
                   {comment.quote ? (
                     <>
@@ -709,12 +711,16 @@ function CommentItem({
   }
 
   const selectReply = React.useContext(SelectReply)
+  const filtered = React.useContext(AuthorOnly)
   function switchShowReply() {
     if (!currentUser) {
       msgSignIn()
       return
     }
-    if (selectReply) return selectReply({parentId:comment.id, recipient:comment})
+    if (selectReply) {
+      const nested = comment.entityType === "comment" && Number(comment.entityId) > 0
+      return selectReply({parentId:nested ? Number(comment.entityId) : comment.id, recipient:comment, quoteId:nested ? comment.id : undefined})
+    }
     if (replyCommentId === comment.id) {
       setReplyCommentId(0)
       setReplyValue({ content: "", imageList: [] })
@@ -823,7 +829,7 @@ function CommentItem({
               >
                 {comment.user.nickname ||
                   comment.user.username ||
-                  comment.user.id}
+                  comment.user.id}{comment.user.isTeacher && <TeacherBadge />}
               </Link>
               {isAccepted ? (
                 <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-primary">
@@ -928,7 +934,7 @@ function CommentItem({
               />
             </div>
           ) : null}
-          {(comment.replies?.results?.length || (comment.commentCount||0)>0) ? (
+          {!filtered && (comment.replies?.results?.length || (comment.commentCount||0)>0) ? (
             <CommentSubList
               key={comment.id}
               commentId={comment.id}
@@ -1005,7 +1011,7 @@ export function CommentSection({
   const teacher = React.useContext(TeacherContext)
   const [target,setTarget] = React.useState<ReplyTarget>()
   const topicVoice = React.useContext(TopicVoiceContext)
-  const [onlyTeacher,setOnlyTeacher] = React.useState(false)
+  const [authorOnly,setAuthorOnly] = React.useState(false)
   const [filterError,setFilterError] = React.useState("")
   const [pageData, setPageData] = React.useState<PageData<Comment>>(
     initialData || { cursor: "", hasMore: true, results: [] }
@@ -1016,7 +1022,7 @@ export function CommentSection({
 
   React.useEffect(() => {
     if (initialData) {
-      setOnlyTeacher(false)
+      setAuthorOnly(false)
       setPageData(initialData)
     }
   }, [initialData])
@@ -1036,7 +1042,7 @@ export function CommentSection({
         params: {
           entityType,
           entityId,
-          teacher: onlyTeacher ? 1 : 0,
+          authorOnly: authorOnly ? 1 : 0,
           cursor: pageData.cursor || "",
         },
       })
@@ -1050,19 +1056,20 @@ export function CommentSection({
     }
   }
 
-  async function filterTeacher() {
+  async function filterAuthor() {
     setLoading(true)
     setFilterError("")
     try {
-      const ret = await apiFetch<PageData<Comment>>("/api/comment/comments", {params:{entityType,entityId,teacher:onlyTeacher ? 0 : 1}})
+      const ret = await apiFetch<PageData<Comment>>("/api/comment/comments", {params:{entityType,entityId,authorOnly:authorOnly ? 0 : 1}})
       setPageData({...ret,results:ret.results || []})
       setTarget(undefined)
-      setOnlyTeacher(!onlyTeacher)
+      setAuthorOnly(!authorOnly)
     } catch {setFilterError(tr("加载失败，请重试"))} finally {setLoading(false)}
   }
 
   function onCommentCreated(comment: Comment) {
-    if (target) {
+    if (target && authorOnly) setTarget(active => active === target ? undefined : active)
+    if (target && !authorOnly) {
       setPageData(current => ({...current, results: current.results.map(item =>
         item.id === target.parentId ? appendReply(item,comment) : item
       )}))
@@ -1070,7 +1077,7 @@ export function CommentSection({
       onCreated?.(comment)
       return
     }
-    if (onlyTeacher && comment.user.id !== teacher) { onCreated?.(comment); return }
+    if (authorOnly && comment.user.id !== teacher) { onCreated?.(comment); return }
     setPageData((current) => ({
       ...current,
       results: topicVoice ? chronological([...current.results, comment]) : [comment, ...(current.results || [])],
@@ -1112,7 +1119,7 @@ export function CommentSection({
     <section id="JComment" className="flex flex-col rounded-lg bg-background p-3 md:p-4 max-md:rounded-none">
       <div className="flex text-base font-medium text-foreground">
         <span>{title || t("component.comment.title")}</span>
-        {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? tr("全部跟帖") : tr("只看楼主")}</button>}
+        {teacher && <button type="button" disabled={loading} aria-pressed={authorOnly} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterAuthor}>{authorOnly ? tr("全部跟帖") : tr("只看楼主")}</button>}
         {filterError && <span role="alert">{filterError}</span>}
         {commentCount && commentCount > 0 ? (
           <span>&nbsp;{commentCount}</span>
@@ -1158,6 +1165,7 @@ export function CommentSection({
         </Link>
       )}
 
+      <AuthorOnly.Provider value={authorOnly}>
       <SelectReply.Provider value={topicVoice ? setTarget : null}>
       <div className="text-[15px]">
         {pageData.results?.length ? (
@@ -1187,6 +1195,7 @@ export function CommentSection({
         />
       </div>
       </SelectReply.Provider>
+      </AuthorOnly.Provider>
     </section>
   )
 }

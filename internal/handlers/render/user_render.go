@@ -37,6 +37,7 @@ func BuildUserInfo(user *models.User) *resp.UserInfo {
 		return nil
 	}
 	ret := &resp.UserInfo{
+		IsTeacher: user.HasRole("teacher") && !user.IsForbidden(),
 		Id:           idcodec.Encode(user.Id),
 		Nickname:     user.Nickname,
 		Gender:       user.Gender,

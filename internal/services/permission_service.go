@@ -20,14 +20,18 @@ const VIPRoleCode = "talkami_vip"
 
 // EnsureVIPRole registers membership independently of dashboard privileges.
 func EnsureVIPRole(db *gorm.DB, now int64) error {
+	return ensureIdentityRole(db, now, VIPRoleCode, "VIP", "付费学员身份，不授予后台管理权限")
+}
+
+func ensureIdentityRole(db *gorm.DB, now int64, code, name, remark string) error {
 	var count int64
-	if err := db.Model(&models.Role{}).Where("code = ?", VIPRoleCode).Count(&count).Error; err != nil || count > 0 {
+	if err := db.Model(&models.Role{}).Where("code = ?", code).Count(&count).Error; err != nil || count > 0 {
 		return err
 	}
 	// Map creation preserves the system type (zero) despite the custom role default.
 	return db.Model(&models.Role{}).Clauses(clause.OnConflict{DoNothing: true}).Create(map[string]interface{}{
-		"code": VIPRoleCode, "name": "VIP", "type": constants.RoleTypeSystem,
-		"status": constants.StatusOk, "remark": "付费学员身份，不授予后台管理权限",
+		"code": code, "name": name, "type": constants.RoleTypeSystem,
+		"status": constants.StatusOk, "remark": remark,
 		"create_time": now, "update_time": now,
 	}).Error
 }
@@ -62,6 +66,9 @@ func (s *permissionService) SyncDefinitions() error {
 func (s *permissionService) syncDefinitions(db *gorm.DB) error {
 	now := dates.NowTimestamp()
 	if err := EnsureVIPRole(db, now); err != nil {
+		return err
+	}
+	if err := ensureIdentityRole(db, now, "teacher", "老师", "教学图片和语音，不授予后台管理权限"); err != nil {
 		return err
 	}
 	lang := config.DefaultLanguage

@@ -193,15 +193,17 @@ func (s *commentService) onComment(tx *gorm.DB, comment *models.Comment) error {
 // }
 
 // GetComments 列表
-func (s *commentService) GetComments(entityType string, entityId int64, cursor int64, teacher ...int64) (comments []models.Comment, nextCursor int64, hasMore bool) {
+func (s *commentService) GetComments(entityType string, entityId int64, cursor int64, author ...int64) (comments []models.Comment, nextCursor int64, hasMore bool) {
 	limit := 20
-	cnd := sqls.NewCnd().
-		Eq("entity_type", entityType).
-		Eq("entity_id", entityId).
-		Eq("status", constants.StatusOk).
-		Limit(limit + 1)
-	if len(teacher) > 0 && teacher[0] > 0 {
-		cnd.Eq("user_id", teacher[0])
+	cnd := sqls.NewCnd().Eq("status", constants.StatusOk).Limit(limit + 1)
+	if entityType == constants.EntityTopic && len(author) > 0 && author[0] > 0 {
+		// Include the author's nested replies under other users' comments.
+		parents := sqls.DB().Model(&models.Comment{}).Select("id").
+			Where("entity_type = ? AND entity_id = ? AND status = ?", entityType, entityId, constants.StatusOk)
+		cnd.Eq("user_id", author[0]).Where("((entity_type = ? AND entity_id = ?) OR (entity_type = ? AND entity_id IN (?)))",
+			entityType, entityId, constants.EntityComment, parents)
+	} else {
+		cnd.Eq("entity_type", entityType).Eq("entity_id", entityId)
 	}
 	if entityType == constants.EntityTopic {
 		cnd.Asc("id")
