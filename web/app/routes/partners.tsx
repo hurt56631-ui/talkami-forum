@@ -47,7 +47,12 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
   </Link>
   <div className="min-w-0 flex-1">
    <Link to={"/user/"+user.id} className="block truncate font-semibold">{user.name}</Link>
-   <p className="truncate text-xs leading-[1.8] text-muted-foreground">{tr(name(p.native))} → {tr(name(p.learning))}{p.hsk>0?" · HSK "+p.hsk:""}</p>
+   <div className="my-0.5 flex min-w-0 items-center gap-[5px] text-[10.5px] leading-[1.8] font-extrabold">
+    <span className="min-w-0 truncate rounded-lg bg-[rgba(194,245,222,.82)] px-[7px] py-[2px] text-[#24795b] dark:bg-emerald-950 dark:text-emerald-200">{tr(name(p.native))}</span>
+    <b className="shrink-0 text-xs text-[#9da4ab]">⇋</b>
+    <span className="min-w-0 truncate rounded-lg bg-[rgba(210,234,255,.84)] px-[7px] py-[2px] text-[#2676ae] dark:bg-sky-950 dark:text-sky-200">{tr(name(p.learning))}</span>
+    {p.hsk>0&&<span className="shrink-0 font-medium text-muted-foreground">HSK {p.hsk}</span>}
+   </div>
    <p className="truncate text-xs leading-[1.8] text-muted-foreground">{p.intro||tr("期待一起练习语言")}</p>
    {presence&&<p className={"truncate text-[11px] leading-[1.8] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</p>}
   </div>

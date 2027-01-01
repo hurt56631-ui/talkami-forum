@@ -13,7 +13,24 @@ import (
 	"github.com/mlogclub/simple/common/dates"
 	"github.com/mlogclub/simple/sqls"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
+
+const VIPRoleCode = "talkami_vip"
+
+// EnsureVIPRole registers membership independently of dashboard privileges.
+func EnsureVIPRole(db *gorm.DB, now int64) error {
+	var count int64
+	if err := db.Model(&models.Role{}).Where("code = ?", VIPRoleCode).Count(&count).Error; err != nil || count > 0 {
+		return err
+	}
+	// Map creation preserves the system type (zero) despite the custom role default.
+	return db.Model(&models.Role{}).Clauses(clause.OnConflict{DoNothing: true}).Create(map[string]interface{}{
+		"code": VIPRoleCode, "name": "VIP", "type": constants.RoleTypeSystem,
+		"status": constants.StatusOk, "remark": "付费学员身份，不授予后台管理权限",
+		"create_time": now, "update_time": now,
+	}).Error
+}
 
 var PermissionService = newPermissionService()
 
@@ -44,6 +61,9 @@ func (s *permissionService) SyncDefinitions() error {
 
 func (s *permissionService) syncDefinitions(db *gorm.DB) error {
 	now := dates.NowTimestamp()
+	if err := EnsureVIPRole(db, now); err != nil {
+		return err
+	}
 	lang := config.DefaultLanguage
 	if config.Instance != nil {
 		lang = config.Instance.Language
@@ -136,6 +156,7 @@ func (s *permissionService) GetUserPermissionCodes(user *models.User) []string {
 		Joins("join t_user_role on t_user_role.role_id = t_role_permission.role_id").
 		Joins("join t_role on t_role.id = t_user_role.role_id").
 		Where("t_user_role.user_id = ?", user.Id).
+		Where("t_role.code <> ?", VIPRoleCode).
 		Where("t_role.status = ?", constants.StatusOk).
 		Where("t_permission.status = ?", constants.StatusOk).
 		Pluck("t_permission.code", &codes).Error

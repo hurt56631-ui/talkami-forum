@@ -62,7 +62,14 @@ export default function DashboardUsersRoute() {
       {
         key: "nickname",
         label: dashboardData.label(t, "nickname"),
-        render: (record) => dashboardData.userLinkCell(record, record.nickname),
+        render: (record) => (
+          <div className="flex items-center gap-2">
+            {dashboardData.userLinkCell(record, record.nickname)}
+            {Array.isArray(record.roles) && record.roles.includes("talkami_vip") && (
+              <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">VIP</span>
+            )}
+          </div>
+        ),
       },
       { key: "email", label: dashboardData.label(t, "email") },
       { key: "score", label: dashboardData.label(t, "score") },
