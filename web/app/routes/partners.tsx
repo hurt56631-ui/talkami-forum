@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import { ArrowLeft, MessageCircle, SlidersHorizontal, SquarePen, Languages, X } from "lucide-react"
 import { usePortalText, useI18n, setPortalLanguage } from "@/lib/i18n/provider"
 import { useCurrentUser } from "@/components/app/app-provider"
-import { usePresenceTick } from "@/components/direct-badge"
+import { useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { usePortal } from "@/components/layout/portal-nav"
 import { createPartnerViews, mergePartnerPage, presenceDelay, applyPresence, presenceLabel, partnerWindow, type Presence } from "@/components/partner-presence"
 import { directRequest } from "@/components/direct-api"
@@ -34,10 +34,11 @@ function Language({value,onChange,placeholder}:{value:string;onChange:(s:string)
  const tr=usePortalText()
  return <select aria-label={placeholder} className={field} value={value} onChange={e=>onChange(e.target.value)}><option value="">{placeholder}</option>{languages.map(([id,label])=><option value={id} key={id}>{tr(label)}</option>)}</select>
 }
-const PartnerRow=React.memo(function PartnerRow({entry}:{entry:Entry;clock:number}) {
+const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;clock:number;connected:boolean}) {
  const tr=usePortalText()
  const {locale}=useI18n()
- const {user,profile:p,presence}=entry
+ const {user,profile:p}=entry
+ const presence=connected?entry.presence:undefined
  return <article style={{height:rowHeight}} className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
   <Link to={"/user/"+user.id} className="relative grid size-14 shrink-0 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
     {user.avatar?<img loading="lazy" decoding="async" width={56} height={56} className="size-full rounded-full object-cover" alt="" src={user.avatar}/>:user.name.slice(0,1)}
@@ -64,6 +65,7 @@ function PartnersContent({owner}:{owner:string}) {
  const {locale}=useI18n()
  const portal=usePortal()
  const tick=usePresenceTick()
+ const connected=useDirectOnline()
  const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<(snapshot.filters.online?45000:120000)?snapshot:undefined).current
  const [filters,setFilters]=React.useState(initial?.filters||defaultFilters)
  const [profile,setProfile]=React.useState<Profile>()
@@ -160,15 +162,36 @@ function PartnersContent({owner}:{owner:string}) {
   update()
   const observer=new ResizeObserver(update);observer.observe(el);return()=>observer.disconnect()
  },[])
+ // Revalidate the visible range on reconnect, even if the previous
+ // response is still inside the normal presence throttle window.
+ const reconnect=React.useRef(false)
+ const [resumed,recheck]=React.useReducer((v:number)=>v+1,0)
+ React.useEffect(()=>{
+  if(!connected){
+   reconnect.current=true
+   recentPresence.current={key:"",at:0,ids:new Set()}
+   return
+  }
+  function resume(){
+   if(!reconnect.current||editing||busy||document.hidden)return
+   reconnect.current=false
+   if(error)void load(failedCursor.current)
+   else if(filters.online && position.current<1)void load()
+   else recheck()
+  }
+  resume()
+  document.addEventListener("visibilitychange",resume)
+  return()=>document.removeEventListener("visibilitychange",resume)
+ },[connected,editing,busy,error,load,filters.online])
  const {start,end}=partnerWindow(list?.rows.length||0,scroll,height,rowHeight)
  const visible=(list?.rows||[]).slice(start,end)
  const windowRef=React.useRef({start,visible})
  windowRef.current={start,visible}
  React.useEffect(()=>{
-  if(busy||error||editing)return
+  if(!connected||busy||error||editing)return
   const ctrl=new AbortController()
   const timer=window.setTimeout(()=>{
-   if(document.hidden||busyRef.current||!active.current||key!==loadedKey.current)return
+   if(window.navigator.onLine===false||document.hidden||busyRef.current||!active.current||key!==loadedKey.current)return
    // An online-only directory must discover new logins, not just remove
    // disconnected users. Refresh at the top without jumping a scrolled list.
    const now=Date.now()
@@ -199,10 +222,10 @@ function PartnersContent({owner}:{owner:string}) {
    }).catch(()=>{})
   },presenceDelay(Date.now(),fetchedAt.current,recentPresence.current.at))
   return()=>{window.clearTimeout(timer);ctrl.abort()}
- },[tick,key,load,start,end,busy,error,editing])
+ },[tick,key,load,start,end,busy,error,editing,connected,resumed])
  React.useEffect(()=>{
-  if(list===active.current&&list?.more&&!!list.cursor&&!busy&&!error&&!editing&&end>=list.rows.length-4)void load(list.cursor)
- },[list,busy,error,end,load,editing])
+  if(connected&&list===active.current&&list?.more&&!!list.cursor&&!busy&&!error&&!editing&&end>=list.rows.length-4)void load(list.cursor)
+ },[list,busy,error,end,load,editing,connected])
  async function save(e:React.FormEvent) {
   e.preventDefault();setSaving(true);setError("")
   try {
@@ -235,7 +258,7 @@ function PartnersContent({owner}:{owner:string}) {
   <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(88px+env(safe-area-inset-bottom))]" onScroll={e=>{position.current=e.currentTarget.scrollTop;setScroll(Math.floor(position.current/rowHeight)*rowHeight)}}>
    <div className="mx-auto max-w-xl">
     <div aria-hidden style={{height:start*rowHeight}}/>
-    {visible.map(row=><PartnerRow key={row.user.id} entry={row} clock={row.presence?.lastActive?tick:0}/>)}
+    {visible.map(row=><PartnerRow key={row.user.id} entry={row} connected={connected} clock={row.presence?.lastActive?tick:0}/>)}
     <div aria-hidden style={{height:Math.max(0,(list?.rows.length||0)-end)*rowHeight}}/>
     {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>failedCursor.current?void load(failedCursor.current):reload()}>{error}</button>:busy?<p className="p-4 text-center text-sm text-muted-foreground">{tr("正在寻找语伴…")}</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">{tr("暂无符合条件的语伴")}</p>:list?.more?<button onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">{tr("查看更多")}</button>:null}
    </div>

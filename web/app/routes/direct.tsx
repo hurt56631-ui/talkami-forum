@@ -2,12 +2,12 @@ import * as React from "react"
 import { Link, useSearchParams } from "react-router"
 import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell, UserPlus } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
-import { useDirectUpdates, refreshPeer, usePresenceTick } from "@/components/direct-badge"
+import { useDirectUpdates, refreshPeer, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
-import { boundedRead, serialSync } from "@/components/direct-events"
+import { boundedRead, createReadSync } from "@/components/direct-events"
 import { createChatGroupObservers } from "@/components/chat-group-observers"
 import { createTextOutbox, prepareSend, type SendAttempt } from "@/components/direct-send"
-import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest } from "@/components/chat-history-window"
+import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest, mergeInbox, groupHistory, sameHistoryGroup, type HistoryGroup } from "@/components/chat-history-window"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
@@ -77,6 +77,25 @@ function Avatar({user,small=false}:{user:Person;small?:boolean}) {
 function post<T=unknown>(owner:string,action:string,peer:string,body?:FormData,signal?:AbortSignal,requestID?:string) {
   return directRequest<T>(owner,"/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1",...(requestID?{"X-Direct-Request":requestID}:{})},body,signal})
 }
+const InboxItem=React.memo(function InboxItem({row,selected}:{row:Thread;selected:boolean;day:string}) {
+  const {user,note,unread,blocked}=row
+  const tr=usePortalText()
+  return <Link to={"/direct?peer="+user.id}
+        className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(selected?"bg-indigo-500/10":"hover:bg-muted")}>
+        <Avatar user={user}/>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong><time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
+          <div className="mt-1 flex items-center gap-2"><span className="truncate text-sm text-muted-foreground">{blocked?tr("已拉黑"):(note.mine?tr("我："):"")+(note.mime.startsWith("audio/")?"[语音] ":note.mime?"[图片] ":"")+note.text}</span>
+          {unread>0 && <span className="ml-auto rounded-full bg-teal-700 px-2 text-xs leading-5 text-white">{unread}</span>}</div>
+        </div>
+      </Link>
+},(a,b)=>{
+  if (a.selected!==b.selected || a.day!==b.day) return false
+  const x=a.row,y=b.row
+  return x===y || (x.unread===y.unread && x.blocked===y.blocked && samePerson(x.user,y.user) &&
+    x.note.id===y.note.id && x.note.mine===y.note.mine && x.note.time===y.note.time &&
+    x.note.mime===y.note.mime && x.note.text===y.note.text)
+})
 function InboxList({peer,owner}:{peer:string;owner:string}) {
   const initial=React.useRef(owner&&inboxSnapshot?.owner===owner&&Date.now()-inboxSnapshot.at<120000?inboxSnapshot:undefined).current
   const tr=usePortalText()
@@ -90,13 +109,14 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
   },[])
   const visible=!peer || wide
   const version=useDirectUpdates("",visible)
-  const runner=React.useRef<ReturnType<typeof serialSync>|null>(null)
+  const runner=React.useRef<ReturnType<typeof createReadSync>|null>(null)
   const [list,setList] = React.useState<Inbox|undefined>(initial?.list)
   const box=React.useRef<HTMLDivElement>(null)
   const position=React.useRef(initial?.scroll||0)
   const listRef=React.useRef(list);listRef.current=list
   const paging=React.useRef<AbortController|null>(null)
   const fetchedAt=React.useRef(initial?.at||0)
+  const failedBefore=React.useRef(0)
   const [error,setError] = React.useState(false)
   const [busy,setBusy] = React.useState(false)
   const [query,setQuery] = React.useState(initial?.query||"")
@@ -119,17 +139,17 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
       const page = await directRequest<Inbox>(owner,"/api/direct/inbox",{params:{before},signal})
       if (signal?.aborted) return
       fetchedAt.current=Date.now()
-      setList(prev=>{
-        if (!prev || (!before && !page.more)) return page
-        const combined = before ? [...prev.rows,...page.rows] : [...page.rows,...prev.rows]
-        const unique = [...new Map(combined.reverse().map(t=>[t.user.id,t])).values()].sort((a,b)=>b.note.id-a.note.id)
-        return {rows:unique,more:before ? page.more : prev.more}
-      })
-    } catch {if (!signal?.aborted) setError(true)} finally {if(before&&!signal?.aborted)setBusy(false)}
+      setList(prev=>mergeInbox(prev,page,before))
+    } catch (error) {
+      if (signal?.aborted) return
+      failedBefore.current=before
+      if (!before) throw error
+      setError(true)
+    } finally {if(before&&!signal?.aborted)setBusy(false)}
   }
   React.useEffect(()=>{
     if (!visible) return
-    const task=serialSync(signal=>load(0,signal))
+    const task=createReadSync(signal=>load(0,signal),()=>setError(true))
     runner.current=task
     return ()=>{task.dispose();runner.current=null}
   },[visible,owner])
@@ -140,6 +160,7 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
     const ctrl=new AbortController();paging.current=ctrl
     void load(before,ctrl.signal).finally(()=>{if(paging.current===ctrl)paging.current=null})
   }
+  const day=new Date().toDateString()
   const needle=query.trim().toLowerCase()
   const rows = needle ? list?.rows.filter(t=>t.user.name.toLowerCase().includes(needle)) : list?.rows
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
@@ -154,16 +175,8 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
       {notificationCount > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{notificationCount}</span>}
     </Link>
     <div ref={box} onScroll={e=>{position.current=e.currentTarget.scrollTop}} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain "+(portal&&!peer?"pb-[calc(88px+env(safe-area-inset-bottom))]":"pb-5")}>
-      {rows?.map(({user,note,unread,blocked})=><Link to={"/direct?peer="+user.id} key={user.id}
-        className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(peer===user.id?"bg-indigo-500/10":"hover:bg-muted")}>
-        <Avatar user={user}/>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong><time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
-          <div className="mt-1 flex items-center gap-2"><span className="truncate text-sm text-muted-foreground">{blocked?tr("已拉黑"):(note.mine?tr("我："):"")+(note.mime.startsWith("audio/")?"[语音] ":note.mime?"[图片] ":"")+note.text}</span>
-          {unread>0 && <span className="ml-auto rounded-full bg-teal-700 px-2 text-xs leading-5 text-white">{unread}</span>}</div>
-        </div>
-      </Link>)}
-      {error ? <button className="w-full p-4" onClick={()=>void runner.current?.request()}>{tr("加载失败，点此重试")}</button> : !rows?.length && <div className="px-6 py-14 text-center text-sm text-muted-foreground">
+      {rows?.map(row=><InboxItem key={row.user.id} row={row} selected={peer===row.user.id} day={day}/>)}
+      {error ? <button className="w-full p-4" onClick={()=>failedBefore.current&&list?.more?more():void runner.current?.request()}>{tr("加载失败，点此重试")}</button> : !rows?.length && <div className="px-6 py-14 text-center text-sm text-muted-foreground">
         <MessagesSquare className="mx-auto mb-4 text-indigo-600" size={36}/>{!list?tr("正在加载…"):query?tr("没有匹配的会话"):tr("去同学或老师的个人主页，点击「发私信」开始交流。")}
       </div>}
       {list?.more && <button disabled={busy} onClick={more} className="w-full p-3 text-sm text-teal-600">{tr("更多会话")}</button>}
@@ -194,17 +207,19 @@ export default function Direct() {
 function Conversation({peer,owner}:{peer:string;owner:string}) {
   const tr=usePortalText()
   const version=useDirectUpdates(peer)
-  const runner=React.useRef<ReturnType<typeof serialSync>|null>(null)
+  const runner=React.useRef<ReturnType<typeof createReadSync>|null>(null)
   const me=useCurrentUser()
   const {locale}=useI18n()
   const presenceTick=usePresenceTick()
   const [presence,setPresence]=React.useState<Presence>()
+  const online=useDirectOnline()
+  const [page,setPage] = React.useState<HistoryPage>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
   React.useEffect(()=>{
+    if(!online || page?.blocked){setPresence(undefined);return}
     const ctrl=new AbortController()
     directRequest<Record<string,Presence>>(owner,"/api/direct/presence",{params:{ids:peer},signal:ctrl.signal}).then(r=>{if(!ctrl.signal.aborted)setPresence(r[peer])}).catch(()=>{if(!ctrl.signal.aborted)setPresence(undefined)})
     return()=>ctrl.abort()
-  },[owner,peer,presenceTick])
-  const [page,setPage] = React.useState<HistoryPage>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
+  },[owner,peer,presenceTick,online,!!page?.blocked])
   const pageRef=React.useRef(page)
   const first=React.useRef(true)
   const [menu,setMenu] = React.useState(false)
@@ -304,7 +319,11 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         }
       }
     }
-    const task=serialSync(signal=>sync(signal).catch(()=>{if(!signal.aborted){jumpRef.current=false;setJumping(false);setError(tr("会话加载失败，请重试"))}}))
+    const task=createReadSync(sync,()=>{
+      jumpRef.current=false
+      setJumping(false)
+      setError(tr("会话加载失败，请重试"))
+    })
     runner.current=task
     return ()=>{task.dispose();runner.current=null}
   },[peer,owner])
@@ -326,7 +345,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       const result={...next,rows:window.rows,last:Math.max(prev.last,next.last),more:direction==="older"?next.more:prev.more||window.trimmed}
       pageRef.current=result;setPage(result);setError("")
       if(cacheOwner===owner&&owner)remember(peer,result)
-      setPending(!atLatest(result.rows,result.last))
+      setPending(!atLatest(result.rows,result.last)||result.unread>0)
     }catch{if(!ctrl.signal.aborted)setError(tr("加载失败，请重试"))}
     finally{if(pageRequest.current===ctrl){pageRequest.current=null;if(!ctrl.signal.aborted)setPaging(null)}}
   }
@@ -339,12 +358,6 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const echoes=React.useSyncExternalStore(outbox.subscribe,()=>outbox.get(owner,peer),()=>outbox.get("",""))
   const textBusy=echoes.some(item=>item.state==="sending")
   const [uploading,setUploading]=React.useState(false)
-  const [online,setOnline]=React.useState(true)
-  React.useEffect(()=>{
-    const update=()=>setOnline(navigator.onLine!==false)
-    update();window.addEventListener("online",update);window.addEventListener("offline",update)
-    return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)}
-  },[])
   React.useLayoutEffect(()=>{
     if(page)outbox.reconcile(owner,peer,page.rows)
   },[owner,peer,page?.rows])
@@ -377,36 +390,20 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       refreshPeer(peer)
     } catch {setError(tr("操作失败，请重试"))}
   }
-  const groups=React.useMemo(()=>groupNotes(page?.rows||[]),[page?.rows])
-  const latestReceived = React.useMemo(()=>{
-    const rows=page?.rows
-    if(rows)for(let i=rows.length-1;i>=0;i--)if(!rows[i].mine && rows[i].text)return rows[i].id
-  },[page?.rows])
-  // Local delivery state, presence and menu changes should not rebuild up to 300 bubbles.
-  const historyGroups=React.useMemo(()=>
-    page && groups.map(group=><VirtualGroup key={group.key} observers={groupObservers}>{group.items.map(({note:n,index:i})=>{
-        const url="/api/direct/media/"+n.id+"?account="+encodeURIComponent(owner)
-        const next=page.rows[i+1]
-        const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
-        const sender=n.mine ? {id:me?.id||"",name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""} : page.user
-        return <div key={n.id} data-note-id={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
-          {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
-          <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
-            {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
-            <MessageText key={n.id} note={n} owner={owner} quick={n.id===latestReceived} lastInRun={lastInRun}>
-              {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={tr("私信图片")} loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
-            </MessageText>
-            {n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
-          </div>
-        </div>
-      })}</VirtualGroup>),
-    [groups,groupObservers,page?.rows,page?.user,me,owner,latestReceived,tr])
+  const groups=React.useMemo(()=>groupHistory(page?.rows||[]),[page?.rows])
+  const self=React.useMemo(()=>({
+    id:owner,name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""
+  }),[owner,me?.nickname,me?.username,me?.smallAvatar,me?.avatar])
+  const partner=page?.user
+  const historyGroups=React.useMemo(()=>partner && groups.map(group=>
+    <VirtualGroup key={group.key} group={group} self={self} peer={partner} observers={groupObservers}/>
+  ),[groups,groupObservers,partner,self])
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
     <div className="relative flex min-h-12 items-center gap-2 border-b border-border/40 bg-[#f1f3f6] px-2 py-1 dark:bg-slate-950">
       <Link to="/direct" className={icon+" md:hidden"} aria-label={tr("返回私信")}><ChevronLeft size={24}/></Link>
       {page && <>
         <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
+        <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{online&&!page.blocked&&presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
         <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setReport(true)}}>{tr("举报用户")}</button>
@@ -574,19 +571,21 @@ const MessageText=React.memo(function MessageText({note,owner,quick=false,lastIn
   </div>
 })
 
-type NoteGroup = {key:number;items:{note:Note;index:number}[]}
-function groupNotes(rows:Note[]):NoteGroup[] {
-  const groups:NoteGroup[]=[]
-  for(const [index,note] of rows.entries()){
-    // Stable buckets prevent changes to older pagination from remounting existing rows.
-    const key=Math.floor(note.id/16)
-    const last=groups.at(-1)
-    if(last?.key===key)last.items.push({note,index})
-    else groups.push({key,items:[{note,index}]})
-  }
-  return groups
+type GroupProps = {
+  group:HistoryGroup<Note>
+  self:Person
+  peer:Person
+  observers:ReturnType<typeof createChatGroupObservers>
 }
-function VirtualGroup({children,observers}:{children:React.ReactNode;observers:ReturnType<typeof createChatGroupObservers>}) {
+function samePerson(a:Person,b:Person) {
+  return a.id===b.id && a.name===b.name && a.avatar===b.avatar
+}
+
+// Build bubble elements only for mounted groups. A metadata refresh can
+// return a new peer object even when the name and avatar have not changed.
+const VirtualGroup=React.memo(function VirtualGroup({group,self,peer,observers}:GroupProps) {
+  const tr=usePortalText()
+  const owner=self.id
   const node=React.useRef<HTMLDivElement>(null)
   const height=React.useRef(0)
   const [near,setNear]=React.useState(true)
@@ -610,7 +609,24 @@ function VirtualGroup({children,observers}:{children:React.ReactNode;observers:R
   return <div ref={node} className="flow-root" style={visible?undefined:{height:height.current}}
     onPlayCapture={()=>setPlaying(true)} onPauseCapture={()=>setPlaying(false)} onEndedCapture={()=>setPlaying(false)}
     onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
-    {visible?children:null}
+    {visible && group.notes.map((n,i)=>{
+        const url="/api/direct/media/"+n.id+"?account="+encodeURIComponent(owner)
+        const previous=group.notes[i-1]||group.previous
+        const next=group.notes[i+1]||group.next
+        const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
+        const sender=n.mine ? self : peer
+        return <div key={n.id} data-note-id={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
+          {(!previous || n.time-previous.time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
+          <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
+            {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
+            <MessageText key={n.id} note={n} owner={owner} quick={n.id===group.quick} lastInRun={lastInRun}>
+              {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={tr("私信图片")} loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
+            </MessageText>
+            {n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
+          </div>
+        </div>
+      })}
   </div>
-}
+},(a,b)=>a.observers===b.observers && samePerson(a.self,b.self) &&
+  samePerson(a.peer,b.peer) && sameHistoryGroup(a.group,b.group))
 

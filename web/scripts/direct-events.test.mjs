@@ -559,3 +559,97 @@ test("an early partner scroll delays the status lookup instead of skipping it",(
   assert.equal(presenceDelay(18500,10000,18000),4500)
   assert.equal(presenceDelay(28000,10000,18000),400)
 })
+
+test("offline inbox gaps restart pagination even when the same peers sent newer notes",async()=>{
+  const {mergeInbox}=await import("../components/chat-history-window.ts")
+  const row=(id,peer=id)=>({user:{id:String(peer)},note:{id}})
+  const old={rows:[row(11),row(9),row(5)],more:false}
+  const live=Array.from({length:77},(_,i)=>row(1000-i*3,i===1?11:100+i)).concat(old.rows.slice(1))
+  let list=mergeInbox(old,{rows:live.slice(0,30),more:true})
+  assert.equal(list.more,true)
+  assert.equal(list.rows.length,30)
+  const stale=mergeInbox(list,{rows:[row(3)],more:false},5)
+  assert.equal(stale,list)
+  while(list.more) {
+    const before=list.rows.at(-1).note.id
+    const remaining=live.filter(t=>t.note.id<before)
+    list=mergeInbox(list,{rows:remaining.slice(0,30),more:remaining.length>30},before)
+  }
+  assert.deepEqual(list.rows,live)
+})
+
+test("routine inbox updates retain loaded pages without reintroducing stale rows",async()=>{
+  const {mergeInbox}=await import("../components/chat-history-window.ts")
+  const row=(id,peer=id)=>({user:{id:String(peer)},note:{id}})
+  const old={rows:[row(80),row(65),row(60),row(55),row(50)],more:true}
+  const page=mergeInbox(old,{rows:[row(95,60),row(80),row(65)],more:true})
+  assert.deepEqual(page.rows.map(r=>r.note.id),[95,80,65,55,50])
+  assert.equal(page.rows.at(-1),old.rows.at(-1))
+  const next=mergeInbox(page,{rows:[row(45,60),row(35)],more:false},50)
+  assert.deepEqual(next.rows.map(r=>r.note.id),[95,80,65,55,50,35])
+  assert.equal(next.more,false)
+  assert.deepEqual(mergeInbox(next,{rows:[],more:false}),{rows:[],more:false})
+})
+
+test("appending to 300 messages only invalidates changed groups and their boundaries",async()=>{
+  const {groupHistory,sameHistoryGroup}=await import("../components/chat-history-window.ts")
+  const note=id=>({id,text:"မင်္ဂလာပါ",mine:id%3===0})
+  const rows=Array.from({length:300},(_,i)=>note(i+1))
+  const old=groupHistory(rows)
+  const window=[...rows.slice(1),note(301)]
+  const shifted=groupHistory(window)
+  assert.equal(shifted.filter((g,i)=>!sameHistoryGroup(old[i],g)).length,2)
+  assert.equal(shifted.at(-1).quick,301)
+  assert.equal(shifted[0].next,rows[15])
+  assert.equal(shifted[1].previous,rows[14])
+  const unchanged=groupHistory(window.slice())
+  assert.ok(shifted.every((g,i)=>sameHistoryGroup(g,unchanged[i])))
+  const changed=rows.slice()
+  changed[80]={...changed[80],text:"edited"}
+  assert.equal(sameHistoryGroup(old[5],groupHistory(changed)[5]),false)
+  const sparse=[note(1),note(99),{...note(1000),text:""}]
+  const end=groupHistory([...sparse,note(1111)])
+  assert.deepEqual(end.map(g=>g.quick),[undefined,undefined,undefined,1111])
+  assert.equal(sameHistoryGroup(groupHistory(sparse)[0],end[0]),false)
+})
+
+test("a failed sync recovers without waiting for another event; a live update supersedes a retry",async t=>{
+  const {createReadSync}=await import("../components/direct-events.ts")
+  const {tick}=browser(t)
+  let reads=0,failed=0
+  const task=createReadSync(async()=>{if(++reads===1||reads===3)throw new TypeError("network")},()=>failed++,()=>0)
+  await task.request()
+  tick(1499);assert.equal(reads,1)
+  tick(1);await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(reads,2)
+  await task.request()
+  await task.request()
+  tick(30000)
+  assert.deepEqual([reads,failed],[4,0])
+  task.dispose()
+})
+
+test("sync retries are bounded and skip account failures, hidden tabs and disposed routes",async t=>{
+  const {createReadSync}=await import("../components/direct-events.ts")
+  const {tick,hide}=browser(t)
+  let reads=0,failed=0
+  let status=503
+  const task=createReadSync(async()=>{reads++;throw {status}},()=>failed++,()=>0)
+  await task.request()
+  for(const delay of [1500,4000,10000,60000]){
+    tick(delay);await new Promise(resolve=>setImmediate(resolve))
+  }
+  assert.deepEqual([reads,failed],[4,1])
+  for (status of [401,403,429]) {await task.request();tick(60000)}
+  assert.deepEqual([reads,failed],[7,4])
+  status=500
+  await task.request()
+  hide(true);tick(60000)
+  assert.equal(reads,8)
+  hide(false);await task.request()
+  window.navigator.onLine=false;tick(60000)
+  assert.equal(reads,9)
+  window.navigator.onLine=true;await task.request()
+  task.dispose();tick(60000)
+  assert.equal(reads,10)
+})

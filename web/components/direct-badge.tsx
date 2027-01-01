@@ -21,6 +21,18 @@ export function useDirectConnection() {
   React.useEffect(() => subscribe(owner,{}), [owner])
 }
 
+function watchNetwork(update:()=>void) {
+  window.addEventListener("online",update)
+  window.addEventListener("offline",update)
+  return ()=>{
+    window.removeEventListener("online",update)
+    window.removeEventListener("offline",update)
+  }
+}
+export function useDirectOnline() {
+  return React.useSyncExternalStore(watchNetwork,()=>window.navigator.onLine!==false,()=>true)
+}
+
 export function usePresenceTick() {
   const owner=useCurrentUser()?.id||""
   const [tick,update] = React.useReducer((v:number) => v+1,0)

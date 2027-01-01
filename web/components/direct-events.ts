@@ -262,3 +262,46 @@ export async function boundedRead<T>(parent:AbortSignal|null|undefined,read:(sig
     parent?.removeEventListener("abort",cancel)
   }
 }
+
+// A live SSE connection can stay healthy while a single HTTP read times out.
+// Retry only foreground synchronization. Sends and user actions never use this.
+export function createReadSync(
+  read:(signal:AbortSignal)=>Promise<void>,
+  failed:()=>void,
+  random=Math.random
+) {
+  let retry:number|undefined
+  let attempts=0
+  const delays=[1500,4000,10000]
+  function clear() {
+    window.clearTimeout(retry)
+    retry=undefined
+  }
+  const task=serialSync(async signal=>{
+    clear()
+    try {
+      await read(signal)
+      attempts=0
+    } catch(error) {
+      if (signal.aborted) return
+      const status=(error as {status?:number}|null)?.status
+      const transient=status===undefined || status===408 || (status>=500 && status<600)
+      if (!transient || attempts>=delays.length || document.hidden || window.navigator.onLine===false) {
+        attempts=0
+        failed()
+        return
+      }
+      const delay=delays[attempts++]+Math.floor(random()*500)
+      retry=window.setTimeout(()=>{
+        retry=undefined
+        if (signal.aborted) return
+        if (document.hidden || window.navigator.onLine===false) {attempts=0;failed();return}
+        void task.request()
+      },delay)
+    }
+  })
+  return {
+    request:task.request,
+    dispose(){clear();task.dispose()}
+  }
+}
