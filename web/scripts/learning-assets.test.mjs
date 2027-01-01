@@ -217,7 +217,6 @@ test("floating portal reserves only scroll-tail space and retry keeps the frame 
  assert.match(flags,/bottom-0 -left-px/)
  assert.match(flags,/maskImage:mask/)
  assert.doesNotMatch(partners,/setPortalLanguage|onClick=\{reload\}/)
- assert.match(partners,/after:left-\[84px\]/)
  assert.doesNotMatch(direct,/UserPlus|找语伴/)
  assert.match(nav,/useUnreadMessageCount\(\) \+ useDirectUnread\(\)/)
  assert.match(nav,/bg-red-600/)
@@ -227,4 +226,20 @@ test("floating portal reserves only scroll-tail space and retry keeps the frame 
   const bytes=await readFile(new URL("../public/flags/"+country+".png",import.meta.url))
   assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a")
  }
+})
+
+test("partner directory keeps filters and online status without a title, offline captions or row dividers",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const source=await readFile(new URL("../app/routes/partners.tsx",import.meta.url),"utf8")
+ const header=source.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1]
+ const row=source.match(/<article\b[\s\S]*?<\/article>/)?.[0]
+ assert.ok(header && row)
+ assert.doesNotMatch(header,/<h1\b|tr\("语伴"\)/)
+ assert.match(header,/tr\("全部"\)/)
+ assert.match(header,/tr\("在线"\)/)
+ assert.match(header,/tr\("筛选"\)/)
+ assert.doesNotMatch(row,/<hr\b|after:h-px|after:bg-border|border-b\b|divide-y\b/)
+ assert.match(row,/p\.intro/)
+ assert.match(row,/presence\?\.online\s*&&\s*<p\b[^>]*>\{presenceLabel\(/)
+ assert.doesNotMatch(row,/tr\("离线"\)|\{presence\s*&&\s*<p\b/)
 })

@@ -272,16 +272,14 @@ function PartnersContent({owner}:{owner:string}) {
  return <main className={"fixed inset-x-0 top-0 flex h-dvh flex-col bg-background text-foreground font-sans leading-[1.8] "+(editing?"z-[70]":"z-40")}>
   <div className={"grid shrink-0 transition-[grid-template-rows] duration-200 motion-reduce:transition-none "+(collapsed?"grid-rows-[0fr]":"grid-rows-[1fr]")} onFocus={()=>setCollapsed(false)}>
   <div className="min-h-0 overflow-hidden">
-  <header className="shrink-0 border-b px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
-   <div className="mx-auto flex max-w-xl items-center gap-3">
+  <header className="shrink-0 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
+   <div className="mx-auto flex max-w-xl items-center gap-2">
     {!portal&&<Link to="/direct" aria-label={tr("返回消息")}><ArrowLeft size={22}/></Link>}
+    {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 text-xs "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} aria-pressed={filters.online===on} onClick={()=>setFilters(f=>f.online===on?f:{...f,online:Boolean(on)})}>{String(label)}</button>)}
     <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label={tr("编辑语伴资料")} disabled={profileLoading} onClick={()=>void openEditor()}><SquarePen size={19}/></button>
     <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("筛选")} aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
    </div>
    {(profileLoading||profileError)&&<p role="status" className="mx-auto max-w-xl pt-2 text-xs text-muted-foreground">{profileError||tr("正在加载…")}</p>}
-   <div className="mx-auto flex max-w-xl gap-2 pt-3 text-xs">
-    {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} aria-pressed={filters.online===on} onClick={()=>setFilters(f=>f.online===on?f:{...f,online:Boolean(on)})}>{String(label)}</button>)}
-   </div>
    {filter&&<div className="mx-auto mt-2 grid max-w-xl grid-cols-2 gap-2"><Language value={filters.native} onChange={native=>setFilters(f=>({...f,native}))} placeholder={tr("对方母语 · 全部")}/><Language value={filters.learning} onChange={learning=>setFilters(f=>({...f,learning}))} placeholder={tr("对方学习 · 全部")}/><select aria-label={tr("HSK筛选")} className={field} value={filters.hsk} onChange={e=>setFilters(f=>({...f,hsk:e.target.value}))}><option value="0">{tr("全部 HSK")}</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select></div>}
   </header></div></div>
   <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(88px+env(safe-area-inset-bottom))]" onScroll={scrollDirectory}>
