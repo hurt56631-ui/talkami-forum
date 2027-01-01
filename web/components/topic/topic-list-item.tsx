@@ -18,7 +18,6 @@ import { useAppConfig, useCurrentUser } from "@/components/app/app-provider"
 import { TeacherBadge } from "@/components/topic/teacher-badge"
 import { UserAvatar } from "@/components/common/avatar"
 import { TopicLikeButton } from "@/components/topic/topic-like-button"
-import { TopicVoteCard } from "@/components/topic/topic-vote-card"
 import type { Topic } from "@/lib/api/types"
 import { prettyDate } from "@/lib/format"
 import type { TFunction } from "@/lib/i18n"
@@ -102,7 +101,7 @@ export const TopicListItem = memo(function TopicListItem({
     variant || (config?.topicListStyle === "compact" ? "compact" : "default")
   const row=useRef<HTMLLIElement>(null)
   useEffect(()=>{
-    if (row.current && !topic.vote) return topicLayout.watch(row.current)
+    if (row.current) return topicLayout.watch(row.current)
   },[topic,resolvedVariant])
   const displayName =
     topic.user.nickname || topic.user.username || topic.user.id
@@ -110,10 +109,7 @@ export const TopicListItem = memo(function TopicListItem({
   const count = topic.imageList?.length || 0
 
   if (resolvedVariant === "compact") {
-    const compactTitle =
-      topic.type === 1
-        ? topic.content || topic.summary || topic.title || "-"
-        : topic.title || topic.summary || "-"
+    const compactTitle = topic.title || tr("查看帖子")
     const replyTime =
       topic.updateTime && topic.updateTime !== topic.createTime
         ? prettyDate(topic.updateTime, t)
@@ -266,30 +262,11 @@ export const TopicListItem = memo(function TopicListItem({
                   })}
                 </span>
               ) : null}
-              {topic.title}
+              {topic.title || tr("查看帖子")}
             </Link>
-            {topic.summary ? (
-              <Link
-                href={topicHref}
-                rel="noopener noreferrer"
-                className={`line-clamp-3 text-[15px] leading-[1.8] [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground/85"} sm:text-sm`}
-              >
-                {topic.summary}
-              </Link>
-            ) : null}
           </>
         ) : (
-          <>
-            {topic.content ? (
-              <Link
-                href={topicHref}
-                rel="noopener noreferrer"
-                className={`line-clamp-3 text-[15px] leading-[1.8] [overflow-wrap:anywhere] whitespace-pre-line ${read?"text-muted-foreground":"text-foreground"} sm:text-sm sm:leading-[1.8]`}
-              >
-                {topic.content}
-              </Link>
-            ) : null}
-          </>
+          <Link href={topicHref} className={read?"text-muted-foreground":"font-medium"}>{topic.title || tr("查看帖子")}</Link>
         )}
             {topic.imageList?.length ? (
               <ul className={`-mx-3 grid gap-0.5 sm:-mx-4 ${count===1?"grid-cols-1":count===2||count===4?"grid-cols-2":"grid-cols-3"}`}>
@@ -300,7 +277,7 @@ export const TopicListItem = memo(function TopicListItem({
                   >
                     <Link
                       href={topicHref}
-                      aria-label={topic.title || topic.summary || t("component.topicList.hasImages")}
+                      aria-label={topic.title || t("component.topicList.hasImages")}
                       rel="noopener noreferrer"
                       className="block h-full w-full overflow-hidden bg-muted"
                     >
@@ -311,10 +288,6 @@ export const TopicListItem = memo(function TopicListItem({
               </ul>
             ) : null}
       </div>
-
-      {topic.vote ? (
-        <TopicVoteCard className="mt-2 mb-2" vote={topic.vote} />
-      ) : null}
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
