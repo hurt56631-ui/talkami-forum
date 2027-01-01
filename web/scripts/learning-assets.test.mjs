@@ -197,3 +197,25 @@ test("embedded nav starts hidden; parent has one nav and a recovery handshake",a
  assert.match(partners,/draft\.country/)
  assert.match(worker,/if\(u\.pathname==='\/talkami-portal-config\.js'\)return/)
 })
+
+test("floating portal reserves only scroll-tail space and retry keeps the frame URL stable",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8")
+ const [chrome,direct,partners,html,nav,css]=await Promise.all(["components/layout/layout-chrome.tsx","app/routes/direct.tsx","app/routes/partners.tsx","learning-static/index.html","components/layout/portal-nav.tsx","styles/globals.css"].map(read))
+ assert.match(chrome,/attempt\?retryHash\.current:initialHash\.current/)
+ assert.doesNotMatch(chrome,/attempt\?wanted:initialHash\.current/)
+ assert.doesNotMatch(direct,/100dvh-61px/)
+ assert.match(direct,/pb-\[calc\(88px\+env\(safe-area-inset-bottom\)\)\]/)
+ assert.match(direct,/inboxSnapshot\?\.owner===owner/)
+ assert.match(direct,/paging\.current\?\.abort\(\)/)
+ assert.match(partners,/snapshot\?\.owner===owner/)
+ assert.match(partners,/editing\?"z-\[70\]":"z-40"/)
+ assert.match(html,/scroll-padding-bottom:calc\(88px/)
+ assert.doesNotMatch(nav,/whitespace-nowrap/)
+ assert.match(css,/Noto Sans Myanmar UI/)
+ for(const country of ["cn","mm"]){
+  assert.ok(partners.includes("/flags/"+country+".png"))
+  const bytes=await readFile(new URL("../public/flags/"+country+".png",import.meta.url))
+  assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a")
+ }
+})

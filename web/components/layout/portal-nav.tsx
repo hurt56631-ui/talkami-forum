@@ -25,10 +25,10 @@ export function PortalNav({language="zh"}: {language?: string}) {
     { id: "messages", label: "消息", my:"စာတို", href: "/direct", Icon: MessageCircle },
     { id: "me", label: "我的", my:"ကျွန်ုပ်", href: "/#me", Icon: UserRound },
   ]
-  return <nav aria-label="Talkami" className="pointer-events-none fixed inset-x-0 bottom-[calc(8px+env(safe-area-inset-bottom,0px))] z-[60] px-3">
-    <div className="pointer-events-auto mx-auto grid h-[60px] max-w-[480px] grid-cols-5 rounded-[24px] border border-white/70 bg-white/85 shadow-[0_8px_32px_rgba(20,27,60,0.18)] backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/85">
-      {tabs.map(({ id, label, my, href, Icon }) => <Link key={id} to={href} aria-current={active === id ? "page" : undefined} className={"relative flex min-w-0 flex-col items-center justify-center gap-0 text-[11px] leading-[1.8] font-sans no-underline "+(active === id ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-[#737d91] dark:text-neutral-400")}>
-        <span className="relative"><Icon size={22} strokeWidth={active === id ? 2.1 : 1.8}/>{id === "messages" && unread > 0 && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-rose-500"/>}</span><span className="block whitespace-nowrap leading-[1.8]">{language==="my"?my:label}</span>
+  return <nav lang={language==="my"?"my":"zh"} aria-label="Talkami" className="pointer-events-none fixed inset-x-0 bottom-[calc(8px+env(safe-area-inset-bottom,0px))] z-[60] px-3">
+    <div className="pointer-events-auto mx-auto grid min-h-[64px] max-w-[480px] grid-cols-5 rounded-[24px] border border-white/70 bg-white/85 shadow-[0_8px_32px_rgba(20,27,60,0.18)] backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/85">
+      {tabs.map(({ id, label, my, href, Icon }) => <Link key={id} to={href} aria-current={active === id ? "page" : undefined} className={"relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[11px] leading-[1.65] font-sans no-underline "+(active === id ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-[#737d91] dark:text-neutral-400")}>
+        <span className="relative"><Icon size={22} strokeWidth={active === id ? 2.1 : 1.8}/>{id === "messages" && unread > 0 && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-rose-500"/>}</span><span className="block max-w-full text-center leading-[1.65] [overflow-wrap:anywhere]">{language==="my"?my:label}</span>
       </Link>)}
     </div>
   </nav>

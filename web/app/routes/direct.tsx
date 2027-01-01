@@ -42,6 +42,7 @@ const icon = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-tea
 // Private cache is tab-memory only, bounded and cleared on account change. No plaintext on disk.
 const cache = new Map<string,HistoryPage>()
 let cacheOwner = ""
+let inboxSnapshot: {owner:string;list:Inbox;scroll:number;query:string;at:number}|undefined
 function remember(peer:string,page:HistoryPage) {
   const rows=page.rows.slice(-50)
   cache.delete(peer);cache.set(peer,{...page,rows,more:page.more||page.rows.length>rows.length})
@@ -67,7 +68,8 @@ function mergeNotes(old:Note[],rows:Note[]) {
   if(!old.length || old[old.length-1].id<rows[0].id)return old.concat(rows)
   return Array.from(new Map([...old,...rows].map(n=>[n.id,n])).values()).sort((a,b)=>a.id-b.id)
 }
-function InboxList({peer}:{peer:string}) {
+function InboxList({peer,owner}:{peer:string;owner:string}) {
+  const initial=React.useRef(owner&&inboxSnapshot?.owner===owner&&Date.now()-inboxSnapshot.at<120000?inboxSnapshot:undefined).current
   const tr=usePortalText()
   const [wide,setWide]=React.useState(false)
   React.useEffect(()=>{
@@ -80,33 +82,55 @@ function InboxList({peer}:{peer:string}) {
   const visible=!peer || wide
   const version=useDirectUpdates("",visible)
   const runner=React.useRef<ReturnType<typeof serialSync>|null>(null)
-  const [list,setList] = React.useState<Inbox>()
+  const [list,setList] = React.useState<Inbox|undefined>(initial?.list)
+  const box=React.useRef<HTMLDivElement>(null)
+  const position=React.useRef(initial?.scroll||0)
+  const listRef=React.useRef(list);listRef.current=list
+  const paging=React.useRef<AbortController|null>(null)
+  const fetchedAt=React.useRef(initial?.at||0)
   const [error,setError] = React.useState(false)
   const [busy,setBusy] = React.useState(false)
-  const [query,setQuery] = React.useState("")
+  const [query,setQuery] = React.useState(initial?.query||"")
+  const queryRef=React.useRef(query);queryRef.current=query
+  React.useEffect(()=>{
+    if(inboxSnapshot?.owner!==owner)inboxSnapshot=undefined
+    return ()=>{
+      paging.current?.abort()
+      if(owner&&listRef.current&&listRef.current.rows.length<=200)inboxSnapshot={owner,list:listRef.current,scroll:position.current,query:queryRef.current,at:fetchedAt.current}
+    }
+  },[owner])
+  React.useEffect(()=>{if(visible&&box.current)box.current.scrollTop=position.current},[visible])
   const notificationCount = useUnreadMessageCount()
   const portal = usePortal()
   async function load(before=0,signal?:AbortSignal) {
     setError(false)
+    if (!owner) return
     if (before) setBusy(true)
     try {
       const page = await apiFetch<Inbox>("/api/direct/inbox",{params:{before},signal})
       if (signal?.aborted) return
+      fetchedAt.current=Date.now()
       setList(prev=>{
         if (!prev || (!before && !page.more)) return page
         const combined = before ? [...prev.rows,...page.rows] : [...page.rows,...prev.rows]
         const unique = [...new Map(combined.reverse().map(t=>[t.user.id,t])).values()].sort((a,b)=>b.note.id-a.note.id)
         return {rows:unique,more:before ? page.more : prev.more}
       })
-    } catch {if (!signal?.aborted) setError(true)} finally {if(before)setBusy(false)}
+    } catch {if (!signal?.aborted) setError(true)} finally {if(before&&!signal?.aborted)setBusy(false)}
   }
   React.useEffect(()=>{
     if (!visible) return
     const task=serialSync(signal=>load(0,signal))
     runner.current=task
     return ()=>{task.dispose();runner.current=null}
-  },[visible])
-  React.useEffect(()=>{if(visible)void runner.current?.request()},[visible,version])
+  },[visible,owner])
+  React.useEffect(()=>{if(visible)void runner.current?.request()},[visible,version,owner])
+  function more(){
+    const before=list?.rows.at(-1)?.note.id
+    if(!before||paging.current)return
+    const ctrl=new AbortController();paging.current=ctrl
+    void load(before,ctrl.signal).finally(()=>{if(paging.current===ctrl)paging.current=null})
+  }
   const needle=query.trim().toLowerCase()
   const rows = needle ? list?.rows.filter(t=>t.user.name.toLowerCase().includes(needle)) : list?.rows
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
@@ -120,7 +144,7 @@ function InboxList({peer}:{peer:string}) {
       <div className="min-w-0 flex-1"><strong className="text-[15px]">{tr("课堂与互动通知")}</strong><p className="mt-0.5 truncate text-xs text-muted-foreground">{tr("回复、点赞与系统通知")}</p></div>
       {notificationCount > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{notificationCount}</span>}
     </Link>
-    <div className="min-h-0 flex-1 overflow-y-auto pb-5">
+    <div ref={box} onScroll={e=>{position.current=e.currentTarget.scrollTop}} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain "+(portal&&!peer?"pb-[calc(88px+env(safe-area-inset-bottom))]":"pb-5")}>
       {rows?.map(({user,note,unread,blocked})=><Link to={"/direct?peer="+user.id} key={user.id}
         className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(peer===user.id?"bg-indigo-500/10":"hover:bg-muted")}>
         <Avatar user={user}/>
@@ -130,10 +154,10 @@ function InboxList({peer}:{peer:string}) {
           {unread>0 && <span className="ml-auto rounded-full bg-teal-700 px-2 text-xs leading-5 text-white">{unread}</span>}</div>
         </div>
       </Link>)}
-      {error ? <button className="w-full p-4" onClick={()=>void load()}>{tr("加载失败，点此重试")}</button> : !rows?.length && <div className="px-6 py-14 text-center text-sm text-muted-foreground">
+      {error ? <button className="w-full p-4" onClick={()=>void runner.current?.request()}>{tr("加载失败，点此重试")}</button> : !rows?.length && <div className="px-6 py-14 text-center text-sm text-muted-foreground">
         <MessagesSquare className="mx-auto mb-4 text-indigo-600" size={36}/>{!list?tr("正在加载…"):query?tr("没有匹配的会话"):tr("去同学或老师的个人主页，点击「发私信」开始交流。")}
       </div>}
-      {list?.more && <button disabled={busy} onClick={()=>void load(list.rows.at(-1)?.note.id)} className="w-full p-3 text-sm text-teal-600">{tr("更多会话")}</button>}
+      {list?.more && <button disabled={busy} onClick={more} className="w-full p-3 text-sm text-teal-600">{tr("更多会话")}</button>}
     </div>
   </aside>
 }
@@ -142,14 +166,13 @@ export default function Direct() {
   const tr=usePortalText()
   const [params] = useSearchParams()
   const peer = params.get("peer") || ""
-  const portal = usePortal()
   const me = useCurrentUser()
   React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();cacheOwner=me?.id||""}},[me?.id])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
-  return <main style={viewport ? {height:portal && !peer ? "calc("+viewport.height+"px - 61px - env(safe-area-inset-bottom))" : viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className={"fixed inset-0 z-40 flex bg-slate-100 text-foreground dark:bg-slate-950 md:p-0 "+(portal && !peer ? "h-[calc(100dvh-61px-env(safe-area-inset-bottom))]" : "h-dvh")}>
+  return <main style={viewport ? {height:viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-0">
     <div className="mx-auto flex min-h-0 w-full max-w-6xl overflow-hidden bg-background md:border-x">
-      <InboxList peer={peer}/>
+      <InboxList key={me?.id||""} peer={peer} owner={me?.id||""}/>
       {peer ? <Conversation key={(me?.id||"")+":"+peer} peer={peer} owner={me?.id||""}/> :
         <div className="hidden flex-1 flex-col items-center justify-center bg-gradient-to-tr from-teal-500/10 to-cyan-500/5 md:flex">
           <div className="mb-5 rounded-3xl bg-teal-700 p-5 text-white shadow-lg shadow-teal-700/20"><MessagesSquare size={32}/></div>

@@ -152,3 +152,12 @@
     @apply font-sans;
   }
 }
+
+/* Myanmar glyphs extend above and below the Latin baseline. Keep native metrics. */
+html:lang(my), nav:lang(my) {
+  --font-sans: "Noto Sans Myanmar UI", "Noto Sans Myanmar", "Myanmar Text", Padauk, system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+html:lang(my) button, html:lang(my) input, html:lang(my) select, html:lang(my) textarea {
+  line-height: 1.8;
+}
