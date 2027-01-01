@@ -737,3 +737,18 @@ test("fast chat timer respects offline, route disposal and a generic resync",t=>
   window.navigator.onLine=true;bus.invalidate("thread:a")
   stop();tick(200);assert.equal(reads,1)
 })
+
+test("call frames reach the signed-in account without refreshing history",t=>{
+ const {streams,tick}=browser(t)
+ const bus=createDirectEvents(Math.random,"accountA")
+ let received,updates=0
+ window.addEventListener("rtc-signal",e=>{received=e.detail})
+ const stop=bus.subscribe({update:()=>updates++})
+ tick(1000)
+ const initial=updates
+ streams[0].dispatchEvent(new MessageEvent("call",{data:"packet"}))
+ tick(1000)
+ assert.deepEqual(received,{account:"accountA",raw:"packet"})
+ assert.equal(updates,initial)
+ stop()
+})

@@ -52,6 +52,7 @@ func RegisterDirect(g *gin.RouterGroup) {
   c.Next()
  })
  g.GET("/live", dmLive)
+ g.POST("/call", dmCall)
  g.GET("/partners", dmPartners)
  g.GET("/presence", dmPresence)
  g.GET("/partner", dmPartner)
@@ -456,7 +457,7 @@ func dmWrite(c *gin.Context) {
  if blocking {ginx.WriteJSON(c,gin.H{"ok":true})}else{ginx.WriteJSON(c,gin.H{"ok":true,"id":n.Id})}
 }
 
-// SSE carries invalidations only. History and media always recheck the session.
+// SSE separates transient calling from invalidations. History and media always recheck the session.
 var dmMu sync.Mutex
 var dmSubs=map[int64]map[chan string]bool{}
 // A single pending signal per subscriber. If the pending event was for
@@ -486,8 +487,9 @@ func dmLive(c *gin.Context) {
  if dmSubs[id]==nil {if len(dmSubs)>=presenceLimit {dmMu.Unlock();c.Status(429);return};dmSubs[id]=map[chan string]bool{};dmOnlineSnapshot=nil}
  if len(dmSubs[id])>=6 {dmMu.Unlock();c.Status(429);return}
  dmSubs[id][ch]=true
+ calls:=make(chan string,8); dmCalls[ch]=calls
  dmMu.Unlock()
- defer func(){dmMu.Lock();delete(dmSubs[id],ch);if len(dmSubs[id])==0{delete(dmSubs,id);dmOnlineSnapshot=nil;dmRememberSeen(id,time.Now())};dmMu.Unlock()}()
+ defer func(){dmMu.Lock();delete(dmCalls,ch);delete(dmSubs[id],ch);if len(dmSubs[id])==0{delete(dmSubs,id);dmOnlineSnapshot=nil;dmRememberSeen(id,time.Now())};dmMu.Unlock()}()
  c.Header("Content-Type","text/event-stream")
  c.Header("X-Accel-Buffering","no")
  ticker:=time.NewTicker(25*time.Second)
@@ -500,6 +502,7 @@ func dmLive(c *gin.Context) {
   select {
   case <-c.Request.Context().Done():return
   case event:=<-ch:msg="data: "+event+"\n\n"
+  case packet:=<-calls:msg="event: call\ndata: "+packet+"\n\n"
   case <-ticker.C:msg="event: presence\ndata: tick\n\n"
   }
  }
