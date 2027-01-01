@@ -251,3 +251,26 @@ test("TinyASR local downloads only expose the pinned core files",()=>{
  }
  for(const file of ["../../.env","models/unknown.tzf.gz","models/zh.tzf.gz.js"])assert.equal(localLearningPath("/tinyasr/caecfc07/"+file),null)
 })
+
+test("site PWA uses same-origin public install resources and a private-safe worker",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8")
+ const [root,manifest,worker,controller,html]=await Promise.all(["app/root.tsx","learning-static/manifest.webmanifest","learning-static/sw.js","learning-static/pwa.js","learning-static/index.html"].map(read))
+ assert.match(root,/rel="manifest" href="\/manifest.webmanifest"/)
+ const m=JSON.parse(manifest)
+ assert.equal(m.start_url,"/");assert.equal(m.scope,"/");assert.equal(m.id,"/");assert.equal(m.display,"standalone")
+ for(const i of m.icons){
+  assert.equal(localLearningPath(i.src),i.src)
+  const b=await readFile(new URL("../learning-static"+i.src,import.meta.url))
+  const [w,h]=i.sizes.split("x").map(Number)
+  assert.equal(b.readUInt32BE(16),w);assert.equal(b.readUInt32BE(20),h)
+ }
+ for(const p of ["/sw.js","/pwa.js","/offline.html","/manifest.webmanifest"])assert.equal(localLearningPath(p),p)
+ assert.doesNotMatch(worker,/cache\.put\(|c\.put\(/)
+ assert.match(worker,/credentials:'omit'/)
+ assert.match(worker,/talkami-forum-learning-/)
+ assert.match(controller,/window\.parent!==window/)
+ assert.match(controller,/register\('\/sw.js',\{scope:'\/'/)
+ assert.match(controller,/if\(requestedReload\)location\.reload/)
+ assert.match(html,/profilePage\(\);attachPortalAccount\(\);addInstallPanel\(\)/)
+})
