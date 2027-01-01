@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { createDirectEvents, serialSync } from "../components/direct-events.ts"
 import { applyPresence } from "../components/partner-presence.ts"
 import { createChatGroupObservers } from "../components/chat-group-observers.ts"
+import { CHAT_WINDOW_LIMIT, slideHistoryWindow, atLatest, mergeHistoryRows } from "../components/chat-history-window.ts"
 
 function browser(t) {
   t.mock.timers.enable({apis:["setTimeout","setInterval","Date"], now:100000})
@@ -160,4 +161,57 @@ test("large chat shares native observers and releases every group",t=>{
  releaseSizes.forEach(fn=>fn())
  assert.equal(intersections[0].closed,true)
  assert.equal(resizes[0].closed,true)
+})
+
+test("a long conversation slides backwards and forwards without retaining thousands of messages",()=>{
+ const all=Array.from({length:10000},(_,i)=>({id:(i+1)*7,text:"message "+i}))
+ const last=all.at(-1).id
+ let rows=all.slice(-50)
+ assert.ok(atLatest(rows,last))
+ for(let i=9950;i>0;i-=20){
+  const earlier=all.slice(Math.max(0,i-20),i)
+  const next=slideHistoryWindow(rows,earlier,"older")
+  rows=next.rows
+  assert.ok(rows.length<=CHAT_WINDOW_LIMIT)
+  assert.equal(rows[0].id,earlier[0].id)
+  assert.ok(rows.every((row,j)=>j===0||row.id-rows[j-1].id===7))
+ }
+ assert.equal(rows[0].id,7)
+ assert.equal(atLatest(rows,last),false)
+ for(let i=rows.at(-1).id/7;i<all.length;i+=50){
+  const newer=all.slice(i,i+50)
+  const next=slideHistoryWindow(rows,newer,"newer")
+  rows=next.rows
+  assert.ok(rows.length<=CHAT_WINDOW_LIMIT)
+  assert.equal(rows.at(-1).id,newer.at(-1).id)
+  assert.ok(rows.every((row,j)=>j===0||row.id-rows[j-1].id===7))
+ }
+ assert.ok(atLatest(rows,last))
+ assert.equal(rows.length,CHAT_WINDOW_LIMIT)
+})
+test("live merge can preserve the older reading window without jumping to the tail",()=>{
+ const rows=Array.from({length:CHAT_WINDOW_LIMIT},(_,i)=>({id:i+1}))
+ const incoming=[{id:300},{id:301},{id:302}]
+ const reading=slideHistoryWindow(rows,incoming,"older")
+ assert.deepEqual(reading.rows,rows)
+ assert.equal(reading.trimmed,true)
+ assert.equal(atLatest(reading.rows,302),false)
+ const latest=slideHistoryWindow(rows,incoming,"newer")
+ assert.equal(latest.rows[0].id,3)
+ assert.equal(latest.rows.at(-1).id,302)
+ assert.equal(atLatest(latest.rows,302),true)
+ assert.equal(mergeHistoryRows(rows,[]),rows)
+})
+test("chat server metadata mode bypasses the history query and drafts remain tab-memory only",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const route=await readFile(new URL("../app/routes/direct.tsx",import.meta.url),"utf8")
+ const server=await readFile(new URL("../../internal/handlers/api/direct.go",import.meta.url),"utf8").catch(()=>null)
+ assert.match(route,/const drafts=new Map<string,string>/)
+ assert.match(route,/cache\.clear\(\);translations\.clear\(\);drafts\.clear\(\)/)
+ assert.match(route,/if\(!atLatest\(page\.rows,page\.last\)\)return/)
+ assert.match(route,/history\(0,signal,0,true\)/)
+ assert.match(route,/sendLock\.current=true/)
+ assert.match(route,/发送结果未确认/)
+ // The web Docker test runs before the Go source is copied into its stage.
+ if(server){const start=server.indexOf('if c.Query("meta")=="1"');assert.ok(start>=0);assert.ok(start<server.indexOf('q:=db.Select("id","sender","body","mime","sent").Where("pair',start))}
 })

@@ -6,11 +6,12 @@ import { useDirectUpdates, refreshPeer, usePresenceTick } from "@/components/dir
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
 import { serialSync } from "@/components/direct-events"
 import { createChatGroupObservers } from "@/components/chat-group-observers"
+import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest } from "@/components/chat-history-window"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
 import { UserReportDialog } from "@/components/common/user-report-dialog"
-import { apiFetch } from "@/lib/api/client"
+import { apiFetch, ApiError } from "@/lib/api/client"
 import { noindexRouteMeta } from "@/lib/seo"
 
 import { requireUser, requireUserClient } from "../route-helpers/auth"
@@ -43,8 +44,16 @@ const icon = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-tea
 // Private cache is tab-memory only, bounded and cleared on account change. No plaintext on disk.
 const cache = new Map<string,HistoryPage>()
 let cacheOwner = ""
+const drafts=new Map<string,string>()
+function rememberDraft(owner:string,peer:string,text:string){
+  if(!owner||cacheOwner!==owner)return
+  drafts.delete(peer)
+  if(text)drafts.set(peer,text)
+  while(drafts.size>8)drafts.delete(drafts.keys().next().value!)
+}
 let inboxSnapshot: {owner:string;list:Inbox;scroll:number;query:string;at:number}|undefined
 function remember(peer:string,page:HistoryPage) {
+  if(!atLatest(page.rows,page.last))return
   const rows=page.rows.slice(-50)
   cache.delete(peer);cache.set(peer,{...page,rows,more:page.more||page.rows.length>rows.length})
   while(cache.size>8)cache.delete(cache.keys().next().value!)
@@ -63,11 +72,6 @@ function Avatar({user,small=false}:{user:Person;small?:boolean}) {
 }
 function post(action:string,peer:string,body?:FormData,signal?:AbortSignal) {
   return apiFetch("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1"},body,signal})
-}
-function mergeNotes(old:Note[],rows:Note[]) {
-  if(!rows.length)return old
-  if(!old.length || old[old.length-1].id<rows[0].id)return old.concat(rows)
-  return Array.from(new Map([...old,...rows].map(n=>[n.id,n])).values()).sort((a,b)=>a.id-b.id)
 }
 function InboxList({peer,owner}:{peer:string;owner:string}) {
   const initial=React.useRef(owner&&inboxSnapshot?.owner===owner&&Date.now()-inboxSnapshot.at<120000?inboxSnapshot:undefined).current
@@ -168,7 +172,7 @@ export default function Direct() {
   const [params] = useSearchParams()
   const peer = params.get("peer") || ""
   const me = useCurrentUser()
-  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();cacheOwner=me?.id||""}},[me?.id])
+  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();drafts.clear();cacheOwner=me?.id||""}},[me?.id])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
   return <main style={viewport ? {height:viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-0">
@@ -202,87 +206,132 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const [menu,setMenu] = React.useState(false)
   const [report,setReport] = React.useState(false)
   const [error,setError] = React.useState("")
-  const [older,setOlder] = React.useState(false)
-  const olderRequest=React.useRef<AbortController|null>(null)
+  const [paging,setPaging] = React.useState<"older"|"newer"|null>(null)
+  const pageRequest=React.useRef<AbortController|null>(null)
+  const jumpRef=React.useRef(false)
+  const [jumping,setJumping]=React.useState(false)
+  const anchor=React.useRef<{id:string;offset:number}|null>(null)
   const groupObservers=React.useMemo(createChatGroupObservers,[])
-  React.useEffect(()=>()=>olderRequest.current?.abort(),[peer,owner])
+  React.useEffect(()=>()=>pageRequest.current?.abort(),[peer,owner])
   const [pending,setPending] = React.useState(false)
   const box = React.useRef<HTMLDivElement>(null)
-  const history = (before=0,signal?:AbortSignal,after=0)=>apiFetch<HistoryPage>("/api/direct/history",{params:{peer,before,after},signal})
+  const history = (before=0,signal?:AbortSignal,after=0,meta=false)=>apiFetch<HistoryPage>("/api/direct/history",{params:{peer,before,after,meta:meta?"1":""},signal})
   const bottom = () => {
     const el=box.current
     if(el) { el.scrollTop=el.scrollHeight; setPending(false) }
   }
+  function captureAnchor(){
+    anchor.current=null
+    const el=box.current
+    if(!el)return
+    const top=el.getBoundingClientRect().top
+    for(const node of el.querySelectorAll<HTMLElement>("[data-note-id]")){
+      const rect=node.getBoundingClientRect()
+      if(rect.bottom>top && rect.top<top+el.clientHeight){anchor.current={id:node.dataset.noteId!,offset:rect.top-top};return}
+    }
+  }
+  React.useLayoutEffect(()=>{
+    const saved=anchor.current;anchor.current=null
+    const el=box.current
+    if(!saved||!el)return
+    const node=el.querySelector<HTMLElement>('[data-note-id="'+saved.id+'"]')
+    if(node)el.scrollTop+=node.getBoundingClientRect().top-el.getBoundingClientRect().top-saved.offset
+  },[page?.rows])
   React.useEffect(()=>{
+    function commit(result:HistoryPage){
+      pageRef.current=result;setPage(result)
+      if(cacheOwner===owner&&owner)remember(peer,result)
+      setError("")
+    }
+    function preserve(meta:HistoryPage){
+      const current=pageRef.current
+      if(!current)return
+      const result={...meta,last:Math.max(meta.last,current.last),rows:current.rows,more:current.more}
+      commit(result)
+      setPending(!atLatest(result.rows,result.last)||result.unread>0)
+    }
     async function sync(signal:AbortSignal) {
-      let previous=pageRef.current
-      let cursor=previous?.rows.at(-1)?.id||0
+      const previous=pageRef.current
+      const force=jumpRef.current
+      if(!force&&previous&&!atLatest(previous.rows,previous.last)){
+        const meta=await history(0,signal,0,true)
+        if(!signal.aborted&&!jumpRef.current)preserve(meta)
+        return
+      }
+      let cursor=force?0:previous?.rows.at(-1)?.id||0
       const delta=cursor>0
       let next=await history(0,signal,cursor)
       let rows=next.rows
-      let discarded=false
+      let replaced=false
       let batches=1
-      while(delta && next.more && !signal.aborted && batches<4) {
+      const nearBottom=()=>{const el=box.current;return first.current||!el||el.scrollHeight-el.scrollTop-el.clientHeight<100}
+      while(delta&&next.more&&!signal.aborted&&batches<4&&nearBottom()){
         batches++
         const end=next.rows.at(-1)?.id
-        if(!end || end<=cursor)throw Error("cursor")
+        if(!end||end<=cursor)throw Error("cursor")
         cursor=end
         next=await history(0,signal,cursor)
-        rows=mergeNotes(rows,next.rows)
-        if(rows.length>200){discarded=true;rows=rows.slice(-200)}
+        rows=mergeNotes(rows,next.rows).slice(-CHAT_WINDOW_LIMIT)
       }
-      if(delta && next.more && !signal.aborted){next=await history(0,signal);rows=next.rows;discarded=true}
-      if(signal.aborted)return
-      const el=box.current
-      const stick=first.current || !el || el.scrollHeight-el.scrollTop-el.clientHeight<100
+      if(delta&&next.more&&!signal.aborted&&nearBottom()){
+        next=await history(0,signal);rows=next.rows;replaced=true
+      }
+      if(signal.aborted||(!force&&jumpRef.current))return
+      const current=pageRef.current
+      const stick=force||nearBottom()
       first.current=false
-      const last=rows.at(-1)
-      // Keep the current window when reading older messages; new messages remain on the server.
-      const merged=delta && !discarded ? mergeNotes(pageRef.current?.rows||[],rows) : rows
-      const windowRows=merged.length>200 && stick ? merged.slice(-200) : merged
-      const result={...next,rows:windowRows,more:delta ? discarded || !!pageRef.current?.more || merged.length>windowRows.length : next.more}
-      pageRef.current=result
-      setPage(result)
-      if(cacheOwner===owner && owner)remember(peer,result)
-      setError("")
-      if(stick || last?.mine || discarded)requestAnimationFrame(bottom)
-      else if(last)setPending(true)
+      // Pagination may have moved to an older window while a live request ran.
+      // Never splice a disconnected range into the reader's visible history.
+      if(!force&&current&&(!atLatest(current.rows,current.last)||(replaced&&!stick))){
+        preserve(next);return
+      }
+      const window=delta&&!replaced?slideHistoryWindow(current?.rows||[],rows,stick?"newer":"older"):{rows,trimmed:false}
+      const result={...next,rows:window.rows,more:delta&&!replaced?!!current?.more||(stick&&window.trimmed):next.more}
+      commit(result)
+      if(force){jumpRef.current=false;setJumping(false)}
+      const latest=atLatest(result.rows,result.last)
+      if(stick&&latest)requestAnimationFrame(bottom)
+      else if(rows.length||!latest)setPending(true)
       const seen=result.rows.at(-1)?.id
-      if(next.unread && seen && seen===next.last && !document.hidden && (stick || last?.mine || discarded)) {
+      if(next.unread&&seen&&seen===next.last&&!document.hidden&&stick&&latest){
         await post("read?last="+seen,peer,undefined,signal)
-        if(!signal.aborted && pageRef.current?.last===seen) {
-          const read={...pageRef.current,unread:0}
-          pageRef.current=read
-          setPage(read)
-          if(cacheOwner===owner && owner)remember(peer,read)
+        if(!signal.aborted&&pageRef.current?.last===seen&&atLatest(pageRef.current.rows,seen)){
+          commit({...pageRef.current,unread:0})
         }
       }
     }
-    const task=serialSync(signal=>sync(signal).catch(()=>{if(!signal.aborted)setError(tr("会话加载失败，请重试"))}))
+    const task=serialSync(signal=>sync(signal).catch(()=>{if(!signal.aborted){jumpRef.current=false;setJumping(false);setError(tr("会话加载失败，请重试"))}}))
     runner.current=task
     return ()=>{task.dispose();runner.current=null}
   },[peer,owner])
   React.useEffect(()=>{void runner.current?.request()},[peer,owner,version])
-  async function earlier(){
-    const before=pageRef.current?.rows[0]?.id
-    if(!before||olderRequest.current)return
+  async function move(direction:"older"|"newer"){
+    const current=pageRef.current
+    const cursor=direction==="older"?current?.rows[0]?.id:current?.rows.at(-1)?.id
+    if(!current||!cursor||pageRequest.current||jumpRef.current)return
     const ctrl=new AbortController()
-    olderRequest.current=ctrl
-    setOlder(true)
+    pageRequest.current=ctrl;setPaging(direction)
     try {
-      const next=await history(before,ctrl.signal)
+      const next=await history(direction==="older"?cursor:0,ctrl.signal,direction==="newer"?cursor:0)
       if(ctrl.signal.aborted)return
-      const height=box.current?.scrollHeight || 0
       const prev=pageRef.current
-      // If concurrent live sync changed the start of the window, retry from
-      // that new cursor rather than merging a disconnected history segment.
-      if(!prev||prev.rows[0]?.id!==before)return
-      const result={...prev,rows:mergeNotes(next.rows,prev.rows),more:next.more};pageRef.current=result;setPage(result)
-      requestAnimationFrame(()=>{if(!ctrl.signal.aborted&&box.current)box.current.scrollTop+=box.current.scrollHeight-height})
-    } catch {if(!ctrl.signal.aborted)setError(tr("加载失败，请重试"))} finally {
-      if(olderRequest.current===ctrl){olderRequest.current=null;if(!ctrl.signal.aborted)setOlder(false)}
-    }
+      if(!prev||(direction==="older"?prev.rows[0]?.id:prev.rows.at(-1)?.id)!==cursor)return
+      if(next.more&&!next.rows.length)throw Error("cursor")
+      captureAnchor()
+      const window=slideHistoryWindow(prev.rows,next.rows,direction)
+      const result={...next,rows:window.rows,last:Math.max(prev.last,next.last),more:direction==="older"?next.more:prev.more||window.trimmed}
+      pageRef.current=result;setPage(result);setError("")
+      if(cacheOwner===owner&&owner)remember(peer,result)
+      setPending(!atLatest(result.rows,result.last))
+    }catch{if(!ctrl.signal.aborted)setError(tr("加载失败，请重试"))}
+    finally{if(pageRequest.current===ctrl){pageRequest.current=null;if(!ctrl.signal.aborted)setPaging(null)}}
   }
+  function jumpLatest(){
+    pageRequest.current?.abort();pageRequest.current=null;setPaging(null)
+    anchor.current=null;jumpRef.current=true;setJumping(true)
+    void runner.current?.request()
+  }
+  const detached=!!page&&!atLatest(page.rows,page.last)
   async function block(){
     setMenu(false)
     try {
@@ -310,8 +359,8 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       </>}
     </div>
     <div ref={box} role="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [overflow-anchor:none] md:px-7" onClick={()=>setMenu(false)}
-      onScroll={e=>{const el=e.currentTarget;if(pending && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshPeer(peer)}}}>
-      {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={older} onClick={earlier}>{tr("查看更早消息")}</button>}
+      onScroll={e=>{const el=e.currentTarget;if(pending && !detached && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshPeer(peer)}}}>
+      {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={!!paging||jumping} onClick={()=>void move("older")}>{tr("查看更早消息")}</button>}
       {!error && !page && <p className="text-center text-sm">{tr("正在打开会话…")}</p>}
       {page && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>{tr("和{name}打个招呼吧",{name:page.user.name})}</div>}
       {page && groups.map(group=><VirtualGroup key={group.key} observers={groupObservers}>{group.items.map(({note:n,index:i})=>{
@@ -319,7 +368,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         const next=page.rows[i+1]
         const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
         const sender=n.mine ? {id:me?.id||"",name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""} : page.user
-        return <div key={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
+        return <div key={n.id} data-note-id={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
           {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
           <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
             {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
@@ -330,20 +379,29 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
           </div>
         </div>
       })}</VirtualGroup>)}
+      {detached && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600 disabled:opacity-50" disabled={!!paging||jumping} onClick={()=>void move("newer")}>{tr("查看较新消息")}</button>}
     </div>
-    {pending && <button onClick={()=>{bottom();refreshPeer(peer)}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white">{tr("新消息 ↓")}</button>}
+    {(detached||pending) && <button disabled={jumping} onClick={()=>{if(detached)jumpLatest();else{bottom();refreshPeer(peer)}}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white disabled:opacity-50">{tr(jumping?"正在加载…":detached?"返回最新消息":"新消息 ↓")}</button>}
     {error && <button className="p-2 text-sm text-rose-600" onClick={()=>refreshPeer(peer)}>{error}</button>}
-    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">{tr("已拉黑，点击解除")}</button> : <Composer peer={peer} remaining={page.strangerRemaining} rejected={page.strangerRejected}/>)}
+    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">{tr("已拉黑，点击解除")}</button> : <Composer peer={peer} owner={owner} remaining={page.strangerRemaining} rejected={page.strangerRejected} onSent={()=>{const current=pageRef.current;if(current&&!atLatest(current.rows,current.last))jumpLatest();else refreshPeer(peer)}}/>)}
   </section>
 }
 
-function Composer({peer,remaining,rejected}:{peer:string;remaining?:number;rejected?:boolean}) {
+function Composer({peer,owner,remaining,rejected,onSent}:{peer:string;owner:string;remaining?:number;rejected?:boolean;onSent:()=>void}) {
   const tr=usePortalText()
-  const [text,setText]=React.useState("")
+  const [text,setText]=React.useState(()=>owner&&cacheOwner===owner?drafts.get(peer)||"":"")
   const [file,setFile]=React.useState<Blob>()
   const [preview,setPreview]=React.useState("")
   const [busy,setBusy]=React.useState(false)
   const [sending,setSending]=React.useState(false)
+  const sendLock=React.useRef(false)
+  const [online,setOnline]=React.useState(true)
+  React.useEffect(()=>{
+    const update=()=>setOnline(navigator.onLine!==false)
+    update();window.addEventListener("online",update);window.addEventListener("offline",update)
+    return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)}
+  },[])
+  React.useEffect(()=>rememberDraft(owner,peer,text),[owner,peer,text])
   const [draftMenu,setDraftMenu]=React.useState(false)
   const [draftTarget,setDraftTarget]=React.useState('my')
   const [translating,setTranslating]=React.useState(false)
@@ -361,21 +419,30 @@ function Composer({peer,remaining,rejected}:{peer:string;remaining?:number;rejec
     try{saveTarget(draftTarget);const data=await translateText(original,draftTarget);setText(current=>current.trim()===original?data.text:current);setDraftMenu(false)}catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setTranslating(false)}
   }
   async function send() {
-    if(restricted || busy || sending || translating || (!text.trim()&&!file))return
-    setSending(true)
-    setError("")
+    if(restricted||busy||sendLock.current||translating||(!text.trim()&&!file))return
+    if(navigator.onLine===false){setError(tr("网络未连接，草稿已保留"));return}
+    sendLock.current=true;setSending(true);setError("")
+    const ctrl=new AbortController()
+    // A slow upload has a longer deadline. Never retry a send automatically:
+    // a lost response may still mean the server committed the message.
+    const timer=window.setTimeout(()=>ctrl.abort(),file?120000:30000)
+    const original=text
     try {
       const form=new FormData()
-      form.append("text",text.trim())
+      form.append("text",original.trim())
       if(file)form.append("file",file,"message")
-      await post("send",peer,form)
-      setText("")
-      setFile(undefined)
-      refreshPeer(peer)
-    } catch(e) {setError(e instanceof Error ? tr(e.message) : tr("发送失败，请重试"))} finally {setSending(false)}
+      await post("send",peer,form,ctrl.signal)
+      if(cacheOwner===owner&&drafts.get(peer)===original)rememberDraft(owner,peer,"")
+      setText("");setFile(undefined)
+      onSent()
+    } catch(e) {
+      if(e instanceof ApiError&&(e.status||0)<500&&!ctrl.signal.aborted)setError(tr(e.message))
+      else {setError(tr("发送结果未确认，请先检查会话"));refreshPeer(peer)}
+    } finally {window.clearTimeout(timer);sendLock.current=false;setSending(false)}
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
     {remaining !== undefined && remaining >= 0 && <p className="mb-2 text-center text-xs text-muted-foreground">{rejected ? tr("对方不接收陌生人消息") : remaining ? tr("还可发送{n}条，对方回复后可继续",{n:remaining}) : tr("请等待对方回复后继续聊天")}</p>}
+    {!online && <p role="status" className="mb-2 text-xs text-muted-foreground">{tr("网络未连接，草稿已保留")}</p>}
     {error && <p role="alert" className="mb-2 text-sm text-rose-600">{error}</p>}
     {file && preview && <div className="mb-2 flex items-center gap-2">
       <VoiceBubble key={preview} src={preview}/>
@@ -386,10 +453,10 @@ function Composer({peer,remaining,rejected}:{peer:string;remaining?:number;rejec
       {!file && <AudioInput compact recordOnly disabled={sending || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>} 
       <textarea rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
-        onChange={e=>{setText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
+        onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
       <button type="button" aria-label={tr("翻译草稿")} className={icon} disabled={!text.trim()||sending||translating} onClick={()=>{setDraftTarget(preferredTarget(text));setDraftMenu(v=>!v)}}><Languages size={19}/></button>
-      <button aria-label={tr("发送")} onClick={send} disabled={restricted||busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
+      <button aria-label={tr("发送")} onClick={send} disabled={!online||restricted||busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
     </div>
   </div>
 }

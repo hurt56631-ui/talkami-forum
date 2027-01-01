@@ -113,6 +113,8 @@ func dmHistory(c *gin.Context) {
  if db.Select("blocked","unread","last_note").Where("owner = ? AND peer = ?",me,peer).Limit(1).Find(&t).Error!=nil { c.Status(500);return }
  remaining,rejected,err:=dmStrangerState(db,me,peer)
  if err!=nil {c.Status(500);return}
+ // A reader browsing an older window needs only the latest cursor and permissions.
+ if c.Query("meta")=="1" {ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":[]gin.H{},"more":false,"strangerRemaining":remaining,"strangerRejected":rejected});return}
  q:=db.Select("id","sender","body","mime","sent").Where("pair = ?",dmPair(me,peer))
  after,_:=strconv.ParseInt(c.Query("after"),10,64)
  if after>0 {
