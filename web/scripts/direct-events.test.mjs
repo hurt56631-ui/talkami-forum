@@ -704,3 +704,36 @@ test("scoped inbox updates preserve pagination, receipts, ordering and newer ver
   const tail=mergeInbox(next,{rows:[row(20,"d"),row(5,"z",0)],more:false},30)
   assert.deepEqual(tail.rows.map(r=>r.note.id),[80,70,50,30,5])
 })
+
+test("active peer runs early while bursts retain one trailing sync and one inbox refresh",t=>{
+  const {streams,tick}=browser(t)
+  const bus=createDirectEvents()
+  let chat=0,inbox=0
+  const stop=bus.subscribe({peer:"a",update:()=>chat++})
+  const release=bus.subscribe({inbox:()=>inbox++})
+  for(let i=0;i<100;i++)streams[0].message("thread:a")
+  tick(15);assert.equal(chat,0)
+  tick(1);assert.deepEqual([chat,inbox],[1,0])
+  for(let i=0;i<100;i++)streams[0].message("thread:a")
+  tick(100);assert.equal(chat,1)
+  tick(5);assert.deepEqual([chat,inbox],[2,1])
+  streams[0].message("thread:a")
+  tick(16);assert.equal(chat,3)
+  tick(105);assert.deepEqual([chat,inbox],[3,2])
+  stop();release()
+})
+
+test("fast chat timer respects offline, route disposal and a generic resync",t=>{
+  const {streams,tick}=browser(t)
+  const bus=createDirectEvents()
+  let reads=0
+  const stop=bus.subscribe({peer:"a",update:()=>reads++})
+  streams[0].message("thread:a");streams[0].message("update")
+  tick(20);assert.equal(reads,0)
+  tick(101);assert.equal(reads,1)
+  streams[0].message("thread:a")
+  window.navigator.onLine=false;window.dispatchEvent(new Event("offline"))
+  tick(200);assert.equal(reads,1)
+  window.navigator.onLine=true;bus.invalidate("thread:a")
+  stop();tick(200);assert.equal(reads,1)
+})

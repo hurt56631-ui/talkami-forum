@@ -40,7 +40,7 @@ export function meta({
 type Person = {id:string;name:string;avatar:string}
 type Note = {id:number;clientId?:string;mine:boolean;text:string;mime:string;time:number}
 type Thread = {user:Person;note:Note;unread:number;blocked:boolean}
-type HistoryPage = Omit<Thread,"note"> & {rows:Note[];more:boolean;last:number;strangerRemaining?:number;strangerRejected?:boolean}
+type HistoryPage = Omit<Thread,"note"> & {rows:Note[];more:boolean;last:number;reset?:boolean;strangerRemaining?:number;strangerRejected?:boolean}
 type Inbox = {rows:Thread[];more:boolean}
 const icon = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-teal-500/10 disabled:opacity-40"
 // Private cache is tab-memory only, bounded and cleared on account change. No plaintext on disk.
@@ -244,7 +244,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   React.useEffect(()=>()=>pageRequest.current?.abort(),[peer,owner])
   const [pending,setPending] = React.useState(false)
   const box = React.useRef<HTMLDivElement>(null)
-  const history = (before=0,signal?:AbortSignal,after=0,meta=false)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,meta:meta?"1":""},signal})
+  const history = (before=0,signal?:AbortSignal,after=0,meta=false,catchup=false)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,catchup:catchup?"1":"",meta:meta?"1":""},signal})
   const bottom = () => {
     const el=box.current
     if(el) { el.scrollTop=el.scrollHeight; setPending(false) }
@@ -289,12 +289,12 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       }
       let cursor=force?0:previous?.rows.at(-1)?.id||0
       const delta=cursor>0
-      let next=await history(0,signal,cursor)
-      let rows=next.rows
-      let replaced=false
-      let batches=1
       const nearBottom=()=>{const el=box.current;return first.current||!el||el.scrollHeight-el.scrollTop-el.clientHeight<100}
-      while(delta&&next.more&&!signal.aborted&&batches<4&&nearBottom()){
+      let next=await history(0,signal,cursor,false,delta&&nearBottom())
+      let rows=next.rows
+      let replaced=next.reset===true
+      let batches=1
+      while(delta&&!replaced&&next.more&&!signal.aborted&&batches<4&&nearBottom()){
         batches++
         const end=next.rows.at(-1)?.id
         if(!end||end<=cursor)throw Error("cursor")
@@ -302,7 +302,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         next=await history(0,signal,cursor)
         rows=mergeNotes(rows,next.rows).slice(-CHAT_WINDOW_LIMIT)
       }
-      if(delta&&next.more&&!signal.aborted&&nearBottom()){
+      if(delta&&!replaced&&next.more&&!signal.aborted&&nearBottom()){
         next=await history(0,signal);rows=next.rows;replaced=true
       }
       if(signal.aborted||(!force&&jumpRef.current))return

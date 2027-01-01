@@ -89,6 +89,16 @@ func TestDirectReadPages(t *testing.T) {
   n,rejected,err:=dmStrangerState(db,1,2)
   if err!=nil||n!=want||blocked!=rejected {t.Fatalf("state %d %v %v",n,rejected,err)}
  }
+ for i:=1;i<=201;i++ {
+  exec("INSERT INTO t_direct_note(id,pair,sender,recipient) VALUES (?,?,?,?)",1000+i*5,"7:8",7,8)
+ }
+ for _,tc:=range []struct{pair string;after,last int64;want bool}{
+  {"7:8",1000,2005,true},{"7:8",1000,2000,false},{"7:8",1005,2005,false},
+  {"7:8",0,2005,false},{"1:2",1000,2005,false},{"7:8",2000,2005,false},
+ } {
+  got,err:=dmNeedsTail(db,tc.pair,tc.after,tc.last)
+  if err!=nil||got!=tc.want {t.Fatalf("tail check %+v: %v %v",tc,got,err)}
+ }
  check(3,false)
  exec("INSERT INTO t_partner_profile(user_id,reject_strangers) VALUES (2,1)")
  check(3,true)

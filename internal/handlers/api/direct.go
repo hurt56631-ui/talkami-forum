@@ -148,6 +148,16 @@ func dmLoadThread(db *gorm.DB,me,peer int64) (dmThreadInfo,error) {
  return info,err
 }
 
+// Only probe if the global ID gap could contain more than four 50-row
+// pages. IDs can be sparse, so check the 201st note in this pair's index.
+func dmNeedsTail(db *gorm.DB,pair string,after,last int64) (bool,error) {
+ if after<=0 || last-after<=200 {return false,nil}
+ var ids []int64
+ err:=db.Model(&models.DirectNote{}).Where("pair = ? AND id > ? AND id <= ?",pair,after,last).
+  Order("id ASC").Offset(200).Limit(1).Pluck("id",&ids).Error
+ return len(ids)>0,err
+}
+
 func dmHistory(c *gin.Context) {
  me,peer:=common.GetCurrentUser(c).Id,idcodec.Decode(c.Query("peer"))
  if peer<=0 || peer==me { c.Status(404);return }
@@ -164,7 +174,12 @@ func dmHistory(c *gin.Context) {
  if c.Query("meta")=="1" {ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":[]gin.H{},"more":false,"strangerRemaining":remaining,"strangerRejected":rejected});return}
  q:=db.Select("id","sender","body","mime","sent","client_id").Where("pair = ?",dmPair(me,peer))
  after,_:=strconv.ParseInt(c.Query("after"),10,64)
- if after>0 {
+ reset:=false
+ if c.Query("catchup")=="1" && c.Query("before")=="0" {
+  reset,err=dmNeedsTail(db,dmPair(me,peer),after,t.LastNote)
+  if err!=nil {c.Status(500);return}
+ }
+ if after>0 && !reset {
   // Within a pair, sends serialize on both thread rows before allocating IDs.
   var notes []models.DirectNote
   if after!=t.LastNote && q.Where("id > ?",after).Order("id ASC").Limit(51).Find(&notes).Error!=nil {c.Status(500);return}
@@ -182,7 +197,7 @@ func dmHistory(c *gin.Context) {
  if more { notes=notes[:20] }
  rows:=[]gin.H{}
  for i:=len(notes)-1;i>=0;i-- {rows=append(rows,dmNote(notes[i],me))}
- ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
+ ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected,"reset":reset})
 }
 
 func dmRead(c *gin.Context) {

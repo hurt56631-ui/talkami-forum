@@ -71,6 +71,27 @@ export function createDirectEvents(random=Math.random, account="") {
   let relay: ReturnType<typeof joinRelay>
   let standalone=false
   let flush: number | undefined
+  let fast: number | undefined
+  let nextFast=0
+  function cancelFast() {
+    window.clearTimeout(fast)
+    fast=undefined
+    nextFast=0
+  }
+  // Only active conversations take the fast path. Leave bursts, badges
+  // and inbox work on the shared trailing timer.
+  function scheduleChat() {
+    if (fast!==undefined || Date.now()<nextFast || all) return
+    if (![...leases].some(l=>l.peer && peers.has(l.peer))) return
+    fast=window.setTimeout(()=>{
+      fast=undefined
+      if (all || document.hidden || suspended || !online()) return
+      nextFast=Date.now()+104
+      const ready=new Set(peers)
+      peers.clear()
+      for (const l of leases) if (l.peer && ready.has(l.peer)) l.update?.()
+    },16)
+  }
   let watchdog: number | undefined
   let idle: number | undefined
   let lastFrame = 0
@@ -86,7 +107,7 @@ export function createDirectEvents(random=Math.random, account="") {
     if (/^(thread|read):[A-Za-z0-9_-]{1,128}$/.test(scope)) {
       const peer=scope.slice(scope.indexOf(":")+1)
       changed.add([peer])
-      if (scope.startsWith("thread:")) peers.add(peer)
+      if (scope.startsWith("thread:")) {peers.add(peer);scheduleChat()}
     } else {
       changed.add()
       if (scope!=="read") all=true
@@ -94,6 +115,7 @@ export function createDirectEvents(random=Math.random, account="") {
     if (flush !== undefined) return
     flush = window.setTimeout(() => {
       flush = undefined
+      window.clearTimeout(fast);fast=undefined
       const ids=changed.take()
       if (!document.hidden && !suspended && online()) {
         for (const l of leases) {
@@ -200,7 +222,7 @@ export function createDirectEvents(random=Math.random, account="") {
     if (relay?.follower()) return leave()
     idle = window.setTimeout(() => { if (document.hidden) leave() }, 30000)
   }
-  function offline() { leave(); recovered(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear();changed.take() }
+  function offline() { cancelFast();leave(); recovered(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear();changed.take() }
   function hide() { suspended = true; leave() }
   function show(e: PageTransitionEvent) { if (e.persisted) {suspended=false;resume()} }
   function subscribe(lease: Lease) {
@@ -221,6 +243,7 @@ export function createDirectEvents(random=Math.random, account="") {
       leases.delete(lease)
       if (leases.size) return
       leave()
+      cancelFast()
       window.clearInterval(watchdog)
       window.clearTimeout(idle)
       window.clearTimeout(flush)
