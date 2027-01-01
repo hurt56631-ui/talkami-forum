@@ -1,11 +1,11 @@
 // Each tab shares one stream across the portal, directory, inbox and active chat.
-// A frame contains only a scope. Message data is always read via authenticated HTTP.
+// Named call frames use a separate transient channel. Message data is always read via authenticated HTTP.
 type Listener = () => void
 export type Lease = { inbox?:(ids?:string[])=>void; peer?: string; update?: Listener; presence?: Listener }
 
 // Only the elected tab owns the EventSource. A queued lock is promoted on
 // navigation or tab crash. The relay never contains message text or media.
-const relayScope=/^(update|presence|read|(?:read|thread):[A-Za-z0-9_-]{1,128})$/
+const relayScope=/^(call:.{1,65536}|update|presence|read|(?:read|thread):[A-Za-z0-9_-]{1,128})$/
 function joinRelay(account:string, acquired:Listener, receive:(scope:string)=>void, fallback:Listener) {
   if (!account || !window.isSecureContext || !window.BroadcastChannel || !window.navigator.locks) return
   const name="talkami:direct:v1:"+account
@@ -150,7 +150,9 @@ export function createDirectEvents(random=Math.random, account="") {
     invalidate()
   }
   function receive(scope:string) {
-    if (scope==="presence") pulse()
+    if (scope.startsWith("call:")) {
+      window.dispatchEvent(new CustomEvent("rtc-signal",{detail:{account,raw:scope.slice(5)}}))
+    } else if (scope==="presence") pulse()
     else invalidate(scope)
   }
   function recovered(){failures=0;retryAt=0}
@@ -184,6 +186,12 @@ export function createDirectEvents(random=Math.random, account="") {
       relay?.send(e.data)
       invalidate(e.data)
     }
+    stream.addEventListener("call", e=>{
+      if(live!==stream)return
+      const scope="call:"+(e as MessageEvent).data
+      relay?.send(scope)
+      receive(scope)
+    })
     stream.addEventListener("presence", () => {
       if (live !== stream) return
       lastFrame = Date.now();recovered()
@@ -345,7 +353,7 @@ export function createInboxChanges() {
   const pending=new Set<string>()
   let full=false
   function add(ids?:string[]) {
-    if (!ids?.length) full=true
+    if (!ids?.length) {full=true;return}
     if (full) return
     for (const id of ids) {
       pending.add(id)

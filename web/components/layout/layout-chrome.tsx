@@ -43,7 +43,8 @@ function PortalHeader({language}: {language:string}) {
     </div>
   </header>
 }
-function PortalConnection(){useDirectConnection();return null}
+import { CallPanel } from "../call-panel"
+function PortalConnection(){useDirectConnection();return <CallPanel owner={useCurrentUser()?.id||""}/>}
 function PersistentPortal({children}: {children:React.ReactNode}) {
   const {pathname,search,hash}=useLocation()
   const navigate=useNavigate()

@@ -3,7 +3,7 @@ import { ChatBackgroundSettings, useChatBackground } from "@/components/chat-bac
 import { FlagAvatar } from "@/components/common/flag-avatar"
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell } from "lucide-react"
+import { Phone, ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { subscribeInbox, useDirectUpdates, refreshPeer, refreshDirect, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
@@ -322,7 +322,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const presenceTick=usePresenceTick()
   const [presence,setPresence]=React.useState<Presence>()
   const online=useDirectOnline()
-  const [page,setPage] = React.useState<HistoryPage>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
+  const [page,setPage] = React.useState<HistoryPage|undefined>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
   React.useEffect(()=>{
     if(!online || page?.blocked){setPresence(undefined);return}
     const ctrl=new AbortController()
@@ -553,6 +553,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       {page && <>
         <Link to={"/user/"+page.user.id} className="flex min-w-0 h-full flex-1 items-center gap-2 rounded-full pl-1.5 pr-2 bg-background shadow-sm ring-1 ring-black/5">
         <Avatar user={page.user} small active={!!(online&&!page.blocked&&presence?.online)}/><div className="min-w-0"><strong className="block truncate leading-5">{page.user.name}</strong>{online&&!page.blocked&&presence&&(presence.online||!!presence.lastActive)&&<span className={"block text-[11px] leading-4 [overflow-wrap:anywhere] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
+        {!page.blocked && page.strangerRemaining===-1 && <button type="button" aria-label={locale==="my-MM"?"ဖုန်းခေါ်ရန်":"发起通话"} className={icon+" !size-11 bg-background shadow-sm ring-1 ring-black/5"} onClick={()=>window.dispatchEvent(new CustomEvent("rtc-dial",{detail:{owner,peer,name:page.user.name}}))}><Phone size={19}/></button>}
         <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" !size-11 bg-background shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
         {backgroundOpen&&<ChatBackgroundSettings value={background.value} onChange={background.save} close={()=>setBackgroundOpen(false)}/>}
