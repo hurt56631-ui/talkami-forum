@@ -1,3 +1,4 @@
+import { TelegramMini } from "@/components/telegram-mini"
 import { useLocation } from "react-router"
 import * as React from "react"
 import {
@@ -233,6 +234,7 @@ function RootContent() {
     <ThemeProvider>
       <TooltipProvider>
         <RuntimeScriptInjections />
+        <TelegramMini />
         <GoogleOneTapGate />
         <LayoutChrome>
           <Outlet />

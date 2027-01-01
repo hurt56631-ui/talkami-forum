@@ -75,6 +75,7 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
   const send=React.useCallback((action:string,extra:Record<string,string>={})=>{
     frame.current?.contentWindow?.postMessage({source:"talkami-portal",action,...extra},window.location.origin)
   },[])
+  React.useEffect(()=>{const back=()=>send("back");window.addEventListener("mini-learning-back",back);return()=>window.removeEventListener("mini-learning-back",back)},[send])
   React.useEffect(()=>{if(learning)setVisited(true);if(loaded.current){if(learning){send("navigate",{hash:wanted});if(wanted==="#me")send("refresh-account")}else send("pause")}},[learning,wanted,send])
   React.useEffect(()=>{
     function receive(event:MessageEvent){
@@ -110,9 +111,9 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
     {upload&&<div role="status" className="fixed inset-x-0 top-5 z-[100] mx-auto w-fit rounded-xl bg-indigo-600 px-5 py-3 text-white">{language==="my"?"ပုံတင်နေတယ်…":"正在更新头像…"}</div>}
     {translate&&learning&&<React.Suspense fallback={<div className="fixed inset-0 z-[100] grid place-items-center bg-background">…</div>}><Translator owner={currentUser?.id||""} close={()=>navigate("/#learn",{replace:true})}/></React.Suspense>}
     {currentUser&&<PortalConnection key={currentUser.id}/>}
-    {mounted && <iframe key={attempt} ref={frame} title={language==="my"?"Talkami လေ့လာရန်":"Talkami 学习"} allow="microphone; autoplay" src={"/learning-app.html"+(attempt?"?retry="+attempt:"")+(attempt?retryHash.current:initialHash.current)} onLoad={()=>{loaded.current=true;send("ready-check");if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause")}} style={{display:learning&&!translate?"block":"none",position:"fixed",inset:"0 0 auto",width:"100%",height:"100dvh",border:0,background:"#f3f5f8"}}/>}
+    {mounted && <iframe key={attempt} ref={frame} title={language==="my"?"Talkami လေ့လာရန်":"Talkami 学习"} allow="microphone; autoplay" src={"/learning-app.html"+(attempt?"?retry="+attempt:"")+(attempt?retryHash.current:initialHash.current)} onLoad={()=>{loaded.current=true;send("ready-check");if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause")}} style={{display:learning&&!translate?"block":"none",position:"fixed",inset:"var(--mini-top,0px) 0 auto",width:"100%",height:"var(--mini-height,100dvh)",border:0,background:"#f3f5f8"}}/>}
     {learning&&!ready&&<div role="status" className="fixed inset-x-0 top-0 bottom-0 z-30 grid place-content-center gap-3 bg-background text-center"><p className="text-sm text-muted-foreground">{slow?(language==="my"?"သင်ခန်းစာ ဖွင့်ရန်ကြာနေသည်":"学习页面加载较慢"):(language==="my"?"သင်ခန်းစာ ဖွင့်နေသည်…":"正在打开学习…")}</p>{slow&&<button type="button" className="rounded-xl bg-muted px-4 py-2 text-sm" onClick={()=>{loaded.current=false;retryHash.current=state.current.wanted;setSlow(false);setAttempt(v=>v+1)}}>{language==="my"?"ထပ်စမ်းရန်":"重新加载"}</button>}</div>}
-    {!learning && (immersive?children:<div className={"min-h-[100dvh] bg-[#f4f5f9] dark:bg-neutral-950 "+(primary?"pb-[calc(80px+env(safe-area-inset-bottom))]":"")}>{pathname!=="/direct"&&pathname!=="/partners"&&<PortalHeader language={language}/>}<div className="mx-auto max-w-[960px]">{children}</div></div>)}
+    {!learning && (immersive?children:<div style={{paddingTop:"var(--mini-top,0px)"}} className={"min-h-[100dvh] bg-[#f4f5f9] dark:bg-neutral-950 "+(primary?"pb-[calc(80px+env(safe-area-inset-bottom))]":"")}>{pathname!=="/direct"&&pathname!=="/partners"&&<PortalHeader language={language}/>}<div className="mx-auto max-w-[960px]">{children}</div></div>)}
     {primary&&!immersive&&<PortalNav language={language}/>}
   </>
 }

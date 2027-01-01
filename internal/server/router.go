@@ -124,6 +124,7 @@ func registerAPIRoutes(group *gin.RouterGroup) {
 	articleGroup.GET("/:id", apiHandlers.ArticleDetail)
 
 	loginGroup := group.Group("/login")
+	loginGroup.POST("/telegram", apiHandlers.LoginTelegram)
 	loginGroup.POST("/signup", apiHandlers.LoginSignup)
 	loginGroup.POST("/signin", apiHandlers.LoginSignin)
 	loginGroup.POST("/send_reset_password_email", apiHandlers.LoginSendResetPasswordEmail)
