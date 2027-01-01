@@ -520,13 +520,13 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const historyGroups=React.useMemo(()=>partner && groups.map(group=>
     <VirtualGroup quotes={quotes} key={group.key} group={group} self={self} peer={partner} observers={groupObservers}/>
   ),[groups,groupObservers,partner,self,quotes])
-  return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
-    <div className="relative z-10 mx-2 mt-[max(8px,env(safe-area-inset-top))] flex min-h-14 items-center gap-2 rounded-[22px] bg-background/95 px-2 py-1.5 shadow-sm">
-      <Link to="/direct" className={icon+" md:hidden"} aria-label={tr("返回私信")}><ChevronLeft size={24}/></Link>
+  return <section className="relative flex min-w-0 flex-1 flex-col bg-[linear-gradient(150deg,#e2f2f3,#edf0fb_55%,#e6f5ed)] dark:bg-[linear-gradient(150deg,#102330,#181d30)]">
+    <div className="relative z-10 mx-2 mt-[max(8px,env(safe-area-inset-top))] flex min-h-14 items-center justify-between gap-2 px-1 py-1">
+      <Link to="/direct" className={icon+" size-12 bg-background/95 shadow-sm ring-1 ring-black/5"} aria-label={tr("返回私信")}><ChevronLeft size={24}/></Link>
       {page && <>
-        <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3">
+        <Link to={"/user/"+page.user.id} className="flex min-w-0 max-w-[min(68%,320px)] items-center gap-2 rounded-full py-1 pl-1 pr-5 bg-background/95 shadow-sm ring-1 ring-black/5">
         <Avatar user={page.user} small/><div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{online&&!page.blocked&&presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
-        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
+        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" size-12 bg-background/95 shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setSettings(true)}}>{tr("翻译设置")}</button>
@@ -671,7 +671,7 @@ const MessageText=React.memo(function MessageText({note,quote,owner,quick=false,
     }catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setBusy(false)}
   }
   return <div className="flex min-w-0 max-w-[calc(100%_-_48px)] items-end gap-1 md:max-w-[75%]">
-    <div className={"min-w-0 rounded-[16px] px-3 py-2 text-[15px] leading-relaxed "+(note.mine?"bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"bg-background")+(lastInRun?(note.mine?" rounded-br-sm":" rounded-bl-sm"):"")}>
+    <div className={"min-w-0 rounded-[16px] px-3 py-2 text-[15px] leading-relaxed "+(note.mine?"bg-[#d2f6df] text-[#17382d] dark:bg-indigo-800 dark:text-white":"bg-background")+(lastInRun?(note.mine?" rounded-br-sm":" rounded-bl-sm"):"")}>
     <div {...hold} tabIndex={0} style={{WebkitTouchCallout:"none",userSelect:"none"}} aria-label={tr("消息，长按或按菜单键操作")}>
     {!!note.replyId&&<div className="mb-1 max-w-64 truncate rounded-lg border-l-2 border-indigo-400 bg-black/5 px-2 py-1 text-xs leading-relaxed">{tr("回复：")}{quote?.recalled?tr("消息已撤回"):quote?(quote.text||tr("语音消息")):tr("原消息不可用")}</div>}
     {children}

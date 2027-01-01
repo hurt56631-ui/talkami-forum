@@ -3,6 +3,14 @@
 FROM node:24-bookworm AS speech-builder
 WORKDIR /src/web
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates build-essential pkg-config && rm -rf /var/lib/apt/lists/*
+# Bundle only the three core TinyASR packs. Devices request each language on demand.
+RUN set -eu; base=https://raw.githubusercontent.com/dkaraush/tinyasr/caecfc07cc1ebc5cc13337642ae7641c56455a6d; \
+    mkdir -p tinyasr/web tinyasr/models; \
+    for file in LICENSE web/tinyasr.wasm models/silero_vad.onnx.gz models/zh.tzf.gz models/my.tzf.gz models/vi.tzf.gz; do \
+      curl --retry 4 -fsSL "$base/$file" -o "tinyasr/$file"; \
+    done; \
+    echo "feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7  tinyasr/web/tinyasr.wasm" | sha256sum -c -; \
+    gzip -t tinyasr/models/*.gz
 COPY web/scripts/build-shuotts.mjs scripts/build-shuotts.mjs
 COPY web/licenses/shuotts-vocos-MIT.txt licenses/shuotts-vocos-MIT.txt
 RUN node scripts/build-shuotts.mjs
@@ -19,6 +27,7 @@ COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml web/.npmrc ./
 RUN pnpm install --frozen-lockfile
 
 COPY web/ ./
+COPY --from=speech-builder /src/web/tinyasr ./learning-static/tinyasr/caecfc07
 COPY --from=speech-builder /src/web/learning-static/shuotts ./learning-static/shuotts
 COPY --from=speech-builder /src/web/learning-static/reader ./learning-static/reader
 RUN node scripts/build-learning.mjs \

@@ -2,12 +2,35 @@
 // https://github.com/dkaraush/tinyasr
 const root="https://raw.githubusercontent.com/dkaraush/tinyasr/caecfc07cc1ebc5cc13337642ae7641c56455a6d/"
 const files=["web/tinyasr.wasm","models/silero_vad.onnx.gz"]
+// Cache Storage is HTTPS-only. IndexedDB also works on plain HTTP sites.
+async function storage(){
+ if(self.caches)try{return await caches.open("talkami-tinyasr-caecfc07")}catch{}
+ const db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open("talkami-tinyasr-caecfc07",1)
+  req.onupgradeneeded=()=>req.result.createObjectStore("packs")
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>resolve(req.result)
+ })
+ const run=(op,write=false)=>new Promise((resolve,reject)=>{
+  const tx=db.transaction("packs",write?"readwrite":"readonly")
+  const req=op(tx.objectStore("packs"))
+  tx.oncomplete=()=>resolve(req.result)
+  tx.onabort=()=>reject(tx.error)
+ })
+ return {
+  match:async k=>{const blob=await run(s=>s.get(k));return blob?new Response(blob):undefined},
+  put:async(k,response)=>{const blob=await response.blob();await run(s=>s.put(blob,k),true)},
+  delete:k=>run(s=>s.delete(k),true)
+ }
+}
+let store
 let loaded
 async function download(cache,path){
  const url=root+path
  const cached=await cache.match(url)
  if(cached)return cached
- const response=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"})
+ const bundled=files.includes(path)||["my","vi","zh"].some(id=>path==="models/"+id+".tzf.gz")
+ const response=await fetch(bundled?"/tinyasr/caecfc07/"+path:url,{credentials:"omit",referrerPolicy:"no-referrer"})
  if(!response.ok)throw Error("HTTP "+response.status)
  const reader=response.body.getReader(),total=Number(response.headers.get("content-length"))
  let size=0
@@ -19,7 +42,7 @@ async function download(cache,path){
   if(path.endsWith(".tzf.gz"))postMessage({progress:total?Math.floor(100*size/total)+"%":(size/1048576).toFixed(1)+" MB"})
  }
  const data=new Blob(chunks)
- if(path.endsWith(".wasm")){
+ if(path.endsWith(".wasm")&&self.crypto?.subtle){
   const digest=await crypto.subtle.digest("SHA-256",await data.arrayBuffer())
   if([...new Uint8Array(digest)].map(i=>i.toString(16).padStart(2,"0")).join("")!=="feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7")throw Error("WASM")
  }
@@ -50,7 +73,7 @@ async function init(cache,path){
  }
  const vad=await unpack(files[1]),model=await unpack(path),err=x.tinyasr_alloc(512)
  const m=x.tinyasr_load(...model,...vad,err,512)
- if(!m){await cache.delete(root+path);throw Error(read(err))}
+ if(!m){await cache.delete(root+path);await cache.delete(root+files[1]);throw Error(read(err))}
  x.tinyasr_dealloc(...model);x.tinyasr_dealloc(...vad)
  loaded={x,m,put,read,err,path}
  return loaded
@@ -80,7 +103,7 @@ function recognize({x,m,put,read,err},lang,pcm){
 }
 self.onmessage=async({data})=>{
  try{
-  const cache=await caches.open("talkami-tinyasr-caecfc07")
+  const cache=await (store??=storage())
   const path="models/"+data.file+".tzf.gz"
   if(data.check){
    const hits=await Promise.all([...files,path].map(p=>cache.match(root+p)))

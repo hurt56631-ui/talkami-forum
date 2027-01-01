@@ -1,6 +1,6 @@
 import { FlagAvatar, countries } from "@/components/common/flag-avatar"
 import * as React from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router"
 import { ArrowLeft, MessageCircle, SlidersHorizontal, X } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { useCurrentUser } from "@/components/app/app-provider"
@@ -25,7 +25,7 @@ const name=(id:string)=>languages.find(l=>l[0]===id)?.[1]||"未设置"
 function flag(country?:string){return country&&countries.some(([c])=>c===country)?String.fromCodePoint(...Array.from(country,c=>127397+c.charCodeAt(0))):""}
 const field="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground"
 const button="rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-const rowHeight=124
+const rowHeight=92
 // Only the active filter survives route changes. Keep this directory in tab memory.
 let snapshot:{owner:string;filters:Filters;page:Page;scroll:number;at:number}|undefined
 function Language({value,onChange,placeholder}:{value:string;onChange:(s:string)=>void;placeholder:string}) {
@@ -37,7 +37,7 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
  const {locale}=useI18n()
  const {user,profile:p}=entry
  const presence=connected?entry.presence:undefined
- return <article style={{height:rowHeight}} className="relative flex items-center gap-3 px-4 py-3">
+ return <article style={{height:rowHeight}} className="relative flex items-center gap-3 px-4 py-1">
   <Link to={"/user/"+user.id} aria-label={user.name} className={"relative flex size-14 shrink-0 rounded-full "+(presence?.online?"ring-2 ring-teal-400 ring-offset-2 ring-offset-background":"")}>
     <FlagAvatar size={56} country={p.country} label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}>
     <span className="grid size-14 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
@@ -46,7 +46,7 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
 
   </Link>
   <div className="min-w-0 flex-1">
-   <Link to={"/user/"+user.id} className="block truncate font-semibold">{user.name}</Link>
+   <div className="flex items-center gap-2"><Link to={"/user/"+user.id} className="truncate font-semibold">{user.name}</Link>{presence?.online&&<p className="truncate text-[11px] leading-[1.8] text-emerald-600">{presenceLabel(presence,Date.now(),locale)}</p>}</div>
    <div className="my-0.5 flex min-w-0 items-center gap-[5px] text-[10.5px] leading-[1.8] font-extrabold">
     <span className="min-w-0 truncate rounded-lg bg-[rgba(194,245,222,.82)] px-[7px] py-[2px] text-[#24795b] dark:bg-emerald-950 dark:text-emerald-200">{tr(name(p.native))}</span>
     <b className="shrink-0 text-xs text-[#9da4ab]">⇋</b>
@@ -54,7 +54,7 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
     {p.hsk>0&&<span className="shrink-0 font-medium text-muted-foreground">HSK {p.hsk}</span>}
    </div>
    <p className="truncate text-xs leading-[1.8] text-muted-foreground">{p.intro||tr("期待一起练习语言")}</p>
-   {presence?.online&&<p className="truncate text-[11px] leading-[1.8] text-emerald-600">{presenceLabel(presence,Date.now(),locale)}</p>}
+
   </div>
   <div className="flex shrink-0 flex-col items-end gap-2">
    <Link to={"/direct?peer="+user.id} className="flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-2 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200"><MessageCircle size={14}/>{tr("打招呼")}</Link>
@@ -67,11 +67,13 @@ export default function Partners(){
 }
 function PartnersContent({owner}:{owner:string}) {
  const tr=usePortalText()
+ const {locale}=useI18n()
  const portal=usePortal()
+ const profileOnly=useLocation().pathname==="/user/edit-profile"
  const tick=usePresenceTick()
  const refreshTick=React.useRef(0)
  const connected=useDirectOnline()
- const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<(snapshot.filters.online?45000:120000)?snapshot:undefined).current
+ const initial=React.useRef(!profileOnly&&owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<(snapshot.filters.online?45000:120000)?snapshot:undefined).current
  const [filters,setFilters]=React.useState(initial?.filters||defaultFilters)
  const [profile,setProfile]=React.useState<Profile>()
  const [profileLoading,setProfileLoading]=React.useState(false)
@@ -101,8 +103,8 @@ function PartnersContent({owner}:{owner:string}) {
  const recentPresence=React.useRef({key:"",at:0,ids:new Set<string>()})
  const refreshingRef=React.useRef(false)
  React.useEffect(()=>{
-  snapshot=undefined
-  return()=>{request.current?.abort();profileRequest.current?.abort();if(owner&&active.current&&loadedKey.current===JSON.stringify(filterRef.current)&&active.current.rows.length<=480)snapshot={owner,filters:filterRef.current,page:active.current,scroll:position.current,at:fetchedAt.current}}
+  if(!profileOnly)snapshot=undefined
+  return()=>{request.current?.abort();profileRequest.current?.abort();profileRequest.current=null;if(owner&&active.current&&loadedKey.current===JSON.stringify(filterRef.current)&&active.current.rows.length<=480)snapshot={owner,filters:filterRef.current,page:active.current,scroll:position.current,at:fetchedAt.current}}
  },[owner])
  async function openEditor(){
   if(!owner||profileRequest.current)return
@@ -117,11 +119,12 @@ function PartnersContent({owner}:{owner:string}) {
  }
  const [params,setParams]=useSearchParams()
  const navigate=useNavigate()
- const fromMe=React.useRef(params.get("from")==="me")
+ const fromMe=React.useRef(profileOnly||params.get("from")==="me")
  function closeEditor(){setEditing(false);if(fromMe.current)navigate("/#me",{replace:true})}
  const info=draft.identity
  function identity(key:string,value:string){if(info)setDraft({...draft,identity:{...info,[key]:value}})}
  React.useEffect(()=>{
+  if(profileOnly){if(owner&&!editing)void openEditor();return}
   if(owner && params.get("edit")==="1"){
    const next=new URLSearchParams(params)
    next.delete("edit")
@@ -145,7 +148,7 @@ function PartnersContent({owner}:{owner:string}) {
   setScroll(Math.floor(top/rowHeight)*rowHeight)
  }
  const load=React.useCallback(async(cursor?:string,quiet=false)=>{
-  if(!owner||busyRef.current||key!==loadedKey.current)return
+  if(profileOnly||!owner||busyRef.current||key!==loadedKey.current)return
   const ctrl=new AbortController();request.current=ctrl;busyRef.current=true;setBusy(true);setError("")
   try {
    const p=await directRequest<Page>(owner,"/api/direct/partners",{params:{native:filters.native,learning:filters.learning,hsk:filters.hsk,online:filters.online?"1":"0",before:cursor||""},signal:ctrl.signal})
@@ -222,7 +225,7 @@ function PartnersContent({owner}:{owner:string}) {
  const windowRef=React.useRef({start,visible})
  windowRef.current={start,visible}
  React.useEffect(()=>{
-  if(!connected||busy||error||editing)return
+  if(profileOnly||!connected||busy||error||editing)return
   const ctrl=new AbortController()
   const timer=window.setTimeout(()=>{
    if(window.navigator.onLine===false||document.hidden||busyRef.current||!active.current||key!==loadedKey.current)return
@@ -277,6 +280,7 @@ function PartnersContent({owner}:{owner:string}) {
   void load()
  }
  return <main className={"fixed inset-x-0 top-0 flex h-dvh flex-col bg-background text-foreground font-sans leading-[1.8] "+(editing?"z-[70]":"z-40")}>
+  {profileOnly?<div className="m-auto text-center"><p>{profileError||tr("正在加载…")}</p><button onClick={closeEditor}>{tr("关闭")}</button></div>:<>
   <div className={"grid shrink-0 transition-[grid-template-rows] duration-200 motion-reduce:transition-none "+(collapsed?"grid-rows-[0fr]":"grid-rows-[1fr]")} onFocus={()=>setCollapsed(false)}>
   <div className="min-h-0 overflow-hidden">
   <header className="shrink-0 px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
@@ -296,13 +300,14 @@ function PartnersContent({owner}:{owner:string}) {
     {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>failedCursor.current?void load(failedCursor.current):reload()}>{error}</button>:busy&&!list?.rows.length?<p className="p-4 text-center text-sm text-muted-foreground">{tr("正在寻找语伴…")}</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">{tr("暂无符合条件的语伴")}</p>:list?.more?<button disabled={busy} onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">{tr("查看更多")}</button>:null}
    </div>
   </div>
-  {editing&&<div className="absolute inset-0 z-10 flex items-end justify-center bg-black/40 sm:items-center">
-   <form onSubmit={save} className="max-h-[90%] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-3xl">
-    <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{tr("编辑语伴资料")}</h2><button type="button" aria-label={tr("关闭")} onClick={closeEditor}><X size={22}/></button></div>
+  </>}
+  {editing&&<div className="absolute inset-0 z-10 flex justify-center bg-background">
+   <form onSubmit={save} className="h-full w-full max-w-lg overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-3xl">
+    <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{locale==="my-MM"?"ကိုယ်ရေးအချက်အလက်":"编辑资料"}</h2><button type="button" aria-label={tr("关闭")} onClick={closeEditor}><X size={22}/></button></div>
     <div className="space-y-4">
      {info&&<>
-      <label className="block text-sm">{tr("昵称")}<input className={field} required maxLength={16} value={info.nickname} onChange={e=>identity("nickname",e.target.value)}/></label>
-      <label className="block text-sm">{tr("登录用户名")}<input className={field} autoCapitalize="none" maxLength={32} value={info.username} onChange={e=>identity("username",e.target.value)}/></label>
+      <label className="block text-sm">{tr("昵称")}<small className="ml-2 text-muted-foreground">{locale==="my-MM"?"အများမြင်ရမယ့်အမည်":"聊天和论坛显示的名字"}</small><input className={field} required maxLength={16} value={info.nickname} onChange={e=>identity("nickname",e.target.value)}/></label>
+      <label className="block text-sm">{tr("登录用户名")}<small className="ml-2 text-muted-foreground">{locale==="my-MM"?"အကောင့်ဝင်ဖို့ သုံးပါ":"用于登录账号"}</small><input className={field} autoCapitalize="none" maxLength={32} value={info.username} onChange={e=>identity("username",e.target.value)}/></label>
       <label className="block text-sm">{tr("性别")}<select className={field} value={info.gender} onChange={e=>identity("gender",e.target.value)}><option value="">{tr("未设置")}</option><option value="m">{tr("男")}</option><option value="f">{tr("女")}</option></select></label>
       <label className="block text-sm">{tr("个人简介")}<textarea rows={2} maxLength={280} className={field} value={info.description} onChange={e=>identity("description",e.target.value)}/></label>
      </>}

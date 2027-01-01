@@ -23,6 +23,7 @@ export function remoteLearningPath(raw) {
     /^\/api\/(?:word-audio\/[\w/-]+\.mp3|word-pack\/[\w-]+\.zip|libretts)$/.test(pathname)
 }
 export function localLearningPath(pathname) {
+  if(/^\/tinyasr\/caecfc07\/(?:LICENSE|web\/tinyasr\.wasm|models\/(?:silero_vad\.onnx|(?:my|zh|vi)\.tzf)\.gz)$/.test(pathname))return pathname
   if(pathname === "/learning-app.html") return "/index.html"
   return localFiles.has(pathname) ? pathname : null
 }
@@ -50,7 +51,7 @@ async function serveSnapshot(req,res,pathname,directory) {
 // Metadata validators avoid hashing large audio/model files on every request.
 async function servePublicFile(req,res,file,stat,pathname) {
   const tag='"'+stat.size.toString(16)+'-'+stat.mtimeMs.toString(16)+'-'+stat.ctimeMs.toString(16)+'"'
-  const immutable=/^\/shuotts\/v3\.1\.0\/model\.part[01]$/.test(pathname)
+  const immutable=pathname.startsWith("/tinyasr/")||/^\/shuotts\/v3\.1\.0\/model\.part[01]$/.test(pathname)
   const cache={"ETag":"W/"+tag,"Cache-Control":immutable?"public, max-age=31536000, immutable":"no-cache"}
   if(req.headers["if-none-match"]?.split(",").some(v=>v.trim()==="*"||v.trim().replace(/^W\//,"")===tag)){
     res.writeHead(304,cache)

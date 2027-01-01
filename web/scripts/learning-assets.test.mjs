@@ -75,7 +75,7 @@ test("one persistent portal nav and hidden child navigation", async()=>{
  assert.match(chrome,/learning-app.html/)
  assert.match(html,/portalSyncHash===current/)
  assert.match(html,/action:'ready'/)
- assert.match(chrome,/display:learning\?"block":"none"/)
+ assert.match(chrome,/display:learning&&!translate\?"block":"none"/)
  assert.match(chrome,/event.source!==frame.current\?\.contentWindow/)
  assert.match(nav,/label: "社区"/)
  assert.match(nav,/MessageCircle/)
@@ -242,4 +242,12 @@ test("partner directory keeps filters and online status without a title, offline
  assert.match(row,/p\.intro/)
  assert.match(row,/presence\?\.online\s*&&\s*<p\b[^>]*>\{presenceLabel\(/)
  assert.doesNotMatch(row,/tr\("离线"\)|\{presence\s*&&\s*<p\b/)
+})
+
+test("TinyASR local downloads only expose the pinned core files",()=>{
+ for(const file of ["web/tinyasr.wasm","models/silero_vad.onnx.gz","models/my.tzf.gz","models/zh.tzf.gz","models/vi.tzf.gz"]){
+  const path="/tinyasr/caecfc07/"+file
+  assert.equal(localLearningPath(path),path)
+ }
+ for(const file of ["../../.env","models/unknown.tzf.gz","models/zh.tzf.gz.js"])assert.equal(localLearningPath("/tinyasr/caecfc07/"+file),null)
 })
