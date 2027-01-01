@@ -10,7 +10,9 @@ type Insets = { top: number; bottom: number }
 type Mini = {
   ready(): void
   expand(): void
-  requestFullscreen?(): void
+  initData?: string
+  isFullscreen?: boolean
+  exitFullscreen?(): void
   isVersionAtLeast: (version: string) => boolean
   safeAreaInset?: Insets
   contentSafeAreaInset?: Insets
@@ -48,16 +50,24 @@ export function TelegramMini() {
     navigate = useNavigate()
   const initial = React.useRef({ my, setCurrentUser })
   React.useEffect(() => {
-    const data = new URLSearchParams(window.location.hash.slice(1)).get(
-      "tgWebAppData"
+    const host = window as Window & { Telegram?: { WebApp: Mini } }
+    const fragment = window.location.hash.slice(1)
+    const params = new URLSearchParams(
+      fragment.replace(/^.*?\?tgWebApp/, "tgWebApp")
     )
-    if (!data) return
+    const raw = params.get("tgWebAppData") || host.Telegram?.WebApp?.initData
+    if (
+      !raw &&
+      !params.has("tgWebAppVersion") &&
+      !params.has("tgWebAppPlatform")
+    )
+      return
     let mounted = true
     const { my, setCurrentUser } = initial.current
     launch ??= new Promise<Mini>((resolve, reject) => {
       const script = document.createElement("script")
       script.src = "https://telegram.org/js/telegram-web-app.js"
-      script.onload = () => {
+      const ready = () => {
         const mini = (window as Window & { Telegram?: { WebApp: Mini } })
           .Telegram?.WebApp
         if (!mini) {
@@ -67,10 +77,16 @@ export function TelegramMini() {
         mini.ready()
         mini.expand()
         try {
-          if (mini.isVersionAtLeast("8.0")) mini.requestFullscreen?.()
+          if (mini.isVersionAtLeast("8.0") && mini.isFullscreen)
+            mini.exitFullscreen?.()
         } catch {}
         resolve(mini)
       }
+      if (host.Telegram?.WebApp) {
+        ready()
+        return
+      }
+      script.onload = ready
       script.onerror = () => reject()
       document.head.append(script)
     })
@@ -85,7 +101,12 @@ export function TelegramMini() {
             replace: true,
           })
       })
-    login ??= authenticate(data)
+    let data = raw || ""
+    login ??= (async () => {
+      if (!data) data = (await launch)?.initData || ""
+      if (!data) throw new ApiError("launch", { status: 422 })
+      return authenticate(data)
+    })()
     void login
       .then(async (result) => {
         if (!mounted) return
@@ -101,22 +122,39 @@ export function TelegramMini() {
             return
           result = await authenticate(data, result.account)
         }
-        if (mounted && result.user) setCurrentUser(result.user)
+        const user = await apiFetch<UserSummary | null>("/api/user/current")
+        if (!user?.id || (result.user && user.id !== result.user.id))
+          throw new ApiError("session", { status: 419 })
+        if (mounted) {
+          setCurrentUser(user)
+          window.dispatchEvent(new Event("mini-authenticated"))
+        }
       })
       .catch((err) => {
         if (!mounted) return
-        if (err instanceof ApiError && err.status === 503)
-          toast(
-            my
-              ? "Telegram အကောင့်နဲ့ ဝင်ဖို့ မသတ်မှတ်ရသေးပါ"
-              : "尚未配置 Telegram 登录"
-          )
-        else
-          toast(
-            my
-              ? "Telegram နဲ့ ဝင်မရပါ။ လက်ရှိအကောင့်ကို မပြောင်းထားပါ။"
-              : "Telegram 登录未完成，请重新打开小程序或检查账号绑定"
-          )
+        const status = err instanceof ApiError ? (err.status ?? 0) : 0
+        const reasons: Record<number, string[]> = {
+          401: [
+            "登录凭证过期或机器人 ID 不匹配，请关闭后重新进入",
+            "အချိန်ကုန်သွားတာ သို့မဟုတ် Bot ID မမှန်တာ ဖြစ်နိုင်ပါတယ်။ ပြန်ဖွင့်ပါ။",
+          ],
+          403: ["登录来源校验失败", "ဝင်ရောက်တဲ့နေရာကို အတည်ပြုမရပါ"],
+          409: ["账号绑定冲突，请检查当前账号", "အကောင့်ချိတ်ဆက်မှုကို စစ်ပါ"],
+          419: ["登录未保存，请检查 Cookie 设置", "Cookie သိမ်းခွင့်ကို စစ်ပါ"],
+          422: ["请从机器人菜单重新打开小程序", "Bot မီနူးကနေ ပြန်ဖွင့်ပါ"],
+          503: ["服务器未配置机器人数字 ID", "ဆာဗာမှာ Bot ID မထည့်ရသေးပါ"],
+        }
+        toast.error(
+          "Telegram · " +
+            (reasons[status] || [
+              "登录失败，请重新打开",
+              "ဝင်မရပါ။ ပြန်ဖွင့်ပါ",
+            ])[my ? 1 : 0] +
+            " (" +
+            status +
+            ")",
+          { duration: 9000 }
+        )
       })
     return () => {
       mounted = false
@@ -126,8 +164,10 @@ export function TelegramMini() {
     if (!app) return
     const root = document.documentElement
     function sync() {
-      const top =
+      const top = Math.max(
+        app?.isFullscreen ? 88 : 0,
         (app?.safeAreaInset?.top || 0) + (app?.contentSafeAreaInset?.top || 0)
+      )
       const bottom =
         (app?.safeAreaInset?.bottom || 0) +
         (app?.contentSafeAreaInset?.bottom || 0)
@@ -184,7 +224,13 @@ export function TelegramMini() {
       }
       navigate("/#learn", { replace: true })
     }
-    if (home) button.hide()
+    if (
+      home ||
+      (route.pathname === "/direct" && route.search.includes("peer=")) ||
+      route.pathname.startsWith("/topic/") ||
+      route.hash.includes("/")
+    )
+      button.hide()
     else button.show()
     button.onClick(back)
     return () => {

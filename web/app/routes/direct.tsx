@@ -549,12 +549,12 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   return <section style={background.style} className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-[linear-gradient(150deg,#e2f2f3,#edf0fb_55%,#e6f5ed)] dark:bg-[linear-gradient(150deg,#102330,#181d30)]">
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[calc(max(8px,env(safe-area-inset-top))+86px)] backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"/>
     <div className="absolute inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-20 flex h-[54px] items-center justify-between gap-2">
-      <Link to="/direct" className={icon+" !size-11 bg-background shadow-sm ring-1 ring-black/5"} aria-label={tr("返回私信")}><ChevronLeft size={23}/></Link>
+      <Link to="/direct" className={icon+" !size-11 chat-glass shadow-sm ring-1 ring-black/5"} aria-label={tr("返回私信")}><ChevronLeft size={23}/></Link>
       {page && <>
-        <Link to={"/user/"+page.user.id} className="flex min-w-0 h-full flex-1 items-center gap-2 rounded-full pl-1.5 pr-2 bg-background shadow-sm ring-1 ring-black/5">
+        <Link to={"/user/"+page.user.id} className="flex min-w-0 h-full flex-1 items-center gap-2 rounded-full pl-1.5 pr-2 chat-glass shadow-sm ring-1 ring-black/5">
         <Avatar user={page.user} small active={!!(online&&!page.blocked&&presence?.online)}/><div className="min-w-0"><strong className="block truncate leading-5">{page.user.name}</strong>{online&&!page.blocked&&presence&&(presence.online||!!presence.lastActive)&&<span className={"block text-[11px] leading-4 [overflow-wrap:anywhere] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
-        {!page.blocked && page.strangerRemaining===-1 && <button type="button" aria-label={locale==="my-MM"?"ဖုန်းခေါ်ရန်":"发起通话"} className={icon+" !size-11 bg-background shadow-sm ring-1 ring-black/5"} onClick={()=>window.dispatchEvent(new CustomEvent("rtc-dial",{detail:{owner,peer,name:page.user.name}}))}><Phone size={19}/></button>}
-        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" !size-11 bg-background shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
+        {!page.blocked && page.strangerRemaining===-1 && <button type="button" aria-label={locale==="my-MM"?"ဖုန်းခေါ်ရန်":"发起通话"} className={icon+" !size-11 chat-glass shadow-sm ring-1 ring-black/5"} onClick={()=>window.dispatchEvent(new CustomEvent("rtc-dial",{detail:{owner,peer,name:page.user.name}}))}><Phone size={19}/></button>}
+        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" !size-11 chat-glass shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
         {backgroundOpen&&<ChatBackgroundSettings value={background.value} onChange={background.save} close={()=>setBackgroundOpen(false)}/>}
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
@@ -671,7 +671,7 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
       <VoiceBubble key={preview} src={preview}/>
       <button aria-label={tr("移除附件")} className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
-    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 chat-glass shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
       <textarea ref={input} rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}

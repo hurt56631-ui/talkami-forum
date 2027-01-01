@@ -63,9 +63,17 @@ func verifyTelegram(raw, bot string, now int64, key ed25519.PublicKey) (telegram
 	return u, true
 }
 
+// Older WebViews may omit Fetch Metadata. Still require an exact HTTPS origin.
+func telegramOrigin(site, origin, host string) bool {
+	if site != "" {
+		return site == "same-origin"
+	}
+	return host != "" && strings.EqualFold(origin, "https://"+host)
+}
+
 func LoginTelegram(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
-	if c.GetHeader("X-Talkami-Mini") != "1" || c.GetHeader("Sec-Fetch-Site") != "same-origin" {
+	if c.GetHeader("X-Talkami-Mini") != "1" || !telegramOrigin(c.GetHeader("Sec-Fetch-Site"), c.GetHeader("Origin"), c.Request.Host) {
 		c.Status(403)
 		return
 	}
@@ -84,6 +92,10 @@ func LoginTelegram(c *gin.Context) {
 		return
 	}
 	key, _ := hex.DecodeString("e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d")
+	if v, _ := url.ParseQuery(req.Data); v.Get("signature") == "" {
+		c.Status(422)
+		return
+	}
 	profile, ok := verifyTelegram(req.Data, bot, time.Now().Unix(), key)
 	if !ok {
 		c.Status(401)

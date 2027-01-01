@@ -161,3 +161,16 @@ html:lang(my), nav:lang(my) {
 html:lang(my) button, html:lang(my) input, html:lang(my) select, html:lang(my) textarea {
   line-height: 1.8;
 }
+
+/* The controls keep their contrast even on photo backgrounds. */
+.chat-glass { background-color: var(--background); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .chat-glass {
+    background-color: color-mix(in srgb, var(--background) 82%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    backdrop-filter: blur(16px) saturate(135%);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .chat-glass { background-color: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
