@@ -4,6 +4,10 @@ import Link from "@/components/common/link"
 import { apiFetch } from "@/lib/api/client"
 
 const listeners = new Set<() => void>()
+const presenceListeners = new Set<() => void>()
+let lastPresenceTick = 0
+function pulsePresence(){if(document.hidden||Date.now()-lastPresenceTick<55000)return;lastPresenceTick=Date.now();presenceListeners.forEach(fn=>fn())}
+export function usePresenceTick(){const [tick,update]=React.useReducer((v:number)=>v+1,0);React.useEffect(()=>{presenceListeners.add(update);return()=>{presenceListeners.delete(update)}},[]);return tick}
 let live: EventSource | undefined
 let timer: number | undefined
 let fallback: number | undefined
@@ -21,12 +25,13 @@ export function useDirectUpdates() {
         live = new EventSource("/api/direct/live")
         live.onmessage = refreshDirect
         live.onopen = refreshDirect
+        live.addEventListener("presence",pulsePresence)
       }
       window.addEventListener("focus",refreshDirect)
       document.addEventListener("visibilitychange",refreshDirect)
       window.addEventListener("online",refreshDirect)
       fallback = window.setInterval(() => {
-        if (!document.hidden) refreshDirect()
+        if (!document.hidden) {refreshDirect();pulsePresence()}
       }, live ? 60000 : 30000)
     }
     return () => {
@@ -60,3 +65,4 @@ export function DirectBadge() {
     {count>0 && <span className="absolute -right-1 top-0 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[11px] leading-4 text-white">{count>99?"99+":count}</span>}
   </Link>
 }
+

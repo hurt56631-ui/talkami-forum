@@ -1,6 +1,8 @@
 "use client"
 import * as React from "react"
 import { Link, useLocation, useNavigate } from "react-router"
+import { useCurrentUser } from "@/components/app/app-provider"
+import { useDirectUpdates } from "@/components/direct-badge"
 import { Search, SquarePen } from "lucide-react"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
@@ -16,9 +18,11 @@ function PortalHeader({language}: {language:string}) {
     </div>
   </header>
 }
+function PortalConnection(){useDirectUpdates();return null}
 function PersistentPortal({children}: {children:React.ReactNode}) {
   const {pathname,search,hash}=useLocation()
   const navigate=useNavigate()
+  const currentUser=useCurrentUser()
   const learning=pathname==="/"
   const wanted=LEARNING_HASH.test(hash)?hash:"#learn"
   const frame=React.useRef<HTMLIFrameElement>(null)
@@ -51,10 +55,11 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
     return ()=>window.removeEventListener("message",receive)
   },[navigate])
   const system=pathname==="/install"||pathname.startsWith("/dashboard")
-  const immersive=system||(pathname==="/direct"&&!!new URLSearchParams(search).get("peer"))||pathname==="/partners"||/^\/topic\/[^/]+$/.test(pathname)||pathname.startsWith("/topic/edit/")||pathname.startsWith("/article/")||pathname.startsWith("/user/signin")||pathname==="/user/signup"
+  const immersive=system||(pathname==="/direct"&&!!new URLSearchParams(search).get("peer"))||/^\/topic\/[^/]+$/.test(pathname)||pathname.startsWith("/topic/edit/")||pathname.startsWith("/article/")||pathname.startsWith("/user/signin")||pathname==="/user/signup"
   return <>
+    {currentUser&&<PortalConnection key={currentUser.id}/>}
     {mounted && <iframe ref={frame} title="Talkami 学习" allow="microphone; autoplay" src={"/learning-app.html"+initialHash.current} onLoad={()=>{loaded.current=true;if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause")}} style={{display:learning?"block":"none",position:"fixed",inset:"0 0 auto",width:"100%",height:"calc(100dvh - 76px - env(safe-area-inset-bottom, 0px))",border:0,background:"#f3f5f8"}}/>}
-    {!learning && (immersive?children:<div className="min-h-[100dvh] bg-[#f4f5f9] pb-[calc(80px+env(safe-area-inset-bottom))] dark:bg-neutral-950">{pathname!=="/direct"&&<PortalHeader language={language}/>}<div className="mx-auto max-w-[960px]">{children}</div></div>)}
+    {!learning && (immersive?children:<div className="min-h-[100dvh] bg-[#f4f5f9] pb-[calc(80px+env(safe-area-inset-bottom))] dark:bg-neutral-950">{pathname!=="/direct"&&pathname!=="/partners"&&<PortalHeader language={language}/>}<div className="mx-auto max-w-[960px]">{children}</div></div>)}
     {!immersive&&<PortalNav language={language}/>}
   </>
 }
@@ -65,3 +70,4 @@ export function LayoutChrome({children}: {children:React.ReactNode}) {
   if(pathname==="/install"||pathname.startsWith("/dashboard"))return <>{children}</>
   return <><SiteHeader/>{children}<SiteFooter/></>
 }
+

@@ -43,6 +43,7 @@ func RegisterDirect(g *gin.RouterGroup) {
  })
  g.GET("/live", dmLive)
  g.GET("/partners", dmPartners)
+ g.GET("/presence", dmPresence)
  g.GET("/partner", dmPartner)
  g.POST("/partner", dmSavePartner)
  g.GET("/inbox", dmInbox)
@@ -88,12 +89,18 @@ func dmInbox(c *gin.Context) {
  if len(ids)>0 && sqls.DB().Where("id IN ? AND (sender = ? OR recipient = ?)",ids,me,me).Find(&notes).Error!=nil {c.Status(500);return}
  byID:=map[int64]models.DirectNote{}
  for _,n:=range notes { byID[n.Id]=n }
+ peerIDs:=make([]int64,0,len(threads))
+ for _,t:=range threads {peerIDs=append(peerIDs,t.Peer)}
+ users,err:=dmBatchUsers(peerIDs)
+ if err!=nil {c.Status(500);return}
  rows:=[]gin.H{}
  for _,t:=range threads {
   n,ok:=byID[t.LastNote]
   if !ok { continue }
   if body:=[]rune(n.Body);len(body)>64 { n.Body=string(body[:64])+"…" }
-  rows=append(rows,gin.H{"user":dmProfile(t.Peer),"note":dmNote(n,me),"unread":t.Unread,"blocked":t.Blocked})
+  user:=gin.H{"id":idcodec.Encode(t.Peer),"name":"用户","avatar":""}
+  if u,ok:=users[t.Peer];ok {user=dmUserProfile(u)}
+  rows=append(rows,gin.H{"user":user,"note":dmNote(n,me),"unread":t.Unread,"blocked":t.Blocked})
  }
  ginx.WriteJSON(c,gin.H{"rows":rows,"more":more})
 }
@@ -288,11 +295,11 @@ func dmLive(c *gin.Context) {
  id:=common.GetCurrentUser(c).Id
  ch:=make(chan struct{},1)
  dmMu.Lock()
- if dmSubs[id]==nil {dmSubs[id]=map[chan struct{}]bool{}}
+ if dmSubs[id]==nil {if len(dmSubs)>=presenceLimit {dmMu.Unlock();c.Status(429);return};dmSubs[id]=map[chan struct{}]bool{}}
  if len(dmSubs[id])>=6 {dmMu.Unlock();c.Status(429);return}
  dmSubs[id][ch]=true
  dmMu.Unlock()
- defer func(){dmMu.Lock();delete(dmSubs[id],ch);if len(dmSubs[id])==0{delete(dmSubs,id)};dmMu.Unlock()}()
+ defer func(){dmMu.Lock();delete(dmSubs[id],ch);if len(dmSubs[id])==0{delete(dmSubs,id);dmRememberSeen(id,time.Now())};dmMu.Unlock()}()
  c.Header("Content-Type","text/event-stream")
  c.Header("X-Accel-Buffering","no")
  ticker:=time.NewTicker(25*time.Second)
@@ -304,7 +311,7 @@ func dmLive(c *gin.Context) {
   select {
   case <-c.Request.Context().Done():return
   case <-ch:msg="data: update\n\n"
-  case <-ticker.C:msg=": pulse\n\n"
+  case <-ticker.C:msg="event: presence\ndata: tick\n\n"
   }
  }
 }
@@ -320,3 +327,4 @@ func ReviewLessonReply(c *gin.Context) {
  if sqls.DB().Model(comment).Update("reviewed",c.Query("done")=="1").Error!=nil {c.Status(500);return}
  ginx.WriteJSON(c,gin.H{"ok":true})
 }
+
