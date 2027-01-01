@@ -144,7 +144,7 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
       }
     } catch(error){catchError(error)} finally{setUploading(false)}
   }
-  return <div className="rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+  return <div className="rounded-[26px] border border-border/60 chat-glass shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
     {!!value.imageList.length && <div className="flex flex-wrap gap-2 px-2 py-2">{value.imageList.map((image,i)=><div key={i} className="relative"><img src={imageSrc(image)} alt="" className="size-14 rounded-lg object-cover"/><button type="button" disabled={uploading||busy} aria-label={tr("移除图片")} onClick={()=>onImages(value.imageList.filter((_,index)=>index!==i))} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-background border"><X size={13}/></button></div>)}</div>}
     <div className="flex flex-wrap items-end gap-1">
       <AudioInput lesson={teacher} allowRecording recordOnly={!teacher} compact disabled={uploading} value={value.voice} onChange={onVoice} onBusy={onBusy}/>
@@ -159,13 +159,24 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
   </div>
 }
 
+type ReplyTarget = { parentId: number; recipient: Comment; quoteId?: number }
+const SelectReply = React.createContext<((target: ReplyTarget) => void) | null>(null)
+
+function chronological(items: Comment[]) {
+  return Array.from(new Map(items.map(item => [item.id, item])).values()).sort((a,b) => a.id-b.id)
+}
+
 function CommentInput({
+  target,
+  cancel,
   entityType,
   entityId,
   onCreated,
 }: {
   entityType: EntityType
   entityId: EntityId
+  target?: ReplyTarget
+  cancel: () => void
   onCreated: (comment: Comment) => void
 }) {
   const { t } = useI18n()
@@ -177,6 +188,20 @@ function CommentInput({
   const [content, setContent] = React.useState("")
   const [imageList, setImageList] = React.useState<ImageInfo[]>([])
   const [sending, setSending] = React.useState(false)
+  const dock = React.useRef<HTMLDivElement>(null)
+  const spacer = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    const bar = dock.current
+    if (!bar) return
+    const observer = new ResizeObserver(() => {
+      if (spacer.current) spacer.current.style.height = bar.offsetHeight + "px"
+    })
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [])
+  React.useEffect(() => {
+    if (target) dock.current?.querySelector("textarea")?.focus({preventScroll:true})
+  }, [target])
   const lastClickTimeRef = React.useRef(0)
 
   async function create() {
@@ -200,8 +225,9 @@ function CommentInput({
       const data = await apiFetch<Comment>("/api/comment/create", {
         method: "POST",
         body: toFormData({
-          entityType,
-          entityId,
+          entityType: target ? "comment" : entityType,
+          entityId: target?.parentId ?? entityId,
+          quoteId: target?.quoteId,
           content: content.trim() || (voice ? "语音回复" : "图片回复"),
           voiceKey: voice?.key || "",
           imageList: imageList.length ? JSON.stringify(imageList) : "",
@@ -220,7 +246,15 @@ function CommentInput({
     }
   }
 
-  if(topicVoice) return <div className="order-last sticky bottom-0 z-20 bg-background pt-2 pb-[max(8px,env(safe-area-inset-bottom))]"><TopicReplyBar value={{content,imageList,voice}} onText={setContent} onVoice={setVoice} onImages={setImageList} busy={busy||sending} onBusy={setBusy} onSubmit={()=>void create()}/></div>
+  if(topicVoice) return <div ref={spacer} className="order-last min-h-16">
+    <div ref={dock} className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl px-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+      {target && <div className="chat-glass mx-3 flex items-center gap-2 rounded-t-xl px-3 text-sm">
+        <span className="flex-1 truncate">{t("component.comment.subList.replyTo")} {target.recipient.user.nickname || target.recipient.user.username || target.recipient.user.id}</span>
+        <button type="button" className="p-2" disabled={sending} onClick={cancel} aria-label={t("component.comment.list.cancelReply")}><X size={18}/></button>
+      </div>}
+      <fieldset disabled={sending} className="min-w-0"><TopicReplyBar value={{content,imageList,voice}} onText={setContent} onVoice={setVoice} onImages={setImageList} busy={busy||sending} onBusy={setBusy} onSubmit={()=>void create()}/></fieldset>
+    </div>
+  </div>
   return (
     <div className="my-2.5 bg-background">
       <div className="relative box-border overflow-hidden p-0">
@@ -292,6 +326,10 @@ function CommentSubList({
   const tr=usePortalText()
   const { t, currentUser, catchError, msgSignIn } = useCommentActions()
   const [replies, setReplies] = React.useState(data)
+  const newest = data.results.at(-1)
+  React.useEffect(() => {
+    if (newest) setReplies(old => ({...old, results: chronological([...old.results, newest])}))
+  }, [newest])
   const [loadingMore, setLoadingMore] = React.useState(false)
   const [replyQuoteId, setReplyQuoteId] = React.useState(0)
   const [replyValue, setReplyValue] = React.useState<ReplyValue>({
@@ -314,7 +352,7 @@ function CommentSubList({
       setReplies((current) => ({
         cursor: ret.cursor,
         hasMore: ret.hasMore,
-        results: Array.from(new Map([...(current.results || []), ...(ret.results || [])].map(item=>[item.id,item])).values()),
+        results: chronological([...current.results, ...ret.results]),
       }))
     } catch (error) {
       catchError(error)
@@ -365,11 +403,13 @@ function CommentSubList({
     }
   }
 
+  const selectReply = React.useContext(SelectReply)
   function switchShowReply(comment: Comment) {
     if (!currentUser) {
       msgSignIn()
       return
     }
+    if (selectReply) return selectReply({parentId:commentId, recipient:comment, quoteId:comment.id})
     if (replyQuoteId === comment.id) {
       setReplyQuoteId(0)
       setReplyValue({ content: "", imageList: [] })
@@ -668,11 +708,13 @@ function CommentItem({
     }
   }
 
+  const selectReply = React.useContext(SelectReply)
   function switchShowReply() {
     if (!currentUser) {
       msgSignIn()
       return
     }
+    if (selectReply) return selectReply({parentId:comment.id, recipient:comment})
     if (replyCommentId === comment.id) {
       setReplyCommentId(0)
       setReplyValue({ content: "", imageList: [] })
@@ -888,7 +930,7 @@ function CommentItem({
           ) : null}
           {(comment.replies?.results?.length || (comment.commentCount||0)>0) ? (
             <CommentSubList
-              key={`${comment.id}-${comment.replies?.results?.length||0}-${comment.replies?.cursor || ""}`}
+              key={comment.id}
               commentId={comment.id}
               replyCount={comment.commentCount||0}
               data={comment.replies || {results:[],cursor:"",hasMore:true}}
@@ -961,6 +1003,8 @@ export function CommentSection({
   const config = useAppConfig()
   const currentUser = useCurrentUser()
   const teacher = React.useContext(TeacherContext)
+  const [target,setTarget] = React.useState<ReplyTarget>()
+  const topicVoice = React.useContext(TopicVoiceContext)
   const [onlyTeacher,setOnlyTeacher] = React.useState(false)
   const [filterError,setFilterError] = React.useState("")
   const [pageData, setPageData] = React.useState<PageData<Comment>>(
@@ -999,7 +1043,7 @@ export function CommentSection({
       setPageData((current) => ({
         cursor: ret.cursor,
         hasMore: ret.hasMore,
-        results: [...(current.results || []), ...(ret.results || [])],
+        results: topicVoice ? chronological([...current.results, ...ret.results]) : [...current.results, ...ret.results],
       }))
     } finally {
       setLoading(false)
@@ -1012,15 +1056,24 @@ export function CommentSection({
     try {
       const ret = await apiFetch<PageData<Comment>>("/api/comment/comments", {params:{entityType,entityId,teacher:onlyTeacher ? 0 : 1}})
       setPageData({...ret,results:ret.results || []})
+      setTarget(undefined)
       setOnlyTeacher(!onlyTeacher)
     } catch {setFilterError(tr("加载失败，请重试"))} finally {setLoading(false)}
   }
 
   function onCommentCreated(comment: Comment) {
+    if (target) {
+      setPageData(current => ({...current, results: current.results.map(item =>
+        item.id === target.parentId ? appendReply(item,comment) : item
+      )}))
+      setTarget(active => active === target ? undefined : active)
+      onCreated?.(comment)
+      return
+    }
     if (onlyTeacher && comment.user.id !== teacher) { onCreated?.(comment); return }
     setPageData((current) => ({
       ...current,
-      results: [comment, ...(current.results || [])],
+      results: topicVoice ? chronological([...current.results, comment]) : [comment, ...(current.results || [])],
     }))
     onCreated?.(comment)
   }
@@ -1045,6 +1098,7 @@ export function CommentSection({
   }
 
   function deleteComment(comment: Comment) {
+    if (target?.parentId === comment.id) setTarget(undefined)
     if (currentAcceptedCommentId === comment.id) {
       setCurrentAcceptedCommentId(0)
     }
@@ -1081,6 +1135,8 @@ export function CommentSection({
           </div>
         ) : (
           <CommentInput
+            target={target}
+            cancel={() => setTarget(undefined)}
             entityType={entityType}
             entityId={entityId}
             onCreated={onCommentCreated}
@@ -1102,6 +1158,7 @@ export function CommentSection({
         </Link>
       )}
 
+      <SelectReply.Provider value={topicVoice ? setTarget : null}>
       <div className="text-[15px]">
         {pageData.results?.length ? (
           pageData.results.map((comment) => (
@@ -1129,6 +1186,7 @@ export function CommentSection({
           onClick={() => void loadMore()}
         />
       </div>
+      </SelectReply.Provider>
     </section>
   )
 }

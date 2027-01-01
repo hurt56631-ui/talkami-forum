@@ -96,7 +96,7 @@ export async function loadTopicListRouteData(
   request?: Request
 ): Promise<TopicListRouteData> {
   const [topics, categories] = await Promise.all([
-    loadTopics({ request }),
+    loadTopics({ request, sort: "latestPublish" }),
     loadCategories(request),
   ])
   return { topics, categories }

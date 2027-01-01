@@ -24,16 +24,6 @@ import type { TFunction } from "@/lib/i18n"
 
 type TopicListVariant = "default" | "compact"
 
-function getTopicImageSizeClass(count: number) {
-  if (count <= 1) {
-    return "w-full max-w-[480px] aspect-[4/3]"
-  }
-  if (count === 2) {
-    return "aspect-square w-[calc(50%_-_4px)] sm:w-[180px]"
-  }
-  return "aspect-square w-[calc(33.333%_-_6px)] sm:w-[120px]"
-}
-
 function formatCompactTopicViewCount(viewCount?: number) {
   if (!viewCount || viewCount <= 0) {
     return "0"
@@ -116,7 +106,7 @@ export const TopicListItem = memo(function TopicListItem({
   const displayName =
     topic.user.nickname || topic.user.username || topic.user.id
   const topicHref = `/topic/${topic.id}`
-  const imageSizeClass = getTopicImageSizeClass(Math.min(3,topic.imageList?.length || 0))
+  const count = topic.imageList?.length || 0
 
   if (resolvedVariant === "compact") {
     const compactTitle =
@@ -129,7 +119,7 @@ export const TopicListItem = memo(function TopicListItem({
         : ""
 
     return (
-      <li ref={row} className="px-3 py-3 sm:px-4">
+      <li ref={row} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <UserAvatar
@@ -218,7 +208,7 @@ export const TopicListItem = memo(function TopicListItem({
   }
 
   return (
-    <li ref={row} className="px-3 py-3 sm:px-4">
+    <li ref={row} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <UserAvatar user={topic.user} size={42} lazy={!first} target={portal ? "_self" : undefined} className="shrink-0 rounded-full" />
@@ -281,7 +271,7 @@ export const TopicListItem = memo(function TopicListItem({
               <Link
                 href={topicHref}
                 rel="noopener noreferrer"
-                className="line-clamp-3 text-[15px] leading-[1.8] [overflow-wrap:anywhere] text-muted-foreground hover:text-foreground/80 sm:text-sm sm:leading-[1.8]"
+                className={`line-clamp-3 text-[15px] leading-[1.8] [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground/85"} sm:text-sm`}
               >
                 {topic.summary}
               </Link>
@@ -301,17 +291,17 @@ export const TopicListItem = memo(function TopicListItem({
           </>
         )}
             {topic.imageList?.length ? (
-              <ul className="mt-1 flex flex-wrap gap-2">
-                {topic.imageList.slice(0, 3).map((image, index) => (
+              <ul className={`-mx-3 grid gap-0.5 sm:-mx-4 ${count===1?"grid-cols-1":count===2||count===4?"grid-cols-2":"grid-cols-3"}`}>
+                {topic.imageList.slice(0, 9).map((image, index) => (
                   <li
                     key={`${image.preview || image.url || "image"}-${index}`}
-                    className={imageSizeClass}
+                    className={count===1?"aspect-[4/3]":"aspect-square"}
                   >
                     <Link
                       href={topicHref}
                       aria-label={topic.title || topic.summary || t("component.topicList.hasImages")}
                       rel="noopener noreferrer"
-                      className="block h-full w-full overflow-hidden rounded-sm bg-muted"
+                      className="block h-full w-full overflow-hidden bg-muted"
                     >
                       <TopicPreview src={image.preview || image.url || ""} priority={first && index===0}/>
                     </Link>

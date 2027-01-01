@@ -7,7 +7,6 @@ import { EmptyState } from "@/components/common/empty-state"
 import { LoadMore } from "@/components/common/load-more"
 import { HomeAside } from "@/components/layout/home-aside"
 import { MainShell } from "@/components/layout/main-shell"
-import { TopicFeedTabs } from "@/components/topic/topic-feed-tabs"
 import { TopicListItem } from "@/components/topic/topic-list-item"
 import { TopicsNavContent } from "@/components/topic/topics-nav-content"
 import { apiFetch } from "@/lib/api/client"
@@ -47,7 +46,6 @@ export function TopicListRoute({ title }: { title?: string }) {
         <TopicsNavContent initialCategories={categories} currentCategoryId={0} />
         <div className="topics-main">
           <div className="rounded-lg bg-background">
-            <TopicFeedTabs currentCategoryId={0} />
             <LoadMore<Topic>
               initialItems={initial.items}
               initialCursor={initial.cursor}
@@ -65,13 +63,13 @@ export function TopicListRoute({ title }: { title?: string }) {
               }}
               loadPage={({ cursor, signal }) =>
                 apiFetch<PageData<Topic>>("/api/topic/topics", {
-                  params: { cursor }, signal,
+                  params: { cursor, sort: "latestPublish" }, signal,
                 })
               }
               renderItems={(items) => (
-                <ul className="divide-y divide-border">
+                <ul className="bg-muted py-1 [&>li+li]:mt-2">
                   {items.map((topic,index) => (
-                    <TopicListItem
+                    <TopicListItem variant="default"
                       key={topic.id}
                       topic={topic} first={index===0}
                       showSticky
