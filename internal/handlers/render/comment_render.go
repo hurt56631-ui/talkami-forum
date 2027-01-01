@@ -14,7 +14,9 @@ import (
 )
 
 func BuildComment(comment *models.Comment) *resp.CommentResponse {
-	return doBuildComment(comment, nil, true, true)
+	item:=doBuildComment(comment, nil, true, true)
+    if item!=nil {attachPublicFlags([]**resp.UserInfo{&item.User})}
+    return item
 }
 
 func BuildComments(comments []models.Comment, currentUser *models.User, isBuildReplies, isBuildQuote bool) []resp.CommentResponse {
@@ -30,7 +32,10 @@ func BuildComments(comments []models.Comment, currentUser *models.User, isBuildR
 		item.Liked = arrays.Contains(comment.Id, likedCommentIds)
 		ret = append(ret, *item)
 	}
-	return ret
+    authors:=make([]**resp.UserInfo,0,len(ret))
+    for i:=range ret {authors=append(authors,&ret[i].User)}
+    attachPublicFlags(authors)
+    return ret
 }
 
 func getLikedCommentIds(comments []models.Comment, currentUser *models.User) (likedCommentIds []int64) {

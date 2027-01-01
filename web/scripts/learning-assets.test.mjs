@@ -213,8 +213,17 @@ test("floating portal reserves only scroll-tail space and retry keeps the frame 
  assert.match(html,/scroll-padding-bottom:calc\(88px/)
  assert.doesNotMatch(nav,/whitespace-nowrap/)
  assert.match(css,/Noto Sans Myanmar UI/)
+ const flags=await read("components/common/flag-avatar.tsx")
+ assert.match(flags,/bottom-0 -left-px/)
+ assert.match(flags,/maskImage:mask/)
+ assert.doesNotMatch(partners,/setPortalLanguage|onClick=\{reload\}/)
+ assert.match(partners,/after:left-\[84px\]/)
+ assert.doesNotMatch(direct,/UserPlus|找语伴/)
+ assert.match(nav,/useUnreadMessageCount\(\) \+ useDirectUnread\(\)/)
+ assert.match(nav,/bg-red-600/)
+ assert.match(direct,/bg-red-600/)
  for(const country of ["cn","mm"]){
-  assert.ok(partners.includes("/flags/"+country+".png"))
+  assert.ok(flags.includes("/flags/"+country+".png"))
   const bytes=await readFile(new URL("../public/flags/"+country+".png",import.meta.url))
   assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a")
  }

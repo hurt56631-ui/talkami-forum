@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell, UserPlus } from "lucide-react"
+import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { subscribeInbox, useDirectUpdates, refreshPeer, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
@@ -86,7 +86,7 @@ const InboxItem=React.memo(function InboxItem({row,selected}:{row:Thread;selecte
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong><time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
           <div className="mt-1 flex items-center gap-2"><span className="truncate text-sm text-muted-foreground">{blocked?tr("已拉黑"):(note.mine?tr("我："):"")+(note.mime.startsWith("audio/")?"[语音] ":note.mime?"[图片] ":"")+note.text}</span>
-          {unread>0 && <span className="ml-auto rounded-full bg-teal-700 px-2 text-xs leading-5 text-white">{unread}</span>}</div>
+          {unread>0 && <span className="ml-auto min-w-5 shrink-0 rounded-full bg-red-600 px-1.5 text-center text-xs font-semibold leading-5 text-white">{unread>99?"99+":unread}</span>}</div>
         </div>
       </Link>
 },(a,b)=>{
@@ -176,7 +176,7 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
     <div className="px-3 pb-2 pt-3">
       <div className="mb-2 flex items-center gap-2">{!portal && <Link to="/" aria-label={tr("回首页")} className={icon}><ArrowLeft size={20}/></Link>}<h1 className="text-xl font-semibold tracking-tight">{tr("消息")}</h1>
-      <Link to="/partners" className="ml-auto flex items-center gap-1 rounded-xl px-2 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400"><UserPlus size={19}/>{tr("找语伴")}</Link></div>
+      </div>
       <input type="search" placeholder={tr("搜索会话")} aria-label={tr("搜索会话")} value={query} onChange={e=>setQuery(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-teal-600"/>
     </div>
     <Link to="/user/messages" className="flex shrink-0 items-center gap-3 border-b border-border/60 px-3 py-3 hover:bg-muted">

@@ -9,6 +9,7 @@ import (
 
 // UserInfo 用户简单信息
 type UserInfo struct {
+	Country string `json:"country,omitempty"`
 	Id           string           `json:"id"`
 	Nickname     string           `json:"nickname"`
 	Avatar       string           `json:"avatar"`

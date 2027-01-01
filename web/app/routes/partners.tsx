@@ -1,7 +1,8 @@
+import { FlagAvatar, countries } from "@/components/common/flag-avatar"
 import * as React from "react"
 import { Link } from "react-router"
-import { ArrowLeft, MessageCircle, SlidersHorizontal, SquarePen, Languages, X } from "lucide-react"
-import { usePortalText, useI18n, setPortalLanguage } from "@/lib/i18n/provider"
+import { ArrowLeft, MessageCircle, SlidersHorizontal, SquarePen, X } from "lucide-react"
+import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { useCurrentUser } from "@/components/app/app-provider"
 import { useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { usePortal } from "@/components/layout/portal-nav"
@@ -20,10 +21,7 @@ type Filters={native:string;learning:string;hsk:string;online:boolean}
 const empty:Profile={visible:false,native:"",learning:"",hsk:0,intro:"",country:"",rejectStrangers:false,showPresence:false}
 const defaultFilters:Filters={native:"",learning:"",hsk:"0",online:false}
 const languages=[["zh","中文"],["my","缅甸语"],["en","英语"],["th","泰语"],["vi","越南语"],["ja","日语"],["ko","韩语"],["id","印尼语"],["other","其他"]]
-const countries=[["MM","缅甸"],["CN","中国"],["TH","泰国"],["SG","新加坡"],["MY","马来西亚"],["JP","日本"],["KR","韩国"],["VN","越南"],["ID","印度尼西亚"],["LA","老挝"],["KH","柬埔寨"],["US","美国"],["IN","印度"],["BD","孟加拉国"],["GB","英国"],["AU","澳大利亚"]]
 const name=(id:string)=>languages.find(l=>l[0]===id)?.[1]||"未设置"
-const localFlagCN="/flags/cn.png"
-const localFlagMM="/flags/mm.png"
 function flag(country?:string){return country&&countries.some(([c])=>c===country)?String.fromCodePoint(...Array.from(country,c=>127397+c.charCodeAt(0))):""}
 const field="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground"
 const button="rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
@@ -39,11 +37,13 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
  const {locale}=useI18n()
  const {user,profile:p}=entry
  const presence=connected?entry.presence:undefined
- return <article style={{height:rowHeight}} className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
-  <Link to={"/user/"+user.id} className="relative grid size-14 shrink-0 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
+ return <article style={{height:rowHeight}} className="relative flex items-center gap-3 px-4 py-3 after:absolute after:bottom-0 after:left-[84px] after:right-4 after:h-px after:bg-border/60">
+  <Link to={"/user/"+user.id} aria-label={user.name} className="relative flex size-14 shrink-0">
+    <FlagAvatar size={56} country={p.country} label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}>
+    <span className="grid size-14 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
     {user.avatar?<img loading="lazy" decoding="async" width={56} height={56} className="size-full rounded-full object-cover" alt="" src={user.avatar}/>:user.name.slice(0,1)}
+    </span></FlagAvatar>
     {presence?.online&&<span aria-label={tr("在线")} className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-background bg-emerald-500"/>}
-    {flag(p.country)&&<span className="absolute -bottom-1 -right-1 grid size-6 place-items-center overflow-hidden rounded-full border-2 border-background bg-background shadow-sm" role="img" aria-label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}><img src={p.country==="CN"?localFlagCN:p.country==="MM"?localFlagMM:"https://flagcdn.com/w40/"+p.country.toLowerCase()+".png"} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover"/></span>}
   </Link>
   <div className="min-w-0 flex-1">
    <Link to={"/user/"+user.id} className="block truncate font-semibold">{user.name}</Link>
@@ -62,9 +62,9 @@ export default function Partners(){
 }
 function PartnersContent({owner}:{owner:string}) {
  const tr=usePortalText()
- const {locale}=useI18n()
  const portal=usePortal()
  const tick=usePresenceTick()
+ const refreshTick=React.useRef(0)
  const connected=useDirectOnline()
  const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<(snapshot.filters.online?45000:120000)?snapshot:undefined).current
  const [filters,setFilters]=React.useState(initial?.filters||defaultFilters)
@@ -110,7 +110,7 @@ function PartnersContent({owner}:{owner:string}) {
   }catch{if(!ctrl.signal.aborted)setProfileError(tr("加载失败，请重试"))}
   finally{if(profileRequest.current===ctrl){profileRequest.current=null;if(!ctrl.signal.aborted)setProfileLoading(false)}}
  }
- const load=React.useCallback(async(cursor?:string)=>{
+ const load=React.useCallback(async(cursor?:string,quiet=false)=>{
   if(!owner||busyRef.current||key!==loadedKey.current)return
   const ctrl=new AbortController();request.current=ctrl;busyRef.current=true;setBusy(true);setError("")
   try {
@@ -130,7 +130,7 @@ function PartnersContent({owner}:{owner:string}) {
    active.current=next;fetchedAt.current=Date.now();setList(next)
    // The page response already contains presence for the returned rows.
    recentPresence.current={key,at:fetchedAt.current,ids:new Set(p.rows.map(row=>row.user.id))}
-  }catch{if(!ctrl.signal.aborted){failedCursor.current=cursor;setError(tr("语伴加载失败，请重试"))}}
+  }catch{if(!ctrl.signal.aborted){if(quiet&&active.current)return;failedCursor.current=cursor;setError(tr("语伴加载失败，请重试"))}}
   finally{if(request.current===ctrl){refreshingRef.current=false;busyRef.current=false;setBusy(false);request.current=null}}
  },[owner,key])
  React.useLayoutEffect(()=>{
@@ -195,7 +195,8 @@ function PartnersContent({owner}:{owner:string}) {
    // An online-only directory must discover new logins, not just remove
    // disconnected users. Refresh at the top without jumping a scrolled list.
    const now=Date.now()
-   if(tick&&filterRef.current.online&&(!active.current.rows.length||position.current<1)&&now-fetchedAt.current>=45000){void load();return}
+   const interval=filterRef.current.online?45000:110000
+   if(tick!==refreshTick.current && position.current<1 && now-fetchedAt.current>=interval){refreshTick.current=tick;void load(undefined,true);return}
    const {start,visible}=windowRef.current
    const ids=visible.slice(0,24).map(r=>r.user.id)
    if(!ids.length)return
@@ -244,14 +245,12 @@ function PartnersContent({owner}:{owner:string}) {
    <div className="mx-auto flex max-w-xl items-center gap-3">
     {!portal&&<Link to="/direct" aria-label={tr("返回消息")}><ArrowLeft size={22}/></Link>}
     <h1 className="text-xl font-bold">{tr("语伴")}</h1>
-    <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label="中文 / မြန်မာ" onClick={()=>setPortalLanguage(locale==="my-MM"?"zh":"my")}><Languages size={19}/></button>
-    <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("编辑语伴资料")} disabled={profileLoading} onClick={()=>void openEditor()}><SquarePen size={19}/></button>
+    <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label={tr("编辑语伴资料")} disabled={profileLoading} onClick={()=>void openEditor()}><SquarePen size={19}/></button>
     <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("筛选")} aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
    </div>
    {(profileLoading||profileError)&&<p role="status" className="mx-auto max-w-xl pt-2 text-xs text-muted-foreground">{profileError||tr("正在加载…")}</p>}
    <div className="mx-auto flex max-w-xl gap-2 pt-3 text-xs">
     {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} aria-pressed={filters.online===on} onClick={()=>setFilters(f=>f.online===on?f:{...f,online:Boolean(on)})}>{String(label)}</button>)}
-    <button className="rounded-full bg-muted px-3 py-2 disabled:opacity-50" disabled={busy&&refreshingRef.current} onClick={reload}>{tr("刷新")}</button>
    </div>
    {filter&&<div className="mx-auto mt-2 grid max-w-xl grid-cols-2 gap-2"><Language value={filters.native} onChange={native=>setFilters(f=>({...f,native}))} placeholder={tr("对方母语 · 全部")}/><Language value={filters.learning} onChange={learning=>setFilters(f=>({...f,learning}))} placeholder={tr("对方学习 · 全部")}/><select aria-label={tr("HSK筛选")} className={field} value={filters.hsk} onChange={e=>setFilters(f=>({...f,hsk:e.target.value}))}><option value="0">{tr("全部 HSK")}</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select></div>}
   </header>
@@ -260,7 +259,7 @@ function PartnersContent({owner}:{owner:string}) {
     <div aria-hidden style={{height:start*rowHeight}}/>
     {visible.map(row=><PartnerRow key={row.user.id} entry={row} connected={connected} clock={row.presence?.lastActive?tick:0}/>)}
     <div aria-hidden style={{height:Math.max(0,(list?.rows.length||0)-end)*rowHeight}}/>
-    {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>failedCursor.current?void load(failedCursor.current):reload()}>{error}</button>:busy?<p className="p-4 text-center text-sm text-muted-foreground">{tr("正在寻找语伴…")}</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">{tr("暂无符合条件的语伴")}</p>:list?.more?<button onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">{tr("查看更多")}</button>:null}
+    {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>failedCursor.current?void load(failedCursor.current):reload()}>{error}</button>:busy&&!list?.rows.length?<p className="p-4 text-center text-sm text-muted-foreground">{tr("正在寻找语伴…")}</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">{tr("暂无符合条件的语伴")}</p>:list?.more?<button disabled={busy} onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">{tr("查看更多")}</button>:null}
    </div>
   </div>
   {editing&&<div className="absolute inset-0 z-10 flex items-end justify-center bg-black/40 sm:items-center">

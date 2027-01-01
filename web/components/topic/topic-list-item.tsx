@@ -137,7 +137,7 @@ export const TopicListItem = memo(function TopicListItem({
               size={34}
               lazy={!first}
               target={portal ? "_self" : undefined}
-              className="shrink-0 rounded-lg bg-muted text-sm"
+              className="shrink-0 rounded-full bg-muted text-sm"
             />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5 leading-5">

@@ -1,3 +1,4 @@
+import { FlagAvatar } from "./flag-avatar"
 import * as React from "react"
 
 import Link from "@/components/common/link"
@@ -83,7 +84,7 @@ export function UserAvatar({
 
   if (linkToProfile && user?.id) {
     return (
-      <Link
+      <FlagAvatar size={size} country={user.country}><Link
         href={`/user/${user.id}`}
         target={target}
         rel={target === "_blank" ? "noopener noreferrer" : undefined}
@@ -92,13 +93,13 @@ export function UserAvatar({
         aria-label={name}
       >
         {content}
-      </Link>
+      </Link></FlagAvatar>
     )
   }
 
   return (
-    <span className={rootClassName} style={rootStyle} aria-label={name}>
+    <FlagAvatar size={size} country={user?.country}><span className={rootClassName} style={rootStyle} aria-label={name}>
       {content}
-    </span>
+    </span></FlagAvatar>
   )
 }

@@ -4,7 +4,7 @@ import Link from "@/components/common/link"
 import { directRequest } from "@/components/direct-api"
 
 import { useCurrentUser } from "@/components/app/app-provider"
-import { createDirectEvents, type Lease } from "./direct-events"
+import { createReadSync, createDirectEvents, type Lease } from "./direct-events"
 
 // React disposes the old user's subscriptions before setting up the new ones.
 let current: {owner:string;events:ReturnType<typeof createDirectEvents>} | undefined
@@ -52,16 +52,24 @@ export function useDirectUpdates(peer="", enabled=true) {
   return version
 }
 
-export function DirectBadge() {
+export function useDirectUnread() {
   const owner=useCurrentUser()?.id||""
-  const version = useDirectUpdates()
-  const [count,setCount] = React.useState(0)
-  React.useEffect(() => {
-    if(!owner){setCount(0);return}
-    let current = true
-    directRequest<{count:number}>(owner,"/api/direct/count").then(r => {if(current) setCount(r.count)}).catch(()=>{})
-    return () => {current=false}
-  },[owner,version])
+  const [result,setResult]=React.useState({owner:"",count:0})
+  React.useEffect(()=>{
+    if (!owner) {setResult({owner:"",count:0});return}
+    const task=createReadSync(async signal=>{
+      const {count}=await directRequest<{count:number}>(owner,"/api/direct/count",{signal})
+      if(!signal.aborted)setResult(prev=>prev.owner===owner&&prev.count===count?prev:{owner,count})
+    },()=>{})
+    const stop=subscribe(owner,{update:()=>void task.request()})
+    void task.request()
+    return ()=>{stop?.();task.dispose()}
+  },[owner])
+  return result.owner===owner ? result.count : 0
+}
+
+export function DirectBadge() {
+  const count=useDirectUnread()
   return <Link href="/direct" aria-label={"私信，"+count+" 条未读"} title="私信"
     className="relative ml-auto mr-3 grid size-10 place-items-center rounded-full text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950">
     <MessageCircle size={21}/>

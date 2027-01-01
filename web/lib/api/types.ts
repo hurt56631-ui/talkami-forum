@@ -14,6 +14,7 @@ export interface PageData<T> {
 }
 
 export interface UserSummary {
+  country?: string
   id: EntityId
   username?: string
   nickname?: string

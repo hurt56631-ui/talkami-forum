@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/mlogclub/simple/sqls"
 	"github.com/mlogclub/simple/common/arrays"
 	"github.com/mlogclub/simple/common/strs"
 )
@@ -113,7 +114,12 @@ func BuildSimpleTopics(ctx *gin.Context, topics []models.Topic) []resp.TopicResp
 		}
 		responses = append(responses, *item)
 	}
-	return responses
+    authors := make([]**resp.UserInfo,0,len(responses))
+    for i := range responses {
+        authors=append(authors,&responses[i].User)
+    }
+    attachPublicFlags(authors)
+    return responses
 }
 
 func _buildTopic(topic *models.Topic, buildContent bool) *resp.TopicResponse {
@@ -122,6 +128,7 @@ func _buildTopic(topic *models.Topic, buildContent bool) *resp.TopicResponse {
 	}
 
 	rsp := buildTopicFields(topic, buildContent)
+	attachPublicFlags([]**resp.UserInfo{&rsp.User})
 	if topic.CategoryId > 0 {
 		rsp.Category = BuildCategory(services.CategoryService.Get(topic.CategoryId))
 	}
@@ -188,4 +195,30 @@ func buildTopicFields(topic *models.Topic, buildContent bool) *resp.TopicRespons
 	}
 
 	return rsp
+}
+
+// Load only opted-in country codes, once per page. Copy the response user
+// before decorating it so cached account objects remain untouched.
+func attachPublicFlags(authors []**resp.UserInfo) {
+    slots:=make(map[int64][]**resp.UserInfo)
+    var ids []int64
+    for _,slot:=range authors {
+        if *slot==nil || (*slot).Id=="" {continue}
+        id:=idcodec.Decode((*slot).Id)
+        if id<=0 {continue}
+        if len(slots[id])==0 {ids=append(ids,id)}
+        slots[id]=append(slots[id],slot)
+    }
+    if len(ids)==0 {return}
+    var profiles []models.PartnerProfile
+    if err:=sqls.DB().Select("user_id","country").
+        Where("visible = ? AND country <> '' AND user_id IN ?",true,ids).
+        Find(&profiles).Error;err!=nil {return}
+    for _,profile:=range profiles {
+        for _,slot:=range slots[profile.UserID] {
+            user:=**slot
+            user.Country=profile.Country
+            *slot=&user
+        }
+    }
 }
