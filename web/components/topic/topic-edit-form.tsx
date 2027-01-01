@@ -9,6 +9,7 @@ import { useRouter } from "@/lib/router/navigation"
 import { Trash2 } from "lucide-react"
 
 import { TagInput } from "@/components/common/tag-input"
+import { PlainPostEditor } from "./plain-post-editor"
 import { ContentEditor } from "@/components/editor/content-editor"
 import { CategoryQuickSelector } from "@/components/topic/category-selector"
 import { Button } from "@/components/ui/button"
@@ -34,7 +35,7 @@ type TopicEditFormState = {
   categoryId: number
   title: string
   content: string
-  contentType: "html" | "markdown"
+  contentType: "html" | "markdown" | "text"
   hideContent: string
   tags: string[]
 }
@@ -51,7 +52,7 @@ function normalizeEditData(topic: TopicEditData): TopicEditFormState {
     categoryId: Number(topic.categoryId) || 0,
     title: topic.title || "",
     content: topic.content || "",
-    contentType: topic.contentType === "markdown" ? "markdown" : "html",
+    contentType: topic.contentType==="text" ? "text" : topic.contentType === "markdown" ? "markdown" : "html",
     hideContent: topic.hideContent || "",
     tags: Array.isArray(topic.tags) ? topic.tags : [],
   }
@@ -222,6 +223,8 @@ export function TopicEditForm({
   const { t } = useI18n()
   const { catchError, msgWarning } = useToastActions()
   const lastSubmitAtRef = React.useRef(0)
+  const [images,setImages] = React.useState(topic.imageList || [])
+  const [imageBusy,setImageBusy] = React.useState(false)
   const [audioBusy, setAudioBusy] = React.useState(false)
   const [clips,setClips] = React.useState<Clip[]>(topic.lessonAudios || (topic.lessonAudio && topic.lessonAudioUrl ? [{key:topic.lessonAudio,url:topic.lessonAudioUrl}] : []))
   const [publishing, setPublishing] = React.useState(false)
@@ -232,6 +235,7 @@ export function TopicEditForm({
   const [form, setForm] = React.useState<TopicEditFormState>(() =>
     normalizeEditData(topic)
   )
+  const allowAudio = form.type===0 || (form.type===2 && canTeach)
   const availableNodes = React.useMemo(
     () => filterCategoryTree(categories, categoryTypeMatches(form.type)),
     [form.type, categories]
@@ -251,6 +255,7 @@ export function TopicEditForm({
     }
     lastSubmitAtRef.current = now
 
+    if (imageBusy) return
     if (audioBusy) {
       msgWarning("请先补充课程音频")
       return
@@ -268,7 +273,8 @@ export function TopicEditForm({
           categoryId: effectiveCategoryId,
           title: form.title,
           content: form.content,
-          lessonAudio: form.type===0 ? clips.map(c=>c.key).join("\n") : undefined,
+          imageList: canTeach && form.contentType==="text" ? images : undefined,
+          lessonAudio: allowAudio ? clips.map(c=>c.key).join("\n") : undefined,
           hideContent: form.hideContent,
           tags: form.tags,
           attachmentIds:
@@ -309,18 +315,20 @@ export function TopicEditForm({
         />
       </div>
 
-      {form.type===0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
+      {allowAudio && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
       <div className="field">
-        <ContentEditor topic allowImages={canTeach}
+        {form.contentType==="text" ? <PlainPostEditor allowImages={canTeach} content={form.content} images={images}
+          disabled={publishing} placeholder={t("pages.topic.edit.contentPlaceholder")} onBusy={setImageBusy}
+          onText={content=>updateForm({content})} onImages={setImages}/> : <ContentEditor topic allowImages={canTeach}
           contentType={form.contentType}
           value={form.content}
           placeholder={t("pages.topic.edit.contentPlaceholder")}
           height="400px"
           onChange={(content) => updateForm({ content })}
-        />
+        />}
       </div>
 
-      {form.type !== 2 && (config?.enableHideContent || form.hideContent) ? (
+      {form.contentType!=="text" && form.type !== 2 && (config?.enableHideContent || form.hideContent) ? (
         <div className="field">
           <ContentEditor topic allowImages={canTeach}
             contentType="html"
@@ -355,7 +363,7 @@ export function TopicEditForm({
       <div className="form-footer">
         <Button
           type="button"
-          disabled={publishing || attachmentUploading || audioBusy}
+          disabled={publishing || attachmentUploading || audioBusy || imageBusy}
           onClick={() => void submit()}
         >
           {t("pages.topic.edit.submitBtn")}

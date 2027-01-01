@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useEffect, useRef, useState } from "react"
+import { memo, useEffect, useRef } from "react"
 import { createTopicLayout } from "./topic-layout"
 import {
   CheckCircle2,
@@ -32,7 +32,7 @@ function formatCompactTopicViewCount(viewCount?: number) {
 }
 
 function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
-  const imageCount = topic.type === 1 ? topic.imageList?.length || 0 : 0
+  const imageCount = topic.imageList?.length || 0
   const hasVote = Boolean(topic.vote)
 
   if (!imageCount && !hasVote) {
@@ -71,14 +71,6 @@ function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
 
 const topicLayout=createTopicLayout()
 
-function TopicPreview({src,priority}:{src:string;priority:boolean}) {
-  const [failed,setFailed]=useState(false)
-  if (failed) return <span className="grid h-full w-full place-items-center text-muted-foreground"><ImageIcon aria-hidden size={20}/></span>
-  return <img src={src} alt="" decoding="async"
-    loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"low"}
-    className="h-full w-full object-cover" onError={()=>setFailed(true)} />
-}
-
 export const TopicListItem = memo(function TopicListItem({
   topic,
   showSticky,
@@ -106,7 +98,7 @@ export const TopicListItem = memo(function TopicListItem({
   const displayName =
     topic.user.nickname || topic.user.username || topic.user.id
   const topicHref = `/topic/${topic.id}`
-  const count = topic.imageList?.length || 0
+
 
   if (resolvedVariant === "compact") {
     const compactTitle = topic.title || tr("查看帖子")
@@ -268,25 +260,6 @@ export const TopicListItem = memo(function TopicListItem({
         ) : (
           <Link href={topicHref} className={read?"text-muted-foreground":"font-medium"}>{topic.title || tr("查看帖子")}</Link>
         )}
-            {topic.imageList?.length ? (
-              <ul className={`-mx-3 grid gap-0.5 sm:-mx-4 ${count===1?"grid-cols-1":count===2||count===4?"grid-cols-2":"grid-cols-3"}`}>
-                {topic.imageList.slice(0, 9).map((image, index) => (
-                  <li
-                    key={`${image.preview || image.url || "image"}-${index}`}
-                    className={count===1?"aspect-[4/3]":"aspect-square"}
-                  >
-                    <Link
-                      href={topicHref}
-                      aria-label={topic.title || t("component.topicList.hasImages")}
-                      rel="noopener noreferrer"
-                      className="block h-full w-full overflow-hidden bg-muted"
-                    >
-                      <TopicPreview src={image.preview || image.url || ""} priority={first && index===0}/>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">

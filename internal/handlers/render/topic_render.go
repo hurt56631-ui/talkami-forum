@@ -164,17 +164,17 @@ func buildTopicFields(topic *models.Topic, buildContent bool) *resp.TopicRespons
 
 	// 构建内容
 	if buildContent {
-		if !constants.IsTweetTopicType(topic.Type) {
+		if !constants.IsTweetTopicType(topic.Type) && topic.ContentType != constants.ContentTypeText {
 			contentHtml := topic.Content
 			if topic.ContentType == constants.ContentTypeMarkdown {
 				contentHtml = markdown.ToHTML(topic.Content)
 			}
 			rsp.Content, rsp.Toc = handleTopicHtmlContent(contentHtml)
 		} else {
-			rsp.Content = html.EscapeString(topic.Content)
+			rsp.Content = strings.ReplaceAll(html.EscapeString(topic.Content), "\n", "<br>")
 		}
 	} else {
-		if !constants.IsTweetTopicType(topic.Type) {
+		if !constants.IsTweetTopicType(topic.Type) && topic.ContentType != constants.ContentTypeText {
 			contentHtml := topic.Content
 			if topic.ContentType == constants.ContentTypeMarkdown {
 				contentHtml = markdown.ToHTML(topic.Content)
@@ -191,6 +191,8 @@ func buildTopicFields(topic *models.Topic, buildContent bool) *resp.TopicRespons
 		} else {
 			rsp.Content = html.EscapeString(topic.Content)
 		}
+	}
+	if buildContent {
 		rsp.ImageList = BuildImageList(topic.ImageList)
 	}
 
