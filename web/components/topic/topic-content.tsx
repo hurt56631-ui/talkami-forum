@@ -22,16 +22,16 @@ export function TopicContent({ topic }: { topic: Topic }) {
         />
       ) : null}
       {topic.imageList?.length ? (
-        <ul className={`mt-3 grid list-none gap-1.5 p-0 ${imageCount===1?"grid-cols-1":imageCount===2?"grid-cols-2":"grid-cols-3"}`}>
+        <ul className={`-mx-4 mt-3 grid list-none gap-0.5 p-0 ${imageCount===1?"grid-cols-1":imageCount===2||imageCount===4?"grid-cols-2":"grid-cols-3"}`}>
           {topic.imageList.map((image, index) => (
-            <li key={`${image.preview || image.url || index}`} className="min-w-0 cursor-pointer overflow-hidden rounded-lg p-0">
+            <li key={`${image.preview || image.url || index}`} className="min-w-0 cursor-pointer overflow-hidden p-0">
               <PreviewableImage
                 src={image.preview || image.url || ""}
                 previewSrcList={previewSrcList}
                 initialIndex={index}
                 alt=""
-                className={`m-0 block cursor-zoom-in overflow-hidden rounded object-cover p-0 transition-all duration-500 ease-out hover:scale-[1.04] ${
-                  imageCount <= 1 ? "h-auto w-full max-h-[520px] object-contain" : "aspect-square w-full"
+                className={`m-0 block cursor-zoom-in overflow-hidden object-cover p-0 transition-all duration-500 ease-out hover:scale-[1.04] ${
+                  imageCount <= 1 ? "h-auto w-full" : "aspect-square w-full"
                 }`}
               />
             </li>

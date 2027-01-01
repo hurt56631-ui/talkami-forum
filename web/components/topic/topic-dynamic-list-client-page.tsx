@@ -8,7 +8,6 @@ import { LoadMore } from "@/components/common/load-more"
 import { HomeAside } from "@/components/layout/home-aside"
 import { MainShell } from "@/components/layout/main-shell"
 import { PageLoading } from "@/components/common/page-state"
-import { TopicFeedTabs } from "@/components/topic/topic-feed-tabs"
 import { TopicListItem } from "@/components/topic/topic-list-item"
 import { TopicsNavContent } from "@/components/topic/topics-nav-content"
 import { TopicSubCategoryNav } from "@/components/topic/topic-sub-category-nav"
@@ -78,9 +77,9 @@ export function TopicTagClientPage({
                 })
               }
               renderItems={(items) => (
-                <ul className="divide-y divide-border">
+                <ul className="bg-muted py-1 [&>li+li]:mt-2">
                   {items.map((topic,index) => (
-                    <TopicListItem key={topic.id} topic={topic} first={index===0} t={t} />
+                    <TopicListItem variant="default" key={topic.id} topic={topic} first={index===0} t={t} />
                   ))}
                 </ul>
               )}
@@ -220,9 +219,6 @@ export function NodeTopicClientPage({
             </div>
           ) : null}
           <div className="rounded-lg bg-background">
-            {categoryId <= 0 ? (
-              <TopicFeedTabs currentCategoryId={categoryId} />
-            ) : null}
             <TopicSubCategoryNav
               rootCategoryId={rootCategoryId}
               categories={subNodes}
@@ -230,7 +226,7 @@ export function NodeTopicClientPage({
             />
             {currentFilters.length > 0 ? (
               <div className="flex justify-between border-b border-border px-4 py-3">
-                <div className="text-base font-bold">
+                <div className="hidden text-base font-bold">
                   {currentFilterLabel}
                 </div>
                 <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1">
@@ -277,9 +273,9 @@ export function NodeTopicClientPage({
                 })
               }
               renderItems={(items) => (
-                <ul className="divide-y divide-border">
+                <ul className="bg-muted py-1 [&>li+li]:mt-2">
                   {items.map((topic,index) => (
-                    <TopicListItem
+                    <TopicListItem variant="default"
                       key={topic.id}
                       topic={topic} first={index===0}
                       showSticky

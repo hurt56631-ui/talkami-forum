@@ -195,56 +195,33 @@ func (s *commentService) onComment(tx *gorm.DB, comment *models.Comment) error {
 // GetComments 列表
 func (s *commentService) GetComments(entityType string, entityId int64, cursor int64, teacher ...int64) (comments []models.Comment, nextCursor int64, hasMore bool) {
 	limit := 20
-	var acceptedComment *models.Comment
-	var acceptedCommentId int64
-
-	onlyTeacher := len(teacher)>0 && teacher[0]>0
-	if !onlyTeacher && entityType == constants.EntityTopic {
-		if topic := TopicService.Get(entityId); topic != nil && topic.AcceptedCommentId > 0 {
-			acceptedCommentId = topic.AcceptedCommentId
-			if acceptedComment = repositories.CommentRepository.FindOne(sqls.DB(), sqls.NewCnd().
-				Eq("id", acceptedCommentId).
-				Eq("entity_type", entityType).
-				Eq("entity_id", entityId).
-				Eq("status", constants.StatusOk)); acceptedComment == nil {
-				acceptedCommentId = 0
-			}
-		}
-	}
-
-	// First page reserves one slot for accepted answer if present, so it can stay pinned on top.
-	normalLimit := limit
-	if cursor <= 0 && acceptedComment != nil {
-		normalLimit = limit - 1
-	}
-
 	cnd := sqls.NewCnd().
 		Eq("entity_type", entityType).
 		Eq("entity_id", entityId).
 		Eq("status", constants.StatusOk).
-		Desc("id").
-		Limit(normalLimit)
-	if onlyTeacher {cnd.Eq("user_id",teacher[0])}
-	if cursor > 0 {
-		cnd.Lt("id", cursor)
+		Limit(limit + 1)
+	if len(teacher) > 0 && teacher[0] > 0 {
+		cnd.Eq("user_id", teacher[0])
 	}
-	if acceptedCommentId > 0 {
-		cnd.Where("id <> ?", acceptedCommentId)
-	}
-
-	normalComments := repositories.CommentRepository.Find(sqls.DB(), cnd)
-
-	if cursor <= 0 && acceptedComment != nil {
-		comments = append(comments, *acceptedComment)
-	}
-	comments = append(comments, normalComments...)
-
-	if len(normalComments) > 0 {
-		nextCursor = normalComments[len(normalComments)-1].Id
-		hasMore = len(normalComments) >= normalLimit
+	if entityType == constants.EntityTopic {
+		cnd.Asc("id")
+		if cursor > 0 {
+			cnd.Gt("id", cursor)
+		}
 	} else {
-		nextCursor = cursor
-		hasMore = false
+		cnd.Desc("id")
+		if cursor > 0 {
+			cnd.Lt("id", cursor)
+		}
+	}
+	comments = repositories.CommentRepository.Find(sqls.DB(), cnd)
+	hasMore = len(comments) > limit
+	if hasMore {
+		comments = comments[:limit]
+	}
+	nextCursor = cursor
+	if len(comments) > 0 {
+		nextCursor = comments[len(comments)-1].Id
 	}
 	return
 }

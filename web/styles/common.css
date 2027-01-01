@@ -194,6 +194,11 @@
       padding: 0.5rem 0.5rem 0 !important;
     }
 
+    .main:has(.topics-wrapper),
+    .main:has(article):has(#JComment) {
+      padding-inline: 0 !important;
+    }
+
     .topics-nav,
     .topics-wrapper .topics-nav {
       display: none;
