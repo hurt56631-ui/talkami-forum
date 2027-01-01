@@ -72,3 +72,27 @@ export function sameHistoryGroup<T>(a:HistoryGroup<T>,b:HistoryGroup<T>) {
     a.quick===b.quick && a.notes.length===b.notes.length &&
     a.notes.every((note,i)=>note===b.notes[i]))
 }
+
+// Merge the server's descending subset without moving the cursor past any
+// unloaded rows. A read receipt for an old, unloaded thread is not a new page.
+export function patchInbox<T extends InboxRow>(previous:InboxPage<T>,updates:T[]):InboxPage<T> {
+  if (!updates.length) return previous
+  const floor=previous.more ? previous.rows.at(-1)?.note.id??0 : 0
+  const incoming=updates.filter(row=>row.note.id>=floor)
+  if (!incoming.length) return previous
+  const byPeer=new Map(incoming.map(row=>[row.user.id,row]))
+  const keep=previous.rows.filter(row=>{
+    const change=byPeer.get(row.user.id)
+    if (!change) return true
+    if (change.note.id>=row.note.id) return false
+    byPeer.delete(row.user.id)
+    return true
+  })
+  const rows:T[]=[]
+  let i=0
+  for (const row of byPeer.values()) {
+    while (i<keep.length && keep[i].note.id>row.note.id) rows.push(keep[i++])
+    rows.push(row)
+  }
+  return {rows:rows.concat(keep.slice(i)),more:previous.more}
+}

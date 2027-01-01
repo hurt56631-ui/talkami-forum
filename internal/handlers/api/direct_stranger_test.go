@@ -113,8 +113,12 @@ func TestDirectReadPages(t *testing.T) {
  rows,more,err:=dmInboxPage(db,1,0)
  if err!=nil||queries!=1||len(rows)!=30||!more {t.Fatalf("head %d %d %v %v",queries,len(rows),more,err)}
  if rows[0].Body!=body+"…"||rows[0].Nickname!="用户"||rows[1].Body!=body||rows[29].Peer!=3 {t.Fatal("incorrect preview or boundary")}
+ subset,extra,err:=dmInboxPage(db,1,0,2,32,80,81,90)
+ if err!=nil||queries!=2||extra||len(subset)!=2||subset[0].Peer!=32||subset[1].Peer!=2||subset[1].Unread!=2 {t.Fatalf("scoped inbox %+v %v",subset,err)}
+ other,_,err:=dmInboxPage(db,2,0,32)
+ if err!=nil||queries!=3||len(other)!=0 {t.Fatal("cross-account inbox leak")}
  rows,more,err=dmInboxPage(db,1,rows[29].LastNote)
- if err!=nil||queries!=2||len(rows)!=1||more||rows[0].Nickname!="two"||rows[0].Avatar!="pic"||rows[0].Peer!=2 {t.Fatalf("tail %+v %v",rows,err)}
+ if err!=nil||queries!=4||len(rows)!=1||more||rows[0].Nickname!="two"||rows[0].Avatar!="pic"||rows[0].Peer!=2 {t.Fatalf("tail %+v %v",rows,err)}
 }
 
 func TestDirectUploadBounds(t *testing.T) {

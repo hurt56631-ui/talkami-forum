@@ -91,13 +91,14 @@ type dmPreview struct {
 
 // The extra character distinguishes an exact 64-character preview from a
 // truncated message. Both SQLite and MySQL SUBSTR count characters for text.
-func dmInboxPage(db *gorm.DB, me, before int64) ([]dmPreview,bool,error) {
+func dmInboxPage(db *gorm.DB, me, before int64, peers ...int64) ([]dmPreview,bool,error) {
  q:=db.Table("t_direct_thread AS t").
   Select("t.peer,t.last_note,t.unread,t.blocked,n.sender,n.sent,n.mime,SUBSTR(n.body,1,65) AS body,COALESCE(u.nickname,'用户') AS nickname,u.avatar").
   Joins("JOIN t_direct_note AS n ON n.id=t.last_note AND ((n.sender=t.owner AND n.recipient=t.peer) OR (n.sender=t.peer AND n.recipient=t.owner))").
   Joins("LEFT JOIN t_user AS u ON u.id=t.peer").
   Where("t.owner = ? AND t.last_note > 0",me)
  if before>0 { q=q.Where("t.last_note < ?",before) }
+ if len(peers)>0 {q=q.Where("t.peer IN ?",peers)}
  var rows []dmPreview
  if err:=q.Order("t.last_note DESC").Limit(31).Find(&rows).Error;err!=nil {return nil,false,err}
  more:=len(rows)>30
@@ -111,7 +112,17 @@ func dmInboxPage(db *gorm.DB, me, before int64) ([]dmPreview,bool,error) {
 func dmInbox(c *gin.Context) {
  me:=common.GetCurrentUser(c).Id
  before,_:=strconv.ParseInt(c.Query("before"),10,64)
- page,more,err:=dmInboxPage(sqls.DB().WithContext(c.Request.Context()),me,before)
+ var peers []int64
+ if raw:=c.Query("peers");raw!="" {
+  if before!=0 || len(raw)>12*129 {c.Status(400);return}
+  for _,value:=range strings.Split(raw,",") {
+   if len(peers)>=12 || value=="" || len(value)>128 {c.Status(400);return}
+   peer:=idcodec.Decode(value)
+   if peer<=0 || peer==me {c.Status(400);return}
+   peers=append(peers,peer)
+  }
+ }
+ page,more,err:=dmInboxPage(sqls.DB().WithContext(c.Request.Context()),me,before,peers...)
  if err!=nil {c.Status(500);return}
  rows:=make([]gin.H,0,len(page))
  for _,t:=range page {
@@ -119,7 +130,7 @@ func dmInbox(c *gin.Context) {
   user:=models.User{Model:models.Model{Id:t.Peer},Nickname:t.Nickname,Avatar:t.Avatar}
   rows=append(rows,gin.H{"user":dmUserProfile(&user),"note":dmNote(n,me),"unread":t.Unread,"blocked":t.Blocked})
  }
- ginx.WriteJSON(c,gin.H{"rows":rows,"more":more})
+ ginx.WriteJSON(c,gin.H{"rows":rows,"more":more,"partial":len(peers)>0})
 }
 
 type dmThreadInfo struct {
@@ -179,7 +190,7 @@ func dmRead(c *gin.Context) {
  last,_:=strconv.ParseInt(c.Query("last"),10,64)
  res:=sqls.DB().Model(&models.DirectThread{}).Where("owner = ? AND peer = ? AND last_note = ? AND unread > 0",me,peer,last).Update("unread",0)
  if res.Error!=nil {c.Status(500);return}
- if res.RowsAffected>0 {dmNotify(me,"read")}
+ if res.RowsAffected>0 {dmNotify(me,"read:"+idcodec.Encode(peer))}
  ginx.WriteJSON(c,gin.H{"ok":true})
 }
 

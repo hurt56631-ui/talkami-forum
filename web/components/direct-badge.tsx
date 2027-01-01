@@ -13,6 +13,9 @@ function subscribe(owner:string,lease:Lease) {
   if (current?.owner!==owner) current={owner,events:createDirectEvents(Math.random,owner)}
   return current.events.subscribe(lease)
 }
+export function subscribeInbox(owner:string,inbox:(ids?:string[])=>void) {
+  return subscribe(owner,{inbox})
+}
 export function refreshDirect() { current?.events.invalidate() }
 export function refreshPeer(peer:string) { current?.events.invalidate("thread:"+peer) }
 

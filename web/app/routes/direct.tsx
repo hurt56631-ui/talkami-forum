@@ -2,12 +2,12 @@ import * as React from "react"
 import { Link, useSearchParams } from "react-router"
 import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell, UserPlus } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
-import { useDirectUpdates, refreshPeer, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
+import { subscribeInbox, useDirectUpdates, refreshPeer, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
-import { boundedRead, createReadSync } from "@/components/direct-events"
+import { createInboxChanges, boundedRead, createReadSync } from "@/components/direct-events"
 import { createChatGroupObservers } from "@/components/chat-group-observers"
 import { createTextOutbox, prepareSend, type SendAttempt } from "@/components/direct-send"
-import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest, mergeInbox, groupHistory, sameHistoryGroup, type HistoryGroup } from "@/components/chat-history-window"
+import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest, mergeInbox, patchInbox, groupHistory, sameHistoryGroup, type HistoryGroup } from "@/components/chat-history-window"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
@@ -108,7 +108,6 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
     return ()=>media.removeEventListener("change",update)
   },[])
   const visible=!peer || wide
-  const version=useDirectUpdates("",visible)
   const runner=React.useRef<ReturnType<typeof createReadSync>|null>(null)
   const [list,setList] = React.useState<Inbox|undefined>(initial?.list)
   const box=React.useRef<HTMLDivElement>(null)
@@ -131,13 +130,18 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
   React.useEffect(()=>{if(visible&&box.current)box.current.scrollTop=position.current},[visible])
   const notificationCount = useUnreadMessageCount()
   const portal = usePortal()
-  async function load(before=0,signal?:AbortSignal) {
+  async function load(before=0,signal?:AbortSignal,ids?:string[]) {
     setError(false)
     if (!owner) return
     if (before) setBusy(true)
     try {
-      const page = await directRequest<Inbox>(owner,"/api/direct/inbox",{params:{before},signal})
+      const peers=listRef.current ? ids?.join(",") : undefined
+      const page = await directRequest<Inbox & {partial?:boolean}>(owner,"/api/direct/inbox",{params:{before,peers},signal})
       if (signal?.aborted) return
+      if (page.partial && peers) {
+        setList(prev=>prev ? patchInbox(prev,page.rows) : prev)
+        return
+      }
       fetchedAt.current=Date.now()
       setList(prev=>mergeInbox(prev,page,before))
     } catch (error) {
@@ -149,11 +153,17 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
   }
   React.useEffect(()=>{
     if (!visible) return
-    const task=createReadSync(signal=>load(0,signal),()=>setError(true))
+    const changes=createInboxChanges()
+    const task=createReadSync(async signal=>{
+      const ids=changes.take()
+      try {await load(0,signal,ids)}
+      catch (error) {changes.add(ids);throw error}
+    },()=>{changes.add();setError(true)})
     runner.current=task
-    return ()=>{task.dispose();runner.current=null}
+    const stop=subscribeInbox(owner,ids=>{changes.add(ids);void task.request()})
+    void task.request()
+    return ()=>{stop?.();task.dispose();runner.current=null}
   },[visible,owner])
-  React.useEffect(()=>{if(visible)void runner.current?.request()},[visible,version,owner])
   function more(){
     const before=list?.rows.at(-1)?.note.id
     if(!before||paging.current)return

@@ -1,11 +1,11 @@
 // Each tab shares one stream across the portal, directory, inbox and active chat.
 // A frame contains only a scope. Message data is always read via authenticated HTTP.
 type Listener = () => void
-export type Lease = { peer?: string; update?: Listener; presence?: Listener }
+export type Lease = { inbox?:(ids?:string[])=>void; peer?: string; update?: Listener; presence?: Listener }
 
 // Only the elected tab owns the EventSource. A queued lock is promoted on
 // navigation or tab crash. The relay never contains message text or media.
-const relayScope=/^(update|presence|read|thread:[A-Za-z0-9_-]{1,128})$/
+const relayScope=/^(update|presence|read|(?:read|thread):[A-Za-z0-9_-]{1,128})$/
 function joinRelay(account:string, acquired:Listener, receive:(scope:string)=>void, fallback:Listener) {
   if (!account || !window.isSecureContext || !window.BroadcastChannel || !window.navigator.locks) return
   const name="talkami:direct:v1:"+account
@@ -65,6 +65,7 @@ function joinRelay(account:string, acquired:Listener, receive:(scope:string)=>vo
 export function createDirectEvents(random=Math.random, account="") {
   const leases = new Set<Lease>()
   const peers = new Set<string>()
+  const changed=createInboxChanges()
   let all = false
   let live: EventSource | undefined
   let relay: ReturnType<typeof joinRelay>
@@ -82,13 +83,21 @@ export function createDirectEvents(random=Math.random, account="") {
 
   function invalidate(scope = "update") {
     if (document.hidden || suspended || !online() || !leases.size) return
-    if (scope.startsWith("thread:")) peers.add(scope.slice(7))
-    else if (scope !== "read") all = true
+    if (/^(thread|read):[A-Za-z0-9_-]{1,128}$/.test(scope)) {
+      const peer=scope.slice(scope.indexOf(":")+1)
+      changed.add([peer])
+      if (scope.startsWith("thread:")) peers.add(peer)
+    } else {
+      changed.add()
+      if (scope!=="read") all=true
+    }
     if (flush !== undefined) return
     flush = window.setTimeout(() => {
       flush = undefined
+      const ids=changed.take()
       if (!document.hidden && !suspended && online()) {
         for (const l of leases) {
+          l.inbox?.(ids)
           if (!l.peer || all || peers.has(l.peer)) l.update?.()
         }
       }
@@ -191,7 +200,7 @@ export function createDirectEvents(random=Math.random, account="") {
     if (relay?.follower()) return leave()
     idle = window.setTimeout(() => { if (document.hidden) leave() }, 30000)
   }
-  function offline() { leave(); recovered(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear() }
+  function offline() { leave(); recovered(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear();changed.take() }
   function hide() { suspended = true; leave() }
   function show(e: PageTransitionEvent) { if (e.persisted) {suspended=false;resume()} }
   function subscribe(lease: Lease) {
@@ -218,6 +227,7 @@ export function createDirectEvents(random=Math.random, account="") {
       flush = undefined
       all = false
       peers.clear()
+      changed.take()
       window.removeEventListener("online", resume)
       window.removeEventListener("offline", offline)
       window.removeEventListener("pagehide", hide)
@@ -304,4 +314,26 @@ export function createReadSync(
     request:task.request,
     dispose(){clear();task.dispose()}
   }
+}
+
+// An unscoped invalidation or a large burst requires a complete head refresh.
+// Keep that decision until the next read actually starts.
+export function createInboxChanges() {
+  const pending=new Set<string>()
+  let full=false
+  function add(ids?:string[]) {
+    if (!ids?.length) full=true
+    if (full) return
+    for (const id of ids) {
+      pending.add(id)
+      if (pending.size>12) {full=true;break}
+    }
+  }
+  function take() {
+    const ids=full || !pending.size ? undefined : [...pending]
+    full=false
+    pending.clear()
+    return ids
+  }
+  return {add,take}
 }
