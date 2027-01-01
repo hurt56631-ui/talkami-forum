@@ -3,7 +3,6 @@ package api
 import (
  "strconv"
  "bbs-go/internal/cache"
- "bbs-go/internal/pkg/validate"
  "bbs-go/internal/pkg/config"
  "net/http"
  "strings"
@@ -65,14 +64,7 @@ func dmSavePartner(c *gin.Context) {
  if len(services.ForbiddenWordService.Check(p.Intro))>0 {ginx.WriteJSON(c,ginx.ErrorMessage("内容包含违禁词，请修改后重试"));return}
  fields:=map[string]any{}
  if info:=edit.Identity;info!=nil {
-  info.Username=strings.TrimSpace(info.Username)
   info.Nickname=strings.TrimSpace(info.Nickname)
-  if info.Username!=u.Username.String {
-   if info.Username=="" || len(info.Username)>32 || validate.IsUsername(info.Username)!=nil || services.UserService.GetByUsername(info.Username)!=nil {
-    ginx.WriteJSON(c,ginx.ErrorMessage("用户名无效或已被使用"));return
-   }
-   fields["username"]=info.Username
-  }
   if info.Nickname!=u.Nickname {
    min,max:=constants.NicknameMinLengthEnUS,constants.NicknameMaxLengthEnUS
    if config.Instance.Language==config.LanguageZhCN || config.Instance.Language==config.LanguageZhTW {min,max=constants.NicknameMinLengthZhCN,constants.NicknameMaxLengthZhCN}

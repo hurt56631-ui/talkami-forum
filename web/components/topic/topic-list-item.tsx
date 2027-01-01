@@ -5,7 +5,7 @@ import { createTopicLayout } from "./topic-layout"
 import {
   CheckCircle2,
   CircleHelp,
-  ImageIcon, Headphones,
+  ImageIcon, Headphones, Eye,
   ListChecks,
   MessageCircle,
 } from "lucide-react"
@@ -34,11 +34,11 @@ function getTopicImageSizeClass(count: number) {
   return "aspect-square w-[calc(33.333%_-_6px)] sm:w-[120px]"
 }
 
-function formatCompactTopicCommentCount(commentCount?: number) {
-  if (!commentCount || commentCount <= 0) {
+function formatCompactTopicViewCount(viewCount?: number) {
+  if (!viewCount || viewCount <= 0) {
     return "0"
   }
-  return commentCount > 9999 ? "9999+" : String(commentCount)
+  return viewCount > 9999 ? "9999+" : String(viewCount)
 }
 
 function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
@@ -108,7 +108,7 @@ export const TopicListItem = memo(function TopicListItem({
   const currentUser=useCurrentUser()
   const read=useTopicRead(String(currentUser?.id||'guest'),topic.id)
   const resolvedVariant: TopicListVariant =
-    variant || (portal ? "default" : config?.topicListStyle === "compact" ? "compact" : "default")
+    variant || (config?.topicListStyle === "compact" ? "compact" : "default")
   const row=useRef<HTMLLIElement>(null)
   useEffect(()=>{
     if (row.current && !topic.vote) return topicLayout.watch(row.current)
@@ -208,9 +208,9 @@ export const TopicListItem = memo(function TopicListItem({
           </div>
           <span
             className="inline-flex h-7 min-w-9 items-center justify-center rounded-full bg-muted px-2 text-sm leading-none font-medium text-muted-foreground"
-            aria-label={tr("评论数")}
+            aria-label="views"
           >
-            <MessageCircle size={14} className="mr-1"/>{formatCompactTopicCommentCount(topic.commentCount)}
+            <Eye size={14} className="mr-1"/>{formatCompactTopicViewCount(topic.viewCount)}
           </span>
         </div>
       </li>

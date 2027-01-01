@@ -102,7 +102,7 @@ test("public projections do not contain locked patterns or private lesson files"
 })
 
 
-test("partner virtual list stays bounded and presence labels expire",async()=>{
+test("partner virtual list stays bounded and presence labels respect unavailable timestamps",async()=>{
  const {partnerWindow,presenceLabel}=await import("../components/partner-presence.ts")
  assert.deepEqual(partnerWindow(10000,0,600,112),{start:0,end:10})
  const mid=partnerWindow(10000,112000,600,112)
@@ -110,8 +110,10 @@ test("partner virtual list stays bounded and presence labels expire",async()=>{
  assert.deepEqual(partnerWindow(0,200,600,112),{start:0,end:0})
  assert.equal(presenceLabel(undefined),"")
  assert.equal(presenceLabel({online:true}),"在线")
- assert.equal(presenceLabel({online:false,lastActive:100000},400000),"5分钟前活跃")
- assert.equal(presenceLabel({online:false,lastActive:100000},100000+86400001),"离线")
+ assert.equal(presenceLabel({online:false,lastActive:100000},400000),"5分钟前在线")
+ assert.equal(presenceLabel({online:false}),"")
+ const stamp=new Date(2026,11,31,10,36).getTime()
+ assert.equal(presenceLabel({online:false,lastActive:stamp},stamp+3600000),"上次在线 12-31 10:36")
 })
 
 test("IP shell revalidates, model reuses immutable bytes, private routes stay outside caches",async()=>{

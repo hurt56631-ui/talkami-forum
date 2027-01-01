@@ -2,9 +2,15 @@ export type Presence={online:boolean;lastActive?:number}
 export function presenceLabel(p?:Presence,now=Date.now(),locale="zh-CN") {
  if(!p)return ""
  if(p.online)return (locale==="my-MM"?"အွန်လိုင်း":"在线")
- if(!p.lastActive||now-p.lastActive>86400000)return (locale==="my-MM"?"အော့ဖ်လိုင်း":"离线")
- const minutes=Math.max(1,Math.round((now-p.lastActive)/60000))
- return minutes<60?(locale==="my-MM"? "လွန်ခဲ့သော "+minutes+" မိနစ်":minutes+"分钟前活跃"):(locale==="my-MM"?"လွန်ခဲ့သော "+Math.floor(minutes/60)+" နာရီ":Math.floor(minutes/60)+"小时前活跃")
+ if(!p.lastActive || !Number.isFinite(p.lastActive))return ""
+ const my=locale==="my-MM"
+ const minutes=Math.max(1,Math.floor((now-p.lastActive)/60000))
+ if(minutes<60)return my?`${minutes} မိနစ်အရင်က အွန်လိုင်း`:`${minutes}分钟前在线`
+ const date=new Date(p.lastActive)
+ const pad=(n:number)=>String(n).padStart(2,"0")
+ const day=`${pad(date.getMonth()+1)}-${pad(date.getDate())}`
+ const time=`${pad(date.getHours())}:${pad(date.getMinutes())}`
+ return my?`နောက်ဆုံး ${day} ${time}`:`上次在线 ${day} ${time}`
 }
 
 export function partnerWindow(length:number,scroll:number,height:number,rowHeight:number,overscan=4) {

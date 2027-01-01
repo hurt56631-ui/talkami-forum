@@ -266,7 +266,6 @@ function PartnersContent({owner}:{owner:string}) {
  },[list,busy,error,end,load,editing,connected])
  async function save(e:React.FormEvent) {
   e.preventDefault()
-  if(info&&info.username.trim()!==profile?.identity?.username&&!window.confirm(tr("修改后请使用新用户名登录，确认修改？")))return
   setSaving(true);setError("")
   try {
    const p=await directRequest<Profile>(owner,"/api/direct/partner",{method:"POST",headers:{"X-Direct":"1"},body:draft})
@@ -307,9 +306,7 @@ function PartnersContent({owner}:{owner:string}) {
     <div className="space-y-4">
      {info&&<>
       <label className="block text-sm">{tr("昵称")}<small className="ml-2 text-muted-foreground">{locale==="my-MM"?"အများမြင်ရမယ့်အမည်":"聊天和论坛显示的名字"}</small><input className={field} required maxLength={16} value={info.nickname} onChange={e=>identity("nickname",e.target.value)}/></label>
-      <label className="block text-sm">{tr("登录用户名")}<small className="ml-2 text-muted-foreground">{locale==="my-MM"?"အကောင့်ဝင်ဖို့ သုံးပါ":"用于登录账号"}</small><input className={field} autoCapitalize="none" maxLength={32} value={info.username} onChange={e=>identity("username",e.target.value)}/></label>
       <label className="block text-sm">{tr("性别")}<select className={field} value={info.gender} onChange={e=>identity("gender",e.target.value)}><option value="">{tr("未设置")}</option><option value="m">{tr("男")}</option><option value="f">{tr("女")}</option></select></label>
-      <label className="block text-sm">{tr("个人简介")}<textarea rows={2} maxLength={280} className={field} value={info.description} onChange={e=>identity("description",e.target.value)}/></label>
      </>}
      <p className="text-xs leading-loose text-muted-foreground">{tr("公开资料后才能主动打招呼，每24小时最多联系10位新语伴。")}</p>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.visible} onChange={e=>setDraft({...draft,visible:e.target.checked})}/>{tr("公开我的语伴资料")}</label>
@@ -319,7 +316,10 @@ function PartnersContent({owner}:{owner:string}) {
      <Language value={draft.learning} onChange={learning=>setDraft({...draft,learning})} placeholder={tr("选择学习语言")}/>
      <select aria-label={tr("HSK水平")} value={draft.hsk} onChange={e=>setDraft({...draft,hsk:Number(e.target.value)})} className={field}><option value={0}>{tr("HSK 未设置")}</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select>
      <label className="block text-sm">{tr("国籍（必填）")}<select required className={field} value={draft.country||""} onChange={e=>setDraft({...draft,country:e.target.value})}><option disabled value="">{tr("请选择国籍")}</option>{countries.map(([id,label])=><option key={id} value={id}>{flag(id)} {tr(label)}</option>)}</select></label>
-     <textarea maxLength={280} rows={3} placeholder={tr("介绍自己的学习目标和兴趣")} className={field} value={draft.intro} onChange={e=>setDraft({...draft,intro:e.target.value})}/>
+     <label className="block text-sm">{tr("个人简介")}<textarea maxLength={280} rows={3} placeholder={tr("介绍自己的学习目标和兴趣")} className={field} value={draft.intro || info?.description || ""} onChange={e=>{
+      const intro=e.target.value
+      setDraft({...draft,intro,identity:info?{...info,description:intro}:undefined})
+     }}/></label>
      {error&&<p className="text-sm text-rose-600">{error}</p>}
      <button className={button+" w-full"} disabled={saving}>{saving?tr("保存中…"):tr("保存资料")}</button>
     </div>

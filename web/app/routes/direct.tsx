@@ -344,6 +344,29 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   React.useEffect(()=>()=>pageRequest.current?.abort(),[peer,owner])
   const [pending,setPending] = React.useState(false)
   const box = React.useRef<HTMLDivElement>(null)
+  const dock=React.useRef<HTMLDivElement>(null)
+  const jumpButton=React.useRef<HTMLButtonElement>(null)
+  const hideJump=React.useRef<number | undefined>(undefined)
+  function revealJump(el:HTMLDivElement){
+    const button=jumpButton.current
+    if(!button)return
+    window.clearTimeout(hideJump.current)
+    button.hidden=!detached && el.scrollHeight-el.clientHeight-el.scrollTop<32
+    if(!button.hidden)hideJump.current=window.setTimeout(()=>{button.hidden=true},1000)
+  }
+  React.useLayoutEffect(()=>{
+    const log=box.current, panel=dock.current
+    if(!log||!panel)return
+    const resize=()=>{
+      const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<32
+      log.style.paddingBottom=panel.offsetHeight+8+"px"
+      if(pinned)log.scrollTop=log.scrollHeight
+    }
+    resize()
+    const observer=new ResizeObserver(resize)
+    observer.observe(panel)
+    return ()=>{observer.disconnect();window.clearTimeout(hideJump.current)}
+  },[])
   const history = (before=0,signal?:AbortSignal,after=0,meta=false,catchup=false)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,revision:pageRef.current?.revision||0,catchup:catchup?"1":"",meta:meta?"1":""},signal})
   const bottom = () => {
     const el=box.current
@@ -521,12 +544,12 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     <VirtualGroup quotes={quotes} key={group.key} group={group} self={self} peer={partner} observers={groupObservers}/>
   ),[groups,groupObservers,partner,self,quotes])
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[linear-gradient(150deg,#e2f2f3,#edf0fb_55%,#e6f5ed)] dark:bg-[linear-gradient(150deg,#102330,#181d30)]">
-    <div className="relative z-10 mx-2 mt-[max(8px,env(safe-area-inset-top))] flex min-h-14 items-center justify-between gap-2 px-1 py-1">
-      <Link to="/direct" className={icon+" size-12 bg-background/95 shadow-sm ring-1 ring-black/5"} aria-label={tr("返回私信")}><ChevronLeft size={24}/></Link>
+    <div className="absolute inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-20 flex h-[54px] items-center justify-between gap-2">
+      <Link to="/direct" className={icon+" !size-11 bg-background/75 backdrop-blur-xl shadow-sm ring-1 ring-black/5"} aria-label={tr("返回私信")}><ChevronLeft size={23}/></Link>
       {page && <>
-        <Link to={"/user/"+page.user.id} className="flex min-w-0 max-w-[min(68%,320px)] items-center gap-2 rounded-full py-1 pl-1 pr-5 bg-background/95 shadow-sm ring-1 ring-black/5">
-        <Avatar user={page.user} small/><div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{online&&!page.blocked&&presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
-        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" size-12 bg-background/95 shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
+        <Link to={"/user/"+page.user.id} className="flex min-w-0 h-full flex-1 items-center gap-2 rounded-full pl-1.5 pr-2 bg-background/75 backdrop-blur-xl shadow-sm ring-1 ring-black/5">
+        <Avatar user={page.user} small/><div className="min-w-0"><strong className="block truncate leading-5">{page.user.name}</strong>{online&&!page.blocked&&presence&&(presence.online||!!presence.lastActive)&&<span className={"block text-[11px] leading-4 [overflow-wrap:anywhere] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
+        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" !size-11 bg-background/75 backdrop-blur-xl shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setSettings(true)}}>{tr("翻译设置")}</button>
@@ -538,8 +561,8 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         <UserReportDialog open={report} onOpenChange={setReport} dataId={page.user.id} dataType="user"/>
       </>}
     </div>
-    <div ref={box} role="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [overflow-anchor:none] md:px-7" onClick={()=>setMenu(false)}
-      onScroll={e=>{const el=e.currentTarget;if(pending && !detached && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshPeer(peer)}}}>
+    <div ref={box} role="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-[calc(max(8px,env(safe-area-inset-top))+62px)] [overflow-anchor:none] md:px-7" onClick={()=>setMenu(false)}
+      onScroll={e=>{const el=e.currentTarget;revealJump(el);if(pending && !detached && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshPeer(peer)}}}>
       {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={!!paging||jumping} onClick={()=>void move("older")}>{tr("查看更早消息")}</button>}
       {!error && !page && <p className="text-center text-sm">{tr("正在打开会话…")}</p>}
       {page && !echoes.length && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>{tr("和{name}打个招呼吧",{name:page.user.name})}</div>}
@@ -557,9 +580,16 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         </div>)}
       {detached && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600 disabled:opacity-50" disabled={!!paging||jumping} onClick={()=>void move("newer")}>{tr("查看较新消息")}</button>}
     </div>
-    {(detached||pending) && <button disabled={jumping} onClick={()=>{if(detached)jumpLatest();else{bottom();refreshPeer(peer)}}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white disabled:opacity-50">{tr(jumping?"正在加载…":detached?"返回最新消息":"新消息 ↓")}</button>}
-    {error && <button className="p-2 text-sm text-rose-600" onClick={()=>refreshPeer(peer)}>{error}</button>}
+    <div ref={dock} className="absolute inset-x-0 bottom-0 z-10 flex flex-col">
+      <button ref={jumpButton} hidden type="button" disabled={jumping} aria-label={tr("返回最新消息")}
+        className="absolute bottom-full right-3 mb-2 size-11 rounded-full bg-background/90 shadow-md ring-1 ring-black/5 backdrop-blur-lg disabled:opacity-50"
+        onClick={()=>{if(jumpButton.current)jumpButton.current.hidden=true;if(detached)jumpLatest();else{bottom();refreshPeer(peer)}}}>
+        <ChevronDown className="mx-auto" size={23}/>
+      </button>
+      {(pending||jumping) && <button disabled={jumping} onClick={()=>{if(detached)jumpLatest();else{bottom();refreshPeer(peer)}}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white">{tr(jumping?"正在加载…":"新消息 ↓")}</button>}
+    {error && <button className="rounded-lg bg-background/90 p-2 text-sm text-rose-600" onClick={()=>refreshPeer(peer)}>{error}</button>}
     {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">{tr("已拉黑，点击解除")}</button> : page.needsProfile ? <Link className="block bg-background px-5 py-4 text-center text-sm font-medium leading-loose text-indigo-600" to="/partners?edit=1">{tr("请先公开语伴资料并填写国籍、母语和学习语言")} →</Link> : <Composer reply={reply} clearReply={()=>setReply(undefined)} online={online} textBusy={textBusy} startText={startText} setUploading={setUploading} peer={peer} owner={owner} remaining={page.strangerRemaining} rejected={page.strangerRejected} onSent={()=>{const current=pageRef.current;if(current&&!atLatest(current.rows,current.last))jumpLatest();else refreshPeer(peer)}}/>)}
+    </div>
   </section>
 }
 
@@ -626,14 +656,14 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
     {reply&&<div className="mb-1 flex items-center gap-2 rounded-xl border-l-4 border-indigo-500 bg-background px-3 text-sm"><span className="flex-1 truncate">{tr("回复：")}{reply.text||tr("语音消息")}</span><button aria-label={tr("取消回复")} className={icon} onClick={clearReply}><X size={16}/></button></div>}
-    {remaining !== undefined && remaining >= 0 && <p className="mb-2 text-center text-xs text-muted-foreground">{rejected ? tr("对方不接收陌生人消息") : remaining ? tr("还可发送{n}条，对方回复后可继续",{n:remaining}) : tr("请等待对方回复后继续聊天")}</p>}
-    {!online && <p role="status" className="mb-2 text-xs text-muted-foreground">{tr("网络未连接，草稿已保留")}</p>}
-    {error && <p role="alert" className="mb-2 text-sm text-rose-600">{error}</p>}
+    {remaining !== undefined && remaining >= 0 && <p className="mx-auto mb-1 w-fit rounded-xl bg-background/90 px-3 text-center text-xs text-muted-foreground">{rejected ? tr("对方不接收陌生人消息") : remaining ? tr("还可发送{n}条，对方回复后可继续",{n:remaining}) : tr("请等待对方回复后继续聊天")}</p>}
+    {!online && <p role="status" className="mb-1 rounded-lg bg-background/90 p-1 text-xs text-muted-foreground">{tr("网络未连接，草稿已保留")}</p>}
+    {error && <p role="alert" className="mb-1 rounded-lg bg-background/90 p-1 text-sm text-rose-600">{error}</p>}
     {file && preview && <div className="mb-2 flex items-center gap-2">
       <VoiceBubble key={preview} src={preview}/>
       <button aria-label={tr("移除附件")} className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
-    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background/75 backdrop-blur-xl shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
       <textarea ref={input} rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}

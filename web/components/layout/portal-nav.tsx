@@ -27,7 +27,7 @@ export function PortalNav({language="zh"}: {language?: string}) {
     { id: "me", label: "我的", my:"ကျွန်ုပ်", href: "/#me", Icon: UserRound },
   ]
   return <nav lang={language==="my"?"my":"zh"} aria-label="Talkami" className="pointer-events-none fixed inset-x-0 bottom-[calc(8px+env(safe-area-inset-bottom,0px))] z-[60] px-3">
-    <div className="pointer-events-auto mx-auto grid min-h-[64px] max-w-[480px] grid-cols-5 rounded-[24px] border border-white/70 bg-white/85 shadow-[0_8px_32px_rgba(20,27,60,0.18)] backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/85">
+    <div className="pointer-events-auto mx-auto grid min-h-[64px] max-w-[480px] grid-cols-5 rounded-[24px] border border-white/70 bg-[linear-gradient(115deg,#f4fbf9,#ffffff_48%,#f4f3ff)] shadow-[0_8px_32px_rgba(20,27,60,0.18)] dark:border-white/10 dark:bg-[linear-gradient(115deg,#172629,#1c1e26,#242237)]">
       {tabs.map(({ id, label, my, href, Icon }) => <Link key={id} to={href} aria-current={active === id ? "page" : undefined} className={"relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[11px] leading-[1.65] font-sans no-underline "+(active === id ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-[#737d91] dark:text-neutral-400")}>
         <span className="relative"><Icon size={22} strokeWidth={active === id ? 2.1 : 1.8}/>{id === "messages" && unread > 0 && <span aria-live="polite" className="absolute -top-1.5 left-3 min-w-[17px] rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-[17px] text-white tabular-nums">{unread>99?"99+":unread}</span>}</span><span className="block max-w-full text-center leading-[1.65] [overflow-wrap:anywhere]">{language==="my"?my:label}</span>
       </Link>)}

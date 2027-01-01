@@ -43,12 +43,18 @@ html,body{height:100%;overflow:hidden}body{background:#e9eeea}button{color:inher
 .home-saves svg{width:17px;color:#7261d8}
 .home-cta svg{width:16px;height:16px}
 .study-home h2{margin:0 0 10px 2px;font-size:18px;line-height:1.8}
-.home-tools button{min-height:82px;padding:13px;gap:10px}
+.home-tools button{min-height:105px;position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px 16px;gap:9px;background:linear-gradient(125deg,white 30%,color-mix(in srgb,var(--wash) 60%,white));box-shadow:inset 0 0 0 1px #19245409,0 4px 12px #29365d05;font-size:16px;font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.home-tools button:after{content:"";position:absolute;right:17px;top:23px;width:7px;height:7px;border:solid var(--ink);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);opacity:.55}
+.home-tools button:has(small):after{display:none}
+.home-tools button i{background:var(--ink);color:white;box-shadow:0 4px 9px color-mix(in srgb,var(--ink) 16%,transparent)}
+.home-tools button small{position:absolute;right:11px;top:19px;border-radius:15px;background:var(--wash);padding:3px 8px}
+.home-saves span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:359px){.home-tools button small{font-size:10px;right:6px;padding:3px 5px}.home-tools button i{width:33px;height:33px}}
 .home-tools i,.home-books i{display:grid;place-items:center;flex:none;width:39px;height:39px;background:var(--wash);color:var(--ink);border-radius:14px}
 .home-tools small{display:block;font-size:12px;font-weight:600;color:var(--ink)}
 .study-home .home-books{margin-top:13px;text-decoration:none;color:#423c85;background:#ebeafd;--wash:#ffffff;--ink:#6356cb}
 .home-books>svg{margin-left:auto;width:17px}
-@media(max-width:385px){.home-tools button{padding:12px;flex-direction:column;align-items:flex-start;gap:6px}.home-saves button{gap:4px;padding:9px;font-size:12px}.home-hero strong{font-size:18px}#viewport .study-home{padding-inline:12px}}
+@media(max-width:385px){.home-tools button{padding:12px;font-size:15px;gap:7px}.home-saves button{gap:4px;padding:9px;font-size:12px}.home-hero strong{font-size:18px}#viewport .study-home{padding-inline:12px}}
 .profile-flat .profile-card{padding:18px 12px;gap:14px;border:0;border-radius:22px}
 .profile-flat .profile-card .avatar{width:80px!important;height:80px!important;overflow:hidden!important;border-radius:50%}
 .profile-flat .profile-copy{min-width:0;flex:1}
