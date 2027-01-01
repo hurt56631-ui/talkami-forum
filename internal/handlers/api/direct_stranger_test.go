@@ -2,6 +2,7 @@ package api
 
 import (
  "testing"
+ "strings"
  "bbs-go/internal/models"
  "github.com/glebarez/sqlite"
  "gorm.io/gorm"
@@ -69,4 +70,49 @@ func TestDirectRequestIdempotency(t *testing.T) {
  for i:=0;i<2;i++ {if err:=db.Create(&models.DirectNote{Pair:"1:2",Sender:1,Recipient:2}).Error;err!=nil {t.Fatal("legacy client rejected",err)}}
  var count int64
  if err:=db.Model(&models.DirectNote{}).Where("sender=1 AND client_id=?",key).Count(&count).Error;err!=nil||count!=1 {t.Fatalf("duplicate row: %d %v",count,err)}
+}
+
+func TestDirectReadPages(t *testing.T) {
+ db:=setupTopicHandlerCategoryTestDB(t)
+ if err:=db.AutoMigrate(&models.DirectNote{},&models.DirectThread{},&models.PartnerProfile{});err!=nil {t.Fatal(err)}
+ exec:=func(sql string,args ...any){
+  t.Helper()
+  if err:=db.Exec(sql,args...).Error;err!=nil {t.Fatal(err)}
+ }
+ exec("CREATE TABLE t_user(id INTEGER PRIMARY KEY,nickname TEXT,avatar TEXT)")
+ exec("INSERT INTO t_user VALUES (2,'two','pic'),(90,'new','')")
+ info,err:=dmLoadThread(db,1,90)
+ if err!=nil||info.Nickname!="new"||info.LastNote!=0||info.Blocked {t.Fatalf("new thread %+v %v",info,err)}
+ if _,err:=dmLoadThread(db,1,88);err!=gorm.ErrRecordNotFound {t.Fatalf("missing user %v",err)}
+ check:=func(want int,blocked bool){
+  t.Helper()
+  n,rejected,err:=dmStrangerState(db,1,2)
+  if err!=nil||n!=want||blocked!=rejected {t.Fatalf("state %d %v %v",n,rejected,err)}
+ }
+ check(3,false)
+ exec("INSERT INTO t_partner_profile(user_id,reject_strangers) VALUES (2,1)")
+ check(3,true)
+ for i:=1;i<=4;i++ {
+  exec("INSERT INTO t_direct_note(pair,sender,recipient) VALUES ('1:2',1,2)")
+  check(max(0,3-i),true)
+ }
+ body:=strings.Repeat("中က",32)
+ for peer:=int64(2);peer<=32;peer++ {
+  text:=body
+  if peer==32 {text+=strings.Repeat("缅",1900)}
+  exec("INSERT INTO t_direct_note(id,pair,sender,recipient,body) VALUES (?,?,?,?,?)",100+peer,dmPair(1,peer),peer,1,text)
+  exec("INSERT INTO t_direct_thread(owner,peer,last_note,unread,blocked) VALUES (1,?,?,2,1)",peer,100+peer)
+ }
+ check(-1,false)
+ exec("INSERT INTO t_direct_note(id,pair,sender,recipient,body) VALUES (500,'2:3',2,3,'other')")
+ exec("INSERT INTO t_direct_thread(owner,peer,last_note) VALUES (1,80,500),(2,3,500),(1,81,132)")
+ info,err=dmLoadThread(db,1,2)
+ if err!=nil||info.Unread!=2||!info.Blocked||info.LastNote!=102 {t.Fatalf("thread %+v %v",info,err)}
+ queries:=0
+ if err:=db.Callback().Query().After("gorm:query").Register("test:dm_page",func(tx *gorm.DB){if !tx.DryRun {queries++}});err!=nil {t.Fatal(err)}
+ rows,more,err:=dmInboxPage(db,1,0)
+ if err!=nil||queries!=1||len(rows)!=30||!more {t.Fatalf("head %d %d %v %v",queries,len(rows),more,err)}
+ if rows[0].Body!=body+"…"||rows[0].Nickname!="用户"||rows[1].Body!=body||rows[29].Peer!=3 {t.Fatal("incorrect preview or boundary")}
+ rows,more,err=dmInboxPage(db,1,rows[29].LastNote)
+ if err!=nil||queries!=2||len(rows)!=1||more||rows[0].Nickname!="two"||rows[0].Avatar!="pic"||rows[0].Peer!=2 {t.Fatalf("tail %+v %v",rows,err)}
 }

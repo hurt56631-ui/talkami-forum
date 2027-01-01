@@ -83,48 +83,70 @@ func dmNote(n models.DirectNote, me int64) gin.H {
  return row
 }
 
+type dmPreview struct {
+ Peer, LastNote, Unread, Sender, Sent int64
+ Blocked bool
+ Nickname, Avatar, Body, Mime string
+}
+
+// The extra character distinguishes an exact 64-character preview from a
+// truncated message. Both SQLite and MySQL SUBSTR count characters for text.
+func dmInboxPage(db *gorm.DB, me, before int64) ([]dmPreview,bool,error) {
+ q:=db.Table("t_direct_thread AS t").
+  Select("t.peer,t.last_note,t.unread,t.blocked,n.sender,n.sent,n.mime,SUBSTR(n.body,1,65) AS body,COALESCE(u.nickname,'用户') AS nickname,u.avatar").
+  Joins("JOIN t_direct_note AS n ON n.id=t.last_note AND ((n.sender=t.owner AND n.recipient=t.peer) OR (n.sender=t.peer AND n.recipient=t.owner))").
+  Joins("LEFT JOIN t_user AS u ON u.id=t.peer").
+  Where("t.owner = ? AND t.last_note > 0",me)
+ if before>0 { q=q.Where("t.last_note < ?",before) }
+ var rows []dmPreview
+ if err:=q.Order("t.last_note DESC").Limit(31).Find(&rows).Error;err!=nil {return nil,false,err}
+ more:=len(rows)>30
+ if more {rows=rows[:30]}
+ for i:=range rows {
+  if body:=[]rune(rows[i].Body);len(body)>64 {rows[i].Body=string(body[:64])+"…"}
+ }
+ return rows,more,nil
+}
+
 func dmInbox(c *gin.Context) {
- me := common.GetCurrentUser(c).Id
- var threads []models.DirectThread
- db:=sqls.DB().WithContext(c.Request.Context())
- q:=db.Select("peer","last_note","unread","blocked").Where("owner = ? AND last_note > 0",me)
- if before,_:=strconv.ParseInt(c.Query("before"),10,64); before>0 { q=q.Where("last_note < ?",before) }
- if q.Order("last_note DESC").Limit(31).Find(&threads).Error!=nil { c.Status(500);return }
- more:=len(threads)>30
- if more {threads=threads[:30]}
- ids:=[]int64{}
- for _,t:=range threads { ids=append(ids,t.LastNote) }
- notes:=[]models.DirectNote{}
- if len(ids)>0 && db.Select("id","sender","body","mime","sent").Where("id IN ? AND (sender = ? OR recipient = ?)",ids,me,me).Find(&notes).Error!=nil {c.Status(500);return}
- byID:=map[int64]models.DirectNote{}
- for _,n:=range notes { byID[n.Id]=n }
- peerIDs:=make([]int64,0,len(threads))
- for _,t:=range threads {peerIDs=append(peerIDs,t.Peer)}
- users,err:=dmBatchUsers(db,peerIDs)
+ me:=common.GetCurrentUser(c).Id
+ before,_:=strconv.ParseInt(c.Query("before"),10,64)
+ page,more,err:=dmInboxPage(sqls.DB().WithContext(c.Request.Context()),me,before)
  if err!=nil {c.Status(500);return}
- rows:=[]gin.H{}
- for _,t:=range threads {
-  n,ok:=byID[t.LastNote]
-  if !ok { continue }
-  if body:=[]rune(n.Body);len(body)>64 { n.Body=string(body[:64])+"…" }
-  user:=gin.H{"id":idcodec.Encode(t.Peer),"name":"用户","avatar":""}
-  if u,ok:=users[t.Peer];ok {user=dmUserProfile(u)}
-  rows=append(rows,gin.H{"user":user,"note":dmNote(n,me),"unread":t.Unread,"blocked":t.Blocked})
+ rows:=make([]gin.H,0,len(page))
+ for _,t:=range page {
+  n:=models.DirectNote{Id:t.LastNote,Sender:t.Sender,Body:t.Body,Mime:t.Mime,Sent:t.Sent}
+  user:=models.User{Model:models.Model{Id:t.Peer},Nickname:t.Nickname,Avatar:t.Avatar}
+  rows=append(rows,gin.H{"user":dmUserProfile(&user),"note":dmNote(n,me),"unread":t.Unread,"blocked":t.Blocked})
  }
  ginx.WriteJSON(c,gin.H{"rows":rows,"more":more})
+}
+
+type dmThreadInfo struct {
+ Nickname, Avatar string
+ LastNote, Unread int64
+ Blocked bool
+}
+
+func dmLoadThread(db *gorm.DB,me,peer int64) (dmThreadInfo,error) {
+ var info dmThreadInfo
+ err:=db.Table("t_user AS u").
+  Select("u.nickname,u.avatar,t.last_note,t.unread,t.blocked").
+  Joins("LEFT JOIN t_direct_thread AS t ON t.owner=? AND t.peer=u.id",me).
+  Where("u.id=?",peer).Take(&info).Error
+ return info,err
 }
 
 func dmHistory(c *gin.Context) {
  me,peer:=common.GetCurrentUser(c).Id,idcodec.Decode(c.Query("peer"))
  if peer<=0 || peer==me { c.Status(404);return }
  db:=sqls.DB().WithContext(c.Request.Context())
- var user models.User
- if err:=db.Select("id","nickname","avatar").Where("id = ?",peer).Take(&user).Error; err!=nil {
+ t,err:=dmLoadThread(db,me,peer)
+ if err!=nil {
   if errors.Is(err,gorm.ErrRecordNotFound){c.Status(404)}else{c.Status(500)}
   return
  }
- var t models.DirectThread
- if db.Select("blocked","unread","last_note").Where("owner = ? AND peer = ?",me,peer).Limit(1).Find(&t).Error!=nil { c.Status(500);return }
+ user:=models.User{Model:models.Model{Id:peer},Nickname:t.Nickname,Avatar:t.Avatar}
  remaining,rejected,err:=dmStrangerState(db,me,peer)
  if err!=nil {c.Status(500);return}
  // A reader browsing an older window needs only the latest cursor and permissions.
@@ -214,14 +236,21 @@ var dmLinkPattern=regexp.MustCompile("(?i)(https?://|www\\.|[a-z0-9-]+\\.(?:com|
 // Queries use the pair/sender index; no scans of the recipient's whole inbox.
 func dmStrangerState(tx *gorm.DB, me, peer int64) (remaining int, rejected bool, err error) {
  pair:=dmPair(me,peer)
- var reply []models.DirectNote
- if err=tx.Select("id").Where("pair = ? AND sender = ?",pair,peer).Limit(1).Find(&reply).Error;err!=nil{return}
- if len(reply)>0{return -1,false,nil}
- var sent []models.DirectNote
- if err=tx.Select("id").Where("pair = ? AND sender = ?",pair,me).Limit(3).Find(&sent).Error;err!=nil{return}
- var profile models.PartnerProfile
- if err=tx.Select("reject_strangers").Where("user_id = ?",peer).Limit(1).Find(&profile).Error;err!=nil{return}
- return 3-len(sent),profile.RejectStrangers,nil
+ var state struct {
+  Remaining int
+  Rejected bool
+ }
+ // Bound both probes even for very long threads. Keep the caller's
+ // transaction so sends still check permissions under the thread locks.
+ err=tx.Raw(`SELECT CASE WHEN EXISTS (
+   SELECT 1 FROM t_direct_note WHERE pair=? AND sender=?
+  ) THEN -1 ELSE 3 - (SELECT COUNT(*) FROM (
+   SELECT id FROM t_direct_note WHERE pair=? AND sender=? LIMIT 3
+  ) AS sent) END AS remaining,
+  COALESCE((SELECT reject_strangers FROM t_partner_profile WHERE user_id=?),0) AS rejected`,
+  pair,peer,pair,me,peer).Scan(&state).Error
+ if err!=nil {return 0,false,err}
+ return state.Remaining,state.Remaining>=0 && state.Rejected,nil
 }
 
 func dmCheckStranger(remaining int, rejected bool, text string, recent int64) error {
