@@ -174,8 +174,8 @@ export function TopicDetailClientPage({
                 </h1>
               ) : null}
             </div>
-            <TopicContent topic={topic} />
             {(topic.lessonAudioUrls?.length || topic.lessonAudioUrl) ? <LessonPanel urls={topic.lessonAudioUrls?.length ? topic.lessonAudioUrls : [topic.lessonAudioUrl!]}/> : null}
+            <TopicContent topic={topic} />
             <div className="mx-4 mb-4">
               <TopicHideContentLive
                 topicId={topic.id}

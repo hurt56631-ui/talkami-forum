@@ -150,16 +150,60 @@ export function TopicAudioEditor({clips,onChange,onBusy,allowUpload=true}:{clips
   const tr=usePortalText()
  return <section className="my-2 space-y-1">
   <div className="flex items-center justify-between text-sm font-medium"><span>{allowUpload?tr("教学音频（可选）"):tr("录音（可选）")}</span><span className="text-xs text-muted-foreground">{clips.length}/8</span></div>
-  {clips.map((clip,i)=><div key={clip.key} className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{i+1}</span><VoiceBubble src={clip.url}/><button type="button" aria-label={tr("移除音频")} className="ml-auto p-2" onClick={()=>onChange(clips.filter(c=>c.key!==clip.key))}><X size={16}/></button></div>)}
+  {clips.map((clip,i)=><div key={clip.key} className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{i+1}</span><PostAudio src={clip.url} index={i}/><button type="button" aria-label={tr("移除音频")} className="ml-auto p-2" onClick={()=>onChange(clips.filter(c=>c.key!==clip.key))}><X size={16}/></button></div>)}
   {clips.length<8 && <AudioInput compact allowRecording lesson={allowUpload} recordOnly={!allowUpload} onBusy={onBusy} onChange={clip=>{if(clip)onChange([...clips,clip].slice(0,8))}}/>}
  </section>
 }
 export function LessonPanel({urls}:{urls:string[]}) {
- return <section className="mx-3 mb-3 space-y-1">
-  {urls.map((url,i)=><div key={url} className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{urls.length>1?i+1:""}</span><VoiceBubble src={url}/></div>)}
- </section>
+  return <section className="mx-4 mb-5 space-y-3">
+    {urls.map((url,index) => (
+      <div key={url} className="flex items-center gap-2">
+        {urls.length > 1 && <span className="text-xs tabular-nums text-muted-foreground">{index+1}</span>}
+        <PostAudio src={url} index={index}/>
+      </div>
+    ))}
+  </section>
 }
+
 let playing: HTMLAudioElement | undefined
+
+function PostAudio({src,index}:{src:string;index:number}) {
+  const tr = usePortalText()
+  const ref = React.useRef<HTMLAudioElement>(null)
+  const [failed,setFailed] = React.useState(false)
+  React.useEffect(() => {
+    const node = ref.current
+    setFailed(false)
+    return () => {
+      node?.pause()
+      if (playing === node) playing = undefined
+    }
+  }, [src])
+
+  return <div className="min-w-0 w-full max-w-[300px]">
+    <audio ref={ref} src={src} controls preload={index===0?"metadata":"none"}
+      aria-label={tr("音频")+" "+(index+1)}
+      className="block h-[54px] w-full rounded-full bg-[#f1f3f4] [color-scheme:light]"
+      onPlay={event=>{
+        const node = event.currentTarget
+        if (playing !== node) playing?.pause()
+        playing = node
+        setFailed(false)
+      }}
+      onError={()=>setFailed(true)}
+      onLoadedMetadata={()=>setFailed(false)}
+    />
+    {failed && <button type="button" className="px-3 py-2 text-sm text-destructive"
+      onClick={()=>{
+        const node = ref.current
+        if (!node) return
+        setFailed(false)
+        node.load()
+        void node.play().catch(error=>{if(error.name!=="AbortError") setFailed(true)})
+      }}>{tr("加载失败，点此重试")}</button>}
+  </div>
+}
+
 export function VoiceBubble({src}: {src:string}) {
   const tr=usePortalText()
   const audio = React.useRef<HTMLAudioElement>(null)
