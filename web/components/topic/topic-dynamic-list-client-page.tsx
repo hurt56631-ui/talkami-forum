@@ -79,8 +79,8 @@ export function TopicTagClientPage({
               }
               renderItems={(items) => (
                 <ul className="divide-y divide-border">
-                  {items.map((topic) => (
-                    <TopicListItem key={topic.id} topic={topic} t={t} />
+                  {items.map((topic,index) => (
+                    <TopicListItem key={topic.id} topic={topic} first={index===0} t={t} />
                   ))}
                 </ul>
               )}
@@ -278,10 +278,10 @@ export function NodeTopicClientPage({
               }
               renderItems={(items) => (
                 <ul className="divide-y divide-border">
-                  {items.map((topic) => (
+                  {items.map((topic,index) => (
                     <TopicListItem
                       key={topic.id}
-                      topic={topic}
+                      topic={topic} first={index===0}
                       showSticky
                       t={t}
                     />

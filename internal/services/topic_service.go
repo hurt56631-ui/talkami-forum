@@ -332,117 +332,110 @@ func (s *topicService) GetTopicTags(topicId int64) []models.Tag {
 	return cache.TagCache.GetList(tagIds)
 }
 
-// GetTopics 帖子列表（最新、推荐、关注、节点）
-func (s *topicService) GetTopics(user *models.User, categoryId, cursor int64, qaStatus, sort string) (topics []models.Topic, nextCursor int64, hasMore bool) {
-	limit := constants.TopicListPageSize
-	if categoryId == constants.CategoryIdFollow {
-		if user != nil {
-			return s._GetFollowTopics(user.Id, cursor)
-		}
-		return
-	} else {
-		return s._GetCategoryTopics(categoryId, cursor, limit, qaStatus, sort)
-	}
+// TopicPosition keeps the row ID as a tie-breaker for equal timestamps
+// (including older tag links with last_comment_time = 0).
+type TopicPosition struct {
+	Value int64
+	ID    int64
 }
 
-// _GetCategoryTopics 帖子列表（最新、推荐、节点）
-func (s *topicService) _GetCategoryTopics(categoryId, cursor int64, limit int, qaStatus, sort string) (topics []models.Topic, nextCursor int64, hasMore bool) {
-	cnd := sqls.NewCnd()
-	if categoryId > 0 {
-		categoryIds := CategoryService.GetCategoryIdsForList(categoryId)
-		if len(categoryIds) > 0 {
-			cnd.In("category_id", categoryIds)
-		} else {
-			cnd.Eq("category_id", categoryId)
+type TopicPage struct {
+	Topics []models.Topic
+	Next   TopicPosition
+	More   bool
+}
+
+// key and row are fixed SQL identifiers chosen below, never request values.
+func readTopicPage(q *gorm.DB, key, row string, after TopicPosition, limit int) (TopicPage, error) {
+	if after.ID > 0 {
+		q = q.Where("("+key+" < ? OR ("+key+" = ? AND "+row+" < ?))", after.Value, after.Value, after.ID)
+	} else if after.Value > 0 {
+		q = q.Where(key+" < ?", after.Value)
+	}
+	order := key + " DESC"
+	if row != key {
+		order += ", " + row + " DESC"
+	}
+	type result struct {
+		models.Topic
+		PageKey int64 `gorm:"column:page_key"`
+		PageRow int64 `gorm:"column:page_row"`
+	}
+	var rows []result
+	err := q.Select("t.*, "+key+" AS page_key, "+row+" AS page_row").
+		Order(order).Limit(limit + 1).Find(&rows).Error
+	if err != nil {
+		return TopicPage{}, err
+	}
+	page := TopicPage{More: len(rows) > limit}
+	if page.More {
+		rows = rows[:limit]
+	}
+	page.Topics = make([]models.Topic, len(rows))
+	for i, item := range rows {
+		page.Topics[i] = item.Topic
+		page.Next.Value = item.PageKey
+		if row != key {
+			page.Next.ID = item.PageRow
 		}
 	}
-	if categoryId == constants.CategoryIdRecommend {
-		cnd.Eq("recommend", true)
+	return page, nil
+}
+
+func (s *topicService) TopicListPage(db *gorm.DB, user *models.User, categoryID int64, after TopicPosition, qaStatus, sort string, limit int) (TopicPage, error) {
+	q := db.Table("t_topic AS t").Where("t.status = ?", constants.StatusOk)
+	if categoryID == constants.CategoryIdFollow {
+		if user == nil {
+			return TopicPage{}, nil
+		}
+		q = q.Joins("JOIN t_user_feed AS f ON f.data_id = t.id").
+			Where("f.user_id = ? AND f.data_type = ?", user.Id, constants.EntityTopic)
+		return readTopicPage(q, "f.create_time", "f.id", after, limit)
+	}
+	if categoryID > 0 {
+		ids := CategoryService.GetCategoryIdsForList(categoryID)
+		if len(ids) == 0 {
+			q = q.Where("t.category_id = ?", categoryID)
+		} else {
+			q = q.Where("t.category_id IN ?", ids)
+		}
+	}
+	if categoryID == constants.CategoryIdRecommend {
+		q = q.Where("t.recommend = ?", true)
 	}
 	if qaStatus != "" {
-		cnd.Eq("type", constants.TopicTypeQA)
-		cnd.Eq("qa_status", qaStatus)
+		q = q.Where("t.type = ? AND t.qa_status = ?", constants.TopicTypeQA, qaStatus)
 	}
 	if sort == "latestPublish" {
-		if cursor > 0 {
-			cnd.Lt("id", cursor)
-		}
-		cnd.Eq("status", constants.StatusOk).Desc("id").Limit(limit)
-	} else {
-		if cursor > 0 {
-			cnd.Lt("last_comment_time", cursor)
-		}
-		cnd.Eq("status", constants.StatusOk).Desc("last_comment_time").Limit(limit)
+		return readTopicPage(q, "t.id", "t.id", after, limit)
 	}
-	topics = repositories.TopicRepository.Find(sqls.DB(), cnd)
-	if len(topics) > 0 {
-		if sort == "latestPublish" {
-			nextCursor = topics[len(topics)-1].Id
-		} else {
-			nextCursor = topics[len(topics)-1].LastCommentTime
-		}
-		hasMore = len(topics) >= limit
-	} else {
-		nextCursor = cursor
-	}
-	return
+	return readTopicPage(q, "t.last_comment_time", "t.id", after, limit)
 }
 
-// _GetFollowTopics 关注帖子列表
-func (s *topicService) _GetFollowTopics(userId int64, cursor int64) (topics []models.Topic, nextCursor int64, hasMore bool) {
-	limit := constants.TopicListPageSize
-	cnd := sqls.NewCnd().Eq("user_id", userId)
-	cnd.Eq("data_type", constants.EntityTopic)
-	if cursor > 0 {
-		cnd.Lt("create_time", cursor)
-	}
-	cnd.Desc("create_time").Limit(limit)
-
-	userFeeds := repositories.UserFeedRepository.Find(sqls.DB(), cnd)
-	if len(userFeeds) > 0 {
-		nextCursor = userFeeds[len(userFeeds)-1].CreateTime
-		hasMore = len(userFeeds) >= limit
-	} else {
-		nextCursor = cursor
-	}
-
-	var topicIds []int64
-	for _, item := range userFeeds {
-		topicIds = append(topicIds, item.DataId)
-	}
-	topics = TopicService.GetTopicByIds(topicIds)
-
-	return
+func (s *topicService) TagTopicPage(db *gorm.DB, tagID int64, after TopicPosition, limit int) (TopicPage, error) {
+	q := db.Table("t_topic AS t").Joins("JOIN t_topic_tag AS f ON f.topic_id = t.id").
+		Where("f.tag_id = ? AND f.status = ? AND t.status = ?", tagID, constants.StatusOk, constants.StatusOk)
+	return readTopicPage(q, "f.last_comment_time", "f.id", after, limit)
 }
 
-// 指定标签下话题列表
-func (s *topicService) GetTagTopics(tagId, cursor int64) (topics []models.Topic, nextCursor int64, hasMore bool) {
-	limit := constants.TopicListPageSize
-	topicTags := repositories.TopicTagRepository.Find(sqls.DB(), sqls.NewCnd().
-		Eq("tag_id", tagId).
-		Eq("status", constants.StatusOk).
-		Desc("last_comment_time").Limit(limit))
-	if len(topicTags) > 0 {
-		nextCursor = topicTags[len(topicTags)-1].LastCommentTime
-
-		var topicIds []int64
-		for _, topicTag := range topicTags {
-			topicIds = append(topicIds, topicTag.TopicId)
-		}
-
-		topicsMap := s.GetTopicInIds(topicIds)
-		if topicsMap != nil {
-			for _, topicTag := range topicTags {
-				if topic, found := topicsMap[topicTag.TopicId]; found {
-					topics = append(topics, topic)
-				}
-			}
-		}
-	} else {
-		nextCursor = cursor
+// Preserve the numeric cursor API used by older internal callers.
+func (s *topicService) GetTopics(user *models.User, categoryId, cursor int64, qaStatus, sort string) ([]models.Topic, int64, bool) {
+	if categoryId == constants.CategoryIdFollow && user != nil {
+		return s._GetFollowTopics(user.Id, cursor)
 	}
-	hasMore = len(topicTags) >= limit
-	return
+	page, _ := s.TopicListPage(sqls.DB(), user, categoryId, TopicPosition{Value: cursor}, qaStatus, sort, constants.TopicListPageSize)
+	return page.Topics, page.Next.Value, page.More
+}
+
+func (s *topicService) _GetFollowTopics(userId int64, cursor int64) ([]models.Topic, int64, bool) {
+	user := &models.User{Model: models.Model{Id: userId}}
+	page, _ := s.TopicListPage(sqls.DB(), user, constants.CategoryIdFollow, TopicPosition{Value: cursor}, "", "", constants.TopicListPageSize)
+	return page.Topics, page.Next.Value, page.More
+}
+
+func (s *topicService) GetTagTopics(tagId, cursor int64) ([]models.Topic, int64, bool) {
+	page, _ := s.TagTopicPage(sqls.DB(), tagId, TopicPosition{Value: cursor}, constants.TopicListPageSize)
+	return page.Topics, page.Next.Value, page.More
 }
 
 func (s *topicService) GetTopicByIds(topicIds []int64) (topics []models.Topic) {
@@ -717,7 +710,7 @@ func (s *topicService) LoadListMetadata(topicIds, categoryIds []int64) (map[int6
 	tags := make(map[int64][]models.Tag)
 	if len(topicIds) > 0 {
 		var links []models.TopicTag
-		sqls.DB().Where("topic_id IN ?", topicIds).Order("id ASC").Find(&links)
+		sqls.DB().Select("topic_id", "tag_id").Where("topic_id IN ? AND status = ?", topicIds, constants.StatusOk).Order("id ASC").Find(&links)
 		for _, link := range links {
 			if tag := cache.TagCache.Get(link.TagId); tag != nil {
 				tags[link.TopicId] = append(tags[link.TopicId], *tag)

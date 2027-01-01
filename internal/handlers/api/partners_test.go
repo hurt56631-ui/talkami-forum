@@ -132,7 +132,7 @@ func TestPartnerFiltersBeforePagination(t *testing.T) {
  conn,err:=db.DB();if err!=nil {t.Fatal(err)}
  defer conn.Close()
  conn.SetMaxOpenConns(1)
- if err:=db.Exec("CREATE TABLE t_user(id INTEGER PRIMARY KEY, status INTEGER, forbidden_end_time INTEGER)").Error;err!=nil {t.Fatal(err)}
+ if err:=db.Exec("CREATE TABLE t_user(id INTEGER PRIMARY KEY, status INTEGER, forbidden_end_time INTEGER,nickname TEXT,avatar TEXT)").Error;err!=nil {t.Fatal(err)}
  if err:=db.AutoMigrate(&models.PartnerProfile{},&models.DirectThread{});err!=nil {t.Fatal(err)}
  now:=time.Now().UnixMilli()
  for id:=int64(1);id<=60;id++ {
@@ -140,18 +140,35 @@ func TestPartnerFiltersBeforePagination(t *testing.T) {
   if id>=31 {status++}
   if id==28 {end=-1}
   if id==29 {end=now+60000}
-  if err:=db.Exec("INSERT INTO t_user VALUES (?,?,?)",id,status,end).Error;err!=nil {t.Fatal(err)}
+  if err:=db.Exec("INSERT INTO t_user VALUES (?,?,?,'partner','portrait')",id,status,end).Error;err!=nil {t.Fatal(err)}
   if err:=db.Create(&models.PartnerProfile{UserID:id,Visible:id!=27,Native:"my",Learning:"zh",HSK:2,ShowPresence:true}).Error;err!=nil {t.Fatal(err)}
  }
  for _,pair:=range [][2]int64{{1,30},{26,1}} {
   if err:=db.Create(&models.DirectThread{Owner:pair[0],Peer:pair[1],Blocked:true}).Error;err!=nil {t.Fatal(err)}
  }
- var rows []models.PartnerProfile
+ var rows []dmPartnerRow
  err=dmPartnerCandidates(db,1,"my","zh",2,now).Order("p.user_id DESC").Limit(25).Find(&rows).Error
  if err!=nil {t.Fatal(err)}
  if len(rows)!=24 || rows[0].UserID!=25 || rows[len(rows)-1].UserID!=2 {
   t.Fatalf("filtered rows before limit: length=%d rows=%#v",len(rows),rows)
  }
- var none []models.PartnerProfile
+ var none []dmPartnerRow
  if err:=dmPartnerCandidates(db,1,"en","zh",2,now).Limit(25).Find(&none).Error;err!=nil||len(none)!=0 {t.Fatalf("language filter: %v %v",none,err)}
+ queries:=0
+ if err:=db.Callback().Query().After("gorm:query").Register("test:partner_count",func(tx *gorm.DB){if !tx.DryRun {queries++}});err!=nil{t.Fatal(err)}
+ for _,tc:=range []struct{online []int64; only bool; count,want int}{
+  {nil,false,1,24},{[]int64{1,2,3,26,27,28,29,30,31},false,2,24},
+  {[]int64{1,2,3,26,27,28,29,30,31},true,1,2},{nil,true,0,0},
+ }{
+  queries=0
+  entries,more,err:=dmDirectoryPage(db,1,"my","zh",2,now,tc.online,false,0,tc.only)
+  if err!=nil||more||len(entries)!=tc.want||queries!=tc.count {t.Fatalf("got rows %d queries %d more %v err %v",len(entries),queries,more,err)}
+  seen:=map[int64]bool{}
+  for i,entry:=range entries{
+   p:=entry.profile
+   if seen[p.UserID]||p.UserID<2||p.UserID>25||p.Nickname!="partner"||p.Avatar!="portrait"||!p.ShowPresence {t.Fatalf("bad directory projection %+v",p)}
+   if len(tc.online)>0 && i<2 && (entry.offline || p.UserID!=int64(3-i)){t.Fatal("online priority lost")}
+   seen[p.UserID]=true
+  }
+ }
 }

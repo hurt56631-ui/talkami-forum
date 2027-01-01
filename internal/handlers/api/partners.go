@@ -61,35 +61,60 @@ func dmUserProfile(u *models.User) gin.H {
  return gin.H{"id":idcodec.Encode(u.Id),"name":u.Nickname,"avatar":render.HandleOssImageStyleAvatar(u.Avatar)}
 }
 
-func dmBlockedUsers(db *gorm.DB,me int64,ids []int64) (map[int64]bool,error) {
- blocked:=map[int64]bool{}
- if len(ids)==0{return blocked,nil}
- var threads []models.DirectThread
- if err:=db.Select("owner","peer").Where("blocked = ? AND ((owner = ? AND peer IN ?) OR (peer = ? AND owner IN ?))",true,me,ids,me,ids).Find(&threads).Error;err!=nil{return nil,err}
- for _,t:=range threads {if t.Owner==me {blocked[t.Peer]=true}else{blocked[t.Owner]=true}}
- return blocked,nil
-}
-
 func dmPartnerCursor(s string) (offline bool, before int64) {
  if strings.HasPrefix(s,"a:"){offline=true;s=strings.TrimPrefix(s,"a:")}else{s=strings.TrimPrefix(s,"o:")}
  before,_=strconv.ParseInt(s,10,64)
  return
 }
 
+type dmPartnerRow struct {
+ models.PartnerProfile
+ Nickname string
+ Avatar string
+}
+
 // Exclude blocked, deleted and forbidden accounts BEFORE applying LIMIT. A
 // full page of inaccessible profiles must not trigger another empty-page request.
 func dmPartnerCandidates(db *gorm.DB, me int64, native, learning string, hsk int, now int64) *gorm.DB {
- active:=db.Model(&models.User{}).Select("1").Where("id = p.user_id AND status = ? AND forbidden_end_time <> -1 AND forbidden_end_time <= ?",constants.StatusOk,now)
  outgoing:=db.Model(&models.DirectThread{}).Select("1").Where("owner = ? AND peer = p.user_id AND blocked = ?",me,true)
  incoming:=db.Model(&models.DirectThread{}).Select("1").Where("peer = ? AND owner = p.user_id AND blocked = ?",me,true)
- q:=db.Model(&models.PartnerProfile{}).Table("t_partner_profile AS p").
-  Select("p.user_id","p.native","p.learning","p.intro","p.country","p.hsk","p.show_presence").
+ q:=db.Table("t_partner_profile AS p").
+  Joins("JOIN t_user AS u ON u.id = p.user_id").
+  Select("p.user_id","p.native","p.learning","p.intro","p.country","p.hsk","p.show_presence","u.nickname","u.avatar").
+  Where("u.status = ? AND u.forbidden_end_time <> -1 AND u.forbidden_end_time <= ?",constants.StatusOk,now).
   Where("p.visible = ? AND p.user_id <> ?",true,me).
-  Where("EXISTS (?) AND NOT EXISTS (?) AND NOT EXISTS (?)",active,outgoing,incoming)
+  Where("NOT EXISTS (?) AND NOT EXISTS (?)",outgoing,incoming)
  if native!="" {q=q.Where("p.native = ?",native)}
  if learning!="" {q=q.Where("p.learning = ?",learning)}
  if hsk>0 {q=q.Where("p.hsk = ?",hsk)}
  return q
+}
+
+type dmDirectoryEntry struct {profile dmPartnerRow; offline bool}
+
+// Fetch only the public projection in the same statement as eligibility.
+// Each section reads at most one lookahead row, never one query per user.
+func dmDirectoryPage(db *gorm.DB, me int64, native, learning string, hsk int, now int64, onlineIDs []int64, offline bool, before int64, onlineOnly bool) ([]dmDirectoryEntry,bool,error) {
+ base:=func()*gorm.DB{return dmPartnerCandidates(db,me,native,learning,hsk,now)}
+ candidates:=make([]dmDirectoryEntry,0,25)
+ if eligible:=onlineBefore(onlineIDs,before);!offline&&len(eligible)>0 {
+  q:=base().Where("p.show_presence = ? AND p.user_id IN ?",true,eligible)
+  var profiles []dmPartnerRow
+  if err:=q.Order("p.user_id DESC").Limit(25).Find(&profiles).Error;err!=nil {return nil,false,err}
+  for _,p:=range profiles {candidates=append(candidates,dmDirectoryEntry{p,false})}
+ }
+ if !onlineOnly&&len(candidates)<25 {
+  q:=base()
+  if offline {onlineIDs=onlineBefore(onlineIDs,before)}
+  if len(onlineIDs)>0 {q=q.Where("(p.show_presence = ? OR p.user_id NOT IN ?)",false,onlineIDs)}
+  if offline&&before>0 {q=q.Where("p.user_id < ?",before)}
+  var profiles []dmPartnerRow
+  if err:=q.Order("p.user_id DESC").Limit(25-len(candidates)).Find(&profiles).Error;err!=nil {return nil,false,err}
+  for _,p:=range profiles {candidates=append(candidates,dmDirectoryEntry{p,true})}
+ }
+ more:=len(candidates)>24
+ if more {candidates=candidates[:24]}
+ return candidates,more,nil
 }
 
 func dmPartners(c *gin.Context) {
@@ -102,32 +127,10 @@ func dmPartners(c *gin.Context) {
  db:=sqls.DB().WithContext(c.Request.Context())
  onlineIDs:=dmOnlineIDs()
  now:=dates.NowTimestamp()
- base:=func()*gorm.DB{return dmPartnerCandidates(db,me,native,learning,hsk,now)}
- type candidate struct{profile models.PartnerProfile;offline bool}
- candidates:=make([]candidate,0,25)
- if eligible:=onlineBefore(onlineIDs,before);!offline&&len(eligible)>0 {
-  q:=base().Where("show_presence = ? AND user_id IN ?",true,eligible)
-  var profiles []models.PartnerProfile
-  if q.Order("user_id DESC").Limit(25).Find(&profiles).Error!=nil {c.Status(500);return}
-  for _,p:=range profiles {candidates=append(candidates,candidate{p,false})}
- }
- if !onlineOnly&&len(candidates)<25 {
-  q:=base()
-  if offline {onlineIDs=onlineBefore(onlineIDs,before)}
-  if len(onlineIDs)>0 {q=q.Where("(show_presence = ? OR user_id NOT IN ?)",false,onlineIDs)}
-  if offline&&before>0 {q=q.Where("user_id < ?",before)}
-  var profiles []models.PartnerProfile
-  if q.Order("user_id DESC").Limit(25-len(candidates)).Find(&profiles).Error!=nil {c.Status(500);return}
-  for _,p:=range profiles {candidates=append(candidates,candidate{p,true})}
- }
- more:=len(candidates)>24
- if more {candidates=candidates[:24]}
+ candidates,more,err:=dmDirectoryPage(db,me,native,learning,hsk,now,onlineIDs,offline,before,onlineOnly)
+ if err!=nil {c.Status(500);return}
  ids:=make([]int64,0,len(candidates))
  for _,p:=range candidates {ids=append(ids,p.profile.UserID)}
- blocked,err:=dmBlockedUsers(db,me,ids)
- if err!=nil {c.Status(500);return}
- users,err:=dmBatchUsers(db,ids)
- if err!=nil {c.Status(500);return}
  states:=dmPresenceFor(ids)
  rows:=[]gin.H{}
  cursor:=""
@@ -135,8 +138,7 @@ func dmPartners(c *gin.Context) {
   p:=entry.profile
   prefix:="o:";if entry.offline {prefix="a:"}
   cursor=prefix+strconv.FormatInt(p.UserID,10)
-  u,ok:=users[p.UserID]
-  if blocked[p.UserID]||!ok||u.Status!=constants.StatusOk||u.IsForbidden(){continue}
+  u:=&models.User{Model:models.Model{Id:p.UserID},Nickname:p.Nickname,Avatar:p.Avatar}
   row:=gin.H{"user":dmUserProfile(u),"profile":gin.H{"native":p.Native,"learning":p.Learning,"hsk":p.HSK,"intro":p.Intro,"country":p.Country}}
   if onlineOnly&&!states[p.UserID].Online {continue}
   if p.ShowPresence {row["presence"]=states[p.UserID]}

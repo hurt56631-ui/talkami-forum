@@ -45,7 +45,7 @@ COPY --from=web-builder /src/web/build/spa ./web/build/spa
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestPartnerPresence|TestPartnerFiltersBeforePagination|TestDirectQueue|TestPresenceBatchPrivacy|TestPartnerCursor|TestPartnerLanguage|TestPartnerCountry|TestDirectPairStable|TestParseTranslation|TestValidAudioList|TestTeachingMedia|TestDirectStrangerLinks|TestDirectStrangerLimits|TestDirectRequestIdempotency)$' -count=1
+    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestTopicCursorPages|TestPartnerPresence|TestPartnerFiltersBeforePagination|TestDirectQueue|TestPresenceBatchPrivacy|TestPartnerCursor|TestPartnerLanguage|TestPartnerCountry|TestDirectPairStable|TestParseTranslation|TestValidAudioList|TestTeachingMedia|TestDirectStrangerLinks|TestDirectStrangerLimits|TestDirectRequestIdempotency)$' -count=1
 
 ARG TARGETOS=linux
 ARG TARGETARCH

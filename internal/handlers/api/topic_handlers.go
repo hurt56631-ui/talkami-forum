@@ -375,33 +375,63 @@ func TopicUserTopics(ctx *gin.Context) {
 
 }
 
+func parseTopicPosition(raw string) (services.TopicPosition, bool) {
+	var pos services.TopicPosition
+	if raw == "" {
+		return pos, true
+	}
+	value, tie, paired := strings.Cut(raw, ":")
+	var err error
+	pos.Value, err = strconv.ParseInt(value, 10, 64)
+	if err != nil || pos.Value < 0 {
+		return services.TopicPosition{}, false
+	}
+	if paired {
+		pos.ID, err = strconv.ParseInt(tie, 10, 64)
+		if err != nil || pos.ID <= 0 {
+			return services.TopicPosition{}, false
+		}
+	}
+	return pos, true
+}
+
+func topicPositionString(pos services.TopicPosition) string {
+	value := strconv.FormatInt(pos.Value, 10)
+	if pos.ID > 0 {
+		return value + ":" + strconv.FormatInt(pos.ID, 10)
+	}
+	return value
+}
+
 func TopicTopics(ctx *gin.Context) {
 	var (
-		cursor     = params.FormValueInt64Default(ctx, "cursor", 0)
+		cursor, ok = parseTopicPosition(params.FormValue(ctx, "cursor"))
 		categoryId = params.FormValueInt64Default(ctx, "categoryId", 0)
 		qaStatus   = strings.TrimSpace(params.FormValue(ctx, "qaStatus"))
 		sort       = strings.TrimSpace(params.FormValue(ctx, "sort"))
 		user       = common.GetCurrentUser(ctx)
 	)
+	if !ok { ctx.Status(400); return }
 	if categoryId == constants.CategoryIdFollow && user == nil {
 		ginx.WriteJSON(ctx, errs.NotLogin())
 		return
 	}
 
 	var temp []models.Topic
-	if cursor <= 0 {
+	if cursor.Value == 0 && cursor.ID == 0 {
 		stickyTopics := services.TopicService.GetStickyTopics(categoryId, 3, qaStatus)
 		temp = append(temp, stickyTopics...)
 	}
-	topics, cursor, hasMore := services.TopicService.GetTopics(user, categoryId, cursor, qaStatus, sort)
-	for _, topic := range topics {
+	page, err := services.TopicService.TopicListPage(sqls.DB().WithContext(ctx.Request.Context()), user, categoryId, cursor, qaStatus, sort, constants.TopicListPageSize)
+	if err != nil { ctx.Status(500); return }
+	for _, topic := range page.Topics {
 		topic.Sticky = false // 正常列表不要渲染置顶
 		temp = append(temp, topic)
 	}
 	list := common.Distinct(temp, func(t models.Topic) any {
 		return t.Id
 	})
-	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildSimpleTopics(ctx, list), strconv.FormatInt(cursor, 10), hasMore))
+	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildSimpleTopics(ctx, list), topicPositionString(page.Next), page.More))
 
 }
 
@@ -446,15 +476,17 @@ func TopicUnacceptAnswer(ctx *gin.Context) {
 
 func TopicTagTopics(ctx *gin.Context) {
 	var (
-		cursor     = params.FormValueInt64Default(ctx, "cursor", 0)
+		cursor, ok = parseTopicPosition(params.FormValue(ctx, "cursor"))
 		tagId, err = params.FormValueInt64(ctx, "tagId")
 	)
 	if err != nil {
 		ginx.WriteJSON(ctx, err)
 		return
 	}
-	topics, cursor, hasMore := services.TopicService.GetTagTopics(tagId, cursor)
-	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildSimpleTopics(ctx, topics), strconv.FormatInt(cursor, 10), hasMore))
+	if !ok { ctx.Status(400); return }
+	page, queryErr := services.TopicService.TagTopicPage(sqls.DB().WithContext(ctx.Request.Context()), tagId, cursor, constants.TopicListPageSize)
+	if queryErr != nil { ctx.Status(500); return }
+	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildSimpleTopics(ctx, page.Topics), topicPositionString(page.Next), page.More))
 
 }
 

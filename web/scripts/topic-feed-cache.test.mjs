@@ -165,3 +165,49 @@ test("read markers work in memory with storage disabled and never cross account 
   assert.equal(store.has("a","1"),false)
   assert.equal(store.has("a","2"),true)
 })
+
+test("one resize observer preserves individual row heights and releases detached cards",async t=>{
+  const {createTopicLayout}=await import("../components/topic/topic-layout.ts")
+  const layout=createTopicLayout()
+  assert.equal(layout.watch({style:{}}),undefined)
+  let observers=0,disconnects=0,measure
+  const watched=new Set()
+  globalThis.ResizeObserver=class {
+    constructor(callback){observers++;measure=callback}
+    observe(el){watched.add(el)}
+    unobserve(el){watched.delete(el)}
+    disconnect(){disconnects++}
+  }
+  t.after(()=>{delete globalThis.ResizeObserver})
+  const rows=Array.from({length:1000},()=>({style:{
+    contentVisibility:"",containIntrinsicHeight:"",
+    removeProperty(key){this[key==="content-visibility"?"contentVisibility":"containIntrinsicHeight"]=""}
+  }}))
+  const stop=rows.map(row=>layout.watch(row))
+  assert.equal(observers,1)
+  assert.equal(watched.size,1000)
+  assert.ok(rows.every(r=>!r.style.contentVisibility))
+  measure(rows.map((target,i)=>({target,contentRect:{width:368,height:90.5+i%480}})))
+  assert.ok(rows.every((r,i)=>r.style.containIntrinsicHeight==="auto "+(90.5+i%480)+"px"))
+  const target=rows[0]
+  measure([{target,contentRect:{width:720,height:90.5}}])
+  assert.equal(target.style.contentVisibility,"")
+  measure([{target,contentRect:{width:720,height:54}}])
+  assert.equal(target.style.containIntrinsicHeight,"auto 54px")
+  assert.equal(rows[1].style.containIntrinsicHeight,"auto 91.5px")
+  stop.forEach(fn=>fn())
+  assert.equal(watched.size,0)
+  assert.equal(disconnects,1)
+  measure([{target,contentRect:{width:720,height:87}}])
+  assert.equal(target.style.contentVisibility,"")
+})
+
+test("feed restoration treats compound zero-time cursors as opaque strings",()=>{
+  setTopicFeedScope("viewer")
+  const ticket=topicFeedTicket("viewer")
+  const first=page(["a","b"],"0:42")
+  rememberTopicPages(ticket,first,{items:page(["a","b","c","d"]).results,cursor:"0:40",hasMore:true})
+  assert.equal(restoreTopicPages(ticket,first).cursor,"0:40")
+  assert.equal(restoreTopicPages(ticket,{...first,cursor:"0:41"}).cursor,"0:41")
+  setTopicFeedScope(null)
+})

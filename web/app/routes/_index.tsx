@@ -70,10 +70,10 @@ export function TopicListRoute({ title }: { title?: string }) {
               }
               renderItems={(items) => (
                 <ul className="divide-y divide-border">
-                  {items.map((topic) => (
+                  {items.map((topic,index) => (
                     <TopicListItem
                       key={topic.id}
-                      topic={topic}
+                      topic={topic} first={index===0}
                       showSticky
                       t={t}
                     />

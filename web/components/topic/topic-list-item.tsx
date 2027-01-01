@@ -1,6 +1,7 @@
 "use client"
 
-import { memo } from "react"
+import { memo, useEffect, useRef, useState } from "react"
+import { createTopicLayout } from "./topic-layout"
 import {
   CheckCircle2,
   CircleHelp,
@@ -78,16 +79,28 @@ function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
   )
 }
 
+const topicLayout=createTopicLayout()
+
+function TopicPreview({src,priority}:{src:string;priority:boolean}) {
+  const [failed,setFailed]=useState(false)
+  if (failed) return <span className="grid h-full w-full place-items-center text-muted-foreground"><ImageIcon aria-hidden size={20}/></span>
+  return <img src={src} alt="" decoding="async"
+    loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"low"}
+    className="h-full w-full object-cover" onError={()=>setFailed(true)} />
+}
+
 export const TopicListItem = memo(function TopicListItem({
   topic,
   showSticky,
   t,
   variant,
+  first=false,
 }: {
   topic: Topic
   showSticky?: boolean
   t: TFunction
   variant?: TopicListVariant
+  first?: boolean
 }) {
   const config = useAppConfig()
   const portal=usePortal()
@@ -96,6 +109,10 @@ export const TopicListItem = memo(function TopicListItem({
   const read=useTopicRead(String(currentUser?.id||'guest'),topic.id)
   const resolvedVariant: TopicListVariant =
     variant || (portal ? "default" : config?.topicListStyle === "compact" ? "compact" : "default")
+  const row=useRef<HTMLLIElement>(null)
+  useEffect(()=>{
+    if (row.current && !topic.vote) return topicLayout.watch(row.current)
+  },[topic,resolvedVariant])
   const displayName =
     topic.user.nickname || topic.user.username || topic.user.id
   const topicHref = `/topic/${topic.id}`
@@ -112,13 +129,13 @@ export const TopicListItem = memo(function TopicListItem({
         : ""
 
     return (
-      <li className="px-3 py-3 sm:px-4">
+      <li ref={row} className="px-3 py-3 sm:px-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <UserAvatar
               user={topic.user}
               size={34}
-              lazy
+              lazy={!first}
               target={portal ? "_self" : undefined}
               className="shrink-0 rounded-lg bg-muted text-sm"
             />
@@ -201,10 +218,10 @@ export const TopicListItem = memo(function TopicListItem({
   }
 
   return (
-    <li className="px-3 py-3 sm:px-4">
+    <li ref={row} className="px-3 py-3 sm:px-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <UserAvatar user={topic.user} size={42} lazy target={portal ? "_self" : undefined} className="shrink-0 rounded-full" />
+          <UserAvatar user={topic.user} size={42} lazy={!first} target={portal ? "_self" : undefined} className="shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-col items-start gap-0.5 text-xs md:text-sm">
             <Link
               href={`/user/${topic.user.id}`}
@@ -292,15 +309,11 @@ export const TopicListItem = memo(function TopicListItem({
                   >
                     <Link
                       href={topicHref}
+                      aria-label={topic.title || topic.summary || t("component.topicList.hasImages")}
                       rel="noopener noreferrer"
                       className="block h-full w-full overflow-hidden rounded-sm bg-muted"
                     >
-                      <img
-                        src={image.preview || image.url}
-                        alt=""
-                        loading="lazy" decoding="async" fetchPriority="low"
-                        className="h-full w-full object-cover"
-                      />
+                      <TopicPreview src={image.preview || image.url || ""} priority={first && index===0}/>
                     </Link>
                   </li>
                 ))}
