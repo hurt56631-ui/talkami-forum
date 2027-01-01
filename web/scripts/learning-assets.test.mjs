@@ -81,7 +81,7 @@ test("one persistent portal nav and hidden child navigation", async()=>{
  assert.match(nav,/MessageCircle/)
  assert.match(nav,/label: "语伴"/)
  assert.doesNotMatch(nav,/label: "练习"/)
- assert.match(html,/\['practice','互动练习'/)
+ assert.match(html,/\['practice','练习题'/)
  assert.doesNotMatch(chrome,/\|\|pathname==="\/partners"/)
  assert.doesNotMatch(nav,/reloadDocument/)
  assert.equal(remoteLearningPath("/learning/patterns/catalog.json"),true)
@@ -273,4 +273,31 @@ test("site PWA uses same-origin public install resources and a private-safe work
  assert.match(controller,/register\('\/sw.js',\{scope:'\/'/)
  assert.match(controller,/if\(requestedReload\)location\.reload/)
  assert.match(html,/profilePage\(\);attachPortalAccount\(\);addInstallPanel\(\)/)
+})
+
+test("learning home renders both collections and preserves resume and tool actions",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const source=await readFile(new URL("../learning-static/index.html",import.meta.url),"utf8")
+ const profile=source.slice(source.indexOf("function profilePage()"),source.indexOf("function portalLearningHome()"))
+ assert.doesNotMatch(profile,/data-favorite-kind/)
+ const render=source.slice(source.indexOf("function portalLearningHome()"),source.indexOf("function attachPortalAccount()"))
+ const actions=[],buttons=[]
+ const viewport={querySelectorAll:()=>buttons}
+ const build=Function("viewport","navigate","window","location","history","T",`
+  const labels={learn:["学习","လေ့လာရန်"]},saved=new Set([7]),byId=new Map([[7,{kind:"phrases"}]])
+  const legacyWordFavoriteCount=()=>3,groupBy=()=>({title:"test"}),titleFor=g=>g.title,escapeHTML=s=>s,svg=()=>""
+  ${render}
+  portalLearningHome()`)
+ for(const id of ["words","phrases","grammar","pinyin","practice","translate"])buttons.push({dataset:{portalLearn:id},classList:{contains:()=>false}})
+ buttons.push({dataset:{portalLearn:"words"},classList:{contains:()=>true}})
+ const run=(lang,history)=>build(viewport,(...a)=>actions.push(a),{parent:{postMessage:m=>actions.push([m.action])}},{origin:"https://localhost"},history,(...v)=>v[lang])
+ run(0,{})
+ for(const label of ["生词","日常高频短句","8000 句","语法与句型","拼音学习","练习题","翻译","收藏的生词","收藏的短句"])assert.ok(viewport.innerHTML.includes(label))
+ assert.doesNotMatch(viewport.innerHTML,/Cloudflare|进入学习社区|href="\/topics"/)
+ assert.match(viewport.innerHTML,/data-favorite-kind="words".*?<b>3<\/b>/)
+ assert.match(viewport.innerHTML,/data-favorite-kind="phrases".*?<b>1<\/b>/)
+ run(1,{words:{at:3,group:"a"},phrases:{at:5,group:"b"}})
+ assert.match(viewport.innerHTML,/ဝါကျ ၈၀၀၀/)
+ for(const button of buttons)button.onclick()
+ assert.deepEqual(actions,[["words"],["phrases"],["grammar"],["words","pinyin-initials"],["practice"],["translator"],["phrases","b"]])
 })

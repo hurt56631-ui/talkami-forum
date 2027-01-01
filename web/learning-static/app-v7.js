@@ -222,7 +222,7 @@ function bindLegacyWordMessages(){
   const {action,value}=event.data;
   if(action==='pack'&&typeof value==='string'&&isLegacyWordDetail('pack:'+value))navigate('words','pack:'+value);
   else if(action==='pinyin'&&['initials','finals','whole','tones'].includes(value))navigate('words','pinyin-'+value);
-  else if(action==='back'){if(wordReturn && route.detail===wordReturn){wordReturn=null;navigate('phrases')}else navigate(route.tab==='me'?'me':'words')}
+  else if(action==='back'){if(wordReturn && route.detail===wordReturn){wordReturn=null;navigate('phrases')}else navigate(route.tab==='me'&&route.detail==='saved-words'?'learn':'words')}
   else if(action==='home')navigate('words');
   else if(action==='tutor'&&route.tab!=='phrases'&&value&&typeof value==='object'&&typeof value.cn==='string'&&value.cn.length<=120&&typeof value.id==='string'&&value.id.length<=180){
    const clean=(text,max)=>typeof text==='string'?text.slice(0,max):'';

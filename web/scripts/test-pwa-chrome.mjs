@@ -72,6 +72,28 @@ try{
  await evaluate("Promise.all([fetch('/api/direct/messages'),fetch('/private-lesson.json')]).then(()=>true)")
  const cacheKeys=await evaluate("(async()=>{const cache=await caches.open('talkami-pwa-v1');return (await cache.keys()).map(r=>new URL(r.url).pathname).sort()})()")
  assert.deepEqual(cacheKeys,["/icons/icon-192.png","/icons/icon-512.png","/manifest.webmanifest","/offline.html"])
+ // Render the real home template and inline styles without requesting lesson data.
+ const shell=await readFile("learning-static/index.html","utf8")
+ const styles=[...shell.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join("\n")
+ const home=shell.slice(shell.indexOf("function portalLearningHome()"),shell.indexOf("function attachPortalAccount()"))
+ const helpers=shell.split("\n").filter(line=>/^(const icons=|const svg=|const labels=)/.test(line)).join("\n")
+ for(const width of [320,390,480]){
+  await cdp("Emulation.setDeviceMetricsOverride",{width,height:800,deviceScaleFactor:1,mobile:false})
+  for(const lang of [0,1]){
+   const ok=await evaluate(`(()=>{
+    document.body.innerHTML='<main id="app"><div id="viewport" data-page="learn"></div></main>'
+    const style=document.createElement("style");style.textContent=${JSON.stringify(styles)};document.head.append(style)
+    const viewport=document.querySelector("#viewport"),T=(...v)=>v[${lang}],history={},saved=new Set(),legacyWordFavoriteCount=()=>123
+    ${helpers}
+    ${home}
+    portalLearningHome()
+    const controls=[...viewport.querySelectorAll("button,a")]
+    return controls.length===10&&controls.every(e=>e.getBoundingClientRect().right<=${width}+1&&e.scrollWidth<=e.clientWidth+1)
+   })()`)
+   assert.ok(ok,"Home overflow at "+width+" language "+lang)
+  }
+ }
+ console.log("Learning home mobile widths 320/390/480 in zh/my: passed")
  disconnected=true
  server.closeAllConnections()
  const nav=await cdp("Page.navigate",{url:origin+"/direct?peer=fixture"})
