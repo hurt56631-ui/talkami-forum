@@ -6,7 +6,7 @@ import { TopicListRoute } from "./_index"
 import { loadTopicListRouteData } from "../route-helpers/loaders"
 import { loadCachedTopicFeed } from "@/lib/topic-feed-cache"
 export async function clientLoader({ request }: { request: Request }) {
-  return loadCachedTopicFeed(() => loadTopicListRouteData(request), request.signal)
+  return loadCachedTopicFeed(signal => loadTopicListRouteData(new Request(request, { signal })), request.signal)
 }
 export { loader } from "../route-helpers/loaders"
 

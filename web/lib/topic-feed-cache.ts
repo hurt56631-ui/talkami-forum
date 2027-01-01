@@ -10,6 +10,8 @@ const MAX_ITEMS = 160
 let owner: string | null = null
 let epoch = 0
 let revision = 0
+type Flight = { controller:AbortController; users:number; result:Promise<FeedData> }
+let flight: Flight | undefined
 let first: { data: FeedData; at: number } | undefined
 let pages: { head: string; state: PageState; at: number } | undefined
 
@@ -22,6 +24,7 @@ export function setTopicFeedScope(next: string | null) {
 
 export function invalidateTopicFeed() {
   epoch++
+  flight = undefined
   first = undefined
   pages = undefined
 }
@@ -34,12 +37,40 @@ function valid(ticket?: Ticket) {
   return !!ticket && ticket.owner === owner && ticket.epoch === epoch
 }
 
-export async function loadCachedTopicFeed(load: () => Promise<TopicListRouteData>, signal?: AbortSignal): Promise<FeedData> {
-  const ticket = topicFeedTicket()
-  if (ticket && first && Date.now() - first.at < FIRST_TTL && !signal?.aborted) return first.data
-  const data = { ...await load(), revision: ++revision }
-  if (valid(ticket) && !signal?.aborted) first = { data, at: Date.now() }
-  return data
+// A navigation may be superseded while another loader still needs the same
+// feed. Each caller can cancel independently. Only the last one aborts HTTP.
+export async function loadCachedTopicFeed(load:(signal:AbortSignal)=>Promise<TopicListRouteData>, signal?:AbortSignal):Promise<FeedData> {
+  const ticket=topicFeedTicket()
+  if (signal?.aborted) throw signal.reason
+  if (ticket && first && Date.now()-first.at<FIRST_TTL) return first.data
+  if (!ticket) return {...await load(signal || new AbortController().signal),revision:++revision}
+  if (!flight || flight.controller.signal.aborted) {
+    const controller=new AbortController()
+    const result=load(controller.signal).then(data=>{
+      const value={...data,revision:++revision}
+      if (valid(ticket) && !controller.signal.aborted) first={data:value,at:Date.now()}
+      return value
+    }).finally(()=>{
+      if (flight?.controller===controller) flight=undefined
+    })
+    flight={controller,result,users:0}
+  }
+  const active=flight
+  active.users++
+  return new Promise<FeedData>((resolve,reject)=>{
+    let released=false
+    function release() {
+      if (released) return
+      released=true
+      signal?.removeEventListener("abort",cancel)
+      active.users--
+      if (!active.users && signal?.aborted) active.controller.abort()
+    }
+    function cancel() { release(); reject(signal?.reason) }
+    active.result.then(resolve,reject).finally(release)
+    if (signal?.aborted) cancel()
+    else signal?.addEventListener("abort",cancel,{once:true})
+  })
 }
 
 function headKey(topics: TopicListRouteData["topics"]) {

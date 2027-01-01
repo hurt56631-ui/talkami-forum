@@ -5,7 +5,7 @@ import { usePortalText, useI18n, setPortalLanguage } from "@/lib/i18n/provider"
 import { useCurrentUser } from "@/components/app/app-provider"
 import { usePresenceTick } from "@/components/direct-badge"
 import { usePortal } from "@/components/layout/portal-nav"
-import { applyPresence, presenceLabel, partnerWindow, type Presence } from "@/components/partner-presence"
+import { createPartnerViews, mergePartnerPage, presenceDelay, applyPresence, presenceLabel, partnerWindow, type Presence } from "@/components/partner-presence"
 import { directRequest } from "@/components/direct-api"
 import { requireUser, requireUserClient } from "../route-helpers/auth"
 
@@ -28,7 +28,7 @@ function flag(country?:string){return country&&countries.some(([c])=>c===country
 const field="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground"
 const button="rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
 const rowHeight=124
-// Never persist directory data to localStorage. One account, one filter, short TTL.
+// Only the active filter survives route changes. Keep this directory in tab memory.
 let snapshot:{owner:string;filters:Filters;page:Page;scroll:number;at:number}|undefined
 function Language({value,onChange,placeholder}:{value:string;onChange:(s:string)=>void;placeholder:string}) {
  const tr=usePortalText()
@@ -64,7 +64,7 @@ function PartnersContent({owner}:{owner:string}) {
  const {locale}=useI18n()
  const portal=usePortal()
  const tick=usePresenceTick()
- const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<120000?snapshot:undefined).current
+ const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<(snapshot.filters.online?45000:120000)?snapshot:undefined).current
  const [filters,setFilters]=React.useState(initial?.filters||defaultFilters)
  const [profile,setProfile]=React.useState<Profile>()
  const [profileLoading,setProfileLoading]=React.useState(false)
@@ -89,8 +89,12 @@ function PartnersContent({owner}:{owner:string}) {
  const key=JSON.stringify(filters)
  const loadedKey=React.useRef(initial?JSON.stringify(initial.filters):"")
  const busyRef=React.useRef(false)
+ const [views]=React.useState(()=>createPartnerViews<Page>())
+ const restoreScroll=React.useRef<number|undefined>(initial?.scroll)
+ const recentPresence=React.useRef({key:"",at:0,ids:new Set<string>()})
+ const refreshingRef=React.useRef(false)
  React.useEffect(()=>{
-  if(snapshot?.owner!==owner)snapshot=undefined
+  snapshot=undefined
   return()=>{request.current?.abort();profileRequest.current?.abort();if(owner&&active.current&&loadedKey.current===JSON.stringify(filterRef.current)&&active.current.rows.length<=480)snapshot={owner,filters:filterRef.current,page:active.current,scroll:position.current,at:fetchedAt.current}}
  },[owner])
  async function openEditor(){
@@ -105,31 +109,51 @@ function PartnersContent({owner}:{owner:string}) {
   finally{if(profileRequest.current===ctrl){profileRequest.current=null;if(!ctrl.signal.aborted)setProfileLoading(false)}}
  }
  const load=React.useCallback(async(cursor?:string)=>{
-  if(!owner||busyRef.current)return
+  if(!owner||busyRef.current||key!==loadedKey.current)return
   const ctrl=new AbortController();request.current=ctrl;busyRef.current=true;setBusy(true);setError("")
   try {
    const p=await directRequest<Page>(owner,"/api/direct/partners",{params:{native:filters.native,learning:filters.learning,hsk:filters.hsk,online:filters.online?"1":"0",before:cursor||""},signal:ctrl.signal})
    if(ctrl.signal.aborted)return
    const old=active.current
-   if(cursor&&p.more&&p.cursor===cursor)throw Error("cursor")
-   const next=cursor&&old?{...p,rows:[...new Map([...old.rows,...p.rows].map(row=>[row.user.id,row])).values()]}:p
+   if(p.more&&(!p.cursor||p.cursor===cursor))throw Error("cursor")
+   const next=cursor&&old?{...p,rows:mergePartnerPage(old.rows,p.rows)}:p
+   if(!cursor){
+    // The reader may have started scrolling during an automatic refresh.
+    if(old && position.current>0 && !refreshingRef.current)return
+    restoreScroll.current=0
+    position.current=0
+    setScroll(0)
+   }
+   failedCursor.current=undefined
    active.current=next;fetchedAt.current=Date.now();setList(next)
+   // The page response already contains presence for the returned rows.
+   recentPresence.current={key,at:fetchedAt.current,ids:new Set(p.rows.map(row=>row.user.id))}
   }catch{if(!ctrl.signal.aborted){failedCursor.current=cursor;setError(tr("语伴加载失败，请重试"))}}
-  finally{if(request.current===ctrl){busyRef.current=false;setBusy(false);request.current=null}}
+  finally{if(request.current===ctrl){refreshingRef.current=false;busyRef.current=false;setBusy(false);request.current=null}}
  },[owner,key])
- React.useEffect(()=>{
+ React.useLayoutEffect(()=>{
   if(loadedKey.current===key&&active.current){
-   if(box.current)box.current.scrollTop=position.current
-   // Refresh only at the top, so a restored paginated list does not jump.
    if(position.current<1&&Date.now()-fetchedAt.current>=30000)void load()
    return
   }
+  if(active.current)views.save(loadedKey.current,active.current,position.current,fetchedAt.current)
+  request.current?.abort();request.current=null;busyRef.current=false;refreshingRef.current=false
+  failedCursor.current=undefined;setBusy(false);setError("")
   loadedKey.current=key
-  request.current?.abort();request.current=null;busyRef.current=false
-  active.current=undefined;setList(undefined);position.current=0;setScroll(0)
-  if(box.current)box.current.scrollTop=0
-  void load()
- },[key,owner,load])
+  const cached=views.restore(key,Date.now(),filters.online)
+  active.current=cached?.page
+  fetchedAt.current=cached?.at||0
+  position.current=cached?.scroll||0
+  restoreScroll.current=position.current
+  setList(active.current);setScroll(position.current)
+  if(!cached||(position.current<1&&Date.now()-cached.at>=30000))void load()
+ },[key,owner,load,views,filters.online])
+ React.useLayoutEffect(()=>{
+  if(box.current&&restoreScroll.current!==undefined&&list===active.current){
+   box.current.scrollTop=restoreScroll.current
+   restoreScroll.current=undefined
+  }
+ },[key,list])
  React.useEffect(()=>{
   const el=box.current;if(!el)return
   const update=()=>{setHeight(el.clientHeight)}
@@ -140,11 +164,11 @@ function PartnersContent({owner}:{owner:string}) {
  const visible=(list?.rows||[]).slice(start,end)
  const windowRef=React.useRef({start,visible})
  windowRef.current={start,visible}
- const recentPresence=React.useRef({key:"",at:0,ids:new Set<string>()})
  React.useEffect(()=>{
+  if(busy||error||editing)return
   const ctrl=new AbortController()
   const timer=window.setTimeout(()=>{
-   if(document.hidden||busyRef.current||!active.current||Date.now()-fetchedAt.current<5000)return
+   if(document.hidden||busyRef.current||!active.current||key!==loadedKey.current)return
    // An online-only directory must discover new logins, not just remove
    // disconnected users. Refresh at the top without jumping a scrolled list.
    const now=Date.now()
@@ -154,20 +178,31 @@ function PartnersContent({owner}:{owner:string}) {
    if(!ids.length)return
    const recent=recentPresence.current
    if(recent.key===key&&(now-recent.at<5000||(now-recent.at<55000&&ids.every(id=>recent.ids.has(id)))))return
-   recentPresence.current={key,at:now,ids:new Set(ids)}
    directRequest<Record<string,Presence>>(owner,"/api/direct/presence",{params:{ids:ids.join(",")},signal:ctrl.signal}).then(data=>{
     if(ctrl.signal.aborted||!active.current||JSON.stringify(filterRef.current)!==key)return
-    const rows=applyPresence(active.current.rows,start,ids,data,filterRef.current.online)
+    recentPresence.current={key,at:Date.now(),ids:new Set(ids)}
+    const previous=active.current.rows
+    const rows=applyPresence(previous,start,ids,data,filterRef.current.online)
     if(rows===active.current.rows)return
+    if(rows.length<previous.length){
+     const anchor=previous[Math.floor(position.current/rowHeight)]
+     if(anchor){
+      const index=rows.findIndex(row=>row.user.id===anchor.user.id)
+      if(index>=0){
+       const adjusted=index*rowHeight+position.current%rowHeight
+       restoreScroll.current=adjusted;position.current=adjusted;setScroll(adjusted)
+      }
+     }
+    }
     const page={...active.current,rows}
     active.current=page;setList(page)
    }).catch(()=>{})
-  },400)
+  },presenceDelay(Date.now(),fetchedAt.current,recentPresence.current.at))
   return()=>{window.clearTimeout(timer);ctrl.abort()}
- },[tick,key,load,start])
+ },[tick,key,load,start,end,busy,error,editing])
  React.useEffect(()=>{
-  if(list?.more&&!!list.cursor&&!busy&&!error&&end>=list.rows.length-4)void load(list.cursor)
- },[list?.cursor,list?.more,busy,error,end,load])
+  if(list===active.current&&list?.more&&!!list.cursor&&!busy&&!error&&!editing&&end>=list.rows.length-4)void load(list.cursor)
+ },[list,busy,error,end,load,editing])
  async function save(e:React.FormEvent) {
   e.preventDefault();setSaving(true);setError("")
   try {
@@ -175,7 +210,12 @@ function PartnersContent({owner}:{owner:string}) {
    setProfile(p);setEditing(false)
   }catch(e){setError(e instanceof Error?tr(e.message):tr("保存失败"))}finally{setSaving(false)}
  }
- function reload(){request.current?.abort();request.current=null;busyRef.current=false;active.current=undefined;setList(undefined);position.current=0;setScroll(0);if(box.current)box.current.scrollTop=0;void load()}
+ function reload(){
+  if(refreshingRef.current)return
+  request.current?.abort();request.current=null;busyRef.current=false
+  refreshingRef.current=true;views.clear()
+  void load()
+ }
  return <main className={"fixed inset-x-0 top-0 flex h-dvh flex-col bg-background text-foreground font-sans leading-[1.8] "+(editing?"z-[70]":"z-40")}>
   <header className="shrink-0 border-b px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
    <div className="mx-auto flex max-w-xl items-center gap-3">
@@ -187,8 +227,8 @@ function PartnersContent({owner}:{owner:string}) {
    </div>
    {(profileLoading||profileError)&&<p role="status" className="mx-auto max-w-xl pt-2 text-xs text-muted-foreground">{profileError||tr("正在加载…")}</p>}
    <div className="mx-auto flex max-w-xl gap-2 pt-3 text-xs">
-    {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} onClick={()=>setFilters(f=>({...f,online:Boolean(on)}))}>{String(label)}</button>)}
-    <button className="rounded-full bg-muted px-3 py-2" onClick={reload}>{tr("刷新")}</button>
+    {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} aria-pressed={filters.online===on} onClick={()=>setFilters(f=>f.online===on?f:{...f,online:Boolean(on)})}>{String(label)}</button>)}
+    <button className="rounded-full bg-muted px-3 py-2 disabled:opacity-50" disabled={busy&&refreshingRef.current} onClick={reload}>{tr("刷新")}</button>
    </div>
    {filter&&<div className="mx-auto mt-2 grid max-w-xl grid-cols-2 gap-2"><Language value={filters.native} onChange={native=>setFilters(f=>({...f,native}))} placeholder={tr("对方母语 · 全部")}/><Language value={filters.learning} onChange={learning=>setFilters(f=>({...f,learning}))} placeholder={tr("对方学习 · 全部")}/><select aria-label={tr("HSK筛选")} className={field} value={filters.hsk} onChange={e=>setFilters(f=>({...f,hsk:e.target.value}))}><option value="0">{tr("全部 HSK")}</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select></div>}
   </header>
@@ -197,7 +237,7 @@ function PartnersContent({owner}:{owner:string}) {
     <div aria-hidden style={{height:start*rowHeight}}/>
     {visible.map(row=><PartnerRow key={row.user.id} entry={row} clock={row.presence?.lastActive?tick:0}/>)}
     <div aria-hidden style={{height:Math.max(0,(list?.rows.length||0)-end)*rowHeight}}/>
-    {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>void load(failedCursor.current)}>{error}</button>:busy?<p className="p-4 text-center text-sm text-muted-foreground">{tr("正在寻找语伴…")}</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">{tr("暂无符合条件的语伴")}</p>:list?.more?<button onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">{tr("查看更多")}</button>:null}
+    {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>failedCursor.current?void load(failedCursor.current):reload()}>{error}</button>:busy?<p className="p-4 text-center text-sm text-muted-foreground">{tr("正在寻找语伴…")}</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">{tr("暂无符合条件的语伴")}</p>:list?.more?<button onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">{tr("查看更多")}</button>:null}
    </div>
   </div>
   {editing&&<div className="absolute inset-0 z-10 flex items-end justify-center bg-black/40 sm:items-center">

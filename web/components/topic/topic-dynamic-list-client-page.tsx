@@ -52,6 +52,8 @@ export function TopicTagClientPage({
   const labels = {
     loadMore: t("common.loadMore.loadMore"),
     noMore: t("common.loadMore.noMore"),
+    loading: t("common.loadMore.loading"),
+    error: t("common.loadMore.error"),
   }
 
   return (
@@ -108,7 +110,7 @@ export function NodeTopicClientPage({
       ),
     [categoryId]
   )
-  const { data: node } = useRouteData(`category:${id}`, load)
+  const { data: node } = useRouteData(categoryId>0 ? `category:${id}` : "", load)
   const currentNode =
     categoryId > 0 && String(node?.id) === String(categoryId) ? node : undefined
   const rootCategoryId = currentNode?.parentId || currentNode?.id || categoryId
@@ -165,6 +167,8 @@ export function NodeTopicClientPage({
   const labels = {
     loadMore: t("common.loadMore.loadMore"),
     noMore: t("common.loadMore.noMore"),
+    loading: t("common.loadMore.loading"),
+    error: t("common.loadMore.error"),
   }
 
   function switchFilter(value: string) {
@@ -237,7 +241,7 @@ export function NodeTopicClientPage({
                         key={item.value || "all"}
                         type="button"
                         className={cn(
-                          "inline-flex h-5 items-center rounded-md px-3 text-sm font-medium transition-colors",
+                          "inline-flex min-h-7 items-center rounded-md px-3 text-sm font-medium transition-colors",
                           selected
                             ? "bg-background text-foreground shadow-sm"
                             : "text-muted-foreground hover:text-foreground"

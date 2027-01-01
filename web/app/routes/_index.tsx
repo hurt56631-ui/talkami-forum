@@ -60,6 +60,8 @@ export function TopicListRoute({ title }: { title?: string }) {
               labels={{
                 loadMore: t("common.loadMore.loadMore"),
                 noMore: t("common.loadMore.noMore"),
+                loading: t("common.loadMore.loading"),
+                error: t("common.loadMore.error"),
               }}
               loadPage={({ cursor, signal }) =>
                 apiFetch<PageData<Topic>>("/api/topic/topics", {

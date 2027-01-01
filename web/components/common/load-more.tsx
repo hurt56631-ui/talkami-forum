@@ -124,6 +124,7 @@ function LoadMoreContent<T>({
   )
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const usedCursors = React.useRef(new Set<string>())
   const inFlightRef = React.useRef(false)
   const controllerRef = React.useRef<AbortController | null>(null)
   const stateCallback = React.useRef(onPageStateChange)
@@ -160,6 +161,8 @@ function LoadMoreContent<T>({
       inFlightRef.current = true
       const ctrl = new AbortController()
       controllerRef.current = ctrl
+      // Keep the last successful cursor available for a manual retry.
+      const deadline = autoLoadOnScroll ? window.setTimeout(() => ctrl.abort(), 20000) : undefined
       setLoading(true)
       setError(null)
       try {
@@ -168,27 +171,28 @@ function LoadMoreContent<T>({
           force,
           signal: ctrl.signal,
         })
-        if (!mountedRef.current || ctrl.signal.aborted) {
-          return
+        if (!mountedRef.current || controllerRef.current !== ctrl) return
+        if (ctrl.signal.aborted) throw Error("Timeout")
+        const nextCursor = data.cursor || ""
+        if (autoLoadOnScroll && data.hasMore && (!nextCursor || (!force && (nextCursor===cursor || usedCursors.current.has(nextCursor))))) {
+          throw Error(labels.error || "Invalid pagination cursor")
         }
+        if (force) usedCursors.current.clear()
+        else if (autoLoadOnScroll && cursor) usedCursors.current.add(cursor)
         setItems((current) => {
           const rows = force ? data.results || [] : [...current, ...(data.results || [])]
           const key = keyRef.current
           return key ? [...new Map(rows.map(item => [key(item), item])).values()] : rows
         })
-        const nextCursor = data.cursor || ""
         setCursor(nextCursor)
         setHasMore(Boolean(data.hasMore && nextCursor && (force || nextCursor !== cursor)))
         setLoaded(true)
       } catch (err) {
-        if (mountedRef.current && !ctrl.signal.aborted) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : labels.error || "Couldn't load more items. Try again."
-          )
+        if (mountedRef.current && controllerRef.current === ctrl) {
+          setError(labels.error || (err instanceof Error ? err.message : "Couldn't load more items. Try again."))
         }
       } finally {
+        window.clearTimeout(deadline)
         if (controllerRef.current === ctrl) {
           controllerRef.current = null
           inFlightRef.current = false
@@ -196,7 +200,7 @@ function LoadMoreContent<T>({
         }
       }
     },
-    [cursor, hasMore, labels.error]
+    [autoLoadOnScroll, cursor, hasMore, labels.error]
   )
 
   React.useEffect(() => {
@@ -222,16 +226,17 @@ function LoadMoreContent<T>({
     if (!autoLoadOnScroll || !hasMore || loading) {
       return
     }
-    if (error) return
+    if (error || !loaded) return
     const sentinel = sentinelRef.current
     if (!sentinel || typeof IntersectionObserver === "undefined") {
       return
     }
 
+    let active = true
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0]
-        if (entry?.isIntersecting) {
+        if (active && entry?.isIntersecting && !document.hidden) {
           void loadMore()
         }
       },
@@ -239,8 +244,16 @@ function LoadMoreContent<T>({
     )
     observer.observe(sentinel)
 
-    return () => observer.disconnect()
-  }, [autoLoadOnScroll, hasMore, loadMore, loading, error])
+    const resume = () => {
+      if (!document.hidden) { observer.unobserve(sentinel); observer.observe(sentinel) }
+    }
+    document.addEventListener("visibilitychange",resume)
+    return () => {
+      active = false
+      observer.disconnect()
+      document.removeEventListener("visibilitychange",resume)
+    }
+  }, [autoLoadOnScroll, hasMore, loadMore, loaded, loading, error])
 
   async function onLoadMore() {
     if (inFlightRef.current || !hasMore) {
@@ -249,12 +262,13 @@ function LoadMoreContent<T>({
     await loadMore(!loaded && initialLoad)
   }
 
+  const rendered = React.useMemo(() => items.length ? renderItems(items) : null, [items,renderItems])
   const showButton = alwaysShowButton || items.length > 0 || hasMore || loading
 
   return (
     <>
       {items.length
-        ? renderItems(items)
+        ? rendered
         : loaded && !loading && !error
           ? renderEmpty?.()
           : null}

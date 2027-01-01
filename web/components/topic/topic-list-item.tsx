@@ -1,5 +1,6 @@
 "use client"
 
+import { memo } from "react"
 import {
   CheckCircle2,
   CircleHelp,
@@ -51,7 +52,7 @@ function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
     <>
       {imageCount ? (
         <span
-          className="inline-flex h-[18px] shrink-0 items-center gap-1 rounded-sm bg-muted px-1.5 text-[11px] leading-none text-muted-foreground"
+          className="inline-flex min-h-[18px] shrink-0 items-center gap-1 rounded-sm bg-muted px-1.5 text-[11px] leading-[1.7] text-muted-foreground"
           title={t("component.topicList.hasImages")}
         >
           <ImageIcon className="h-3 w-3" />
@@ -66,7 +67,7 @@ function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
       ) : null}
       {hasVote ? (
         <span
-          className="inline-flex h-[18px] shrink-0 items-center gap-1 rounded-sm bg-muted px-1.5 text-[11px] leading-none text-muted-foreground"
+          className="inline-flex min-h-[18px] shrink-0 items-center gap-1 rounded-sm bg-muted px-1.5 text-[11px] leading-[1.7] text-muted-foreground"
           title={t("component.topicList.hasVote")}
         >
           <ListChecks className="h-3 w-3" />
@@ -77,7 +78,7 @@ function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
   )
 }
 
-export function TopicListItem({
+export const TopicListItem = memo(function TopicListItem({
   topic,
   showSticky,
   t,
@@ -124,14 +125,14 @@ export function TopicListItem({
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5 leading-5">
                 {showSticky && topic.sticky ? (
-                  <span className="inline-flex shrink-0 items-center rounded-sm bg-orange-100 px-1.5 py-0.5 text-[11px] leading-none text-orange-700">
+                  <span className="inline-flex shrink-0 items-center rounded-sm bg-orange-100 px-1.5 py-0.5 text-[11px] leading-[1.7] text-orange-700">
                     {t("component.topicList.sticky")}
                   </span>
                 ) : null}
                 {topic.lessonAudioUrl && <span title={tr("含音频")} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>{tr("音频")}</span>}
               {topic.type === 2 ? (
                   <span
-                    className={`inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-medium ring-1 ${
+                    className={`inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[11px] leading-[1.7] font-medium ring-1 ${
                       topic.qaStatus === "solved"
                         ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
                         : "bg-amber-50 text-amber-700 ring-amber-200"
@@ -151,18 +152,18 @@ export function TopicListItem({
                 <Link
                   href={topicHref}
                   rel="noopener noreferrer"
-                  className={`line-clamp-1 min-w-0 text-sm font-medium break-all ${read?"text-muted-foreground":"text-foreground"} hover:text-primary`}
+                  className={`line-clamp-1 min-w-0 text-sm font-medium leading-[1.8] [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} hover:text-primary`}
                 >
                   {compactTitle}
                 </Link>
               </div>
-              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-4 text-muted-foreground">
+              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-[1.8] text-muted-foreground">
                 {topic.category ? (
                   <>
                     <Link
                       href={`/topics/category/${topic.category.id}`}
                       rel="noopener noreferrer"
-                      className="inline-flex max-w-32 shrink-0 items-center truncate rounded-sm bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground hover:text-foreground"
+                      className="inline-flex max-w-32 shrink-0 items-center truncate rounded-sm bg-muted px-1.5 py-0.5 text-[11px] leading-[1.7] text-muted-foreground hover:text-foreground"
                     >
                       <span className="truncate">{topic.category.name}</span>
                     </Link>
@@ -207,7 +208,7 @@ export function TopicListItem({
           <div className="flex min-w-0 flex-col items-start gap-0.5 text-xs md:text-sm">
             <Link
               href={`/user/${topic.user.id}`}
-              className="max-w-32 truncate text-sm font-medium text-foreground hover:underline"
+              className="max-w-32 truncate text-sm font-medium leading-[1.8] text-foreground hover:underline"
             >
               {displayName}
             </Link>
@@ -229,12 +230,12 @@ export function TopicListItem({
             <Link
               href={topicHref}
               rel="noopener noreferrer"
-              className={`block text-[15px] leading-6 font-semibold break-all ${read?"text-muted-foreground":"text-foreground"} sm:text-base`}
+              className={`block text-[15px] leading-[1.8] font-semibold [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} sm:text-base`}
             >
               {topic.lessonAudioUrl && <span title={tr("含音频")} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>{tr("音频")}</span>}
               {topic.type === 2 ? (
                 <span
-                  className={`relative -top-px mr-1 inline-flex h-5 items-center align-middle whitespace-nowrap rounded-md px-2 text-[11px] leading-none font-medium ring-1 ${
+                  className={`relative -top-px mr-1 inline-flex min-h-5 items-center align-middle whitespace-nowrap rounded-md px-2 text-[11px] leading-[1.7] font-medium ring-1 ${
                     topic.qaStatus === "solved"
                       ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
                       : "bg-amber-50 text-amber-700 ring-amber-200"
@@ -251,7 +252,7 @@ export function TopicListItem({
                 </span>
               ) : null}
               {topic.type === 2 && topic.bountyScore ? (
-                <span className="relative -top-px mr-1 inline-flex h-5 items-center align-middle whitespace-nowrap rounded-md bg-amber-100 px-2 text-[11px] leading-none font-medium text-amber-800 ring-1 ring-amber-200">
+                <span className="relative -top-px mr-1 inline-flex min-h-5 items-center align-middle whitespace-nowrap rounded-md bg-amber-100 px-2 text-[11px] leading-[1.7] font-medium text-amber-800 ring-1 ring-amber-200">
                   {t("pages.topic.detail.bountyLabel", {
                     score: topic.bountyScore,
                   })}
@@ -263,7 +264,7 @@ export function TopicListItem({
               <Link
                 href={topicHref}
                 rel="noopener noreferrer"
-                className="line-clamp-3 block text-[15px] leading-6 break-all text-muted-foreground hover:text-foreground/80 sm:text-sm sm:leading-normal"
+                className="line-clamp-3 text-[15px] leading-[1.8] [overflow-wrap:anywhere] text-muted-foreground hover:text-foreground/80 sm:text-sm sm:leading-[1.8]"
               >
                 {topic.summary}
               </Link>
@@ -275,7 +276,7 @@ export function TopicListItem({
               <Link
                 href={topicHref}
                 rel="noopener noreferrer"
-                className={`line-clamp-3 block text-[15px] leading-6 break-all whitespace-pre-line ${read?"text-muted-foreground":"text-foreground"} sm:text-sm sm:leading-normal`}
+                className={`line-clamp-3 text-[15px] leading-[1.8] [overflow-wrap:anywhere] whitespace-pre-line ${read?"text-muted-foreground":"text-foreground"} sm:text-sm sm:leading-[1.8]`}
               >
                 {topic.content}
               </Link>
@@ -349,5 +350,4 @@ export function TopicListItem({
       </div>
     </li>
   )
-}
-
+})

@@ -70,8 +70,98 @@ test("in-flight responses cannot refill an invalidated or switched-account cache
   const ctrl=new AbortController()
   invalidateTopicFeed()
   const cancelled=loadCachedTopicFeed(async()=>{ctrl.abort();return data(["cancelled"])},ctrl.signal)
-  await cancelled
+  await assert.rejects(cancelled,{name:"AbortError"})
   const after=await loadCachedTopicFeed(async()=>data(["not-cancelled"]))
   assert.deepEqual(after.topics.results.map(x=>x.id),["not-cancelled"])
   setTopicFeedScope(null)
+})
+
+test("a burst of navigations shares one request, cancelled readers cannot abort the survivors",async()=>{
+  setTopicFeedScope("shared")
+  let finish,requestSignal,calls=0
+  const load=signal=>{calls++;requestSignal=signal;return new Promise(resolve=>{finish=resolve})}
+  const a=new AbortController()
+  const cancelled=loadCachedTopicFeed(load,a.signal)
+  const others=Array.from({length:50},()=>loadCachedTopicFeed(load))
+  a.abort()
+  await assert.rejects(cancelled,{name:"AbortError"})
+  assert.equal(requestSignal.aborted,false)
+  finish(data(["live"]))
+  const results=await Promise.all(others)
+  assert.equal(calls,1)
+  assert.ok(results.every(result=>result===results[0]))
+  setTopicFeedScope(null)
+})
+
+test("last consumer cancellation frees HTTP and late responses cannot replace a newer flight",async()=>{
+  setTopicFeedScope("cancel")
+  let finish,requestSignal
+  const load=signal=>{requestSignal=signal;return new Promise(resolve=>{finish=resolve})}
+  const a=new AbortController()
+  const cancelled=loadCachedTopicFeed(load,a.signal)
+  a.abort()
+  await assert.rejects(cancelled,{name:"AbortError"})
+  assert.equal(requestSignal.aborted,true)
+  const fresh=await loadCachedTopicFeed(async()=>data(["fresh"]))
+  finish(data(["late"]))
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(await loadCachedTopicFeed(load),fresh)
+  setTopicFeedScope(null)
+})
+
+test("failed loads can be retried and an old flight cannot cross an account boundary",async()=>{
+  setTopicFeedScope("a")
+  await assert.rejects(loadCachedTopicFeed(async()=>{throw Error("offline")}))
+  let finish
+  const pending=loadCachedTopicFeed(()=>new Promise(resolve=>{finish=resolve}))
+  setTopicFeedScope("b")
+  const next=await loadCachedTopicFeed(async()=>data(["b"]))
+  finish(data(["a"]))
+  await pending
+  assert.equal(await loadCachedTopicFeed(async()=>data(["unused"])),next)
+  setTopicFeedScope(null)
+})
+
+test("one storage listener handles 1000 posts and only updates the affected rows",async t=>{
+  const {createTopicReadStore}=await import("../lib/topic-read-store.ts")
+  let reads=0,added=0,removed=0
+  const values=new Map()
+  const events=new EventTarget()
+  globalThis.window={
+    addEventListener(...args){added++;events.addEventListener(...args)},
+    removeEventListener(...args){removed++;events.removeEventListener(...args)}
+  }
+  globalThis.localStorage={getItem:k=>{reads++;return values.get(k)},setItem:(k,v)=>values.set(k,v)}
+  t.after(()=>{delete globalThis.window;delete globalThis.localStorage})
+  const store=createTopicReadStore()
+  const changes=[]
+  const stop=Array.from({length:1000},(_,i)=>store.subscribe("me",String(i),()=>changes.push(i)))
+  for(let i=0;i<1000;i++)assert.equal(store.has("me",String(i)),false)
+  assert.equal(added,1)
+  assert.equal(reads,1)
+  store.mark("me",6);store.mark("me",6)
+  assert.deepEqual(changes,[6])
+  values.set("talkami:read-topics:me",'["6","91"]')
+  events.dispatchEvent(Object.assign(new Event("storage"),{key:"talkami:read-topics:me"}))
+  assert.equal(reads,2)
+  assert.deepEqual(changes,[6,91])
+  values.clear()
+  events.dispatchEvent(Object.assign(new Event("storage"),{key:null}))
+  assert.deepEqual(changes,[6,91,6,91])
+  stop.forEach(fn=>fn())
+  assert.equal(removed,1)
+})
+
+test("read markers work in memory with storage disabled and never cross account IDs",async t=>{
+  const {createTopicReadStore}=await import("../lib/topic-read-store.ts")
+  globalThis.localStorage={getItem(){throw Error("blocked")},setItem(){throw Error("blocked")}}
+  t.after(()=>{delete globalThis.localStorage})
+  const store=createTopicReadStore()
+  store.mark("a",1);store.mark("a",2)
+  assert.equal(store.has("a","1"),true)
+  assert.equal(store.has("a","2"),true)
+  assert.equal(store.has("b","1"),false)
+  for(let i=3;i<=1001;i++)store.mark("a",i)
+  assert.equal(store.has("a","1"),false)
+  assert.equal(store.has("a","2"),true)
 })

@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { boundedRead, createDirectEvents, serialSync } from "../components/direct-events.ts"
-import { applyPresence } from "../components/partner-presence.ts"
+import { applyPresence, createPartnerViews, mergePartnerPage, presenceDelay } from "../components/partner-presence.ts"
 import { createChatGroupObservers } from "../components/chat-group-observers.ts"
 import { CHAT_WINDOW_LIMIT, slideHistoryWindow, atLatest, mergeHistoryRows } from "../components/chat-history-window.ts"
 import { createTextOutbox, prepareSend } from "../components/direct-send.ts"
@@ -514,4 +514,48 @@ test("route cancellation promptly aborts reads and completed reads leave no dead
   assert.ok((await waiting).aborted)
   tick(30000)
   assert.equal(success.aborted,false)
+})
+
+test("switching partner filters restores the right list, cursor and scroll without extending TTL",()=>{
+  const views=createPartnerViews()
+  const all={rows:[{user:{id:"1"}}],cursor:"a:5",more:true}
+  const online={rows:[{user:{id:"2"}}],cursor:"o:8",more:true}
+  views.save("all",all,326,1000)
+  views.save("online",online,124,1000)
+  const saved=views.restore("all",60000,false)
+  assert.equal(saved.page,all)
+  assert.equal(saved.page.cursor,"a:5")
+  assert.equal(saved.scroll,326)
+  views.save("all",saved.page,saved.scroll,saved.at)
+  assert.equal(views.restore("online",60000,true),undefined)
+  assert.equal(views.restore("all",121000,false),undefined)
+})
+
+test("partner filter buffers are bounded and manual refresh discards stale views",()=>{
+  const views=createPartnerViews()
+  for(let i=0;i<5;i++)views.save(String(i),{rows:[]},0,1000)
+  assert.equal(views.restore("0",1100,false),undefined)
+  assert.ok(views.restore("1",1100,false))
+  views.save("long",{rows:new Array(481)},400,1000)
+  assert.equal(views.restore("long",1100,false),undefined)
+  views.clear()
+  assert.equal(views.restore("2",1100,false),undefined)
+})
+
+test("online-to-offline duplicates retain their position and update only affected partner cards",()=>{
+  const row=id=>({user:{id},presence:{online:true}})
+  const rows=[row("1"),row("2"),row("3")]
+  const changed={...rows[1],presence:{online:false}}
+  const next=mergePartnerPage(rows,[changed,row("4"),row("4")])
+  assert.deepEqual(next.map(r=>r.user.id),["1","2","3","4"])
+  assert.equal(next[0],rows[0])
+  assert.equal(next[1],changed)
+  assert.equal(rows[1].presence.online,true)
+  assert.equal(mergePartnerPage(next,[]),next)
+})
+
+test("an early partner scroll delays the status lookup instead of skipping it",()=>{
+  assert.equal(presenceDelay(10100,10000,0),4900)
+  assert.equal(presenceDelay(18500,10000,18000),4500)
+  assert.equal(presenceDelay(28000,10000,18000),400)
 })

@@ -33,9 +33,9 @@ export function TopicFeedTabs({
     feedTabs.find((item) => item.id === currentCategoryId) || feedTabs[0]
 
   return (
-    <div className="flex justify-between border-b border-border px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
       <div className="text-base font-bold">{t(currentTab.labelKey)}</div>
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1">
+      <div className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-muted p-1">
         {feedTabs.map((item) => {
           const selected = currentCategoryId === item.id
           return (
@@ -43,7 +43,7 @@ export function TopicFeedTabs({
               key={item.id}
               href={item.href}
               className={cn(
-                "inline-flex h-5 items-center rounded-md px-3 text-sm font-medium transition-colors",
+                "inline-flex min-h-8 items-center rounded-md px-2 text-sm font-medium leading-[1.8] sm:px-3 transition-colors",
                 selected
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
