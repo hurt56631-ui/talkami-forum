@@ -2,6 +2,7 @@ package api
 
 import (
 	"bbs-go/internal/models/req"
+	"bbs-go/internal/models/constants"
 	"bbs-go/internal/pkg/common"
 	"bbs-go/internal/spam"
 	"strconv"
@@ -23,12 +24,17 @@ func CommentComments(ctx *gin.Context) {
 		entityId      = common.GetID(ctx, "entityId")
 		currentUser   = common.GetCurrentUser(ctx)
 	)
-	var teacher int64
- if ctx.Query("teacher")=="1" && lessonThread(entityType,entityId) && entityType=="topic" {
-  if t:=services.TopicService.Get(entityId);t!=nil {teacher=t.UserId}
- }
- comments, cursor, hasMore := services.CommentService.GetComments(entityType, entityId, cursor, teacher)
-	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildComments(comments, currentUser, true, false), strconv.FormatInt(cursor, 10), hasMore))
+	var author int64
+	if entityType == constants.EntityTopic && (ctx.Query("authorOnly") == "1" || ctx.Query("teacher") == "1") {
+		topic := services.TopicService.Get(entityId)
+		if topic == nil || topic.UserId <= 0 || topic.Status != constants.StatusOk {
+			ginx.WriteJSON(ctx, ginx.CursorData([]any{}, "0", false))
+			return
+		}
+		author = topic.UserId
+	}
+	comments, cursor, hasMore := services.CommentService.GetComments(entityType, entityId, cursor, author)
+	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildComments(comments, currentUser, author == 0, false), strconv.FormatInt(cursor, 10), hasMore))
 
 }
 

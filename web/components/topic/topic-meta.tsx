@@ -1,6 +1,7 @@
 import { CheckCircle2, CircleHelp } from "lucide-react"
 import Link from "@/components/common/link"
 
+import { TeacherBadge } from "@/components/topic/teacher-badge"
 import { UserAvatar } from "@/components/common/avatar"
 import { TopicManageMenu } from "@/components/topic/topic-manage-menu"
 import type { Topic } from "@/lib/api/types"
@@ -32,7 +33,7 @@ export function TopicMeta({
               href={`/user/${topic.user.id}`}
               className="block overflow-hidden text-sm text-ellipsis whitespace-nowrap text-muted-foreground hover:text-primary"
             >
-              {displayName}
+              {displayName}{topic.user.isTeacher && <TeacherBadge />}
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-6 text-muted-foreground">
