@@ -29,3 +29,16 @@ func TestTelegramProof(t *testing.T) {
 		t.Fatal("wrong bot")
 	}
 }
+
+func TestTelegramWebViewOrigin(t *testing.T) {
+	for _, test := range []struct {
+		site, origin string
+		want         bool
+	}{
+		{"same-origin", "", true}, {"", "https://talkami.example", true}, {"", "", false}, {"", "http://talkami.example", false}, {"cross-site", "https://talkami.example", false}, {"", "https://talkami.example.evil.test", false},
+	} {
+		if telegramOrigin(test.site, test.origin, "talkami.example") != test.want {
+			t.Fatal(test)
+		}
+	}
+}

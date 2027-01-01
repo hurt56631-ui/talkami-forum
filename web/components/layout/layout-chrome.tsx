@@ -75,6 +75,7 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
   const send=React.useCallback((action:string,extra:Record<string,string>={})=>{
     frame.current?.contentWindow?.postMessage({source:"talkami-portal",action,...extra},window.location.origin)
   },[])
+  React.useEffect(()=>{const refresh=()=>{if(state.current.learning&&state.current.wanted==="#me")send("refresh-account")};window.addEventListener("mini-authenticated",refresh);return()=>window.removeEventListener("mini-authenticated",refresh)},[send])
   React.useEffect(()=>{const back=()=>send("back");window.addEventListener("mini-learning-back",back);return()=>window.removeEventListener("mini-learning-back",back)},[send])
   React.useEffect(()=>{if(learning)setVisited(true);if(loaded.current){if(learning){send("navigate",{hash:wanted});if(wanted==="#me")send("refresh-account")}else send("pause")}},[learning,wanted,send])
   React.useEffect(()=>{
