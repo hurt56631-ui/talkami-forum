@@ -6,6 +6,7 @@ import { useDirectUpdates, refreshPeer, usePresenceTick } from "@/components/dir
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
 import { serialSync } from "@/components/direct-events"
 import { createChatGroupObservers } from "@/components/chat-group-observers"
+import { prepareSend, type SendAttempt } from "@/components/direct-send"
 import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest } from "@/components/chat-history-window"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
@@ -45,6 +46,8 @@ const icon = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-tea
 const cache = new Map<string,HistoryPage>()
 let cacheOwner = ""
 const drafts=new Map<string,string>()
+// Only text attempts survive a route change; audio blobs stay in the composer.
+const pendingTextSends=new Map<string,SendAttempt>()
 function rememberDraft(owner:string,peer:string,text:string){
   if(!owner||cacheOwner!==owner)return
   drafts.delete(peer)
@@ -70,8 +73,8 @@ function Avatar({user,small=false}:{user:Person;small?:boolean}) {
     {user.avatar ? <img src={user.avatar} loading="lazy" decoding="async" alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span>
 }
-function post(action:string,peer:string,body?:FormData,signal?:AbortSignal) {
-  return apiFetch("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1"},body,signal})
+function post(action:string,peer:string,body?:FormData,signal?:AbortSignal,requestID?:string) {
+  return apiFetch("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1",...(requestID?{"X-Direct-Request":requestID}:{})},body,signal})
 }
 function InboxList({peer,owner}:{peer:string;owner:string}) {
   const initial=React.useRef(owner&&inboxSnapshot?.owner===owner&&Date.now()-inboxSnapshot.at<120000?inboxSnapshot:undefined).current
@@ -172,7 +175,7 @@ export default function Direct() {
   const [params] = useSearchParams()
   const peer = params.get("peer") || ""
   const me = useCurrentUser()
-  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();drafts.clear();cacheOwner=me?.id||""}},[me?.id])
+  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();drafts.clear();pendingTextSends.clear();cacheOwner=me?.id||""}},[me?.id])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
   return <main style={viewport ? {height:viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-0">
@@ -395,6 +398,7 @@ function Composer({peer,owner,remaining,rejected,onSent}:{peer:string;owner:stri
   const [busy,setBusy]=React.useState(false)
   const [sending,setSending]=React.useState(false)
   const sendLock=React.useRef(false)
+  const attemptRef=React.useRef<SendAttempt|undefined>(undefined)
   const [online,setOnline]=React.useState(true)
   React.useEffect(()=>{
     const update=()=>setOnline(navigator.onLine!==false)
@@ -428,16 +432,25 @@ function Composer({peer,owner,remaining,rejected,onSent}:{peer:string;owner:stri
     const timer=window.setTimeout(()=>ctrl.abort(),file?120000:30000)
     const original=text
     try {
+      const previous=attemptRef.current||(!file&&cacheOwner===owner?pendingTextSends.get(peer):undefined)
+      const attempt=prepareSend(previous,original.trim(),file)
+      attemptRef.current=attempt
+      if(!file&&cacheOwner===owner&&owner){
+        pendingTextSends.delete(peer);pendingTextSends.set(peer,attempt)
+        while(pendingTextSends.size>8)pendingTextSends.delete(pendingTextSends.keys().next().value!)
+      }
       const form=new FormData()
-      form.append("text",original.trim())
-      if(file)form.append("file",file,"message")
-      await post("send",peer,form,ctrl.signal)
+      form.append("text",attempt.text)
+      if(attempt.file)form.append("file",attempt.file,"message")
+      await post("send",peer,form,ctrl.signal,attempt.id)
+      attemptRef.current=undefined
+      if(cacheOwner===owner&&pendingTextSends.get(peer)?.id===attempt.id)pendingTextSends.delete(peer)
       if(cacheOwner===owner&&drafts.get(peer)===original)rememberDraft(owner,peer,"")
       setText("");setFile(undefined)
       onSent()
     } catch(e) {
       if(e instanceof ApiError&&(e.status||0)<500&&!ctrl.signal.aborted)setError(tr(e.message))
-      else {setError(tr("发送结果未确认，请先检查会话"));refreshPeer(peer)}
+      else {setError(tr("发送结果未确认，可重试同一条消息"));refreshPeer(peer)}
     } finally {window.clearTimeout(timer);sendLock.current=false;setSending(false)}
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">

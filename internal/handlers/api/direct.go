@@ -4,6 +4,7 @@ import (
  "errors"
  "fmt"
  "io"
+ "math/rand/v2"
  "net/http"
  "os"
  "path/filepath"
@@ -176,6 +177,20 @@ func dmStore(n *models.DirectNote, data []byte) error {
 
 var dmSending sync.Map
 var dmBlocked=errors.New("blocked")
+var dmClientIDConflict=errors.New("消息编号已被使用")
+var dmClientIDPattern=regexp.MustCompile("^[0-9a-f]{32}$")
+
+// The lookup is scoped to the authenticated sender; a key cannot be reused
+// for a different recipient. Legacy requests have no client ID.
+func dmLookupClientID(db *gorm.DB, sender, peer int64, id *string) (int64,error) {
+ if id==nil {return 0,nil}
+ var note models.DirectNote
+ err:=db.Select("id","recipient").Where("sender = ? AND client_id = ?",sender,*id).Take(&note).Error
+ if errors.Is(err,gorm.ErrRecordNotFound){return 0,nil}
+ if err!=nil{return 0,err}
+ if note.Recipient!=peer{return 0,dmClientIDConflict}
+ return note.Id,nil
+}
 var dmStrangerLimit=errors.New("最多发送3条消息，等待对方回复后可继续")
 var dmNewLimit=errors.New("24小时内最多主动联系10位新语伴")
 var dmRejected=errors.New("对方不接收陌生人消息")
@@ -221,12 +236,23 @@ func dmWrite(c *gin.Context) {
  me,peer:=u.Id,idcodec.Decode(c.Query("peer"))
  fail:=func(msg string){ginx.WriteJSON(c,ginx.ErrorMessage(msg))}
  if peer<=0 || peer==me {fail("请选择其他用户");return}
- other:=services.UserService.Get(peer)
  blocking:=strings.HasSuffix(c.FullPath(),"/block")
+ var clientID *string
+ if !blocking {
+  if raw:=c.GetHeader("X-Direct-Request");raw!="" {
+   if !dmClientIDPattern.MatchString(raw){fail("消息编号无效");return}
+   clientID=&raw
+   // Retry after a lost response, even if account limits have since changed.
+   id,err:=dmLookupClientID(sqls.DB(),me,peer,clientID)
+   if err!=nil {if errors.Is(err,dmClientIDConflict){fail(err.Error())}else{c.Status(500)};return}
+   if id>0 {ginx.WriteJSON(c,gin.H{"ok":true,"id":id});return}
+  }
+ }
+ other:=services.UserService.Get(peer)
  if other==nil || (!blocking && (other.Status!=constants.StatusOk || other.IsForbidden())) {fail("暂时无法联系该用户");return}
  if _,busy:=dmSending.LoadOrStore(me,true);busy {fail("请稍后再试");return}
  defer dmSending.Delete(me)
- n:=models.DirectNote{Sender:me,Recipient:peer,Pair:dmPair(me,peer),Sent:time.Now().UnixMilli()}
+ n:=models.DirectNote{Sender:me,Recipient:peer,Pair:dmPair(me,peer),Sent:time.Now().UnixMilli(),ClientID:clientID}
  if !blocking {
   if err:=services.UserService.CheckPostStatus(u);err!=nil {ginx.WriteJSON(c,err);return}
   var count int64
@@ -246,11 +272,16 @@ func dmWrite(c *gin.Context) {
   }
   if n.Body=="" && n.Media=="" {fail("消息不能为空");return}
  }
+ var duplicate int64
  err:=sqls.DB().Transaction(func(tx *gorm.DB)error{
   // Serialize first-contact checks across processes using the sender's existing account row.
   if !blocking {
    var sender models.User
    if err:=tx.Clauses(clause.Locking{Strength:"UPDATE"}).Select("id").Where("id = ?",me).Take(&sender).Error;err!=nil{return err}
+   // Recheck under the sender lock for concurrent requests on different processes.
+   id,err:=dmLookupClientID(tx,me,peer,clientID)
+   if err!=nil{return err}
+   if id>0 {duplicate=id;return nil}
   }
   a,b:=me,peer
   if a>b {a,b=b,a}
@@ -278,8 +309,12 @@ func dmWrite(c *gin.Context) {
  })
  if err!=nil {
   if n.Media!="" {os.Remove(filepath.Join(dmDir,n.Media))}
-  if errors.Is(err,dmBlocked){fail("当前会话无法发送消息")}else if errors.Is(err,dmStrangerLimit)||errors.Is(err,dmRejected)||errors.Is(err,dmNewLimit)||errors.Is(err,dmLink){fail(err.Error())}else{fail("保存失败，请重试")}
+  if errors.Is(err,dmBlocked){fail("当前会话无法发送消息")}else if errors.Is(err,dmClientIDConflict){fail(err.Error())}else if errors.Is(err,dmStrangerLimit)||errors.Is(err,dmRejected)||errors.Is(err,dmNewLimit)||errors.Is(err,dmLink){fail(err.Error())}else{fail("保存失败，请重试")}
   return
+ }
+ if duplicate>0 {
+  if n.Media!="" {os.Remove(filepath.Join(dmDir,n.Media))}
+  ginx.WriteJSON(c,gin.H{"ok":true,"id":duplicate});return
  }
  if blocking {
   // Keep block notifications generic.
@@ -289,7 +324,7 @@ func dmWrite(c *gin.Context) {
   dmNotify(me,"thread:"+idcodec.Encode(peer))
   dmNotify(peer,"thread:"+idcodec.Encode(me))
  }
- ginx.WriteJSON(c,gin.H{"ok":true})
+ if blocking {ginx.WriteJSON(c,gin.H{"ok":true})}else{ginx.WriteJSON(c,gin.H{"ok":true,"id":n.Id})}
 }
 
 // SSE carries invalidations only. History and media always recheck the session.
@@ -328,7 +363,8 @@ func dmLive(c *gin.Context) {
  c.Header("X-Accel-Buffering","no")
  ticker:=time.NewTicker(25*time.Second)
  defer ticker.Stop()
- msg:="retry: 5000\ndata: update\n\n"
+ // Stagger native EventSource reconnects after a deploy or network outage.
+ msg:=fmt.Sprintf("retry: %d\ndata: update\n\n",4000+rand.IntN(4001))
  for {
   if _,err:=io.WriteString(c.Writer,msg);err!=nil{return}
   c.Writer.Flush()

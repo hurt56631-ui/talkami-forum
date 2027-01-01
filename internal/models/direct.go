@@ -4,7 +4,9 @@ package models
 type DirectNote struct {
 	Id int64 `gorm:"primaryKey;autoIncrement;index:idx_dm_history,priority:2;index:idx_dm_pair_sender,priority:3"`
 	Pair string `gorm:"size:48;not null;index:idx_dm_history,priority:1;index:idx_dm_pair_sender,priority:1"`
-	Sender int64 `gorm:"not null;index:idx_dm_sender,priority:1;index:idx_dm_pair_sender,priority:2"`
+	Sender int64 `gorm:"not null;index:idx_dm_sender,priority:1;index:idx_dm_pair_sender,priority:2;uniqueIndex:idx_dm_client_id,priority:1"`
+	// NULL for older clients and legacy rows; non-NULL IDs are unique per sender.
+	ClientID *string `gorm:"size:32;uniqueIndex:idx_dm_client_id,priority:2" json:"-"`
 	Recipient int64
 	Body string `gorm:"type:text"`
 	Media string `gorm:"size:80"`

@@ -3,7 +3,7 @@
 type Listener = () => void
 type Lease = { peer?: string; update?: Listener; presence?: Listener }
 
-export function createDirectEvents() {
+export function createDirectEvents(random=Math.random) {
   const leases = new Set<Lease>()
   const peers = new Set<string>()
   let all = false
@@ -14,6 +14,8 @@ export function createDirectEvents() {
   let lastFrame = 0
   let lastTick = 0
   let suspended = false
+  let failures=0
+  let retryAt=0
 
   const online=()=>window.navigator?.onLine!==false
 
@@ -42,20 +44,28 @@ export function createDirectEvents() {
     live?.close()
     live = undefined
   }
+  function recovered(){failures=0;retryAt=0}
+  function recoverClosed(){
+    if(!live || (live.readyState!==2 && Date.now()-lastFrame<=65000))return
+    close()
+    failures++
+    // The first recovery is immediate; repeated terminal failures back off.
+    if(failures>1)retryAt=Date.now()+Math.min(120000,15000*2**Math.min(failures-2,3))+Math.floor(random()*5000)
+  }
   function connect() {
-    if (live || document.hidden || suspended || !online() || !window.EventSource) return
+    if (live || document.hidden || suspended || !online() || !window.EventSource || Date.now()<retryAt) return
     const stream = new window.EventSource("/api/direct/live")
     live = stream
     lastFrame = Date.now()
     // The server sends an update on every (re)connect, covering the handshake gap.
     stream.onmessage = e => {
       if (live !== stream) return
-      lastFrame = Date.now()
+      lastFrame = Date.now();recovered()
       invalidate(e.data)
     }
     stream.addEventListener("presence", () => {
       if (live !== stream) return
-      lastFrame = Date.now()
+      lastFrame = Date.now();recovered()
       pulse()
     })
   }
@@ -64,7 +74,7 @@ export function createDirectEvents() {
     // Native EventSource retries transient errors. Also recover closed streams
     // (e.g. 429) and half-open connections missing multiple 25s heartbeats.
     if (!live || live.readyState !== 1 || Date.now() - lastFrame > 65000) {
-      if (live?.readyState === 2 || Date.now() - lastFrame > 65000) close()
+      recoverClosed()
       connect()
       invalidate()
     }
@@ -74,7 +84,7 @@ export function createDirectEvents() {
     suspended = false
     window.clearTimeout(idle)
     if (document.hidden || !online()) return
-    if (live?.readyState === 2 || Date.now() - lastFrame > 65000) close()
+    recoverClosed()
     connect()
     invalidate()
     pulse()
@@ -84,13 +94,14 @@ export function createDirectEvents() {
     window.clearTimeout(idle)
     idle = window.setTimeout(() => { if (document.hidden) close() }, 30000)
   }
-  function offline() { close(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear() }
+  function offline() { close(); recovered(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear() }
   function hide() { suspended = true; close() }
   function show(e: PageTransitionEvent) { if (e.persisted) resume() }
   function subscribe(lease: Lease) {
     leases.add(lease)
     if (leases.size === 1) {
       suspended = false
+      recovered()
       lastTick = Date.now()
       connect()
       watchdog = window.setInterval(check, 30000)

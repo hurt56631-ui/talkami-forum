@@ -4,6 +4,7 @@ import { createDirectEvents, serialSync } from "../components/direct-events.ts"
 import { applyPresence } from "../components/partner-presence.ts"
 import { createChatGroupObservers } from "../components/chat-group-observers.ts"
 import { CHAT_WINDOW_LIMIT, slideHistoryWindow, atLatest, mergeHistoryRows } from "../components/chat-history-window.ts"
+import { prepareSend } from "../components/direct-send.ts"
 
 function browser(t) {
   t.mock.timers.enable({apis:["setTimeout","setInterval","Date"], now:100000})
@@ -214,4 +215,42 @@ test("chat server metadata mode bypasses the history query and drafts remain tab
  assert.match(route,/发送结果未确认/)
  // The web Docker test runs before the Go source is copied into its stage.
  if(server){const start=server.indexOf('if c.Query("meta")=="1"');assert.ok(start>=0);assert.ok(start<server.indexOf('q:=db.Select("id","sender","body","mime","sent").Where("pair',start))}
+})
+
+test("unchanged retries reuse the request ID while a new payload gets a new ID",()=>{
+ let seed=0
+ const random=()=>new Uint8Array(16).fill(++seed)
+ const first=prepareSend(undefined,"你好",undefined,random)
+ assert.match(first.id,/^[0-9a-f]{32}$/)
+ assert.equal(prepareSend(first,"你好",undefined,random),first)
+ const edited=prepareSend(first,"你好呀",undefined,random)
+ assert.notEqual(edited.id,first.id)
+ const audio=new Blob(["voice"])
+ const withAudio=prepareSend(edited,"你好呀",audio,random)
+ assert.notEqual(withAudio.id,edited.id)
+ assert.equal(prepareSend(withAudio,"你好呀",audio,random),withAudio)
+ assert.notEqual(prepareSend(withAudio,"你好呀",new Blob(["voice"]),random).id,withAudio.id)
+ assert.notEqual(prepareSend(undefined,"你好",undefined,random).id,first.id)
+})
+test("repeated terminal stream failures back off, fallback remains active",t=>{
+ const {streams,tick}=browser(t)
+ let count=0
+ const stop=createDirectEvents(()=>0.99).subscribe({update:()=>count++})
+ streams[0].close();tick(30000);tick(121)
+ assert.equal(streams.length,2)
+ streams[1].close();tick(30000);tick(121)
+ assert.equal(streams.length,2)
+ tick(30000);tick(121)
+ assert.equal(streams.length,3)
+ streams[2].close();tick(30000);tick(121)
+ assert.equal(streams.length,3)
+ tick(30000);tick(121)
+ assert.equal(streams.length,3)
+ tick(30000);tick(121)
+ assert.equal(streams.length,4)
+ assert.ok(count>=4)
+ streams[3].message("update");tick(121)
+ streams[3].close();tick(30000);tick(121)
+ assert.equal(streams.length,5)
+ stop()
 })
