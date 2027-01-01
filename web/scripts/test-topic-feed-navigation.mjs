@@ -39,9 +39,9 @@ assert.equal(
   true,
   "The local all-categories entry should link to the topics index"
 )
-assert.equal(
-  topicsNavSource.includes('import { LayoutGridIcon } from "lucide-react"'),
-  true,
+assert.match(
+  topicsNavSource,
+  /import\s*\{[^}]*\bLayoutGridIcon\b[^}]*\}\s*from\s*"lucide-react"/,
   "The local all-categories entry should use a lucide icon"
 )
 assert.match(

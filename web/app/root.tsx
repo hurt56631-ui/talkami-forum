@@ -132,7 +132,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        <ScrollRestoration />
+        <ScrollRestoration getKey={location => location.pathname === "/topics" ? location.pathname + location.search : location.key} />
         <Scripts />
       </body>
     </html>

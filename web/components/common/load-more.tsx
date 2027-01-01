@@ -15,7 +15,10 @@ type LoadMoreLabels = {
 type LoadMoreRequest = {
   cursor: string
   force: boolean
+  signal: AbortSignal
 }
+
+type PageState<T> = { items: T[]; cursor: string; hasMore: boolean }
 
 export function LoadMore<T>({
   initialItems = [],
@@ -29,6 +32,8 @@ export function LoadMore<T>({
   renderEmpty,
   alwaysShowButton = false,
   autoLoadOnScroll = false,
+  itemKey,
+  onPageStateChange,
 }: {
   initialItems?: T[] | null
   initialCursor?: string
@@ -41,6 +46,8 @@ export function LoadMore<T>({
   renderEmpty?: () => React.ReactNode
   alwaysShowButton?: boolean
   autoLoadOnScroll?: boolean
+  itemKey?: (item: T) => string | number
+  onPageStateChange?: (state: PageState<T>) => void
 }) {
   const safeInitialItems = Array.isArray(initialItems) ? initialItems : []
   const contentKey = React.useMemo(
@@ -74,6 +81,8 @@ export function LoadMore<T>({
       renderEmpty={renderEmpty}
       alwaysShowButton={alwaysShowButton}
       autoLoadOnScroll={autoLoadOnScroll}
+      itemKey={itemKey}
+      onPageStateChange={onPageStateChange}
     />
   )
 }
@@ -89,6 +98,8 @@ function LoadMoreContent<T>({
   renderEmpty,
   alwaysShowButton,
   autoLoadOnScroll,
+  itemKey,
+  onPageStateChange,
 }: {
   initialItems: T[]
   initialCursor?: string
@@ -100,6 +111,8 @@ function LoadMoreContent<T>({
   renderEmpty?: () => React.ReactNode
   alwaysShowButton: boolean
   autoLoadOnScroll: boolean
+  itemKey?: (item: T) => string | number
+  onPageStateChange?: (state: PageState<T>) => void
 }) {
   const [cursor, setCursor] = React.useState(initialCursor || "")
   const [hasMore, setHasMore] = React.useState(
@@ -112,6 +125,14 @@ function LoadMoreContent<T>({
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const inFlightRef = React.useRef(false)
+  const controllerRef = React.useRef<AbortController | null>(null)
+  const stateCallback = React.useRef(onPageStateChange)
+  stateCallback.current = onPageStateChange
+  const keyRef = React.useRef(itemKey)
+  keyRef.current = itemKey
+  React.useEffect(() => {
+    stateCallback.current?.({ items, cursor, hasMore })
+  }, [items, cursor, hasMore])
   const mountedRef = React.useRef(true)
   const loadPageRef = React.useRef(loadPage)
   const sentinelRef = React.useRef<HTMLDivElement | null>(null)
@@ -124,6 +145,9 @@ function LoadMoreContent<T>({
     mountedRef.current = true
     return () => {
       mountedRef.current = false
+      controllerRef.current?.abort()
+      controllerRef.current = null
+      inFlightRef.current = false
     }
   }, [])
 
@@ -134,24 +158,30 @@ function LoadMoreContent<T>({
       }
 
       inFlightRef.current = true
+      const ctrl = new AbortController()
+      controllerRef.current = ctrl
       setLoading(true)
       setError(null)
       try {
         const data = await loadPageRef.current({
           cursor: force ? "" : cursor,
           force,
+          signal: ctrl.signal,
         })
-        if (!mountedRef.current) {
+        if (!mountedRef.current || ctrl.signal.aborted) {
           return
         }
-        setItems((current) =>
-          force ? data.results || [] : [...current, ...(data.results || [])]
-        )
-        setCursor(data.cursor || "")
-        setHasMore(Boolean(data.hasMore))
+        setItems((current) => {
+          const rows = force ? data.results || [] : [...current, ...(data.results || [])]
+          const key = keyRef.current
+          return key ? [...new Map(rows.map(item => [key(item), item])).values()] : rows
+        })
+        const nextCursor = data.cursor || ""
+        setCursor(nextCursor)
+        setHasMore(Boolean(data.hasMore && nextCursor && (force || nextCursor !== cursor)))
         setLoaded(true)
       } catch (err) {
-        if (mountedRef.current) {
+        if (mountedRef.current && !ctrl.signal.aborted) {
           setError(
             err instanceof Error
               ? err.message
@@ -159,9 +189,10 @@ function LoadMoreContent<T>({
           )
         }
       } finally {
-        inFlightRef.current = false
-        if (mountedRef.current) {
-          setLoading(false)
+        if (controllerRef.current === ctrl) {
+          controllerRef.current = null
+          inFlightRef.current = false
+          if (mountedRef.current) setLoading(false)
         }
       }
     },
@@ -173,6 +204,7 @@ function LoadMoreContent<T>({
       !initialLoad ||
       initialItems.length > 0 ||
       loaded ||
+      error ||
       loading ||
       inFlightRef.current
     ) {
@@ -184,12 +216,13 @@ function LoadMoreContent<T>({
     }, 0)
 
     return () => window.clearTimeout(timer)
-  }, [initialItems.length, initialLoad, loadMore, loaded, loading])
+  }, [initialItems.length, initialLoad, loadMore, loaded, loading, error])
 
   React.useEffect(() => {
     if (!autoLoadOnScroll || !hasMore || loading) {
       return
     }
+    if (error) return
     const sentinel = sentinelRef.current
     if (!sentinel || typeof IntersectionObserver === "undefined") {
       return
@@ -207,13 +240,13 @@ function LoadMoreContent<T>({
     observer.observe(sentinel)
 
     return () => observer.disconnect()
-  }, [autoLoadOnScroll, hasMore, loadMore, loading])
+  }, [autoLoadOnScroll, hasMore, loadMore, loading, error])
 
   async function onLoadMore() {
     if (inFlightRef.current || !hasMore) {
       return
     }
-    await loadMore()
+    await loadMore(!loaded && initialLoad)
   }
 
   const showButton = alwaysShowButton || items.length > 0 || hasMore || loading

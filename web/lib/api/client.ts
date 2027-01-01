@@ -1,4 +1,5 @@
 import type { ApiEnvelope } from "./types"
+import { invalidateTopicFeed } from "@/lib/topic-feed-cache"
 
 export const INSTALL_REQUIRED_STATUS = 428
 
@@ -152,6 +153,9 @@ export async function apiFetch<T>(
     })
   }
 
+  if (!isServer() && /^(POST|PUT|PATCH|DELETE)$/i.test(fetchOptions.method || "GET") && /\/api\/(topic|comment|like|vote|user|auth|oauth)(?:\/|$)/.test(new URL(url, window.location.origin).pathname)) {
+    invalidateTopicFeed()
+  }
   return envelope.data
 }
 

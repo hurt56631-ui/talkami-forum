@@ -4,7 +4,10 @@ import { localizedTitle, rootDataFromMatches, sitePageMeta } from "@/lib/seo"
 import { TopicListRoute } from "./_index"
 
 import { loadTopicListRouteData } from "../route-helpers/loaders"
-export async function clientLoader() { return loadTopicListRouteData() }
+import { loadCachedTopicFeed } from "@/lib/topic-feed-cache"
+export async function clientLoader({ request }: { request: Request }) {
+  return loadCachedTopicFeed(() => loadTopicListRouteData(request), request.signal)
+}
 export { loader } from "../route-helpers/loaders"
 
 export function meta({

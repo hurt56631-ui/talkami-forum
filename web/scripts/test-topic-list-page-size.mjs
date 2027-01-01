@@ -8,10 +8,14 @@ const topicServiceSource = readFileSync(
   "utf8"
 )
 
+const constantsSource = readFileSync(
+  resolve(repoRoot, "internal/models/constants/constants.go"),
+  "utf8"
+)
 assert.match(
-  topicServiceSource,
-  /const topicListPageSize = 40/,
-  "topic list page size should be defined as 40"
+  constantsSource,
+  /\bTopicListPageSize\s*=\s*30\b/,
+  "topic list page size should use the shared 30-item constant"
 )
 
 function getTopicServiceFunction(functionName) {
@@ -31,7 +35,7 @@ for (const [functionName, message] of [
 ]) {
   const functionSource = getTopicServiceFunction(functionName)
   assert.equal(
-    functionSource.includes("topicListPageSize"),
+    functionSource.includes("constants.TopicListPageSize"),
     true,
     `TopicService.${functionName} should use topicListPageSize for ${message}`
   )

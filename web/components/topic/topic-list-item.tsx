@@ -117,6 +117,8 @@ export function TopicListItem({
             <UserAvatar
               user={topic.user}
               size={34}
+              lazy
+              target={portal ? "_self" : undefined}
               className="shrink-0 rounded-lg bg-muted text-sm"
             />
             <div className="min-w-0 flex-1">
@@ -201,7 +203,7 @@ export function TopicListItem({
     <li className="px-3 py-3 sm:px-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <UserAvatar user={topic.user} size={42} className="shrink-0 rounded-full" />
+          <UserAvatar user={topic.user} size={42} lazy target={portal ? "_self" : undefined} className="shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-col items-start gap-0.5 text-xs md:text-sm">
             <Link
               href={`/user/${topic.user.id}`}
@@ -295,7 +297,7 @@ export function TopicListItem({
                       <img
                         src={image.preview || image.url}
                         alt=""
-                        loading="lazy" decoding="async"
+                        loading="lazy" decoding="async" fetchPriority="low"
                         className="h-full w-full object-cover"
                       />
                     </Link>

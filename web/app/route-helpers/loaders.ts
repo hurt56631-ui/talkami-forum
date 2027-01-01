@@ -64,7 +64,7 @@ function getCategoryFilters(request: Request | undefined, category: Category | n
 }
 
 export async function loadCategories(request?: Request) {
-  return apiFetch<Category[]>("/api/topic/category_navs", { request }).catch(
+  return apiFetch<Category[]>("/api/topic/category_navs", { request, signal: request?.signal }).catch(
     () => []
   )
 }
@@ -81,6 +81,7 @@ export async function loadTopics(params: {
 
   return apiFetch<PageData<Topic>>(path, {
     request: params.request,
+    signal: params.request?.signal,
     params: {
       cursor: params.cursor || "",
       categoryId: params.categoryId,

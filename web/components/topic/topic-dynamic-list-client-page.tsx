@@ -67,11 +67,12 @@ export function TopicTagClientPage({
               initialHasMore={initialData?.topics?.hasMore || false}
               initialLoad={!initialData?.topics}
               autoLoadOnScroll
+              itemKey={topic => topic.id}
               resetKey={`topic-tag:${tagId}`}
               labels={labels}
-              loadPage={({ cursor }) =>
+              loadPage={({ cursor, signal }) =>
                 apiFetch<PageData<Topic>>("/api/topic/tag/topics", {
-                  params: { tagId, cursor },
+                  params: { tagId, cursor }, signal,
                 })
               }
               renderItems={(items) => (
@@ -257,10 +258,12 @@ export function NodeTopicClientPage({
               initialHasMore={initialData?.topics?.hasMore || false}
               initialLoad={!initialData?.topics}
               autoLoadOnScroll
+              itemKey={topic => topic.id}
               resetKey={`category:${categoryId}:${currentNode?.type || ""}:${currentFilterValue}`}
               labels={labels}
-              loadPage={({ cursor }) =>
+              loadPage={({ cursor, signal }) =>
                 apiFetch<PageData<Topic>>("/api/topic/topics", {
+                  signal,
                   params: {
                     categoryId,
                     cursor,

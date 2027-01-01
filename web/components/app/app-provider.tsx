@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { apiFetch } from "@/lib/api/client"
+import { setTopicFeedScope } from "@/lib/topic-feed-cache"
 import { loadClientAppState } from "@/lib/app-state/client"
 import type { SiteConfig, UserSummary } from "@/lib/api/types"
 
@@ -44,6 +46,7 @@ export function AppProvider({
     React.Dispatch<React.SetStateAction<UserSummary | null>>
   >((nextUser) => {
     userStateTouchedRef.current = true
+    setTopicFeedScope(null)
     setCurrentUserState(nextUser)
     setAuthChecked(true)
   }, [])
@@ -71,6 +74,29 @@ export function AppProvider({
       mounted = false
     }
   }, [])
+
+  React.useEffect(() => {
+    setTopicFeedScope(authChecked && currentUser && !document.hidden ? String(currentUser.id) : null)
+    return () => setTopicFeedScope(null)
+  }, [authChecked, currentUser])
+
+  React.useEffect(() => {
+    const expected = authChecked && currentUser ? String(currentUser.id) : null
+    let check: AbortController | undefined
+    const onVisibility = () => {
+      check?.abort()
+      if (document.hidden) { setTopicFeedScope(null); return }
+      if (!expected) return
+      const ctrl = new AbortController()
+      check = ctrl
+      // Another browser tab may have changed the session while this tab was away.
+      void apiFetch<UserSummary | null>("/api/user/current", { signal: ctrl.signal }).then(user => {
+        if (!ctrl.signal.aborted && !document.hidden && user && String(user.id) === expected) setTopicFeedScope(expected)
+      }).catch(() => {})
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+    return () => { check?.abort(); document.removeEventListener("visibilitychange", onVisibility) }
+  }, [authChecked, currentUser])
 
   const value = React.useMemo<AppContextValue>(
     () => ({

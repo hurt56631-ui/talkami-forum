@@ -45,11 +45,14 @@ export function TopicsNavContent({
   const mobileScrollRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
+    if (initialCategories.length > 0) setCategories(initialCategories)
+  }, [initialCategories])
+  React.useEffect(() => {
     if (initialCategories.length > 0) return
-
+    const ctrl = new AbortController()
     let mounted = true
     const timer = window.setTimeout(() => {
-      void apiFetch<Category[]>("/api/topic/category_navs")
+      void apiFetch<Category[]>("/api/topic/category_navs", { signal: ctrl.signal })
         .then((data) => {
           if (mounted) {
             setCategories(data)
@@ -60,6 +63,7 @@ export function TopicsNavContent({
 
     return () => {
       mounted = false
+      ctrl.abort()
       window.clearTimeout(timer)
     }
   }, [initialCategories.length])
@@ -75,16 +79,16 @@ export function TopicsNavContent({
   React.useEffect(() => {
     if (!activeNodeId) return
 
-    window.requestAnimationFrame(() => {
-      const activeNode = mobileScrollRef.current?.querySelector<HTMLElement>(
+    const frame = window.requestAnimationFrame(() => {
+      const scroller = mobileScrollRef.current
+      const activeNode = scroller?.querySelector<HTMLElement>(
         `[data-node-id="${activeNodeId}"]`
       )
-      activeNode?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      })
+      if (!scroller || !activeNode) return
+      const left = scroller.scrollLeft + activeNode.getBoundingClientRect().left - scroller.getBoundingClientRect().left - (scroller.clientWidth - activeNode.clientWidth) / 2
+      scroller.scrollTo({ left, behavior: "auto" })
     })
+    return () => window.cancelAnimationFrame(frame)
   }, [activeNodeId, visibleCategories.length])
 
   function renderCategoryList() {

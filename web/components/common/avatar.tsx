@@ -20,12 +20,14 @@ export function UserAvatar({
   className,
   linkToProfile = true,
   target = "_blank",
+  lazy = false,
 }: {
   user?: UserSummary | null
   size?: number
   className?: string
   linkToProfile?: boolean
   target?: React.HTMLAttributeAnchorTarget
+  lazy?: boolean
 }) {
   const src = user?.smallAvatar || user?.avatar
   const name = getDisplayName(user) || "User"
@@ -60,7 +62,11 @@ export function UserAvatar({
           ref={imageRef}
           src={src}
           alt={name}
-          className={cn("h-full w-full object-cover", !imageLoaded && "hidden")}
+          width={size}
+          height={size}
+          loading={lazy ? "lazy" : "eager"}
+          decoding="async"
+          className={cn("absolute inset-0 h-full w-full object-cover", !imageLoaded && "opacity-0")}
           referrerPolicy="no-referrer"
           onLoad={() => setImageLoaded(true)}
           onError={() => setImageFailed(true)}
@@ -70,7 +76,7 @@ export function UserAvatar({
       <span aria-hidden="true">{getInitial(user)}</span>
     )
   const rootClassName = cn(
-    "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-medium text-muted-foreground",
+    "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-medium text-muted-foreground",
     className,
   )
   const rootStyle = { width: size, height: size }

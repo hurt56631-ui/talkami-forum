@@ -1,4 +1,7 @@
 import { useLoaderData } from "react-router"
+import * as React from "react"
+import { useCurrentUser, useAuthChecked } from "@/components/app/app-provider"
+import { topicFeedTicket, restoreTopicPages, rememberTopicPages } from "@/lib/topic-feed-cache"
 
 import { EmptyState } from "@/components/common/empty-state"
 import { LoadMore } from "@/components/common/load-more"
@@ -29,7 +32,12 @@ export function meta({
 }
 
 export function TopicListRoute({ title }: { title?: string }) {
-  const { topics, categories } = useLoaderData() as TopicListRouteData
+  const { topics, categories, revision } = useLoaderData() as TopicListRouteData & { revision?: number }
+  const user = useCurrentUser()
+  const authChecked = useAuthChecked()
+  const owner = authChecked && user ? String(user.id) : ""
+  const ticket = React.useMemo(() => owner ? topicFeedTicket(owner) : undefined, [owner, topics])
+  const initial = React.useMemo(() => restoreTopicPages(ticket, topics), [ticket, topics])
   const { t } = useI18n()
   useDocumentTitle(title)
 
@@ -41,19 +49,21 @@ export function TopicListRoute({ title }: { title?: string }) {
           <div className="rounded-lg bg-background">
             <TopicFeedTabs currentCategoryId={0} />
             <LoadMore<Topic>
-              initialItems={topics.results}
-              initialCursor={topics.cursor || ""}
-              initialHasMore={topics.hasMore}
+              initialItems={initial.items}
+              initialCursor={initial.cursor}
+              initialHasMore={initial.hasMore}
               initialLoad={false}
               autoLoadOnScroll
-              resetKey="/api/topic/topics"
+              resetKey={"/api/topic/topics:" + owner + ":" + (revision || 0)}
+              itemKey={topic => topic.id}
+              onPageStateChange={state => rememberTopicPages(ticket, topics, state)}
               labels={{
                 loadMore: t("common.loadMore.loadMore"),
                 noMore: t("common.loadMore.noMore"),
               }}
-              loadPage={({ cursor }) =>
+              loadPage={({ cursor, signal }) =>
                 apiFetch<PageData<Topic>>("/api/topic/topics", {
-                  params: { cursor },
+                  params: { cursor }, signal,
                 })
               }
               renderItems={(items) => (
