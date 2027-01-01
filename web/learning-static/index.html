@@ -244,6 +244,7 @@ if(window.parent!==window){
  document.documentElement.dataset.portalEmbedded='true';
  window.addEventListener("storage",e=>{if(e.key!==KEYS.prefs)return;const next=load(KEYS.prefs,{}).lang;if((next==="my"||next==="zh")&&next!==pref.lang){pref.lang=next;render()}});
  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.source!=='talkami-portal')return;
+  if(e.data.action==="back"){back();return}
   if(e.data.action==='ready-check'&&portalReady)window.parent.postMessage({source:'talkami-learning',action:'ready',lang:pref.lang},location.origin);
   if(e.data.action==='navigate'&&/^#(?:learn|words|phrases|grammar|pinyin|practice|me)(?:\/[^#]*)?$/.test(e.data.hash)&&location.hash!==e.data.hash){portalSyncHash=e.data.hash;location.replace(e.data.hash)}
   if(e.data.action==='pause'){stopAudio();$('#legacy-learning-frame')?.contentWindow?.postMessage({source:'talkami-host',action:'pause'},location.origin)}
