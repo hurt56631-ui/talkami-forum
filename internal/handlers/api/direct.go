@@ -14,7 +14,6 @@ import (
  "time"
  "unicode/utf8"
 
- "bbs-go/internal/handlers/render"
  "bbs-go/internal/models"
  "bbs-go/internal/models/constants"
  "bbs-go/internal/pkg/common"
@@ -66,11 +65,6 @@ func dmPair(a,b int64) string {
  return fmt.Sprintf("%d:%d",a,b)
 }
 
-func dmProfile(id int64) gin.H {
- u := render.BuildUserInfoDefaultIfNull(id)
- return gin.H{"id":idcodec.Encode(id),"name":u.Nickname,"avatar":u.SmallAvatar}
-}
-
 func dmNote(n models.DirectNote, me int64) gin.H {
  return gin.H{"id":n.Id,"mine":n.Sender==me,"text":n.Body,"mime":n.Mime,"time":n.Sent}
 }
@@ -78,7 +72,8 @@ func dmNote(n models.DirectNote, me int64) gin.H {
 func dmInbox(c *gin.Context) {
  me := common.GetCurrentUser(c).Id
  var threads []models.DirectThread
- q:=sqls.DB().Where("owner = ? AND last_note > 0",me)
+ db:=sqls.DB().WithContext(c.Request.Context())
+ q:=db.Select("peer","last_note","unread","blocked").Where("owner = ? AND last_note > 0",me)
  if before,_:=strconv.ParseInt(c.Query("before"),10,64); before>0 { q=q.Where("last_note < ?",before) }
  if q.Order("last_note DESC").Limit(31).Find(&threads).Error!=nil { c.Status(500);return }
  more:=len(threads)>30
@@ -86,12 +81,12 @@ func dmInbox(c *gin.Context) {
  ids:=[]int64{}
  for _,t:=range threads { ids=append(ids,t.LastNote) }
  notes:=[]models.DirectNote{}
- if len(ids)>0 && sqls.DB().Where("id IN ? AND (sender = ? OR recipient = ?)",ids,me,me).Find(&notes).Error!=nil {c.Status(500);return}
+ if len(ids)>0 && db.Select("id","sender","body","mime","sent").Where("id IN ? AND (sender = ? OR recipient = ?)",ids,me,me).Find(&notes).Error!=nil {c.Status(500);return}
  byID:=map[int64]models.DirectNote{}
  for _,n:=range notes { byID[n.Id]=n }
  peerIDs:=make([]int64,0,len(threads))
  for _,t:=range threads {peerIDs=append(peerIDs,t.Peer)}
- users,err:=dmBatchUsers(peerIDs)
+ users,err:=dmBatchUsers(db,peerIDs)
  if err!=nil {c.Status(500);return}
  rows:=[]gin.H{}
  for _,t:=range threads {
@@ -107,22 +102,28 @@ func dmInbox(c *gin.Context) {
 
 func dmHistory(c *gin.Context) {
  me,peer:=common.GetCurrentUser(c).Id,idcodec.Decode(c.Query("peer"))
- if peer<=0 || peer==me || services.UserService.Get(peer)==nil { c.Status(404);return }
+ if peer<=0 || peer==me { c.Status(404);return }
+ db:=sqls.DB().WithContext(c.Request.Context())
+ var user models.User
+ if err:=db.Select("id","nickname","avatar").Where("id = ?",peer).Take(&user).Error; err!=nil {
+  if errors.Is(err,gorm.ErrRecordNotFound){c.Status(404)}else{c.Status(500)}
+  return
+ }
  var t models.DirectThread
- if sqls.DB().Where("owner = ? AND peer = ?",me,peer).Limit(1).Find(&t).Error!=nil { c.Status(500);return }
- remaining,rejected,err:=dmStrangerState(sqls.DB(),me,peer)
+ if db.Select("blocked","unread","last_note").Where("owner = ? AND peer = ?",me,peer).Limit(1).Find(&t).Error!=nil { c.Status(500);return }
+ remaining,rejected,err:=dmStrangerState(db,me,peer)
  if err!=nil {c.Status(500);return}
- q:=sqls.DB().Where("pair = ?",dmPair(me,peer))
+ q:=db.Select("id","sender","body","mime","sent").Where("pair = ?",dmPair(me,peer))
  after,_:=strconv.ParseInt(c.Query("after"),10,64)
  if after>0 {
   // Within a pair, sends serialize on both thread rows before allocating IDs.
   var notes []models.DirectNote
-  if q.Where("id > ?",after).Order("id ASC").Limit(51).Find(&notes).Error!=nil {c.Status(500);return}
+  if after!=t.LastNote && q.Where("id > ?",after).Order("id ASC").Limit(51).Find(&notes).Error!=nil {c.Status(500);return}
   more:=len(notes)>50
   if more {notes=notes[:50]}
   rows:=[]gin.H{}
   for _,n:=range notes {rows=append(rows,dmNote(n,me))}
-  ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
+  ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
   return
  }
  if before,_:=strconv.ParseInt(c.Query("before"),10,64);before>0 {q=q.Where("id < ?",before)}
@@ -132,7 +133,7 @@ func dmHistory(c *gin.Context) {
  if more { notes=notes[:20] }
  rows:=[]gin.H{}
  for i:=len(notes)-1;i>=0;i-- {rows=append(rows,dmNote(notes[i],me))}
- ginx.WriteJSON(c,gin.H{"user":dmProfile(peer),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
+ ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
 }
 
 func dmRead(c *gin.Context) {
@@ -140,7 +141,7 @@ func dmRead(c *gin.Context) {
  last,_:=strconv.ParseInt(c.Query("last"),10,64)
  res:=sqls.DB().Model(&models.DirectThread{}).Where("owner = ? AND peer = ? AND last_note = ? AND unread > 0",me,peer,last).Update("unread",0)
  if res.Error!=nil {c.Status(500);return}
- if res.RowsAffected>0 {dmNotify(me)}
+ if res.RowsAffected>0 {dmNotify(me,"read")}
  ginx.WriteJSON(c,gin.H{"ok":true})
 }
 
@@ -278,28 +279,49 @@ func dmWrite(c *gin.Context) {
   if errors.Is(err,dmBlocked){fail("当前会话无法发送消息")}else if errors.Is(err,dmStrangerLimit)||errors.Is(err,dmRejected)||errors.Is(err,dmNewLimit)||errors.Is(err,dmLink){fail(err.Error())}else{fail("保存失败，请重试")}
   return
  }
- dmNotify(me)
- dmNotify(peer)
+ if blocking {
+  // Keep block notifications generic.
+  dmNotify(me,"update")
+  dmNotify(peer,"update")
+ } else {
+  dmNotify(me,"thread:"+idcodec.Encode(peer))
+  dmNotify(peer,"thread:"+idcodec.Encode(me))
+ }
  ginx.WriteJSON(c,gin.H{"ok":true})
 }
 
 // SSE carries invalidations only. History and media always recheck the session.
 var dmMu sync.Mutex
-var dmSubs=map[int64]map[chan struct{}]bool{}
-func dmNotify(id int64) {
+var dmSubs=map[int64]map[chan string]bool{}
+// A single pending signal per subscriber. If the pending event was for
+// another thread, widen it so no conversation misses an invalidation.
+func dmQueueUpdate(ch chan string, event string) {
+ select {
+ case ch<-event: return
+ default:
+ }
+ select {
+ case pending:=<-ch:
+  if pending!=event {event="update"}
+ default:
+ }
+ // Only dmNotify writes and it owns dmMu; readers can only free space.
+ ch<-event
+}
+func dmNotify(id int64, event string) {
  dmMu.Lock()
  defer dmMu.Unlock()
- for ch:=range dmSubs[id] {select {case ch<-struct{}{}:default:}}
+ for ch:=range dmSubs[id] {dmQueueUpdate(ch,event)}
 }
 func dmLive(c *gin.Context) {
  id:=common.GetCurrentUser(c).Id
- ch:=make(chan struct{},1)
+ ch:=make(chan string,1)
  dmMu.Lock()
- if dmSubs[id]==nil {if len(dmSubs)>=presenceLimit {dmMu.Unlock();c.Status(429);return};dmSubs[id]=map[chan struct{}]bool{}}
+ if dmSubs[id]==nil {if len(dmSubs)>=presenceLimit {dmMu.Unlock();c.Status(429);return};dmSubs[id]=map[chan string]bool{};dmOnlineSnapshot=nil}
  if len(dmSubs[id])>=6 {dmMu.Unlock();c.Status(429);return}
  dmSubs[id][ch]=true
  dmMu.Unlock()
- defer func(){dmMu.Lock();delete(dmSubs[id],ch);if len(dmSubs[id])==0{delete(dmSubs,id);dmRememberSeen(id,time.Now())};dmMu.Unlock()}()
+ defer func(){dmMu.Lock();delete(dmSubs[id],ch);if len(dmSubs[id])==0{delete(dmSubs,id);dmOnlineSnapshot=nil;dmRememberSeen(id,time.Now())};dmMu.Unlock()}()
  c.Header("Content-Type","text/event-stream")
  c.Header("X-Accel-Buffering","no")
  ticker:=time.NewTicker(25*time.Second)
@@ -310,7 +332,7 @@ func dmLive(c *gin.Context) {
   c.Writer.Flush()
   select {
   case <-c.Request.Context().Done():return
-  case <-ch:msg="data: update\n\n"
+  case event:=<-ch:msg="data: "+event+"\n\n"
   case <-ticker.C:msg="event: presence\ndata: tick\n\n"
   }
  }

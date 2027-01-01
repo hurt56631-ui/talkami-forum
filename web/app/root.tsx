@@ -1,3 +1,4 @@
+import { useLocation } from "react-router"
 import * as React from "react"
 import {
   isRouteErrorResponse,
@@ -26,7 +27,7 @@ import {
   routeApiFetch as apiFetch,
 } from "@/lib/api/client"
 import type { SiteConfig, UserSummary } from "@/lib/api/types"
-import { I18nProvider } from "@/lib/i18n/provider"
+import { I18nProvider, usePortalLocale } from "@/lib/i18n/provider"
 import {
   getRenderableScriptInjections,
   getScriptInjectionElementId,
@@ -210,7 +211,9 @@ export default function Root() {
 
 function SiteI18nProvider({ children }: { children: React.ReactNode }) {
   const config = useAppConfig()
-  const locale = normalizeLocale(config?.language)
+  const route = useLocation()
+  const portal = Boolean(useRouteLoaderData<RootLoaderData>("root")?.portal) && route.pathname!=="/install" && !route.pathname.startsWith("/dashboard")
+  const locale = usePortalLocale(portal, normalizeLocale(config?.language))
 
   React.useEffect(() => {
     document.documentElement.lang = locale
@@ -273,3 +276,4 @@ export function ErrorBoundary() {
     </AppProvider>
   )
 }
+

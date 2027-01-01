@@ -7,6 +7,8 @@ import {
   ListChecks,
   MessageCircle,
 } from "lucide-react"
+import { usePortal } from "@/components/layout/portal-nav"
+import { usePortalText } from "@/lib/i18n/provider"
 import Link from "@/components/common/link"
 
 import { useTopicRead } from "@/lib/topic-read"
@@ -87,14 +89,16 @@ export function TopicListItem({
   variant?: TopicListVariant
 }) {
   const config = useAppConfig()
+  const portal=usePortal()
+  const tr=usePortalText()
   const currentUser=useCurrentUser()
   const read=useTopicRead(String(currentUser?.id||'guest'),topic.id)
   const resolvedVariant: TopicListVariant =
-    variant || (config?.topicListStyle === "compact" ? "compact" : "default")
+    variant || (portal ? "default" : config?.topicListStyle === "compact" ? "compact" : "default")
   const displayName =
     topic.user.nickname || topic.user.username || topic.user.id
   const topicHref = `/topic/${topic.id}`
-  const imageSizeClass = getTopicImageSizeClass(topic.imageList?.length || 0)
+  const imageSizeClass = getTopicImageSizeClass(Math.min(3,topic.imageList?.length || 0))
 
   if (resolvedVariant === "compact") {
     const compactTitle =
@@ -122,7 +126,7 @@ export function TopicListItem({
                     {t("component.topicList.sticky")}
                   </span>
                 ) : null}
-                {topic.lessonAudioUrl && <span title="含音频" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>音频</span>}
+                {topic.lessonAudioUrl && <span title={tr("含音频")} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>{tr("音频")}</span>}
               {topic.type === 2 ? (
                   <span
                     className={`inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-medium ring-1 ${
@@ -184,7 +188,7 @@ export function TopicListItem({
           </div>
           <span
             className="inline-flex h-7 min-w-9 items-center justify-center rounded-full bg-muted px-2 text-sm leading-none font-medium text-muted-foreground"
-            aria-label="评论数"
+            aria-label={tr("评论数")}
           >
             <MessageCircle size={14} className="mr-1"/>{formatCompactTopicCommentCount(topic.commentCount)}
           </span>
@@ -194,10 +198,10 @@ export function TopicListItem({
   }
 
   return (
-    <li className="px-4 py-3">
+    <li className="px-3 py-3 sm:px-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <UserAvatar user={topic.user} size={36} className="shrink-0 rounded-full" />
+          <UserAvatar user={topic.user} size={42} className="shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-col items-start gap-0.5 text-xs md:text-sm">
             <Link
               href={`/user/${topic.user.id}`}
@@ -225,7 +229,7 @@ export function TopicListItem({
               rel="noopener noreferrer"
               className={`block text-[15px] leading-6 font-semibold break-all ${read?"text-muted-foreground":"text-foreground"} sm:text-base`}
             >
-              {topic.lessonAudioUrl && <span title="含音频" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>音频</span>}
+              {topic.lessonAudioUrl && <span title={tr("含音频")} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>{tr("音频")}</span>}
               {topic.type === 2 ? (
                 <span
                   className={`relative -top-px mr-1 inline-flex h-5 items-center align-middle whitespace-nowrap rounded-md px-2 text-[11px] leading-none font-medium ring-1 ${
@@ -274,9 +278,11 @@ export function TopicListItem({
                 {topic.content}
               </Link>
             ) : null}
+          </>
+        )}
             {topic.imageList?.length ? (
               <ul className="mt-1 flex flex-wrap gap-2">
-                {topic.imageList.slice(0, 9).map((image, index) => (
+                {topic.imageList.slice(0, 3).map((image, index) => (
                   <li
                     key={`${image.preview || image.url || "image"}-${index}`}
                     className={imageSizeClass}
@@ -289,16 +295,14 @@ export function TopicListItem({
                       <img
                         src={image.preview || image.url}
                         alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                        loading="lazy" decoding="async"
+                        className="h-full w-full object-cover"
                       />
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : null}
-          </>
-        )}
       </div>
 
       {topic.vote ? (
@@ -317,7 +321,7 @@ export function TopicListItem({
                 <img
                   src={topic.category.logo}
                   alt=""
-                  className="h-4 w-4 rounded-full object-cover"
+                  className="h-4 w-4 rounded-full object-cover" loading="lazy" decoding="async"
                 />
               ) : null}
               <span className="truncate">{topic.category.name}</span>
@@ -344,3 +348,4 @@ export function TopicListItem({
     </li>
   )
 }
+

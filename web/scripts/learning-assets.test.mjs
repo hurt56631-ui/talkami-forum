@@ -113,3 +113,87 @@ test("partner virtual list stays bounded and presence labels expire",async()=>{
  assert.equal(presenceLabel({online:false,lastActive:100000},400000),"5分钟前活跃")
  assert.equal(presenceLabel({online:false,lastActive:100000},100000+86400001),"离线")
 })
+
+test("IP shell revalidates, model reuses immutable bytes, private routes stay outside caches",async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),"talkami-etag-"))
+ const shell=path.join(directory,"index.html")
+ await writeFile(shell,"learning")
+ await mkdir(path.join(directory,"shuotts/v3.1.0"),{recursive:true})
+ const model="/shuotts/v3.1.0/model.part0"
+ await writeFile(path.join(directory,model),"0123456789")
+ const server=createServer(async(req,res)=>{
+  if(!await serveLearning(req,res,new URL(req.url,"http://localhost"),{directory,origin:null})){
+   res.writeHead(404);res.end()
+  }
+ })
+ await new Promise(done=>server.listen(0,"127.0.0.1",done))
+ const base="http://127.0.0.1:"+server.address().port
+ try{
+  const r=await fetch(base+"/learning-app.html")
+  const tag=r.headers.get("etag")
+  assert.ok(tag)
+  assert.equal(r.headers.get("cache-control"),"no-cache")
+  assert.equal(await r.text(),"learning")
+  const headers={"if-none-match":'"stale", '+tag}
+  const cached=await fetch(base+"/learning-app.html",{headers})
+  assert.equal(cached.status,304)
+  assert.equal(await cached.text(),"")
+  assert.equal(cached.headers.get("etag"),tag)
+  await writeFile(shell,"new release")
+  const next=await fetch(base+"/learning-app.html",{headers})
+  assert.equal(next.status,200)
+  assert.equal(await next.text(),"new release")
+  const part=await fetch(base+model,{headers:{Range:"bytes=2-5"}})
+  assert.equal(part.status,206)
+  assert.match(part.headers.get("cache-control"),/immutable/)
+  assert.equal(await part.text(),"2345")
+  const full=await fetch(base+model,{headers:{Range:"bytes=2-5","If-Range":'"old"'}})
+  assert.equal(full.status,200)
+  assert.equal(await full.text(),"0123456789")
+  assert.equal((await fetch(base+model,{headers:{Range:"bytes=40-"}})).status,416)
+  assert.equal((await fetch(base+"/talkami-portal-config.js",{headers})).headers.get("cache-control"),"no-store")
+  assert.equal((await fetch(base+"/api/direct/media/1",{headers})).status,404)
+ }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
+})
+
+test("Burmese public dictionary covers every original public key and retains interpolation",async()=>{
+ const {default:zh}=await import("../lib/i18n/messages/zh-CN.ts")
+ const {default:my}=await import("../lib/i18n/messages/my-MM.ts")
+ function verify(a,b,path){
+   for(const [key,value] of Object.entries(a)){
+     if(path==="pages"&&key==="install")continue
+     const where=path+"."+key
+     if(typeof value==="string"){
+       assert.equal(typeof b?.[key],"string",where)
+       const tokens=x=>[...x.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]).sort()
+       assert.deepEqual(tokens(value),tokens(b[key]),where)
+       if(value!=="微信"&&/[\u4e00-\u9fff]/.test(value))assert.ok(/[\u1000-\u109f]/.test(b[key]),where)
+     }else verify(value,b?.[key],where)
+   }
+ }
+ for(const key of ["common","dialog","layout","captcha","composables","component","pages","user","meta"])verify(zh[key],my[key],key)
+ const {portalText}=await import("../lib/i18n/portal-text.ts")
+ assert.equal(portalText("my-MM","语伴"),"မိတ်ဖက်")
+ assert.match(portalText("my-MM","还可发送{n}条，对方回复后可继续",{n:3}),/3/)
+ assert.equal(portalText("zh-CN","我的收藏"),"我的收藏")
+ const {presenceLabel}=await import("../components/partner-presence.ts")
+ assert.equal(presenceLabel({online:true},100000,"my-MM"),"အွန်လိုင်း")
+})
+
+test("embedded nav starts hidden; parent has one nav and a recovery handshake",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8")
+ const [html,chrome,nav,partners,comment,worker]=await Promise.all(["learning-static/index.html","components/layout/layout-chrome.tsx","components/layout/portal-nav.tsx","app/routes/partners.tsx","components/comment/index.tsx","learning-static/sw.js"].map(read))
+ assert.match(html,/^.*dataset\.portalEmbedded="true"/)
+ assert.match(html,/<nav hidden id="bottom-nav"/)
+ assert.match(html,/ready-check/)
+ assert.match(chrome,/setReady\(true\)/)
+ assert.match(chrome,/send\("ready-check"\)/)
+ assert.equal([...chrome.matchAll(/<PortalNav /g)].length,1)
+ assert.match(nav,/label: "社区".*Icon: Newspaper/)
+ assert.match(nav,/label: "语伴".*my:"မိတ်ဖက်".*Icon: UsersRound/)
+ assert.doesNotMatch(partners,/FollowButton|onFollow=/)
+ assert.doesNotMatch(comment,/direct\?peer=/)
+ assert.match(partners,/draft\.country/)
+ assert.match(worker,/if\(u\.pathname==='\/talkami-portal-config\.js'\)return/)
+})

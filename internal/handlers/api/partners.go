@@ -38,18 +38,20 @@ func dmSavePartner(c *gin.Context) {
  if c.ShouldBindJSON(&p)!=nil {c.Status(400);return}
  p.UserID=u.Id
  p.Intro=strings.TrimSpace(p.Intro)
+ p.Country=strings.ToUpper(strings.TrimSpace(p.Country))
+ if !dmCountry(p.Country) {ginx.WriteJSON(c,ginx.ErrorMessage("请选择有效的国家或地区"));return}
  if !utf8.ValidString(p.Intro) || utf8.RuneCountInString(p.Intro)>280 || p.HSK<0 || p.HSK>9 || (p.Visible && (!dmLanguage(p.Native)||!dmLanguage(p.Learning)||p.Native==p.Learning)) || (p.Native!=""&&!dmLanguage(p.Native)) || (p.Learning!=""&&!dmLanguage(p.Learning)) {
   ginx.WriteJSON(c,ginx.ErrorMessage("请填写不同的母语和学习语言、自我介绍（最多280字）及HSK水平"));return
  }
- if sqls.DB().Clauses(clause.OnConflict{Columns:[]clause.Column{{Name:"user_id"}},DoUpdates:clause.AssignmentColumns([]string{"visible","native","learning","hsk","intro","reject_strangers","show_presence"})}).Create(&p).Error!=nil {c.Status(500);return}
+ if sqls.DB().Clauses(clause.OnConflict{Columns:[]clause.Column{{Name:"user_id"}},DoUpdates:clause.AssignmentColumns([]string{"visible","native","learning","hsk","intro","country","reject_strangers","show_presence"})}).Create(&p).Error!=nil {c.Status(500);return}
  ginx.WriteJSON(c,p)
 }
 
-func dmBatchUsers(ids []int64) (map[int64]*models.User,error) {
+func dmBatchUsers(db *gorm.DB,ids []int64) (map[int64]*models.User,error) {
  result:=map[int64]*models.User{}
  if len(ids)==0{return result,nil}
  var users []models.User
- if err:=sqls.DB().Where("id IN ?",ids).Find(&users).Error;err!=nil{return nil,err}
+ if err:=db.Select("id","nickname","avatar","status","forbidden_end_time").Where("id IN ?",ids).Find(&users).Error;err!=nil{return nil,err}
  for i:=range users {result[users[i].Id]=&users[i]}
  return result,nil
 }
@@ -58,11 +60,11 @@ func dmUserProfile(u *models.User) gin.H {
  return gin.H{"id":idcodec.Encode(u.Id),"name":u.Nickname,"avatar":render.HandleOssImageStyleAvatar(u.Avatar)}
 }
 
-func dmBlockedUsers(me int64,ids []int64) (map[int64]bool,error) {
+func dmBlockedUsers(db *gorm.DB,me int64,ids []int64) (map[int64]bool,error) {
  blocked:=map[int64]bool{}
  if len(ids)==0{return blocked,nil}
  var threads []models.DirectThread
- if err:=sqls.DB().Where("blocked = ? AND ((owner = ? AND peer IN ?) OR (peer = ? AND owner IN ?))",true,me,ids,me,ids).Find(&threads).Error;err!=nil{return nil,err}
+ if err:=db.Select("owner","peer").Where("blocked = ? AND ((owner = ? AND peer IN ?) OR (peer = ? AND owner IN ?))",true,me,ids,me,ids).Find(&threads).Error;err!=nil{return nil,err}
  for _,t:=range threads {if t.Owner==me {blocked[t.Peer]=true}else{blocked[t.Owner]=true}}
  return blocked,nil
 }
@@ -80,9 +82,10 @@ func dmPartners(c *gin.Context) {
  onlineOnly:=c.Query("online")=="1"
  hsk,err:=strconv.Atoi(c.DefaultQuery("hsk","0"))
  if err!=nil||hsk<0||hsk>9||(native!=""&&!dmLanguage(native))||(learning!=""&&!dmLanguage(learning)){c.Status(400);return}
+ db:=sqls.DB().WithContext(c.Request.Context())
  onlineIDs:=dmOnlineIDs()
  base:=func()*gorm.DB{
-  q:=sqls.DB().Where("visible = ? AND user_id <> ?",true,me)
+  q:=db.Select("user_id","native","learning","intro","country","hsk","show_presence").Where("visible = ? AND user_id <> ?",true,me)
   if native!="" {q=q.Where("native = ?",native)}
   if learning!="" {q=q.Where("learning = ?",learning)}
   if hsk>0 {q=q.Where("hsk = ?",hsk)}
@@ -90,15 +93,15 @@ func dmPartners(c *gin.Context) {
  }
  type candidate struct{profile models.PartnerProfile;offline bool}
  candidates:=make([]candidate,0,25)
- if !offline&&len(onlineIDs)>0 {
-  q:=base().Where("show_presence = ? AND user_id IN ?",true,onlineIDs)
-  if before>0 {q=q.Where("user_id < ?",before)}
+ if eligible:=onlineBefore(onlineIDs,before);!offline&&len(eligible)>0 {
+  q:=base().Where("show_presence = ? AND user_id IN ?",true,eligible)
   var profiles []models.PartnerProfile
   if q.Order("user_id DESC").Limit(25).Find(&profiles).Error!=nil {c.Status(500);return}
   for _,p:=range profiles {candidates=append(candidates,candidate{p,false})}
  }
  if !onlineOnly&&len(candidates)<25 {
   q:=base()
+  if offline {onlineIDs=onlineBefore(onlineIDs,before)}
   if len(onlineIDs)>0 {q=q.Where("(show_presence = ? OR user_id NOT IN ?)",false,onlineIDs)}
   if offline&&before>0 {q=q.Where("user_id < ?",before)}
   var profiles []models.PartnerProfile
@@ -109,16 +112,10 @@ func dmPartners(c *gin.Context) {
  if more {candidates=candidates[:24]}
  ids:=make([]int64,0,len(candidates))
  for _,p:=range candidates {ids=append(ids,p.profile.UserID)}
- blocked,err:=dmBlockedUsers(me,ids)
+ blocked,err:=dmBlockedUsers(db,me,ids)
  if err!=nil {c.Status(500);return}
- users,err:=dmBatchUsers(ids)
+ users,err:=dmBatchUsers(db,ids)
  if err!=nil {c.Status(500);return}
- followed:=map[int64]bool{}
- if len(ids)>0 {
-  var follows []models.UserFollow
-  if sqls.DB().Where("user_id = ? AND other_id IN ? AND status IN ?",me,ids,[]int{constants.FollowStatusFollow,constants.FollowStatusBoth}).Find(&follows).Error!=nil {c.Status(500);return}
-  for _,f:=range follows {followed[f.OtherId]=true}
- }
  states:=dmPresenceFor(ids)
  rows:=[]gin.H{}
  cursor:=""
@@ -128,9 +125,16 @@ func dmPartners(c *gin.Context) {
   cursor=prefix+strconv.FormatInt(p.UserID,10)
   u,ok:=users[p.UserID]
   if blocked[p.UserID]||!ok||u.Status!=constants.StatusOk||u.IsForbidden(){continue}
-  row:=gin.H{"user":dmUserProfile(u),"profile":gin.H{"native":p.Native,"learning":p.Learning,"hsk":p.HSK,"intro":p.Intro},"followed":followed[p.UserID]}
+  row:=gin.H{"user":dmUserProfile(u),"profile":gin.H{"native":p.Native,"learning":p.Learning,"hsk":p.HSK,"intro":p.Intro,"country":p.Country}}
+  if onlineOnly&&!states[p.UserID].Online {continue}
   if p.ShowPresence {row["presence"]=states[p.UserID]}
   rows=append(rows,row)
  }
  ginx.WriteJSON(c,gin.H{"rows":rows,"cursor":cursor,"more":more})
+}
+
+// A flag is only displayed from a user-selected, validated country code.
+func dmCountry(s string) bool {
+ switch s {case "", "MM","CN","TH","SG","MY","JP","KR","VN","ID","LA","KH","US","IN","BD","GB","AU":return true}
+ return false
 }

@@ -3,51 +3,27 @@ import { MessageCircle } from "lucide-react"
 import Link from "@/components/common/link"
 import { apiFetch } from "@/lib/api/client"
 
-const listeners = new Set<() => void>()
-const presenceListeners = new Set<() => void>()
-let lastPresenceTick = 0
-function pulsePresence(){if(document.hidden||Date.now()-lastPresenceTick<55000)return;lastPresenceTick=Date.now();presenceListeners.forEach(fn=>fn())}
-export function usePresenceTick(){const [tick,update]=React.useReducer((v:number)=>v+1,0);React.useEffect(()=>{presenceListeners.add(update);return()=>{presenceListeners.delete(update)}},[]);return tick}
-let live: EventSource | undefined
-let timer: number | undefined
-let fallback: number | undefined
-export function refreshDirect() {
-  if (timer !== undefined) return
-  timer = window.setTimeout(() => { timer=undefined; listeners.forEach(fn => fn()) }, 120)
+import { createDirectEvents } from "./direct-events"
+
+const events = createDirectEvents()
+export function refreshDirect() { events.invalidate() }
+export function refreshPeer(peer:string) { events.invalidate("thread:"+peer) }
+
+export function useDirectConnection() {
+  React.useEffect(() => events.subscribe({}), [])
 }
 
-export function useDirectUpdates() {
+export function usePresenceTick() {
+  const [tick,update] = React.useReducer((v:number) => v+1,0)
+  React.useEffect(() => events.subscribe({presence:update}), [])
+  return tick
+}
+
+export function useDirectUpdates(peer="", enabled=true) {
   const [version,update] = React.useReducer((v:number) => v+1,0)
   React.useEffect(() => {
-    listeners.add(update)
-    if (listeners.size === 1) {
-      if ("EventSource" in window) {
-        live = new EventSource("/api/direct/live")
-        live.onmessage = refreshDirect
-        live.onopen = refreshDirect
-        live.addEventListener("presence",pulsePresence)
-      }
-      window.addEventListener("focus",refreshDirect)
-      document.addEventListener("visibilitychange",refreshDirect)
-      window.addEventListener("online",refreshDirect)
-      fallback = window.setInterval(() => {
-        if (!document.hidden) {refreshDirect();pulsePresence()}
-      }, live ? 60000 : 30000)
-    }
-    return () => {
-      listeners.delete(update)
-      if (!listeners.size) {
-        window.clearInterval(fallback)
-        window.clearTimeout(timer)
-        timer=undefined
-        window.removeEventListener("online",refreshDirect)
-        live?.close()
-        live = undefined
-        window.removeEventListener("focus",refreshDirect)
-        document.removeEventListener("visibilitychange",refreshDirect)
-      }
-    }
-  },[])
+    if (enabled) return events.subscribe({peer,update})
+  }, [peer,enabled])
   return version
 }
 

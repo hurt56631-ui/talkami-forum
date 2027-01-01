@@ -1,6 +1,16 @@
 package api
 
-import ("testing";"time")
+import (
+    "container/list"
+    "testing"
+    "time"
+
+    "bbs-go/internal/models"
+    "bbs-go/internal/models/constants"
+    "github.com/glebarez/sqlite"
+    "gorm.io/gorm"
+    "gorm.io/gorm/schema"
+)
 
 func TestPartnerLanguage(t *testing.T) {
  for _,v:=range []string{"zh","my","en","th","vi","ja","ko","id","other"} {
@@ -24,19 +34,92 @@ func TestPartnerCursor(t *testing.T) {
 
 func TestPartnerPresence(t *testing.T) {
  dmMu.Lock()
- oldSubs,oldSeen:=dmSubs,dmLastSeen
- dmSubs=map[int64]map[chan struct{}]bool{1:{make(chan struct{},1):true}}
- dmLastSeen=map[int64]time.Time{}
+ oldSubs,oldSeen,oldSnapshot:=dmSubs,dmLastSeen,dmOnlineSnapshot
+ dmOnlineSnapshot=nil
+ dmSubs=map[int64]map[chan string]bool{1:{make(chan string,1):true}}
+ dmLastSeen=&dmVisits{byID: make(map[int64]*list.Element)}
  dmRememberSeen(2,time.Now().Add(-time.Minute))
  dmRememberSeen(3,time.Now().Add(-25*time.Hour))
  dmMu.Unlock()
- defer func(){dmMu.Lock();dmSubs,dmLastSeen=oldSubs,oldSeen;dmMu.Unlock()}()
+ defer func(){dmMu.Lock();dmSubs,dmLastSeen,dmOnlineSnapshot=oldSubs,oldSeen,oldSnapshot;dmMu.Unlock()}()
  states:=dmPresenceFor([]int64{1,2,3,4})
  if !states[1].Online||states[2].Online||states[2].LastActive==0||states[3].LastActive!=0||states[4].LastActive!=0 {t.Fatalf("unexpected states: %#v",states)}
  if ids:=dmOnlineIDs();len(ids)!=1||ids[0]!=1 {t.Fatalf("bad online IDs: %v",ids)}
  dmMu.Lock()
  for i:=int64(10);i<10+presenceLimit+10;i++ {dmRememberSeen(i,time.Now())}
- size:=len(dmLastSeen)
+ dmRememberSeen(99,time.Now())
+ size:=len(dmLastSeen.byID)
+ nodes:=dmLastSeen.order.Len()
  dmMu.Unlock()
- if size>presenceLimit {t.Fatalf("unbounded presence map: %d",size)}
+ if size!=nodes || size!=presenceLimit {t.Fatalf("unbounded presence map: %d",size)}
+}
+
+func TestDirectQueue(t *testing.T) {
+    ch := make(chan string, 1)
+    for i:=0; i<100; i++ { dmQueueUpdate(ch,"thread:one") }
+    if got:=<-ch; got!="thread:one" {t.Fatal(got)}
+    dmQueueUpdate(ch,"thread:one")
+    dmQueueUpdate(ch,"read")
+    dmQueueUpdate(ch,"thread:two")
+    if got:=<-ch; got!="update" {t.Fatal(got)}
+    ids:=[]int64{1,4,7}
+    for before,want:=range map[int64]int{0:3,1:0,3:1,4:1,8:3} {
+        if got:=len(onlineBefore(ids,before));got!=want {t.Fatalf("before %d: got %d want %d",before,got,want)}
+    }
+}
+
+func TestPresenceBatchPrivacy(t *testing.T) {
+    db,err:=gorm.Open(sqlite.Open(":memory:"),&gorm.Config{
+        NamingStrategy:schema.NamingStrategy{TablePrefix:"t_",SingularTable:true},
+    })
+    if err!=nil { t.Fatal(err) }
+    conn,err:=db.DB()
+    if err!=nil { t.Fatal(err) }
+    defer conn.Close()
+    conn.SetMaxOpenConns(1)
+    if err:=db.Exec("CREATE TABLE t_user(id INTEGER PRIMARY KEY, status INTEGER, forbidden_end_time INTEGER)").Error;err!=nil { t.Fatal(err) }
+    if err:=db.AutoMigrate(&models.PartnerProfile{},&models.DirectThread{});err!=nil { t.Fatal(err) }
+    ids:=make([]int64,24)
+    for i:=range ids {
+        id:=int64(i+1)
+        ids[i]=id
+        status:=constants.StatusOk
+        if id==6 {status++}
+        end:=int64(0)
+        if id==7 {end=-1}
+        if id==8 {end=time.Now().Add(time.Hour).UnixMilli()}
+        if err:=db.Exec("INSERT INTO t_user VALUES (?,?,?)",id,status,end).Error;err!=nil {t.Fatal(err)}
+        if id==9 {continue}
+        profile:=models.PartnerProfile{UserID:id,Visible:id!=2,ShowPresence:id!=3}
+        if err:=db.Create(&profile).Error;err!=nil {t.Fatal(err)}
+    }
+    for _,pair:=range [][2]int64{{1,4},{5,1},{11,12}} {
+        if err:=db.Create(&models.DirectThread{Owner:pair[0],Peer:pair[1],Blocked:true}).Error;err!=nil {t.Fatal(err)}
+    }
+    queries:=0
+    err=db.Callback().Query().After("gorm:query").Register("test:count",func(tx *gorm.DB){
+        if !tx.DryRun {queries++}
+    })
+    if err!=nil {t.Fatal(err)}
+    for _,batch:=range [][]int64{ids,ids[9:10],nil} {
+        queries=0
+        allowed,err:=dmAllowedPresence(db,1,batch)
+        if err!=nil {t.Fatal(err)}
+        expected:=0
+        if len(batch)>0 {expected=1}
+        if queries!=expected {t.Fatalf("queries %d want %d",queries,expected)}
+        for _,id:=range allowed {if id<10 {t.Fatalf("private account %d leaked",id)}}
+        want:=len(batch)
+        if want==24 {want=15}
+        if len(allowed)!=want {t.Fatalf("allowed %v, want %d",allowed,want)}
+    }
+}
+
+func TestPartnerCountry(t *testing.T) {
+ for _,value:=range []string{"","MM","CN","TH","MY","US"} {
+  if !dmCountry(value){t.Fatalf("valid country rejected: %q",value)}
+ }
+ for _,value:=range []string{"ZZ","my","CN<script>","🇲🇲","中国","123"} {
+  if dmCountry(value){t.Fatalf("invalid country accepted: %q",value)}
+ }
 }
