@@ -42,27 +42,14 @@ function installScenePractice(){
  const hues=[155,215,24,278,178,344,43,237,105,8,195,310,72,259];
  const themeIcons=['💬','👤','🤝','🏠','🛍️','🍜','🚌','👥','📱','🩺','📋','📚','💼','🧰'];
  const themeIcon=u=>themeIcons[mapUnits.indexOf(u)%themeIcons.length];
- function connector(i,total){
-  if(i===total-1)return '';
-  const a=110+pathOffsets[i%pathOffsets.length],b=110+pathOffsets[(i+1)%pathOffsets.length];
-  return '<svg aria-hidden="true" class="scene-connector" viewBox="0 0 220 100" preserveAspectRatio="none"><path d="M '+a+' 0 C '+a+' 44 '+b+' 56 '+b+' 100" vector-effect="non-scaling-stroke"/></svg>';
- }
  const themeStyle=u=>'--scene-hue:'+hues[mapUnits.indexOf(u)%hues.length];
  let mapPosition=load(MAP_KEY,null),mapFrame=0,restoring=false,renderVersion=0;
  const mapSections=()=>Array.from(viewport.querySelectorAll?.('[data-scene-section]')||[]);
- const mapHeader=()=>viewport.querySelector('.scene-map-header');
- const mapTop=()=>viewport.getBoundingClientRect().top+(mapHeader()?.offsetHeight||0)+8;
+ const mapTop=()=>viewport.getBoundingClientRect().top+8;
  function setTheme(id){
-  if(activeUnit.id!==id)selectUnit(id);
-  const tabs=viewport.querySelector('.scene-tabs');
-  if(!tabs?.querySelectorAll)return;
-  for(const tab of tabs.querySelectorAll('[data-scene-theme]')){
-   const selected=tab.dataset.sceneTheme===id;
-   tab.classList.toggle('selected',selected);tab.setAttribute('aria-selected',String(selected));
-   if(selected){
-    const a=tab.getBoundingClientRect(),b=tabs.getBoundingClientRect();
-    if(a.left<b.left||a.right>b.right)tabs.scrollLeft+=(a.left+a.right-b.left-b.right)/2;
-   }
+  if(activeUnit?.id!==id)selectUnit(id);
+  for(const section of mapSections()){
+   section.classList.toggle('in-view',section.dataset.sceneSection===id);
   }
  }
  function saveMapPosition(){
@@ -111,7 +98,6 @@ function installScenePractice(){
  }
  function showMap(){
   const initial=mapUnits.find(u=>u.id===mapPosition?.theme)||activeUnit||mapUnits[0];
-  const themeTabs=mapUnits.map(u=>'<button type="button" role="tab" aria-selected="'+(u.id===initial.id)+'" data-scene-theme="'+u.id+'" style="'+themeStyle(u)+'" class="scene-tab'+(u.id===initial.id?' selected':'')+'">'+esc(titleFor(u))+'</button>').join('');
   const sections=mapUnits.map(unit=>{
   const topics=topicsFor(unit),available=topics.filter(g=>allowed(g.topicId));
   const completed=available.filter(g=>summary(g.topicId).complete).length;
@@ -124,13 +110,13 @@ function installScenePractice(){
    const icon=!open?' <span class="scene-lock" aria-hidden="true"></span>':info.complete?'✓':'<span class="scene-play" aria-hidden="true"></span>';
    return '<li class="scene-step '+status+'" style="--offset:'+pathOffsets[i%pathOffsets.length]+'px"><button type="button" class="scene-node '+status+'" data-scene-unit="'+esc(id)+'" '+(open?'':'disabled')+' '+(here?'aria-current="step"':'')+' aria-label="'+esc(mapName(g)+' · '+label)+'">'+
     (here?'<span class="scene-callout">'+(resume?T('继续学习','ဆက်လေ့လာရန်'):T('开始学习','စလေ့လာရန်'))+'</span>':'')+
-    '<span class="scene-disc">'+icon+'</span><strong>'+esc(mapName(g))+'</strong><small>'+esc(label)+'</small></button>'+connector(i,topics.length)+'</li>';
+    '<span class="scene-disc">'+icon+'</span><strong>'+esc(mapName(g))+'</strong><small>'+esc(label)+'</small></button></li>';
   }).join('');
-  return '<section class="scene-theme" data-scene-section="'+unit.id+'" style="'+themeStyle(unit)+'"><div class="scene-banner"><span class="scene-theme-icon" aria-hidden="true">'+themeIcon(unit)+'</span><div class="scene-theme-title"><strong>'+esc(titleFor(unit))+'</strong><small>'+T(topics.length+' 个单元 · '+available.length+' 个免费', 'သင်ခန်းစာ '+topics.length+' ခု · အခမဲ့ '+available.length+' ခု')+'</small></div><div class="scene-theme-progress"><span>'+completed+' / '+topics.length+'</span><div class="scene-meter"><i style="width:'+Math.round(completed/Math.max(1,topics.length)*100)+'%"></i></div></div></div><ol class="scene-route" aria-label="'+esc(titleFor(unit))+'">'+nodes+'</ol></section>';
+  return '<section class="scene-theme'+(available.length?' playable':'')+'" data-scene-section="'+unit.id+'" style="'+themeStyle(unit)+'"><h2 class="scene-divider">'+esc(titleFor(unit))+'</h2><div class="scene-banner"><span class="scene-theme-icon" aria-hidden="true">'+themeIcon(unit)+'</span><div class="scene-theme-title"><strong>'+esc(titleFor(unit))+'</strong><small>'+T(topics.length+' 个单元 · '+available.length+' 个免费', 'သင်ခန်းစာ '+topics.length+' ခု · အခမဲ့ '+available.length+' ခု')+'</small></div><div class="scene-theme-progress"><span>'+completed+' / '+topics.length+'</span><div class="scene-meter"><i style="width:'+Math.round(completed/Math.max(1,topics.length)*100)+'%"></i></div></div></div><ol class="scene-route" aria-label="'+esc(titleFor(unit))+'">'+nodes+'</ol></section>';
   }).join('');
   restoring=true;
   const version=++renderVersion;
-  viewport.innerHTML='<section class="scene-map"><header class="scene-map-header"><div class="scene-tabs" role="tablist" aria-label="'+T('大主题','အခန်း')+'">'+themeTabs+'</div></header>'+sections+'</section>';
+  viewport.innerHTML='<section class="scene-map">'+sections+'</section>';
   setTheme(initial.id);
   const restore=()=>{if(version!==renderVersion)return;if(route.tab==='practice'&&!route.detail){
     const offset=mapPosition?.theme===initial.id?mapPosition.offset||0:0;scrollToTheme(initial.id,offset);
@@ -322,7 +308,7 @@ function installScenePractice(){
  viewport.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset,s=current,q=s?.byId.get(s.queue[s.index]);
-  if(d.sceneTheme){scrollToTheme(d.sceneTheme);return}
+
   if(d.sceneUnit){routeTo(d.sceneUnit,d.sceneReview==='1');return}
   if(b.hasAttribute('data-scene-retry')){void start();return}
   if(!q)return;
