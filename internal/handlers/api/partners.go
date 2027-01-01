@@ -15,6 +15,7 @@ import (
  "bbs-go/internal/services"
  "github.com/gin-gonic/gin"
  "github.com/mlogclub/simple/sqls"
+ "github.com/mlogclub/simple/common/dates"
  "gorm.io/gorm/clause"
 )
 
@@ -75,6 +76,22 @@ func dmPartnerCursor(s string) (offline bool, before int64) {
  return
 }
 
+// Exclude blocked, deleted and forbidden accounts BEFORE applying LIMIT. A
+// full page of inaccessible profiles must not trigger another empty-page request.
+func dmPartnerCandidates(db *gorm.DB, me int64, native, learning string, hsk int, now int64) *gorm.DB {
+ active:=db.Model(&models.User{}).Select("1").Where("id = p.user_id AND status = ? AND forbidden_end_time <> -1 AND forbidden_end_time <= ?",constants.StatusOk,now)
+ outgoing:=db.Model(&models.DirectThread{}).Select("1").Where("owner = ? AND peer = p.user_id AND blocked = ?",me,true)
+ incoming:=db.Model(&models.DirectThread{}).Select("1").Where("peer = ? AND owner = p.user_id AND blocked = ?",me,true)
+ q:=db.Model(&models.PartnerProfile{}).Table("t_partner_profile AS p").
+  Select("p.user_id","p.native","p.learning","p.intro","p.country","p.hsk","p.show_presence").
+  Where("p.visible = ? AND p.user_id <> ?",true,me).
+  Where("EXISTS (?) AND NOT EXISTS (?) AND NOT EXISTS (?)",active,outgoing,incoming)
+ if native!="" {q=q.Where("p.native = ?",native)}
+ if learning!="" {q=q.Where("p.learning = ?",learning)}
+ if hsk>0 {q=q.Where("p.hsk = ?",hsk)}
+ return q
+}
+
 func dmPartners(c *gin.Context) {
  me:=common.GetCurrentUser(c).Id
  native,learning:=c.Query("native"),c.Query("learning")
@@ -84,13 +101,8 @@ func dmPartners(c *gin.Context) {
  if err!=nil||hsk<0||hsk>9||(native!=""&&!dmLanguage(native))||(learning!=""&&!dmLanguage(learning)){c.Status(400);return}
  db:=sqls.DB().WithContext(c.Request.Context())
  onlineIDs:=dmOnlineIDs()
- base:=func()*gorm.DB{
-  q:=db.Select("user_id","native","learning","intro","country","hsk","show_presence").Where("visible = ? AND user_id <> ?",true,me)
-  if native!="" {q=q.Where("native = ?",native)}
-  if learning!="" {q=q.Where("learning = ?",learning)}
-  if hsk>0 {q=q.Where("hsk = ?",hsk)}
-  return q
- }
+ now:=dates.NowTimestamp()
+ base:=func()*gorm.DB{return dmPartnerCandidates(db,me,native,learning,hsk,now)}
  type candidate struct{profile models.PartnerProfile;offline bool}
  candidates:=make([]candidate,0,25)
  if eligible:=onlineBefore(onlineIDs,before);!offline&&len(eligible)>0 {

@@ -15,14 +15,16 @@ export function createDirectEvents() {
   let lastTick = 0
   let suspended = false
 
+  const online=()=>window.navigator?.onLine!==false
+
   function invalidate(scope = "update") {
-    if (document.hidden || suspended || !leases.size) return
+    if (document.hidden || suspended || !online() || !leases.size) return
     if (scope.startsWith("thread:")) peers.add(scope.slice(7))
     else if (scope !== "read") all = true
     if (flush !== undefined) return
     flush = window.setTimeout(() => {
       flush = undefined
-      if (!document.hidden && !suspended) {
+      if (!document.hidden && !suspended && online()) {
         for (const l of leases) {
           if (!l.peer || all || peers.has(l.peer)) l.update?.()
         }
@@ -32,7 +34,7 @@ export function createDirectEvents() {
     }, 120)
   }
   function pulse() {
-    if (document.hidden || suspended || Date.now() - lastTick < 55000) return
+    if (document.hidden || suspended || !online() || Date.now() - lastTick < 55000) return
     lastTick = Date.now()
     for (const l of leases) l.presence?.()
   }
@@ -41,7 +43,7 @@ export function createDirectEvents() {
     live = undefined
   }
   function connect() {
-    if (live || document.hidden || suspended || !window.EventSource) return
+    if (live || document.hidden || suspended || !online() || !window.EventSource) return
     const stream = new window.EventSource("/api/direct/live")
     live = stream
     lastFrame = Date.now()
@@ -58,7 +60,7 @@ export function createDirectEvents() {
     })
   }
   function check() {
-    if (document.hidden || suspended) return
+    if (document.hidden || suspended || !online()) return
     // Native EventSource retries transient errors. Also recover closed streams
     // (e.g. 429) and half-open connections missing multiple 25s heartbeats.
     if (!live || live.readyState !== 1 || Date.now() - lastFrame > 65000) {
@@ -71,7 +73,7 @@ export function createDirectEvents() {
   function resume() {
     suspended = false
     window.clearTimeout(idle)
-    if (document.hidden) return
+    if (document.hidden || !online()) return
     if (live?.readyState === 2 || Date.now() - lastFrame > 65000) close()
     connect()
     invalidate()
@@ -82,6 +84,7 @@ export function createDirectEvents() {
     window.clearTimeout(idle)
     idle = window.setTimeout(() => { if (document.hidden) close() }, 30000)
   }
+  function offline() { close(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear() }
   function hide() { suspended = true; close() }
   function show(e: PageTransitionEvent) { if (e.persisted) resume() }
   function subscribe(lease: Lease) {
@@ -92,6 +95,7 @@ export function createDirectEvents() {
       connect()
       watchdog = window.setInterval(check, 30000)
       window.addEventListener("online", resume)
+      window.addEventListener("offline", offline)
       window.addEventListener("pagehide", hide)
       window.addEventListener("pageshow", show)
       document.addEventListener("visibilitychange", visibility)
@@ -107,6 +111,7 @@ export function createDirectEvents() {
       all = false
       peers.clear()
       window.removeEventListener("online", resume)
+      window.removeEventListener("offline", offline)
       window.removeEventListener("pagehide", hide)
       window.removeEventListener("pageshow", show)
       document.removeEventListener("visibilitychange", visibility)

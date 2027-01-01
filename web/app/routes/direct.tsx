@@ -5,6 +5,7 @@ import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { useDirectUpdates, refreshPeer, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
 import { serialSync } from "@/components/direct-events"
+import { createChatGroupObservers } from "@/components/chat-group-observers"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
@@ -60,8 +61,8 @@ function Avatar({user,small=false}:{user:Person;small?:boolean}) {
     {user.avatar ? <img src={user.avatar} loading="lazy" decoding="async" alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span>
 }
-function post(action:string,peer:string,body?:FormData) {
-  return apiFetch("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1"},body})
+function post(action:string,peer:string,body?:FormData,signal?:AbortSignal) {
+  return apiFetch("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1"},body,signal})
 }
 function mergeNotes(old:Note[],rows:Note[]) {
   if(!rows.length)return old
@@ -202,6 +203,9 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const [report,setReport] = React.useState(false)
   const [error,setError] = React.useState("")
   const [older,setOlder] = React.useState(false)
+  const olderRequest=React.useRef<AbortController|null>(null)
+  const groupObservers=React.useMemo(createChatGroupObservers,[])
+  React.useEffect(()=>()=>olderRequest.current?.abort(),[peer,owner])
   const [pending,setPending] = React.useState(false)
   const box = React.useRef<HTMLDivElement>(null)
   const history = (before=0,signal?:AbortSignal,after=0)=>apiFetch<HistoryPage>("/api/direct/history",{params:{peer,before,after},signal})
@@ -245,7 +249,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       else if(last)setPending(true)
       const seen=result.rows.at(-1)?.id
       if(next.unread && seen && seen===next.last && !document.hidden && (stick || last?.mine || discarded)) {
-        await post("read?last="+seen,peer)
+        await post("read?last="+seen,peer,undefined,signal)
         if(!signal.aborted && pageRef.current?.last===seen) {
           const read={...pageRef.current,unread:0}
           pageRef.current=read
@@ -260,14 +264,24 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   },[peer,owner])
   React.useEffect(()=>{void runner.current?.request()},[peer,owner,version])
   async function earlier(){
+    const before=pageRef.current?.rows[0]?.id
+    if(!before||olderRequest.current)return
+    const ctrl=new AbortController()
+    olderRequest.current=ctrl
     setOlder(true)
     try {
-      const next=await history(page?.rows[0]?.id)
+      const next=await history(before,ctrl.signal)
+      if(ctrl.signal.aborted)return
       const height=box.current?.scrollHeight || 0
       const prev=pageRef.current
-      if(prev){const result={...prev,rows:mergeNotes(next.rows,prev.rows),more:next.more};pageRef.current=result;setPage(result)}
-      requestAnimationFrame(()=>{if(box.current)box.current.scrollTop+=box.current.scrollHeight-height})
-    } catch {setError(tr("加载失败，请重试"))} finally {setOlder(false)}
+      // If concurrent live sync changed the start of the window, retry from
+      // that new cursor rather than merging a disconnected history segment.
+      if(!prev||prev.rows[0]?.id!==before)return
+      const result={...prev,rows:mergeNotes(next.rows,prev.rows),more:next.more};pageRef.current=result;setPage(result)
+      requestAnimationFrame(()=>{if(!ctrl.signal.aborted&&box.current)box.current.scrollTop+=box.current.scrollHeight-height})
+    } catch {if(!ctrl.signal.aborted)setError(tr("加载失败，请重试"))} finally {
+      if(olderRequest.current===ctrl){olderRequest.current=null;if(!ctrl.signal.aborted)setOlder(false)}
+    }
   }
   async function block(){
     setMenu(false)
@@ -276,6 +290,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       refreshPeer(peer)
     } catch {setError(tr("操作失败，请重试"))}
   }
+  const groups=React.useMemo(()=>groupNotes(page?.rows||[]),[page?.rows])
   const latestReceived = React.useMemo(()=>{
     const rows=page?.rows
     if(rows)for(let i=rows.length-1;i>=0;i--)if(!rows[i].mine && rows[i].text)return rows[i].id
@@ -299,7 +314,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={older} onClick={earlier}>{tr("查看更早消息")}</button>}
       {!error && !page && <p className="text-center text-sm">{tr("正在打开会话…")}</p>}
       {page && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>{tr("和{name}打个招呼吧",{name:page.user.name})}</div>}
-      {page && groupNotes(page.rows).map(group=><VirtualGroup key={group.key}>{group.items.map(({note:n,index:i})=>{
+      {page && groups.map(group=><VirtualGroup key={group.key} observers={groupObservers}>{group.items.map(({note:n,index:i})=>{
         const url="/api/direct/media/"+n.id
         const next=page.rows[i+1]
         const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
@@ -384,10 +399,10 @@ const translations = new Map<string,string>()
 function preferredTarget(text:string){let saved="";try{saved=localStorage.getItem("talkami.translate.target")||""}catch{}return languages.some(([code])=>code===saved)?saved:/[\u1000-\u109f]/.test(text)?"zh-CN":"my"}
 function saveTarget(target:string){try{localStorage.setItem("talkami.translate.target",target)}catch{}}
 function translateText(text:string,target:string){return apiFetch<{text:string}>("/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text,target}})}
-function MessageText({note,owner,quick=false,lastInRun=false,children}:{note:Note;owner:string;quick?:boolean;lastInRun?:boolean;children?:React.ReactNode}) {
+const MessageText=React.memo(function MessageText({note,owner,quick=false,lastInRun=false,children}:{note:Note;owner:string;quick?:boolean;lastInRun?:boolean;children?:React.ReactNode}) {
   const tr=usePortalText()
   const [open,setOpen]=React.useState(false)
-  const [target,setTarget]=React.useState(()=>{try{return localStorage.getItem("talkami.translate.target")||""}catch{return ""}})
+  const [target,setTarget]=React.useState("")
   const selected=languages.some(([code])=>code===target)?target:/[\u1000-\u109f]/.test(note.text)?"zh-CN":"my"
   const [result,setResult]=React.useState("")
   const [expanded,setExpanded]=React.useState(false)
@@ -430,7 +445,7 @@ function MessageText({note,owner,quick=false,lastInRun=false,children}:{note:Not
     </div>
     {quick && !open && <button type="button" aria-label={busy?tr("翻译中"):result?(expanded?tr("折叠译文"):tr("展开译文")):tr("翻译对方最后一条消息")} title={tr("翻译")} className="mb-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted disabled:opacity-40" disabled={busy} onClick={()=>{if(result){setExpanded(v=>!v);return}const target=preferredTarget(note.text);setTarget(target);void translate(target)}}><Languages size={18}/></button>}
   </div>
-}
+})
 
 type NoteGroup = {key:number;items:{note:Note;index:number}[]}
 function groupNotes(rows:Note[]):NoteGroup[] {
@@ -444,7 +459,7 @@ function groupNotes(rows:Note[]):NoteGroup[] {
   }
   return groups
 }
-function VirtualGroup({children}:{children:React.ReactNode}) {
+function VirtualGroup({children,observers}:{children:React.ReactNode;observers:ReturnType<typeof createChatGroupObservers>}) {
   const node=React.useRef<HTMLDivElement>(null)
   const height=React.useRef(0)
   const [near,setNear]=React.useState(true)
@@ -453,23 +468,18 @@ function VirtualGroup({children}:{children:React.ReactNode}) {
   const visible=near||playing||focused
   React.useEffect(()=>{
     const el=node.current
-    if(!el||typeof IntersectionObserver==="undefined")return
-    const observer=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting && el.offsetHeight)height.current=el.offsetHeight
-      setNear(entry.isIntersecting)
-    },{rootMargin:"800px 0px 800px 0px"})
-    observer.observe(el)
-    return ()=>observer.disconnect()
-  },[])
+    if(!el)return
+    return observers.watchIntersection(el,near=>{
+      if(!near && el.offsetHeight)height.current=el.offsetHeight
+      setNear(near)
+    })
+  },[observers])
   React.useEffect(()=>{
     const el=node.current
     if(!visible||!el)return
     height.current=el.offsetHeight
-    if(typeof ResizeObserver==="undefined")return
-    const resize=new ResizeObserver(()=>{if(el.offsetHeight)height.current=el.offsetHeight})
-    resize.observe(el)
-    return ()=>resize.disconnect()
-  },[visible])
+    return observers.watchResize(el,()=>{if(el.offsetHeight)height.current=el.offsetHeight})
+  },[visible,observers])
   return <div ref={node} className="flow-root" style={visible?undefined:{height:height.current}}
     onPlayCapture={()=>setPlaying(true)} onPauseCapture={()=>setPlaying(false)} onEndedCapture={()=>setPlaying(false)}
     onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>

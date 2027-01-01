@@ -67,6 +67,9 @@ function PartnersContent({owner}:{owner:string}) {
  const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<120000?snapshot:undefined).current
  const [filters,setFilters]=React.useState(initial?.filters||defaultFilters)
  const [profile,setProfile]=React.useState<Profile>()
+ const [profileLoading,setProfileLoading]=React.useState(false)
+ const [profileError,setProfileError]=React.useState("")
+ const profileRequest=React.useRef<AbortController|null>(null)
  const [draft,setDraft]=React.useState<Profile>(empty)
  const [editing,setEditing]=React.useState(false)
  const [filter,setFilter]=React.useState(false)
@@ -85,17 +88,22 @@ function PartnersContent({owner}:{owner:string}) {
  const filterRef=React.useRef(filters);filterRef.current=filters
  const key=JSON.stringify(filters)
  const loadedKey=React.useRef(initial?JSON.stringify(initial.filters):"")
- const [revision,refresh]=React.useReducer(n=>n+1,0)
  const busyRef=React.useRef(false)
  React.useEffect(()=>{
   if(snapshot?.owner!==owner)snapshot=undefined
-  return()=>{request.current?.abort();if(owner&&active.current&&loadedKey.current===JSON.stringify(filterRef.current)&&active.current.rows.length<=480)snapshot={owner,filters:filterRef.current,page:active.current,scroll:position.current,at:fetchedAt.current}}
+  return()=>{request.current?.abort();profileRequest.current?.abort();if(owner&&active.current&&loadedKey.current===JSON.stringify(filterRef.current)&&active.current.rows.length<=480)snapshot={owner,filters:filterRef.current,page:active.current,scroll:position.current,at:fetchedAt.current}}
  },[owner])
- React.useEffect(()=>{
-  const ctrl=new AbortController()
-  apiFetch<Profile>("/api/direct/partner",{signal:ctrl.signal}).then(p=>{if(!ctrl.signal.aborted){setProfile(p);setDraft(p)}}).catch(()=>{})
-  return ()=>ctrl.abort()
- },[revision])
+ async function openEditor(){
+  if(!owner||profileRequest.current)return
+  setProfileError("")
+  if(profile){setDraft(profile);setEditing(true);return}
+  const ctrl=new AbortController();profileRequest.current=ctrl;setProfileLoading(true)
+  try {
+   const p=await apiFetch<Profile>("/api/direct/partner",{signal:ctrl.signal})
+   if(!ctrl.signal.aborted){setProfile(p);setDraft(p);setEditing(true)}
+  }catch{if(!ctrl.signal.aborted)setProfileError(tr("加载失败，请重试"))}
+  finally{if(profileRequest.current===ctrl){profileRequest.current=null;if(!ctrl.signal.aborted)setProfileLoading(false)}}
+ }
  const load=React.useCallback(async(cursor?:string)=>{
   if(!owner||busyRef.current)return
   const ctrl=new AbortController();request.current=ctrl;busyRef.current=true;setBusy(true);setError("")
@@ -132,18 +140,21 @@ function PartnersContent({owner}:{owner:string}) {
  const visible=(list?.rows||[]).slice(start,end)
  const windowRef=React.useRef({start,visible})
  windowRef.current={start,visible}
- const handledTick=React.useRef(0)
+ const recentPresence=React.useRef({key:"",at:0,ids:new Set<string>()})
  React.useEffect(()=>{
-  if(!tick||tick===handledTick.current)return
-  handledTick.current=tick
   const ctrl=new AbortController()
   const timer=window.setTimeout(()=>{
    if(document.hidden||busyRef.current||!active.current||Date.now()-fetchedAt.current<5000)return
-   // An empty online-only result must be able to discover the next login.
-   if(!active.current.rows.length&&filterRef.current.online){void load();return}
+   // An online-only directory must discover new logins, not just remove
+   // disconnected users. Refresh at the top without jumping a scrolled list.
+   const now=Date.now()
+   if(tick&&filterRef.current.online&&(!active.current.rows.length||position.current<1)&&now-fetchedAt.current>=45000){void load();return}
    const {start,visible}=windowRef.current
    const ids=visible.slice(0,24).map(r=>r.user.id)
    if(!ids.length)return
+   const recent=recentPresence.current
+   if(recent.key===key&&(now-recent.at<5000||(now-recent.at<55000&&ids.every(id=>recent.ids.has(id)))))return
+   recentPresence.current={key,at:now,ids:new Set(ids)}
    apiFetch<Record<string,Presence>>("/api/direct/presence",{params:{ids:ids.join(",")},signal:ctrl.signal}).then(data=>{
     if(ctrl.signal.aborted||!active.current||JSON.stringify(filterRef.current)!==key)return
     const rows=applyPresence(active.current.rows,start,ids,data,filterRef.current.online)
@@ -153,7 +164,7 @@ function PartnersContent({owner}:{owner:string}) {
    }).catch(()=>{})
   },400)
   return()=>{window.clearTimeout(timer);ctrl.abort()}
- },[tick,key,load])
+ },[tick,key,load,start])
  React.useEffect(()=>{
   if(list?.more&&!!list.cursor&&!busy&&!error&&end>=list.rows.length-4)void load(list.cursor)
  },[list?.cursor,list?.more,busy,error,end,load])
@@ -164,16 +175,17 @@ function PartnersContent({owner}:{owner:string}) {
    setProfile(p);setEditing(false)
   }catch(e){setError(e instanceof Error?tr(e.message):tr("保存失败"))}finally{setSaving(false)}
  }
- function reload(){request.current?.abort();request.current=null;busyRef.current=false;active.current=undefined;setList(undefined);position.current=0;setScroll(0);if(box.current)box.current.scrollTop=0;void load();refresh()}
+ function reload(){request.current?.abort();request.current=null;busyRef.current=false;active.current=undefined;setList(undefined);position.current=0;setScroll(0);if(box.current)box.current.scrollTop=0;void load()}
  return <main className={"fixed inset-x-0 top-0 flex h-dvh flex-col bg-background text-foreground font-sans leading-[1.8] "+(editing?"z-[70]":"z-40")}>
   <header className="shrink-0 border-b px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
    <div className="mx-auto flex max-w-xl items-center gap-3">
     {!portal&&<Link to="/direct" aria-label={tr("返回消息")}><ArrowLeft size={22}/></Link>}
     <h1 className="text-xl font-bold">{tr("语伴")}</h1>
     <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label="中文 / မြန်မာ" onClick={()=>setPortalLanguage(locale==="my-MM"?"zh":"my")}><Languages size={19}/></button>
-    <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("编辑语伴资料")} onClick={()=>{if(profile){setDraft(profile);setEditing(true)}else refresh()}}><SquarePen size={19}/></button>
+    <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("编辑语伴资料")} disabled={profileLoading} onClick={()=>void openEditor()}><SquarePen size={19}/></button>
     <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("筛选")} aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
    </div>
+   {(profileLoading||profileError)&&<p role="status" className="mx-auto max-w-xl pt-2 text-xs text-muted-foreground">{profileError||tr("正在加载…")}</p>}
    <div className="mx-auto flex max-w-xl gap-2 pt-3 text-xs">
     {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} onClick={()=>setFilters(f=>({...f,online:Boolean(on)}))}>{String(label)}</button>)}
     <button className="rounded-full bg-muted px-3 py-2" onClick={reload}>{tr("刷新")}</button>

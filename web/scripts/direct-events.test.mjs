@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { createDirectEvents, serialSync } from "../components/direct-events.ts"
 import { applyPresence } from "../components/partner-presence.ts"
+import { createChatGroupObservers } from "../components/chat-group-observers.ts"
 
 function browser(t) {
   t.mock.timers.enable({apis:["setTimeout","setInterval","Date"], now:100000})
@@ -13,7 +14,7 @@ function browser(t) {
     message(data){this.onmessage({data})}
     pulse(){this.dispatchEvent(new Event("presence"))}
   }
-  globalThis.window=Object.assign(new EventTarget(),{EventSource:Source,setTimeout,clearTimeout,setInterval,clearInterval})
+  globalThis.window=Object.assign(new EventTarget(),{EventSource:Source,navigator:{onLine:true},setTimeout,clearTimeout,setInterval,clearInterval})
   globalThis.document=Object.assign(new EventTarget(),{hidden:false})
   t.after(()=>{delete globalThis.window;delete globalThis.document})
   return {streams,tick:ms=>t.mock.timers.tick(ms),hide:hidden=>{
@@ -110,4 +111,53 @@ test("10k partner list updates only requested rows, clears hidden states and ign
   const online=applyPresence(rows,800,ids,data,true)
   assert.equal(online.length,9998)
   assert.equal(online[801],rows[803])
+})
+
+test("offline closes the stream and suppresses fallback traffic until reconnect",t=>{
+ const {streams,tick}=browser(t)
+ let updates=0,pulses=0
+ const stop=createDirectEvents().subscribe({update:()=>updates++,presence:()=>pulses++})
+ window.navigator.onLine=false
+ window.dispatchEvent(new Event("offline"))
+ assert.equal(streams[0].readyState,2)
+ tick(180000);tick(121)
+ assert.equal(streams.length,1)
+ assert.deepEqual([updates,pulses],[0,0])
+ window.navigator.onLine=true
+ window.dispatchEvent(new Event("online"))
+ streams[1].message("update");tick(121)
+ assert.equal(streams.length,2)
+ assert.equal(updates,1)
+ stop()
+})
+
+test("large chat shares native observers and releases every group",t=>{
+ const intersections=[],resizes=[]
+ class Observer {
+  constructor(callback){this.callback=callback;this.nodes=new Set();this.closed=false}
+  observe(el){this.nodes.add(el)}
+  unobserve(el){this.nodes.delete(el)}
+  disconnect(){this.nodes.clear();this.closed=true}
+ }
+ globalThis.IntersectionObserver=class extends Observer {constructor(cb){super(cb);intersections.push(this)}}
+ globalThis.ResizeObserver=class extends Observer {constructor(cb){super(cb);resizes.push(this)}}
+ t.after(()=>{delete globalThis.IntersectionObserver;delete globalThis.ResizeObserver})
+ const registry=createChatGroupObservers()
+ const nodes=Array.from({length:1000},()=>({}))
+ let near=0,changed=0
+ const release=nodes.map(el=>registry.watchIntersection(el,visible=>{if(visible)near++}))
+ const releaseSizes=nodes.slice(0,25).map(el=>registry.watchResize(el,()=>changed++))
+ assert.equal(intersections.length,1)
+ assert.equal(resizes.length,1)
+ assert.equal(intersections[0].nodes.size,1000)
+ intersections[0].callback([{target:nodes[999],isIntersecting:true}])
+ resizes[0].callback([{target:nodes[10]}])
+ assert.deepEqual([near,changed],[1,1])
+ release[999]()
+ intersections[0].callback([{target:nodes[999],isIntersecting:true}])
+ assert.equal(near,1)
+ release.slice(0,999).forEach(fn=>fn())
+ releaseSizes.forEach(fn=>fn())
+ assert.equal(intersections[0].closed,true)
+ assert.equal(resizes[0].closed,true)
 })

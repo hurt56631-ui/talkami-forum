@@ -123,3 +123,35 @@ func TestPartnerCountry(t *testing.T) {
   if dmCountry(value){t.Fatalf("invalid country accepted: %q",value)}
  }
 }
+
+func TestPartnerFiltersBeforePagination(t *testing.T) {
+ db,err:=gorm.Open(sqlite.Open(":memory:"),&gorm.Config{
+  NamingStrategy:schema.NamingStrategy{TablePrefix:"t_",SingularTable:true},
+ })
+ if err!=nil {t.Fatal(err)}
+ conn,err:=db.DB();if err!=nil {t.Fatal(err)}
+ defer conn.Close()
+ conn.SetMaxOpenConns(1)
+ if err:=db.Exec("CREATE TABLE t_user(id INTEGER PRIMARY KEY, status INTEGER, forbidden_end_time INTEGER)").Error;err!=nil {t.Fatal(err)}
+ if err:=db.AutoMigrate(&models.PartnerProfile{},&models.DirectThread{});err!=nil {t.Fatal(err)}
+ now:=time.Now().UnixMilli()
+ for id:=int64(1);id<=60;id++ {
+  status,end:=constants.StatusOk,int64(0)
+  if id>=31 {status++}
+  if id==28 {end=-1}
+  if id==29 {end=now+60000}
+  if err:=db.Exec("INSERT INTO t_user VALUES (?,?,?)",id,status,end).Error;err!=nil {t.Fatal(err)}
+  if err:=db.Create(&models.PartnerProfile{UserID:id,Visible:id!=27,Native:"my",Learning:"zh",HSK:2,ShowPresence:true}).Error;err!=nil {t.Fatal(err)}
+ }
+ for _,pair:=range [][2]int64{{1,30},{26,1}} {
+  if err:=db.Create(&models.DirectThread{Owner:pair[0],Peer:pair[1],Blocked:true}).Error;err!=nil {t.Fatal(err)}
+ }
+ var rows []models.PartnerProfile
+ err=dmPartnerCandidates(db,1,"my","zh",2,now).Order("p.user_id DESC").Limit(25).Find(&rows).Error
+ if err!=nil {t.Fatal(err)}
+ if len(rows)!=24 || rows[0].UserID!=25 || rows[len(rows)-1].UserID!=2 {
+  t.Fatalf("filtered rows before limit: length=%d rows=%#v",len(rows),rows)
+ }
+ var none []models.PartnerProfile
+ if err:=dmPartnerCandidates(db,1,"en","zh",2,now).Limit(25).Find(&none).Error;err!=nil||len(none)!=0 {t.Fatalf("language filter: %v %v",none,err)}
+}
