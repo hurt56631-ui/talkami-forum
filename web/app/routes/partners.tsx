@@ -40,7 +40,7 @@ const PartnerRow=React.memo(function PartnerRow({entry}:{entry:Entry;clock:numbe
   <Link to={"/user/"+user.id} className="relative grid size-14 shrink-0 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
     {user.avatar?<img loading="lazy" decoding="async" width={56} height={56} className="size-full rounded-full object-cover" alt="" src={user.avatar}/>:user.name.slice(0,1)}
     {presence?.online&&<span aria-label={tr("在线")} className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-background bg-emerald-500"/>}
-    {flag(p.country)&&<span className="absolute -bottom-0.5 -right-1 rounded-sm bg-background px-0.5 text-lg leading-none" role="img" aria-label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}>{flag(p.country)}</span>}
+    {flag(p.country)&&<span className="absolute -bottom-1 -right-1 grid size-6 place-items-center overflow-hidden rounded-full border-2 border-background bg-background shadow-sm" role="img" aria-label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}><img src={"https://flagcdn.com/w40/"+p.country.toLowerCase()+".png"} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover"/></span>}
   </Link>
   <div className="min-w-0 flex-1">
    <Link to={"/user/"+user.id} className="block truncate font-semibold">{user.name}</Link>
