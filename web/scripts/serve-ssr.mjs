@@ -1,3 +1,4 @@
+import { pipeline } from "node:stream/promises"
 import { createServer } from "node:http"
 import { createReadStream, existsSync, statSync } from "node:fs"
 import path from "node:path"
@@ -80,9 +81,8 @@ createServer(async (req, res) => {
   if (shouldProxyToServer(url.pathname)) {
     try {
       const upstream = new URL(`${url.pathname}${url.search}`, serverURL)
-      const live = url.pathname === "/api/direct/live"
-      const controller = live ? new AbortController() : null
-      if (controller) res.once("close", () => controller.abort())
+      const controller = ["GET","HEAD"].includes(req.method) ? new AbortController() : null
+      if (controller) res.once("close", () => { if (!res.writableEnded) controller.abort() })
       const response = await fetch(upstream, {
         signal: controller?.signal,
         method: req.method,
@@ -99,12 +99,10 @@ createServer(async (req, res) => {
         }
         res.setHeader(key, value)
       })
-      if (response.body) {
-        for await (const chunk of response.body) {
-          res.write(chunk)
-        }
-      }
-      res.end()
+      // Let a slow phone apply backpressure instead of queuing the whole
+      // recording in Node. Disconnects also terminate the upstream reader.
+      if (response.body) await pipeline(response.body, res)
+      else res.end()
     } catch (error) {
       if (res.destroyed || res.headersSent) { res.end(); return }
       res.statusCode = 502
@@ -117,6 +115,9 @@ createServer(async (req, res) => {
 
   if (filePath) {
     res.setHeader("Content-Type", contentType(filePath))
+    if (/^\/assets\/[\w.-]+-[A-Za-z0-9_-]{8}\.(js|css|woff2)$/.test(url.pathname)) {
+      res.setHeader("Cache-Control","public, max-age=31536000, immutable")
+    }
     if (req.method === "HEAD") {
       res.end()
       return

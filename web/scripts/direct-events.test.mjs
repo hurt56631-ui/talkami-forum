@@ -1,0 +1,113 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { createDirectEvents, serialSync } from "../components/direct-events.ts"
+import { applyPresence } from "../components/partner-presence.ts"
+
+function browser(t) {
+  t.mock.timers.enable({apis:["setTimeout","setInterval","Date"], now:100000})
+  const streams=[]
+  class Source extends EventTarget {
+    readyState=1
+    constructor(url){super();assert.equal(url,"/api/direct/live");streams.push(this)}
+    close(){this.readyState=2}
+    message(data){this.onmessage({data})}
+    pulse(){this.dispatchEvent(new Event("presence"))}
+  }
+  globalThis.window=Object.assign(new EventTarget(),{EventSource:Source,setTimeout,clearTimeout,setInterval,clearInterval})
+  globalThis.document=Object.assign(new EventTarget(),{hidden:false})
+  t.after(()=>{delete globalThis.window;delete globalThis.document})
+  return {streams,tick:ms=>t.mock.timers.tick(ms),hide:hidden=>{
+    document.hidden=hidden
+    document.dispatchEvent(new Event("visibilitychange"))
+  }}
+}
+
+test("one stream, burst coalescing, scoped messages, read-only inbox invalidation",t=>{
+  const {streams,tick}=browser(t)
+  const bus=createDirectEvents()
+  let a=0,b=0,inbox=0
+  const release=[bus.subscribe({}),bus.subscribe({update:()=>inbox++}),
+    bus.subscribe({peer:"a",update:()=>a++}),bus.subscribe({peer:"b",update:()=>b++})]
+  assert.equal(streams.length,1)
+  const s=streams[0]
+  for(let i=0;i<100;i++)s.message("thread:a")
+  tick(121)
+  assert.deepEqual([a,b,inbox],[1,0,1])
+  s.message("read");tick(121)
+  assert.deepEqual([a,b,inbox],[1,0,2])
+  s.message("thread:b");s.message("thread:a");tick(121)
+  assert.deepEqual([a,b,inbox],[2,1,3])
+  s.message("update");tick(121)
+  assert.deepEqual([a,b,inbox],[3,2,4])
+  release[0]();assert.equal(s.readyState,1)
+  s.message("update");release.slice(1).forEach(f=>f());tick(121)
+  assert.deepEqual([a,b,inbox],[3,2,4])
+  assert.equal(s.readyState,2)
+})
+
+test("healthy stream avoids history polling, background quiet, reconnect after idle",t=>{
+  const {streams,tick,hide}=browser(t)
+  let queries=0,pulses=0
+  const stop=createDirectEvents().subscribe({update:()=>queries++,presence:()=>pulses++})
+  for(let i=0;i<12;i++){tick(25000);streams[0].pulse()}
+  tick(200)
+  assert.equal(queries,0)
+  assert.ok(pulses>0&&pulses<=5)
+  hide(true);streams[0].message("update");tick(30010);tick(200)
+  assert.equal(queries,0)
+  assert.equal(streams[0].readyState,2)
+  hide(false);window.dispatchEvent(new Event("online"));streams[1].message("update");tick(121)
+  assert.equal(queries,1)
+  streams[0].message("update");tick(121);assert.equal(queries,1)
+  streams[1].close();tick(30000);tick(121)
+  assert.equal(streams.length,3);assert.equal(queries,2)
+  stop()
+})
+
+test("silent connections restart and absent SSE falls back to a single timer",t=>{
+  const {streams,tick}=browser(t)
+  const bus=createDirectEvents()
+  let updates=0
+  let stop=bus.subscribe({update:()=>updates++})
+  for(let i=0;i<3;i++)tick(30000)
+  tick(121)
+  assert.equal(streams.length,2)
+  assert.equal(updates,1)
+  stop()
+  window.EventSource=undefined
+  stop=bus.subscribe({update:()=>updates++})
+  tick(30000);tick(121)
+  assert.equal(updates,2)
+  stop();tick(30000);tick(121)
+  assert.equal(updates,2)
+})
+
+test("slow history requests finish before one trailing sync; navigation aborts",async()=>{
+  let resolve,signal,started=0
+  const task=serialSync(s=>new Promise(done=>{started++;resolve=done;signal=s}))
+  const work=task.request()
+  for(let i=0;i<100;i++)void task.request()
+  assert.equal(started,1)
+  resolve();await Promise.resolve()
+  assert.equal(started,2)
+  void task.request();task.dispose()
+  assert.ok(signal.aborted)
+  resolve();await work
+  assert.equal(started,2)
+})
+
+test("10k partner list updates only requested rows, clears hidden states and ignores stale positions",()=>{
+  const rows=Array.from({length:10000},(_,i)=>({user:{id:String(i)},presence:{online:true}}))
+  const ids=["800","801","802"]
+  const data={"800":{online:true},"801":{online:false,lastActive:1234}}
+  assert.equal(applyPresence(rows,800,["800"],data,false),rows)
+  assert.equal(applyPresence(rows,200,ids,data,false),rows)
+  const next=applyPresence(rows,800,ids,data,false)
+  assert.equal(next[800],rows[800])
+  assert.equal(next[801].presence.lastActive,1234)
+  assert.equal(next[802].presence,undefined)
+  assert.equal(next[803],rows[803])
+  const online=applyPresence(rows,800,ids,data,true)
+  assert.equal(online.length,9998)
+  assert.equal(online[801],rows[803])
+})

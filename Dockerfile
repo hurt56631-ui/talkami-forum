@@ -22,7 +22,7 @@ COPY web/ ./
 COPY --from=speech-builder /src/web/learning-static/shuotts ./learning-static/shuotts
 COPY --from=speech-builder /src/web/learning-static/reader ./learning-static/reader
 RUN node scripts/build-learning.mjs \
-	&& node --test scripts/learning-assets.test.mjs \
+	&& node --test scripts/learning-assets.test.mjs scripts/direct-events.test.mjs \
 	&& pnpm build:ssr \
 	&& cp -R build build-ssr \
 	&& pnpm build:spa \
@@ -45,7 +45,7 @@ COPY --from=web-builder /src/web/build/spa ./web/build/spa
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestPartnerPresence|TestPartnerCursor|TestPartnerLanguage|TestDirectPairStable|TestParseTranslation|TestValidAudioList|TestTeachingMedia|TestDirectStrangerLinks|TestDirectStrangerLimits)$' -count=1
+    CGO_ENABLED=0 go test ./internal/handlers/api -run '^(TestPartnerPresence|TestDirectQueue|TestPresenceBatchPrivacy|TestPartnerCursor|TestPartnerLanguage|TestDirectPairStable|TestParseTranslation|TestValidAudioList|TestTeachingMedia|TestDirectStrangerLinks|TestDirectStrangerLimits)$' -count=1
 
 ARG TARGETOS=linux
 ARG TARGETARCH

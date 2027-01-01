@@ -3,9 +3,9 @@ import { Link } from "react-router"
 import { ArrowLeft, MessageCircle, SlidersHorizontal, Users, X } from "lucide-react"
 import { FollowButton } from "@/components/user/follow-button"
 import { useCurrentUser } from "@/components/app/app-provider"
-import { useDirectUpdates, usePresenceTick } from "@/components/direct-badge"
+import { usePresenceTick } from "@/components/direct-badge"
 import { usePortal } from "@/components/layout/portal-nav"
-import { presenceLabel, partnerWindow, type Presence } from "@/components/partner-presence"
+import { applyPresence, presenceLabel, partnerWindow, type Presence } from "@/components/partner-presence"
 import { apiFetch } from "@/lib/api/client"
 import { requireUser, requireUserClient } from "../route-helpers/auth"
 
@@ -29,7 +29,7 @@ let snapshot:{owner:string;filters:Filters;page:Page;scroll:number;at:number}|un
 function Language({value,onChange,placeholder}:{value:string;onChange:(s:string)=>void;placeholder:string}) {
  return <select aria-label={placeholder} className={field} value={value} onChange={e=>onChange(e.target.value)}><option value="">{placeholder}</option>{languages.map(([id,label])=><option value={id} key={id}>{label}</option>)}</select>
 }
-const PartnerRow=React.memo(function PartnerRow({entry,onFollow}:{entry:Entry;onFollow:(id:string,followed:boolean)=>void}) {
+const PartnerRow=React.memo(function PartnerRow({entry,onFollow}:{entry:Entry;clock:number;onFollow:(id:string,followed:boolean)=>void}) {
  const {user,profile:p,followed,presence}=entry
  return <article style={{height:rowHeight}} className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
   <Link to={"/user/"+user.id} className="relative grid size-14 shrink-0 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
@@ -54,7 +54,6 @@ export default function Partners(){
 }
 function PartnersContent({owner}:{owner:string}) {
  const portal=usePortal()
- useDirectUpdates()
  const tick=usePresenceTick()
  const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<30000?snapshot:undefined).current
  const [filters,setFilters]=React.useState(initial?.filters||defaultFilters)
@@ -116,27 +115,32 @@ function PartnersContent({owner}:{owner:string}) {
  },[])
  const {start,end}=partnerWindow(list?.rows.length||0,scroll,height,rowHeight)
  const visible=(list?.rows||[]).slice(start,end)
- const visibleIDs=React.useRef("");visibleIDs.current=visible.map(r=>r.user.id).slice(0,24).join(",")
+ const windowRef=React.useRef({start,visible})
+ windowRef.current={start,visible}
+ const handledTick=React.useRef(0)
  React.useEffect(()=>{
-  const ids=visibleIDs.current
-  if(!ids||!tick)return
-  const currentFilter=key
+  if(!tick||tick===handledTick.current)return
+  handledTick.current=tick
   const ctrl=new AbortController()
-  // The initial page already includes presence. Revalidate only the visible batch
-  // on shared heartbeat; delaying avoids a request for each scroll event.
   const timer=window.setTimeout(()=>{
-   if(document.hidden)return
-   apiFetch<Record<string,Presence>>("/api/direct/presence",{params:{ids},signal:ctrl.signal}).then(data=>{
-    if(ctrl.signal.aborted||!active.current||JSON.stringify(filterRef.current)!==currentFilter)return
-    const requested=new Set(ids.split(","))
-    const page={...active.current,rows:active.current.rows.map(r=>requested.has(r.user.id)?{...r,presence:data[r.user.id]}:r).filter(r=>!filterRef.current.online||!requested.has(r.user.id)||r.presence?.online)}
+   if(document.hidden||busyRef.current||!active.current||Date.now()-fetchedAt.current<5000)return
+   // An empty online-only result must be able to discover the next login.
+   if(!active.current.rows.length&&filterRef.current.online){void load();return}
+   const {start,visible}=windowRef.current
+   const ids=visible.slice(0,24).map(r=>r.user.id)
+   if(!ids.length)return
+   apiFetch<Record<string,Presence>>("/api/direct/presence",{params:{ids:ids.join(",")},signal:ctrl.signal}).then(data=>{
+    if(ctrl.signal.aborted||!active.current||JSON.stringify(filterRef.current)!==key)return
+    const rows=applyPresence(active.current.rows,start,ids,data,filterRef.current.online)
+    if(rows===active.current.rows)return
+    const page={...active.current,rows}
     active.current=page;setList(page)
    }).catch(()=>{})
-  },800)
+  },400)
   return()=>{window.clearTimeout(timer);ctrl.abort()}
- },[tick,key])
+ },[tick,key,load])
  React.useEffect(()=>{
-  if(list?.more&&list.rows.length>0&&!busy&&!error&&end>=list.rows.length-4)void load(list.cursor)
+  if(list?.more&&!!list.cursor&&!busy&&!error&&end>=list.rows.length-4)void load(list.cursor)
  },[list?.cursor,list?.more,busy,error,end,load])
  const onFollow=React.useCallback((id:string,followed:boolean)=>{
   if(!active.current)return
@@ -173,7 +177,7 @@ function PartnersContent({owner}:{owner:string}) {
   <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onScroll={e=>{position.current=e.currentTarget.scrollTop;setScroll(Math.floor(position.current/rowHeight)*rowHeight)}}>
    <div className="mx-auto max-w-xl">
     <div aria-hidden style={{height:start*rowHeight}}/>
-    {visible.map(row=><PartnerRow key={row.user.id} entry={row} onFollow={onFollow}/>)}
+    {visible.map(row=><PartnerRow key={row.user.id} entry={row} clock={row.presence?.lastActive?tick:0} onFollow={onFollow}/>)}
     <div aria-hidden style={{height:Math.max(0,(list?.rows.length||0)-end)*rowHeight}}/>
     {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>void load(list?.cursor)}>{error}</button>:busy?<p className="p-4 text-center text-sm text-muted-foreground">正在寻找语伴…</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">暂无符合条件的语伴</p>:list?.more?<button onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">查看更多</button>:null}
    </div>

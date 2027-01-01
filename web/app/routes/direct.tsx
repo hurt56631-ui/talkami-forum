@@ -1,8 +1,9 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
 import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell, UserPlus } from "lucide-react"
-import { useDirectUpdates, refreshDirect, usePresenceTick } from "@/components/direct-badge"
+import { useDirectUpdates, refreshPeer, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
+import { serialSync } from "@/components/direct-events"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
@@ -60,9 +61,22 @@ function post(action:string,peer:string,body?:FormData) {
   return apiFetch("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1"},body})
 }
 function mergeNotes(old:Note[],rows:Note[]) {
+  if(!rows.length)return old
+  if(!old.length || old[old.length-1].id<rows[0].id)return old.concat(rows)
   return Array.from(new Map([...old,...rows].map(n=>[n.id,n])).values()).sort((a,b)=>a.id-b.id)
 }
-function InboxList({peer,version}:{peer:string;version:number}) {
+function InboxList({peer}:{peer:string}) {
+  const [wide,setWide]=React.useState(false)
+  React.useEffect(()=>{
+    const media=window.matchMedia("(min-width: 48rem)")
+    const update=()=>setWide(media.matches)
+    update()
+    media.addEventListener("change",update)
+    return ()=>media.removeEventListener("change",update)
+  },[])
+  const visible=!peer || wide
+  const version=useDirectUpdates("",visible)
+  const runner=React.useRef<ReturnType<typeof serialSync>|null>(null)
   const [list,setList] = React.useState<Inbox>()
   const [error,setError] = React.useState(false)
   const [busy,setBusy] = React.useState(false)
@@ -84,11 +98,14 @@ function InboxList({peer,version}:{peer:string;version:number}) {
     } catch {if (!signal?.aborted) setError(true)} finally {if(before)setBusy(false)}
   }
   React.useEffect(()=>{
-    const ctrl = new AbortController()
-    void load(0,ctrl.signal)
-    return ()=>ctrl.abort()
-  },[version])
-  const rows = list?.rows.filter(t=>t.user.name.toLowerCase().includes(query.trim().toLowerCase()))
+    if (!visible) return
+    const task=serialSync(signal=>load(0,signal))
+    runner.current=task
+    return ()=>{task.dispose();runner.current=null}
+  },[visible])
+  React.useEffect(()=>{if(visible)void runner.current?.request()},[visible,version])
+  const needle=query.trim().toLowerCase()
+  const rows = needle ? list?.rows.filter(t=>t.user.name.toLowerCase().includes(needle)) : list?.rows
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
     <div className="px-3 pb-2 pt-3">
       <div className="mb-2 flex items-center gap-2">{!portal && <Link to="/" aria-label="回首页" className={icon}><ArrowLeft size={20}/></Link>}<h1 className="text-xl font-semibold tracking-tight">消息</h1>
@@ -123,14 +140,13 @@ export default function Direct() {
   const peer = params.get("peer") || ""
   const portal = usePortal()
   const me = useCurrentUser()
-  const version = useDirectUpdates()
   React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();cacheOwner=me?.id||""}},[me?.id])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
   return <main style={viewport ? {height:portal && !peer ? "calc("+viewport.height+"px - 76px - env(safe-area-inset-bottom))" : viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className={"fixed inset-0 z-40 flex bg-slate-100 text-foreground dark:bg-slate-950 md:p-0 "+(portal && !peer ? "h-[calc(100dvh-76px-env(safe-area-inset-bottom))]" : "h-dvh")}>
     <div className="mx-auto flex min-h-0 w-full max-w-6xl overflow-hidden bg-background md:border-x">
-      <InboxList peer={peer} version={version}/>
-      {peer ? <Conversation key={(me?.id||"")+":"+peer} peer={peer} owner={me?.id||""} version={version}/> :
+      <InboxList peer={peer}/>
+      {peer ? <Conversation key={(me?.id||"")+":"+peer} peer={peer} owner={me?.id||""}/> :
         <div className="hidden flex-1 flex-col items-center justify-center bg-gradient-to-tr from-teal-500/10 to-cyan-500/5 md:flex">
           <div className="mb-5 rounded-3xl bg-teal-700 p-5 text-white shadow-lg shadow-teal-700/20"><MessagesSquare size={32}/></div>
           <h2 className="text-xl font-semibold">找个语伴，聊两句</h2><p className="mt-2 text-sm text-muted-foreground">选择左侧会话，或从用户主页发起私聊</p>
@@ -139,7 +155,9 @@ export default function Direct() {
   </main>
 }
 
-function Conversation({peer,owner,version}:{peer:string;owner:string;version:number}) {
+function Conversation({peer,owner}:{peer:string;owner:string}) {
+  const version=useDirectUpdates(peer)
+  const runner=React.useRef<ReturnType<typeof serialSync>|null>(null)
   const me=useCurrentUser()
   const presenceTick=usePresenceTick()
   const [presence,setPresence]=React.useState<Presence>()
@@ -163,9 +181,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
     if(el) { el.scrollTop=el.scrollHeight; setPending(false) }
   }
   React.useEffect(()=>{
-    const ctrl=new AbortController()
-    const signal=ctrl.signal
-    async function sync() {
+    async function sync(signal:AbortSignal) {
       let previous=pageRef.current
       let cursor=previous?.rows.at(-1)?.id||0
       const delta=cursor>0
@@ -201,11 +217,19 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       const seen=result.rows.at(-1)?.id
       if(next.unread && seen && seen===next.last && !document.hidden && (stick || last?.mine || discarded)) {
         await post("read?last="+seen,peer)
+        if(!signal.aborted && pageRef.current?.last===seen) {
+          const read={...pageRef.current,unread:0}
+          pageRef.current=read
+          setPage(read)
+          if(cacheOwner===owner && owner)remember(peer,read)
+        }
       }
     }
-    void sync().catch(()=>{if(!signal.aborted)setError("会话加载失败，请重试")})
-    return ()=>ctrl.abort()
-  },[peer,version,owner])
+    const task=serialSync(signal=>sync(signal).catch(()=>{if(!signal.aborted)setError("会话加载失败，请重试")}))
+    runner.current=task
+    return ()=>{task.dispose();runner.current=null}
+  },[peer,owner])
+  React.useEffect(()=>{void runner.current?.request()},[peer,owner,version])
   async function earlier(){
     setOlder(true)
     try {
@@ -220,10 +244,13 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
     setMenu(false)
     try {
       await post("block?value="+(page?.blocked?"0":"1"),peer)
-      refreshDirect()
+      refreshPeer(peer)
     } catch {setError("操作失败，请重试")}
   }
-  const latestReceived = page?.rows.slice().reverse().find(n=>!n.mine && !!n.text)?.id
+  const latestReceived = React.useMemo(()=>{
+    const rows=page?.rows
+    if(rows)for(let i=rows.length-1;i>=0;i--)if(!rows[i].mine && rows[i].text)return rows[i].id
+  },[page?.rows])
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
     <div className="relative flex min-h-12 items-center gap-2 border-b border-border/40 bg-[#f1f3f6] px-2 py-1 dark:bg-slate-950">
       <Link to="/direct" className={icon+" md:hidden"} aria-label="返回私信"><ChevronLeft size={24}/></Link>
@@ -239,7 +266,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       </>}
     </div>
     <div ref={box} role="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [overflow-anchor:none] md:px-7" onClick={()=>setMenu(false)}
-      onScroll={e=>{const el=e.currentTarget;if((pending || page?.unread) && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshDirect()}}}>
+      onScroll={e=>{const el=e.currentTarget;if(pending && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshPeer(peer)}}}>
       {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={older} onClick={earlier}>查看更早消息</button>}
       {!error && !page && <p className="text-center text-sm">正在打开会话…</p>}
       {page && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>和{page.user.name}打个招呼吧</div>}
@@ -260,8 +287,8 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
         </div>
       })}</VirtualGroup>)}
     </div>
-    {pending && <button onClick={()=>{bottom();refreshDirect()}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white">新消息 ↓</button>}
-    {error && <button className="p-2 text-sm text-rose-600" onClick={refreshDirect}>{error}</button>}
+    {pending && <button onClick={()=>{bottom();refreshPeer(peer)}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white">新消息 ↓</button>}
+    {error && <button className="p-2 text-sm text-rose-600" onClick={()=>refreshPeer(peer)}>{error}</button>}
     {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">已拉黑，点击解除</button> : <Composer peer={peer} remaining={page.strangerRemaining} rejected={page.strangerRejected}/>)}
   </section>
 }
@@ -299,7 +326,7 @@ function Composer({peer,remaining,rejected}:{peer:string;remaining?:number;rejec
       await post("send",peer,form)
       setText("")
       setFile(undefined)
-      refreshDirect()
+      refreshPeer(peer)
     } catch(e) {setError(e instanceof Error ? e.message : "发送失败，请重试")} finally {setSending(false)}
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">

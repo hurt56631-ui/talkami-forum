@@ -43,9 +43,24 @@ async function serveSnapshot(req,res,pathname,directory) {
   if(!file.startsWith(root))return false
   let stat
   try{stat=statSync(file);if(stat.isDirectory()){file=path.join(file,"index.html");stat=statSync(file)}if(!stat.isFile())return false}catch{return false}
+  return servePublicFile(req,res,file,stat,decoded)
+}
+
+// Only reachable from the public shell and local snapshot allowlists above.
+// Metadata validators avoid hashing large audio/model files on every request.
+async function servePublicFile(req,res,file,stat,pathname) {
+  const tag='"'+stat.size.toString(16)+'-'+stat.mtimeMs.toString(16)+'-'+stat.ctimeMs.toString(16)+'"'
+  const immutable=/^\/shuotts\/v3\.1\.0\/model\.part[01]$/.test(pathname)
+  const cache={"ETag":"W/"+tag,"Cache-Control":immutable?"public, max-age=31536000, immutable":"no-cache"}
+  if(req.headers["if-none-match"]?.split(",").some(v=>v.trim()==="*"||v.trim().replace(/^W\//,"")===tag)){
+    res.writeHead(304,cache)
+    res.end()
+    return true
+  }
   let start=0,end=stat.size-1,status=200
-  const headers={"Content-Type":type(file),"Accept-Ranges":"bytes","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}
-  const range=req.headers.range
+  const headers={"Content-Type":type(file),"Accept-Ranges":"bytes",...cache,"X-Content-Type-Options":"nosniff"}
+  // A weak validator cannot satisfy If-Range. Send a fresh full response.
+  const range=req.headers["if-range"]?undefined:req.headers.range
   if(range){
     const m=/^bytes=(\d*)-(\d*)$/.exec(range)
     if(!m||(!m[1]&&!m[2])){res.writeHead(416,{"Content-Range":"bytes */"+stat.size});res.end();return true}
@@ -73,8 +88,7 @@ export async function serveLearning(req,res,url,{directory,origin,fetcher=fetch}
     try {
       const stat=statSync(file)
       if (!stat.isFile()) throw Error("missing")
-      res.writeHead(200,{"Content-Type":type(file),"Content-Length":stat.size,"Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"})
-      if(req.method==="HEAD")res.end();else await pipeline(createReadStream(file),res)
+      return await servePublicFile(req,res,file,stat,local)
     } catch {
       if (!res.headersSent) fail(res,503,"Learning module not built");else res.destroy()
     }
@@ -87,7 +101,7 @@ export async function serveLearning(req,res,url,{directory,origin,fetcher=fetch}
   // Fixed public resource origin. Never send the BBSGo session, Authorization, or user identifiers.
   const upstream=new URL(pathname.slice(1)+url.search,origin)
   const headers=new Headers()
-  for(const key of ["range","if-none-match","if-modified-since","accept"])if(req.headers[key])headers.set(key,String(req.headers[key]))
+  for(const key of ["range","if-range","if-none-match","if-modified-since","accept"])if(req.headers[key])headers.set(key,String(req.headers[key]))
   const controller=new AbortController()
   const disconnect=()=>{if(!res.writableEnded)controller.abort()}
   res.once("close",disconnect)

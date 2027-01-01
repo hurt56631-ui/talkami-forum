@@ -2,7 +2,7 @@
 import * as React from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { useCurrentUser } from "@/components/app/app-provider"
-import { useDirectUpdates } from "@/components/direct-badge"
+import { useDirectConnection } from "@/components/direct-badge"
 import { Search, SquarePen } from "lucide-react"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
@@ -18,7 +18,7 @@ function PortalHeader({language}: {language:string}) {
     </div>
   </header>
 }
-function PortalConnection(){useDirectUpdates();return null}
+function PortalConnection(){useDirectConnection();return null}
 function PersistentPortal({children}: {children:React.ReactNode}) {
   const {pathname,search,hash}=useLocation()
   const navigate=useNavigate()

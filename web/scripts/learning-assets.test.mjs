@@ -113,3 +113,45 @@ test("partner virtual list stays bounded and presence labels expire",async()=>{
  assert.equal(presenceLabel({online:false,lastActive:100000},400000),"5分钟前活跃")
  assert.equal(presenceLabel({online:false,lastActive:100000},100000+86400001),"离线")
 })
+
+test("IP shell revalidates, model reuses immutable bytes, private routes stay outside caches",async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),"talkami-etag-"))
+ const shell=path.join(directory,"index.html")
+ await writeFile(shell,"learning")
+ await mkdir(path.join(directory,"shuotts/v3.1.0"),{recursive:true})
+ const model="/shuotts/v3.1.0/model.part0"
+ await writeFile(path.join(directory,model),"0123456789")
+ const server=createServer(async(req,res)=>{
+  if(!await serveLearning(req,res,new URL(req.url,"http://localhost"),{directory,origin:null})){
+   res.writeHead(404);res.end()
+  }
+ })
+ await new Promise(done=>server.listen(0,"127.0.0.1",done))
+ const base="http://127.0.0.1:"+server.address().port
+ try{
+  const r=await fetch(base+"/learning-app.html")
+  const tag=r.headers.get("etag")
+  assert.ok(tag)
+  assert.equal(r.headers.get("cache-control"),"no-cache")
+  assert.equal(await r.text(),"learning")
+  const headers={"if-none-match":'"stale", '+tag}
+  const cached=await fetch(base+"/learning-app.html",{headers})
+  assert.equal(cached.status,304)
+  assert.equal(await cached.text(),"")
+  assert.equal(cached.headers.get("etag"),tag)
+  await writeFile(shell,"new release")
+  const next=await fetch(base+"/learning-app.html",{headers})
+  assert.equal(next.status,200)
+  assert.equal(await next.text(),"new release")
+  const part=await fetch(base+model,{headers:{Range:"bytes=2-5"}})
+  assert.equal(part.status,206)
+  assert.match(part.headers.get("cache-control"),/immutable/)
+  assert.equal(await part.text(),"2345")
+  const full=await fetch(base+model,{headers:{Range:"bytes=2-5","If-Range":'"old"'}})
+  assert.equal(full.status,200)
+  assert.equal(await full.text(),"0123456789")
+  assert.equal((await fetch(base+model,{headers:{Range:"bytes=40-"}})).status,416)
+  assert.equal((await fetch(base+"/talkami-portal-config.js",{headers})).headers.get("cache-control"),"no-store")
+  assert.equal((await fetch(base+"/api/direct/media/1",{headers})).status,404)
+ }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
+})
