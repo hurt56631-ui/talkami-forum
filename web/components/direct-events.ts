@@ -1,13 +1,74 @@
 // Each tab shares one stream across the portal, directory, inbox and active chat.
 // A frame contains only a scope. Message data is always read via authenticated HTTP.
 type Listener = () => void
-type Lease = { peer?: string; update?: Listener; presence?: Listener }
+export type Lease = { peer?: string; update?: Listener; presence?: Listener }
 
-export function createDirectEvents(random=Math.random) {
+// Only the elected tab owns the EventSource. A queued lock is promoted on
+// navigation or tab crash. The relay never contains message text or media.
+const relayScope=/^(update|presence|read|thread:[A-Za-z0-9_-]{1,128})$/
+function joinRelay(account:string, acquired:Listener, receive:(scope:string)=>void, fallback:Listener) {
+  if (!account || !window.isSecureContext || !window.BroadcastChannel || !window.navigator.locks) return
+  const name="talkami:direct:v1:"+account
+  const channel=new window.BroadcastChannel(name)
+  const controller=new AbortController()
+  let release:Listener | undefined
+  let epoch="",offset=0
+  let lastSeen=Date.now()
+  function stop() {
+    channel.onmessage=null
+    channel.close()
+    controller.abort()
+    release?.()
+  }
+  function failed() {
+    if (!controller.signal.aborted) fallback()
+  }
+  channel.onmessage=({data})=>{
+    if (controller.signal.aborted || release || !data || typeof data.epoch!=="string" ||
+        !Number.isSafeInteger(data.offset) || data.offset<1 || typeof data.scope!=="string" ||
+        !relayScope.test(data.scope)) return
+    if (epoch===data.epoch && data.offset<=offset) return
+    // Treat a skipped relay frame or a new leader as a general invalidation.
+    // The real history cursor is the last persisted note, never this offset.
+    const gap=epoch!=="" && (epoch!==data.epoch || data.offset!==offset+1)
+    epoch=data.epoch
+    offset=data.offset
+    lastSeen=Date.now()
+    if (gap) receive("update")
+    receive(data.scope)
+  }
+  channel.onmessageerror=failed
+  try {
+    void window.navigator.locks.request(name,{signal:controller.signal},async()=>{
+      if (controller.signal.aborted) return
+      const held=new Promise<void>(resolve=>{release=resolve})
+      epoch=crypto.getRandomValues(new Uint32Array(4)).join("-")
+      offset=0
+      acquired()
+      await held
+    }).catch(failed)
+  } catch {
+    stop()
+    return
+  }
+  return {
+    stop,
+    follower:()=>!release,
+    stale:()=>Date.now()-lastSeen>65000,
+    send(scope:string) {
+      if (!release || controller.signal.aborted || !relayScope.test(scope)) return
+      try {channel.postMessage({epoch,offset:++offset,scope})} catch {failed()}
+    }
+  }
+}
+
+export function createDirectEvents(random=Math.random, account="") {
   const leases = new Set<Lease>()
   const peers = new Set<string>()
   let all = false
   let live: EventSource | undefined
+  let relay: ReturnType<typeof joinRelay>
+  let standalone=false
   let flush: number | undefined
   let watchdog: number | undefined
   let idle: number | undefined
@@ -44,6 +105,23 @@ export function createDirectEvents(random=Math.random) {
     live?.close()
     live = undefined
   }
+  function leave() {
+    close()
+    relay?.stop()
+    relay=undefined
+    standalone=false
+  }
+  function fallback() {
+    relay?.stop()
+    relay=undefined
+    standalone=true
+    connect()
+    invalidate()
+  }
+  function receive(scope:string) {
+    if (scope==="presence") pulse()
+    else invalidate(scope)
+  }
   function recovered(){failures=0;retryAt=0}
   function recoverClosed(){
     if(!live || (live.readyState!==2 && Date.now()-lastFrame<=65000))return
@@ -54,23 +132,42 @@ export function createDirectEvents(random=Math.random) {
   }
   function connect() {
     if (live || document.hidden || suspended || !online() || !window.EventSource || Date.now()<retryAt) return
-    const stream = new window.EventSource("/api/direct/live")
+    if (!standalone && !relay) {
+      try {
+        relay=joinRelay(account,()=>{
+          if (document.hidden || suspended || !online() || !leases.size) leave()
+          else connect()
+        },receive,fallback)
+      } catch {standalone=true}
+      if (!relay) standalone=true
+    }
+    if (relay?.follower()) return
+    const url="/api/direct/live"+(account?"?account="+encodeURIComponent(account):"")
+    const stream = new window.EventSource(url)
     live = stream
     lastFrame = Date.now()
     // The server sends an update on every (re)connect, covering the handshake gap.
     stream.onmessage = e => {
       if (live !== stream) return
       lastFrame = Date.now();recovered()
+      relay?.send(e.data)
       invalidate(e.data)
     }
     stream.addEventListener("presence", () => {
       if (live !== stream) return
       lastFrame = Date.now();recovered()
+      relay?.send("presence")
       pulse()
     })
   }
   function check() {
     if (document.hidden || suspended || !online()) return
+    if (relay?.follower()) {
+      // A frozen tab may still hold the lock. Never wait indefinitely for it.
+      if (relay.stale()) fallback()
+      pulse()
+      return
+    }
     // Native EventSource retries transient errors. Also recover closed streams
     // (e.g. 429) and half-open connections missing multiple 25s heartbeats.
     if (!live || live.readyState !== 1 || Date.now() - lastFrame > 65000) {
@@ -81,9 +178,8 @@ export function createDirectEvents(random=Math.random) {
     pulse()
   }
   function resume() {
-    suspended = false
     window.clearTimeout(idle)
-    if (document.hidden || !online()) return
+    if (suspended || document.hidden || !online()) return
     recoverClosed()
     connect()
     invalidate()
@@ -92,11 +188,12 @@ export function createDirectEvents(random=Math.random) {
   function visibility() {
     if (!document.hidden) return resume()
     window.clearTimeout(idle)
-    idle = window.setTimeout(() => { if (document.hidden) close() }, 30000)
+    if (relay?.follower()) return leave()
+    idle = window.setTimeout(() => { if (document.hidden) leave() }, 30000)
   }
-  function offline() { close(); recovered(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear() }
-  function hide() { suspended = true; close() }
-  function show(e: PageTransitionEvent) { if (e.persisted) resume() }
+  function offline() { leave(); recovered(); window.clearTimeout(flush); flush=undefined; all=false; peers.clear() }
+  function hide() { suspended = true; leave() }
+  function show(e: PageTransitionEvent) { if (e.persisted) {suspended=false;resume()} }
   function subscribe(lease: Lease) {
     leases.add(lease)
     if (leases.size === 1) {
@@ -114,7 +211,7 @@ export function createDirectEvents(random=Math.random) {
     return () => {
       leases.delete(lease)
       if (leases.size) return
-      close()
+      leave()
       window.clearInterval(watchdog)
       window.clearTimeout(idle)
       window.clearTimeout(flush)
@@ -148,4 +245,20 @@ export function serialSync(run: (signal: AbortSignal) => Promise<void>) {
     } finally { running = false }
   }
   return { request, dispose: () => controller.abort() }
+}
+
+// One stalled read must not hold serialSync's trailing refresh indefinitely.
+// Keep parent cancellation distinct from a timeout so the UI can offer retry.
+export async function boundedRead<T>(parent:AbortSignal|null|undefined,read:(signal:AbortSignal)=>Promise<T>) {
+  const ctrl=new AbortController()
+  const cancel=()=>ctrl.abort()
+  if(parent?.aborted)cancel()
+  else parent?.addEventListener("abort",cancel,{once:true})
+  const timer=window.setTimeout(cancel,20000)
+  try {
+    return await read(ctrl.signal)
+  } finally {
+    window.clearTimeout(timer)
+    parent?.removeEventListener("abort",cancel)
+  }
 }

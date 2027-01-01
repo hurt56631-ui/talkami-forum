@@ -4,7 +4,7 @@ import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronL
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { useDirectUpdates, refreshPeer, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
-import { serialSync } from "@/components/direct-events"
+import { boundedRead, serialSync } from "@/components/direct-events"
 import { createChatGroupObservers } from "@/components/chat-group-observers"
 import { createTextOutbox, prepareSend, type SendAttempt } from "@/components/direct-send"
 import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest } from "@/components/chat-history-window"
@@ -12,7 +12,8 @@ import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
 import { UserReportDialog } from "@/components/common/user-report-dialog"
-import { apiFetch, ApiError } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
+import { directRequest } from "@/components/direct-api"
 import { noindexRouteMeta } from "@/lib/seo"
 
 import { requireUser, requireUserClient } from "../route-helpers/auth"
@@ -73,8 +74,8 @@ function Avatar({user,small=false}:{user:Person;small?:boolean}) {
     {user.avatar ? <img src={user.avatar} loading="lazy" decoding="async" alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span>
 }
-function post<T=unknown>(action:string,peer:string,body?:FormData,signal?:AbortSignal,requestID?:string) {
-  return apiFetch<T>("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1",...(requestID?{"X-Direct-Request":requestID}:{})},body,signal})
+function post<T=unknown>(owner:string,action:string,peer:string,body?:FormData,signal?:AbortSignal,requestID?:string) {
+  return directRequest<T>(owner,"/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1",...(requestID?{"X-Direct-Request":requestID}:{})},body,signal})
 }
 function InboxList({peer,owner}:{peer:string;owner:string}) {
   const initial=React.useRef(owner&&inboxSnapshot?.owner===owner&&Date.now()-inboxSnapshot.at<120000?inboxSnapshot:undefined).current
@@ -115,7 +116,7 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
     if (!owner) return
     if (before) setBusy(true)
     try {
-      const page = await apiFetch<Inbox>("/api/direct/inbox",{params:{before},signal})
+      const page = await directRequest<Inbox>(owner,"/api/direct/inbox",{params:{before},signal})
       if (signal?.aborted) return
       fetchedAt.current=Date.now()
       setList(prev=>{
@@ -200,9 +201,9 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const [presence,setPresence]=React.useState<Presence>()
   React.useEffect(()=>{
     const ctrl=new AbortController()
-    apiFetch<Record<string,Presence>>("/api/direct/presence",{params:{ids:peer},signal:ctrl.signal}).then(r=>{if(!ctrl.signal.aborted)setPresence(r[peer])}).catch(()=>{if(!ctrl.signal.aborted)setPresence(undefined)})
+    directRequest<Record<string,Presence>>(owner,"/api/direct/presence",{params:{ids:peer},signal:ctrl.signal}).then(r=>{if(!ctrl.signal.aborted)setPresence(r[peer])}).catch(()=>{if(!ctrl.signal.aborted)setPresence(undefined)})
     return()=>ctrl.abort()
-  },[peer,presenceTick])
+  },[owner,peer,presenceTick])
   const [page,setPage] = React.useState<HistoryPage>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
   const pageRef=React.useRef(page)
   const first=React.useRef(true)
@@ -218,7 +219,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   React.useEffect(()=>()=>pageRequest.current?.abort(),[peer,owner])
   const [pending,setPending] = React.useState(false)
   const box = React.useRef<HTMLDivElement>(null)
-  const history = (before=0,signal?:AbortSignal,after=0,meta=false)=>apiFetch<HistoryPage>("/api/direct/history",{params:{peer,before,after,meta:meta?"1":""},signal})
+  const history = (before=0,signal?:AbortSignal,after=0,meta=false)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,meta:meta?"1":""},signal})
   const bottom = () => {
     const el=box.current
     if(el) { el.scrollTop=el.scrollHeight; setPending(false) }
@@ -297,7 +298,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       else if(rows.length||!latest)setPending(true)
       const seen=result.rows.at(-1)?.id
       if(next.unread&&seen&&seen===next.last&&!document.hidden&&stick&&latest){
-        await post("read?last="+seen,peer,undefined,signal)
+        await boundedRead(signal,s=>post(owner,"read?last="+seen,peer,undefined,s))
         if(!signal.aborted&&pageRef.current?.last===seen&&atLatest(pageRef.current.rows,seen)){
           commit({...pageRef.current,unread:0})
         }
@@ -360,7 +361,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     try {
       const form=new FormData()
       form.append("text",attempt.text)
-      const result=await post<{id:number}>("send",peer,form,ctrl.signal,attempt.id)
+      const result=await post<{id:number}>(owner,"send",peer,form,ctrl.signal,attempt.id)
       if(!result?.id)throw Error("missing message id")
       if(outbox.settle(owner,peer,attempt,{id:result.id}))refreshPeer(peer)
     } catch(e) {
@@ -372,7 +373,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   async function block(){
     setMenu(false)
     try {
-      await post("block?value="+(page?.blocked?"0":"1"),peer)
+      await post(owner,"block?value="+(page?.blocked?"0":"1"),peer)
       refreshPeer(peer)
     } catch {setError(tr("操作失败，请重试"))}
   }
@@ -384,7 +385,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   // Local delivery state, presence and menu changes should not rebuild up to 300 bubbles.
   const historyGroups=React.useMemo(()=>
     page && groups.map(group=><VirtualGroup key={group.key} observers={groupObservers}>{group.items.map(({note:n,index:i})=>{
-        const url="/api/direct/media/"+n.id
+        const url="/api/direct/media/"+n.id+"?account="+encodeURIComponent(owner)
         const next=page.rows[i+1]
         const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
         const sender=n.mine ? {id:me?.id||"",name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""} : page.user
@@ -464,7 +465,7 @@ function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUp
   async function translateDraft(){
     const original=text.trim();if(!original||translating||sending)return
     setTranslating(true);setError("")
-    try{saveTarget(draftTarget);const data=await translateText(original,draftTarget);setText(current=>current.trim()===original?data.text:current);setDraftMenu(false)}catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setTranslating(false)}
+    try{saveTarget(draftTarget);const data=await translateText(owner,original,draftTarget);setText(current=>current.trim()===original?data.text:current);setDraftMenu(false)}catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setTranslating(false)}
   }
   async function send() {
     if(restricted||textBusy||busy||sendLock.current||translating||(!text.trim()&&!file))return
@@ -489,7 +490,7 @@ function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUp
       const form=new FormData()
       form.append("text",attempt.text)
       if(attempt.file)form.append("file",attempt.file,"message")
-      await post("send",peer,form,ctrl.signal,attempt.id)
+      await post(owner,"send",peer,form,ctrl.signal,attempt.id)
       attemptRef.current=undefined
       if(cacheOwner===owner&&drafts.get(peer)===original)rememberDraft(owner,peer,"")
       setText("");setFile(undefined)
@@ -524,7 +525,7 @@ const languages = [["zh-CN","简体中文"],["zh-TW","繁體中文"],["my","မ�
 const translations = new Map<string,string>()
 function preferredTarget(text:string){let saved="";try{saved=localStorage.getItem("talkami.translate.target")||""}catch{}return languages.some(([code])=>code===saved)?saved:/[\u1000-\u109f]/.test(text)?"zh-CN":"my"}
 function saveTarget(target:string){try{localStorage.setItem("talkami.translate.target",target)}catch{}}
-function translateText(text:string,target:string){return apiFetch<{text:string}>("/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text,target}})}
+function translateText(owner:string,text:string,target:string){return directRequest<{text:string}>(owner,"/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text,target}})}
 const MessageText=React.memo(function MessageText({note,owner,quick=false,lastInRun=false,children}:{note:Note;owner:string;quick?:boolean;lastInRun?:boolean;children?:React.ReactNode}) {
   const tr=usePortalText()
   const [open,setOpen]=React.useState(false)
@@ -546,7 +547,7 @@ const MessageText=React.memo(function MessageText({note,owner,quick=false,lastIn
     if(cached){setResult(cached);setExpanded(true);setOpen(false);return}
     setBusy(true);setError("")
     try {
-      const data=await translateText(note.text,targetLanguage)
+      const data=await translateText(owner,note.text,targetLanguage)
       if(cacheOwner===owner){translations.set(key,data.text);while(translations.size>128)translations.delete(translations.keys().next().value!)}
       setResult(data.text);setExpanded(true);setOpen(false)
     }catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setBusy(false)}

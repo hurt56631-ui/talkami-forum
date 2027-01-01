@@ -36,6 +36,14 @@ func TestDirectStrangerLimits(t *testing.T) {
 }
 
 func TestDirectRequestIdempotency(t *testing.T) {
+ t.Run("request account must match active session",func(t *testing.T) {
+  for _,tc:=range []struct{header,query string;ok bool}{
+   {"","",true},{"a","",true},{"","a",true},{"a","a",true},
+   {"b","",false},{"","b",false},{"b","a",false},{"a","b",false},
+  } {
+   if dmAccountMatches(tc.header,tc.query,"a")!=tc.ok {t.Errorf("wrong account match: %+v",tc)}
+  }
+ })
  db,err:=gorm.Open(sqlite.Open(":memory:"),&gorm.Config{NamingStrategy:schema.NamingStrategy{TablePrefix:"t_",SingularTable:true}})
  if err!=nil {t.Fatal(err)}
  conn,err:=db.DB();if err!=nil {t.Fatal(err)};defer conn.Close();conn.SetMaxOpenConns(1)

@@ -6,7 +6,7 @@ import { useCurrentUser } from "@/components/app/app-provider"
 import { usePresenceTick } from "@/components/direct-badge"
 import { usePortal } from "@/components/layout/portal-nav"
 import { applyPresence, presenceLabel, partnerWindow, type Presence } from "@/components/partner-presence"
-import { apiFetch } from "@/lib/api/client"
+import { directRequest } from "@/components/direct-api"
 import { requireUser, requireUserClient } from "../route-helpers/auth"
 
 export async function loader(args:{request:Request}) {await requireUser(args);return null}
@@ -99,7 +99,7 @@ function PartnersContent({owner}:{owner:string}) {
   if(profile){setDraft(profile);setEditing(true);return}
   const ctrl=new AbortController();profileRequest.current=ctrl;setProfileLoading(true)
   try {
-   const p=await apiFetch<Profile>("/api/direct/partner",{signal:ctrl.signal})
+   const p=await directRequest<Profile>(owner,"/api/direct/partner",{signal:ctrl.signal})
    if(!ctrl.signal.aborted){setProfile(p);setDraft(p);setEditing(true)}
   }catch{if(!ctrl.signal.aborted)setProfileError(tr("加载失败，请重试"))}
   finally{if(profileRequest.current===ctrl){profileRequest.current=null;if(!ctrl.signal.aborted)setProfileLoading(false)}}
@@ -108,7 +108,7 @@ function PartnersContent({owner}:{owner:string}) {
   if(!owner||busyRef.current)return
   const ctrl=new AbortController();request.current=ctrl;busyRef.current=true;setBusy(true);setError("")
   try {
-   const p=await apiFetch<Page>("/api/direct/partners",{params:{native:filters.native,learning:filters.learning,hsk:filters.hsk,online:filters.online?"1":"0",before:cursor||""},signal:ctrl.signal})
+   const p=await directRequest<Page>(owner,"/api/direct/partners",{params:{native:filters.native,learning:filters.learning,hsk:filters.hsk,online:filters.online?"1":"0",before:cursor||""},signal:ctrl.signal})
    if(ctrl.signal.aborted)return
    const old=active.current
    if(cursor&&p.more&&p.cursor===cursor)throw Error("cursor")
@@ -155,7 +155,7 @@ function PartnersContent({owner}:{owner:string}) {
    const recent=recentPresence.current
    if(recent.key===key&&(now-recent.at<5000||(now-recent.at<55000&&ids.every(id=>recent.ids.has(id)))))return
    recentPresence.current={key,at:now,ids:new Set(ids)}
-   apiFetch<Record<string,Presence>>("/api/direct/presence",{params:{ids:ids.join(",")},signal:ctrl.signal}).then(data=>{
+   directRequest<Record<string,Presence>>(owner,"/api/direct/presence",{params:{ids:ids.join(",")},signal:ctrl.signal}).then(data=>{
     if(ctrl.signal.aborted||!active.current||JSON.stringify(filterRef.current)!==key)return
     const rows=applyPresence(active.current.rows,start,ids,data,filterRef.current.online)
     if(rows===active.current.rows)return
@@ -171,7 +171,7 @@ function PartnersContent({owner}:{owner:string}) {
  async function save(e:React.FormEvent) {
   e.preventDefault();setSaving(true);setError("")
   try {
-   const p=await apiFetch<Profile>("/api/direct/partner",{method:"POST",headers:{"X-Direct":"1"},body:draft})
+   const p=await directRequest<Profile>(owner,"/api/direct/partner",{method:"POST",headers:{"X-Direct":"1"},body:draft})
    setProfile(p);setEditing(false)
   }catch(e){setError(e instanceof Error?tr(e.message):tr("保存失败"))}finally{setSaving(false)}
  }

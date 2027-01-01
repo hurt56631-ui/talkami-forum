@@ -29,6 +29,11 @@ import (
 
 const dmDir = "data/direct"
 
+// Older clients omit the hint. It can only narrow access to the session user.
+func dmAccountMatches(header, query, current string) bool {
+ return (header=="" || header==current) && (query=="" || query==current)
+}
+
 func RegisterDirect(g *gin.RouterGroup) {
  g.Use(func(c *gin.Context) {
   c.Header("Cache-Control","private, no-store")
@@ -36,6 +41,11 @@ func RegisterDirect(g *gin.RouterGroup) {
   if u == nil || u.Status != constants.StatusOk || u.IsForbidden() ||
    (c.Request.Method == "POST" && c.GetHeader("X-Direct") != "1") ||
    c.GetHeader("Sec-Fetch-Site") == "cross-site" {
+   c.AbortWithStatus(403)
+   return
+  }
+  // EventSource and media elements cannot attach custom request headers.
+  if !dmAccountMatches(c.GetHeader("X-Direct-Account"),c.Query("account"),idcodec.Encode(u.Id)) {
    c.AbortWithStatus(403)
    return
   }

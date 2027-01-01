@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { createDirectEvents, serialSync } from "../components/direct-events.ts"
+import { boundedRead, createDirectEvents, serialSync } from "../components/direct-events.ts"
 import { applyPresence } from "../components/partner-presence.ts"
 import { createChatGroupObservers } from "../components/chat-group-observers.ts"
 import { CHAT_WINDOW_LIMIT, slideHistoryWindow, atLatest, mergeHistoryRows } from "../components/chat-history-window.ts"
@@ -11,7 +11,7 @@ function browser(t) {
   const streams=[]
   class Source extends EventTarget {
     readyState=1
-    constructor(url){super();assert.equal(url,"/api/direct/live");streams.push(this)}
+    constructor(url){super();this.url=url;assert.equal(url.split("?")[0],"/api/direct/live");streams.push(this)}
     close(){this.readyState=2}
     message(data){this.onmessage({data})}
     pulse(){this.dispatchEvent(new Event("presence"))}
@@ -346,4 +346,172 @@ test("a confirmed echo older than a reopened history window does not reappear at
   outbox.begin("alice","bob",missing)
   outbox.reconcile("alice","bob",[{id:210,mine:false}])
   assert.deepEqual(rows().map(row=>row.attempt),[missing])
+})
+
+// Deterministic Web Locks and BroadcastChannel for lifecycle, packet loss and failover.
+function sharedBrowser(t) {
+  const env=browser(t)
+  const rooms=new Map(), locks=new Map(), frames=[]
+  class Channel {
+    constructor(name) {
+      this.name=name
+      if(!rooms.has(name))rooms.set(name,new Set())
+      rooms.get(name).add(this)
+    }
+    postMessage(data) {
+      frames.push(data)
+      if(this.drop)return
+      for(const other of rooms.get(this.name))if(other!==this)other.onmessage?.({data})
+    }
+    close(){rooms.get(this.name).delete(this)}
+  }
+  window.isSecureContext=true
+  window.BroadcastChannel=Channel
+  window.navigator.locks={
+    request(name,{signal},callback) {
+      const previous=locks.get(name)||Promise.resolve()
+      const run=previous.then(()=>signal.aborted ? undefined : callback({name}))
+      locks.set(name,run)
+      return run
+    }
+  }
+  return {...env,frames,rooms,settle:()=>new Promise(resolve=>setImmediate(resolve))}
+}
+
+test("same account shares one stream, peers stay scoped and tab exit promotes one successor",async t=>{
+  const {streams,tick,settle,rooms,frames}=sharedBrowser(t)
+  const counts=Array(8).fill(0)
+  const releases=counts.map((_,i)=>createDirectEvents(Math.random,"one").subscribe({peer:i%2?"a":"b",update:()=>counts[i]++}))
+  let other=0
+  const stopOther=createDirectEvents(Math.random,"two").subscribe({update:()=>other++})
+  await settle()
+  assert.deepEqual(streams.map(s=>s.url),["/api/direct/live?account=one","/api/direct/live?account=two"])
+  streams[0].message("thread:a");tick(121)
+  assert.deepEqual(counts,[0,1,0,1,0,1,0,1])
+  assert.equal(other,0)
+  assert.deepEqual(Object.keys(frames[0]).sort(),["epoch","offset","scope"])
+  streams[0].message("unexpected private payload")
+  assert.equal(frames.length,1)
+  releases[1]() // pending lock request is cancelled
+  releases[0]()
+  await settle()
+  assert.equal(streams[0].readyState,2)
+  assert.equal(streams.length,3)
+  streams[0].message("update");tick(121)
+  assert.deepEqual(counts,[0,1,0,1,0,1,0,1])
+  streams[2].message("update");tick(121)
+  assert.deepEqual(counts,[0,1,1,2,1,2,1,2])
+  assert.equal(other,0)
+  releases.slice(2).forEach(stop=>stop());stopOther()
+  await settle()
+  assert.ok(streams.every(s=>s.readyState===2))
+  assert.ok([...rooms.values()].every(room=>!room.size))
+})
+
+test("missing relay frame triggers one catch-up even on a heartbeat; stale duplicates do not",async t=>{
+  const {streams,rooms,frames,tick,settle}=sharedBrowser(t)
+  let queries=0
+  const stop=createDirectEvents(Math.random,"one").subscribe({})
+  const release=createDirectEvents(Math.random,"one").subscribe({peer:"a",update:()=>queries++})
+  await settle()
+  const [leader,follower]=[...rooms.values()][0]
+  for(let i=0;i<6;i++){tick(25000);streams[0].pulse()}
+  tick(121)
+  assert.equal(queries,0)
+  assert.equal(streams.length,1)
+  leader.drop=true
+  streams[0].message("thread:a")
+  leader.drop=false
+  streams[0].pulse();tick(121)
+  assert.equal(queries,1)
+  follower.onmessage({data:frames.at(-2)})
+  follower.onmessage({data:{epoch:"fake",offset:25,scope:"not a scope"}})
+  tick(121)
+  assert.equal(queries,1)
+  stop();release()
+})
+
+test("offline, page cache and visibility cycles release locks and coalesce reconnects",async t=>{
+  const {streams,tick,hide,settle}=sharedBrowser(t)
+  let updates=0
+  const stops=[0,1].map(()=>createDirectEvents(Math.random,"one").subscribe({update:()=>updates++}))
+  await settle()
+  window.navigator.onLine=false
+  window.dispatchEvent(new Event("offline"))
+  await settle()
+  assert.equal(streams[0].readyState,2)
+  window.navigator.onLine=true
+  window.dispatchEvent(new Event("online"))
+  await settle();streams[1].message("update");tick(121)
+  assert.equal(updates,2)
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("online"))
+  await settle();tick(30000)
+  assert.equal(streams.length,2)
+  window.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}))
+  await settle();tick(121)
+  assert.equal(streams.length,3)
+  hide(true);tick(30001);await settle()
+  assert.equal(streams[2].readyState,2)
+  hide(false);await settle();tick(121)
+  assert.equal(streams.length,4)
+  assert.equal(updates,6)
+  stops.forEach(stop=>stop())
+})
+
+test("denied lock and insecure origins preserve the standalone connection",async t=>{
+  const {streams,settle}=sharedBrowser(t)
+  window.navigator.locks.request=()=>Promise.reject(new Error("denied"))
+  const stop=createDirectEvents(Math.random,"one").subscribe({})
+  await settle()
+  assert.equal(streams.length,1)
+  stop()
+  window.isSecureContext=false
+  const release=createDirectEvents(Math.random,"two").subscribe({})
+  assert.equal(streams.length,2)
+  release()
+})
+
+test("a stalled leader cannot suppress fallback sync indefinitely",async t=>{
+  const {streams,tick,settle}=sharedBrowser(t)
+  window.navigator.locks.request=()=>new Promise(()=>{})
+  let count=0
+  const stop=createDirectEvents(Math.random,"one").subscribe({update:()=>count++})
+  await settle()
+  assert.equal(streams.length,0)
+  tick(90000);tick(121)
+  assert.equal(streams.length,1)
+  assert.equal(count,1)
+  stop()
+})
+
+test("a hung read expires and releases one queued sync without cancelling the route",async t=>{
+  const {tick}=browser(t)
+  let starts=0,expired=0
+  const sync=serialSync(async parent=>{
+    starts++
+    if(starts>1){assert.equal(parent.aborted,false);return}
+    await boundedRead(parent,signal=>new Promise(resolve=>{
+      signal.addEventListener("abort",()=>{expired++;resolve()},{once:true})
+    }))
+  })
+  const inFlight=sync.request()
+  for(let i=0;i<100;i++)void sync.request()
+  tick(19999)
+  assert.equal(expired,0)
+  tick(1)
+  await inFlight
+  assert.deepEqual([starts,expired],[2,1])
+  sync.dispose()
+})
+
+test("route cancellation promptly aborts reads and completed reads leave no deadline behind",async t=>{
+  const {tick}=browser(t)
+  const parent=new AbortController()
+  const success=await boundedRead(parent.signal,async s=>s)
+  const waiting=boundedRead(parent.signal,s=>new Promise(resolve=>s.addEventListener("abort",()=>resolve(s))))
+  parent.abort()
+  assert.ok((await waiting).aborted)
+  tick(30000)
+  assert.equal(success.aborted,false)
 })
