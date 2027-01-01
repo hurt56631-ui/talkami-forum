@@ -160,7 +160,7 @@ function portalLearningHome(){
    </svg>
   </button>
   <div class="home-saves">${favorites.map(([id,label,count])=>`<button type="button" data-favorite-kind="${id}">${svg('bookmark')}<span>${label}</span><b>${count}</b></button>`).join('')}</div>
-  <a class="home-books" href="./reader/?v=5"><i>${svg('book')}</i>${T('电子书','အီလက်ထရွန်နစ် စာအုပ်')}${svg('chevron')}</a>
+  <a class="home-books" href="./reader/?v=5"><i>${svg('book')}</i>${T('阅读器','စာဖတ်ခန်း')}${svg('chevron')}</a>
   <h2>${T('学习与练习','သင်ခန်းစာနဲ့ လေ့ကျင့်ခန်း')}</h2>
   <div class="home-tools">${cards.map(([id,zh,my,ico,ink,wash])=>`<button type="button" data-portal-learn="${id}" style="--ink:${ink};--wash:${wash}"><i>${svg(ico)}</i><span>${T(zh,my)}${id==='phrases'?'<small> '+T('8000 句','ဝါကျ ၈၀၀၀')+'</small>':''}</span></button>`).join('')}</div>
 
@@ -192,14 +192,6 @@ function attachPortalAccount(){
     flag.referrerPolicy='no-referrer';flag.src=['MM','CN'].includes(country)?'/flags/'+country.toLowerCase()+'.png':'https://flagcdn.com/w40/'+country.toLowerCase()+'.png';
     flag.onerror=()=>flag.remove();avatar.append(flag);
    }).catch(()=>{});
-   if(window.parent!==window){
-    const settings=target.querySelector('.setting-list');
-    if(settings&&!settings.querySelector('[data-chat-background]')){
-     const button=document.createElement('button');button.type='button';button.dataset.chatBackground='true';button.className='setting-row';button.style.cssText='width:100%;text-align:start;border:0;background:transparent';
-     button.innerHTML='<span class="tiny-icon">'+svg('phrases')+'</span><span class="setting-label">'+T('聊天背景','စကားပြော နောက်ခံ')+'</span>'+svg('chevron');
-     button.onclick=()=>window.parent.postMessage({source:'talkami-learning',action:'chat-background'},location.origin);settings.append(button);
-    }
-   }
    avatar.tabIndex=0;avatar.role='button';avatar.setAttribute('aria-label',T('更换头像','ပရိုဖိုင်ပုံပြောင်းရန်'))
    avatar.onclick=()=>{const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';input.onchange=()=>{if(input.files[0])window.parent.postMessage({source:'talkami-learning',action:'avatar',id:r.data.id,file:input.files[0]},location.origin)};input.click()}
    avatar.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();avatar.click()}}

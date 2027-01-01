@@ -5,6 +5,7 @@ import { build } from "vite"
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 await build({
   configFile: false,
+  define: {"process.env.NODE_ENV": JSON.stringify("production"), "process.env": "{}"},
   root: web,
   publicDir: false,
   build: {

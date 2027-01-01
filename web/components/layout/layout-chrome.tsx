@@ -4,12 +4,11 @@ import { Link, useLocation, useNavigate } from "react-router"
 import { apiFetch, toFormData } from "@/lib/api/client"
 import { useAppState, useCurrentUser } from "@/components/app/app-provider"
 import { useDirectConnection } from "@/components/direct-badge"
-import { ArrowLeft, Languages, Search, SquarePen } from "lucide-react"
+import { Languages, Search, SquarePen } from "lucide-react"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
 import { useI18n, setPortalLanguage } from "@/lib/i18n/provider"
 import { showPortalNav } from "@/lib/portal-navigation"
-import { ChatBackgroundPanel } from "@/components/chat-background"
 import { PortalNav, usePortal } from "@/components/layout/portal-nav"
 
 const Translator=React.lazy(()=>import("@/components/translator"))
@@ -52,7 +51,6 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
   const {setCurrentUser}=useAppState()
   const uploading=React.useRef(false)
   const [upload,setUpload]=React.useState(false)
-  const [backgroundOpen,setBackgroundOpen]=React.useState(false)
   const translate=new URLSearchParams(search).get("view")==="translate"
   const learning=pathname==="/"
   const wanted=LEARNING_HASH.test(hash)?hash:"#learn"
@@ -77,7 +75,6 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
   const send=React.useCallback((action:string,extra:Record<string,string>={})=>{
     frame.current?.contentWindow?.postMessage({source:"talkami-portal",action,...extra},window.location.origin)
   },[])
-  React.useEffect(()=>{if(!learning||wanted!=="#me")setBackgroundOpen(false)},[learning,wanted])
   React.useEffect(()=>{if(learning)setVisited(true);if(loaded.current){if(learning){send("navigate",{hash:wanted});if(wanted==="#me")send("refresh-account")}else send("pause")}},[learning,wanted,send])
   React.useEffect(()=>{
     function receive(event:MessageEvent){
@@ -86,7 +83,6 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
       // Language comes from the shared preferences store, including on direct navigation.
       if(data.action==="ready"){setReady(true);setSlow(false);if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause");return}
       if(!state.current.learning)return
-      if(data.action==="chat-background"&&state.current.wanted==="#me"&&currentUser){setBackgroundOpen(true);return}
       if(data.action==="translator"){navigate("/?view=translate#learn");return}
       if(data.action==="avatar"&&state.current.wanted==="#me"&&currentUser&&data.id===currentUser.id&&data.file instanceof File&&!uploading.current){
         uploading.current=true;setUpload(true)
@@ -108,17 +104,13 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
     return ()=>window.removeEventListener("message",receive)
   },[navigate,send,currentUser,language,setCurrentUser])
   const system=pathname==="/install"||pathname.startsWith("/dashboard")
-  const learningRoot=learning&&(wanted==="#learn"||wanted==="#me")
-  const learningBack=learning&&!translate&&!learningRoot&&!wanted.includes("/")
   const primary=showPortalNav(pathname,wanted,search)
   const immersive=system||translate||pathname==="/user/edit-profile"||(pathname==="/direct"&&!!new URLSearchParams(search).get("peer"))||/^\/topic\/[^/]+$/.test(pathname)||pathname.startsWith("/topic/edit/")||pathname.startsWith("/article/")||pathname.startsWith("/user/signin")||pathname==="/user/signup"
   return <>
     {upload&&<div role="status" className="fixed inset-x-0 top-5 z-[100] mx-auto w-fit rounded-xl bg-indigo-600 px-5 py-3 text-white">{language==="my"?"ပုံတင်နေတယ်…":"正在更新头像…"}</div>}
     {translate&&learning&&<React.Suspense fallback={<div className="fixed inset-0 z-[100] grid place-items-center bg-background">…</div>}><Translator owner={currentUser?.id||""} close={()=>navigate("/#learn",{replace:true})}/></React.Suspense>}
-    {backgroundOpen&&currentUser&&learning&&wanted==="#me"&&<ChatBackgroundPanel owner={currentUser.id} close={()=>setBackgroundOpen(false)}/>}
     {currentUser&&<PortalConnection key={currentUser.id}/>}
-    {learningBack&&<header className="fixed inset-x-0 top-0 z-20 flex h-11 items-center border-b border-border bg-background px-3"><Link to="/#learn" className="flex min-h-10 items-center gap-2 text-sm font-medium" aria-label={language==="my"?"သင်ယူရန် ပြန်သွားပါ":"返回学习主页"}><ArrowLeft size={20}/>{language==="my"?"လေ့လာရန်":"学习"}</Link></header>}
-    {mounted && <iframe key={attempt} ref={frame} title={language==="my"?"Talkami လေ့လာရန်":"Talkami 学习"} allow="microphone; autoplay" src={"/learning-app.html"+(attempt?"?retry="+attempt:"")+(attempt?retryHash.current:initialHash.current)} onLoad={()=>{loaded.current=true;send("ready-check");if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause")}} style={{display:learning&&!translate?"block":"none",position:"fixed",inset:learningBack?"44px 0 auto":"0 0 auto",width:"100%",height:learningBack?"calc(100dvh - 44px)":"100dvh",border:0,background:"#f3f5f8"}}/>}
+    {mounted && <iframe key={attempt} ref={frame} title={language==="my"?"Talkami လေ့လာရန်":"Talkami 学习"} allow="microphone; autoplay" src={"/learning-app.html"+(attempt?"?retry="+attempt:"")+(attempt?retryHash.current:initialHash.current)} onLoad={()=>{loaded.current=true;send("ready-check");if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause")}} style={{display:learning&&!translate?"block":"none",position:"fixed",inset:"0 0 auto",width:"100%",height:"100dvh",border:0,background:"#f3f5f8"}}/>}
     {learning&&!ready&&<div role="status" className="fixed inset-x-0 top-0 bottom-0 z-30 grid place-content-center gap-3 bg-background text-center"><p className="text-sm text-muted-foreground">{slow?(language==="my"?"သင်ခန်းစာ ဖွင့်ရန်ကြာနေသည်":"学习页面加载较慢"):(language==="my"?"သင်ခန်းစာ ဖွင့်နေသည်…":"正在打开学习…")}</p>{slow&&<button type="button" className="rounded-xl bg-muted px-4 py-2 text-sm" onClick={()=>{loaded.current=false;retryHash.current=state.current.wanted;setSlow(false);setAttempt(v=>v+1)}}>{language==="my"?"ထပ်စမ်းရန်":"重新加载"}</button>}</div>}
     {!learning && (immersive?children:<div className={"min-h-[100dvh] bg-[#f4f5f9] dark:bg-neutral-950 "+(primary?"pb-[calc(80px+env(safe-area-inset-bottom))]":"")}>{pathname!=="/direct"&&pathname!=="/partners"&&<PortalHeader language={language}/>}<div className="mx-auto max-w-[960px]">{children}</div></div>)}
     {primary&&!immersive&&<PortalNav language={language}/>}

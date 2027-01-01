@@ -74,6 +74,9 @@
     function start(link){
       if(settled)return;
       try{
+        // Ignore completion of the silent gesture primer while fetching speech.
+        audio.onended=()=>finish(true);audio.onerror=()=>finish(false);
+        audio.onplaying=()=>{clearTimeout(timer);timer=setTimeout(()=>finish(false),180000)};
         audio.src=link;const started=audio.play();
         if(started&&typeof started.catch==='function')started.catch(()=>finish(false));
       }catch(_){finish(false)}
@@ -99,7 +102,7 @@
       try{
         const r=await w.fetch(proxy?.href||link,{mode:proxy?'same-origin':'cors',signal:controller?.signal});
         if(settled)return;
-        if(!r.ok){if(proxy&&[404,405].includes(r.status))proxyUnavailable=true;throw Error('TTS HTTP '+r.status);}
+        if(!r.ok){if(proxy&&[404,405,503].includes(r.status))proxyUnavailable=true;throw Error('TTS HTTP '+r.status);}
         const blob=await r.blob();
         if(settled)return;
         if(!await validMP3(blob)){if(proxy)proxyUnavailable=true;start(link);return}
@@ -116,8 +119,8 @@
       const link=url(text);
       if(!link||!w.Audio)throw Error('Unavailable');
       audio=media||new w.Audio();audio.preload='none';audio.setAttribute('playsinline','true');audio.playbackRate=1;
-      audio.onplaying=()=>{clearTimeout(timer);timer=setTimeout(()=>finish(false),180000);};
-      audio.onended=()=>finish(true);audio.onerror=()=>finish(false);
+
+      audio.onended=null;audio.onerror=null;
       timer=setTimeout(()=>finish(false),12000);
       if(!w.caches&&!w.fetch){if(w.navigator?.onLine===false)finish(false);else start(link)}else void onDemand(link).catch(()=>{if(w.navigator?.onLine===false)finish(false);else start(link)});
     }catch(_){finish(false);}

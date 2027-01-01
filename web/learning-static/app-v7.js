@@ -133,7 +133,7 @@ function legacyWordPage(mode,value){
  if(mode==='library'){
   if(!persistentWordLibrary){
    const frame=document.createElement('iframe');
-   frame.id='legacy-learning-library';frame.setAttribute('allow','microphone; clipboard-write');
+   frame.id='legacy-learning-library';frame.setAttribute('allow','microphone; autoplay; clipboard-write');
    frame.title=T('单词与拼音','ဝေါဟာရနှင့် ပင်ယင်');
    frame.src='./word-learning.html?'+new URLSearchParams({mode:'library',lang:pref.lang});
    frame.dataset.lang=pref.lang;
@@ -146,7 +146,7 @@ function legacyWordPage(mode,value){
   viewport.replaceChildren();persistentWordLibrary.hidden=false;
   return;
  }
- const frame=document.createElement('iframe');frame.id='legacy-learning-frame';frame.title=T('单词与拼音','ဝေါဟာရနှင့် ပင်ယင်');frame.setAttribute('allow','microphone; clipboard-write');
+ const frame=document.createElement('iframe');frame.id='legacy-learning-frame';frame.title=T('单词与拼音','ဝေါဟာရနှင့် ပင်ယင်');frame.setAttribute('allow','microphone; autoplay; clipboard-write');
  const q=new URLSearchParams({mode,lang:pref.lang});if(mode==='pack'){const [pack,word]=value.split('@');q.set('pack',pack);if(word)q.set('word',word)}if(mode==='pinyin')q.set('group',value);
  frame.src='./word-learning.html?'+q.toString();viewport.replaceChildren(frame);
 }
