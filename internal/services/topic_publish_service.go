@@ -178,7 +178,7 @@ func (s topicPublishService) checkParams(userId int64, form req.CreateTopicReq) 
 		if !modules.Tweet {
 			return errors.New(locales.Get("topic.updates_disabled"))
 		}
-		if strs.IsBlank(form.Content) {
+		if strs.IsBlank(form.Content) && len(form.ImageList) == 0 && form.LessonAudio == "" {
 			return errors.New(locales.Get("topic.content_required"))
 		}
 		// if strs.IsBlank(form.Content) && len(form.ImageList) == 0 {
@@ -192,7 +192,7 @@ func (s topicPublishService) checkParams(userId int64, form req.CreateTopicReq) 
 			return errors.New(locales.Get("topic.title_required"))
 		}
 
-		if strs.IsBlank(form.Content) {
+		if strs.IsBlank(form.Content) && len(form.ImageList) == 0 && form.LessonAudio == "" {
 			return errors.New(locales.Get("topic.content_required"))
 		}
 
@@ -207,7 +207,7 @@ func (s topicPublishService) checkParams(userId int64, form req.CreateTopicReq) 
 			return errors.New(locales.Get("topic.title_required"))
 		}
 
-		if strs.IsBlank(form.Content) {
+		if strs.IsBlank(form.Content) && len(form.ImageList) == 0 && form.LessonAudio == "" {
 			return errors.New(locales.Get("topic.content_required"))
 		}
 

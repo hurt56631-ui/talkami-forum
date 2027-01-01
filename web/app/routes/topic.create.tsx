@@ -38,11 +38,6 @@ export default function TopicCreateRoute() {
   const { data: categories } = useClientData<Category[]>("topic:categories", () =>
     apiFetch<Category[]>("/api/topic/categories").catch(() => [])
   )
-  const contentType =
-    searchParams.get("contentType") === "markdown" ||
-    searchParams.get("contentType") === "text"
-      ? searchParams.get("contentType")!
-      : "html"
   const categoryId = Number(searchParams.get("categoryId") || 0)
   const type = Number(searchParams.get("type") || 0)
   const title =
@@ -71,8 +66,7 @@ export default function TopicCreateRoute() {
     <main className="main">
       <div className="container">
         <TopicCreateForm
-          key={`${currentUser.id}:${type}:${contentType}:${categoryId}`}
-          contentType={contentType as "html" | "markdown" | "text"}
+          key={`${currentUser.id}:${type}:${categoryId}`}
           currentUser={currentUser}
           config={config}
           categoryId={categoryId}

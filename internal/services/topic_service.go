@@ -6,6 +6,7 @@ import (
 	"bbs-go/internal/pkg/event"
 	"bbs-go/internal/pkg/locales"
 	"bbs-go/internal/pkg/search"
+	"encoding/json"
 	"errors"
 	"math"
 	"net/http"
@@ -243,13 +244,21 @@ func (s *topicService) Edit(userId, topicId int64, form req.EditTopicReq) error 
 			tagIds []int64
 			err    error
 		)
-		if err = repositories.TopicRepository.Updates(ctx.Tx, topicId, map[string]interface{}{
+		updates := map[string]interface{}{
 			"category_id":  form.CategoryId,
 			"title":        form.Title,
 			"content":      form.Content,
 			"lesson_audio": lessonAudio,
 			"hide_content": hideContent,
-		}); err != nil {
+		}
+		if form.ImageList != nil {
+			data, err := json.Marshal(*form.ImageList)
+			if err != nil {
+				return err
+			}
+			updates["image_list"] = string(data)
+		}
+		if err = repositories.TopicRepository.Updates(ctx.Tx, topicId, updates); err != nil {
 			return err
 		}
 

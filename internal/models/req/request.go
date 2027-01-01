@@ -51,6 +51,7 @@ type VoteCastReq struct {
 }
 
 type EditTopicReq struct {
+	ImageList *[]ImageDTO `json:"imageList"`
 	LessonAudio *string `json:"lessonAudio"`
 	CategoryId    int64    `json:"categoryId" form:"categoryId"`
 	Title         string   `json:"title" form:"title"`

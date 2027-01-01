@@ -122,7 +122,11 @@ func TopicCreate(ctx *gin.Context) {
         ginx.WriteJSON(ctx,ginx.ErrorMessage("仅教师可发布图片和教学附件"))
         return
     }
-    if form.LessonAudio != "" && (form.Type != constants.TopicTypeTopic || !validTopicAudio(form.LessonAudio, user.Id, "", canTeach(user))) {
+    if len(form.ImageList) > 9 {
+		ginx.WriteJSON(ctx, ginx.ErrorMessage("最多上传9张图片"))
+		return
+	}
+	if form.LessonAudio != "" && ((form.Type != constants.TopicTypeTopic && !(form.Type == constants.TopicTypeQA && canTeach(user))) || !validTopicAudio(form.LessonAudio, user.Id, "", canTeach(user))) {
 		ginx.WriteJSON(ctx, ginx.ErrorMessage("话题音频不合法或超过8段"))
 		return
 	}
@@ -192,6 +196,7 @@ func TopicEditForm(ctx *gin.Context) {
 		"title":       topic.Title,
 		"content":     topic.Content,
 		"contentType": topic.ContentType,
+		"imageList": req.ParseImageList(topic.ImageList),
 		"hideContent": topic.HideContent,
 		"tags":        tagNames,
 		"attachments": attachments,
@@ -239,8 +244,12 @@ func TopicEdit(ctx *gin.Context) {
         }
         if blocked {ginx.WriteJSON(ctx,ginx.ErrorMessage("仅教师可添加图片和教学附件"));return}
     }
+	if form.ImageList != nil && (!canTeach(user) || len(*form.ImageList) > 9) {
+		ginx.WriteJSON(ctx, ginx.ErrorMessage("仅教师可编辑配图，最多9张"))
+		return
+	}
     if form.LessonAudio != nil && *form.LessonAudio != topic.LessonAudio {
-		if topic.Type != constants.TopicTypeTopic || !validTopicAudio(*form.LessonAudio, user.Id, topic.LessonAudio, canTeach(user)) {
+		if (topic.Type != constants.TopicTypeTopic && !(topic.Type == constants.TopicTypeQA && canTeach(user))) || !validTopicAudio(*form.LessonAudio, user.Id, topic.LessonAudio, canTeach(user)) {
 			ginx.WriteJSON(ctx, ginx.ErrorMessage("无权更改课程音频"))
 			return
 		}

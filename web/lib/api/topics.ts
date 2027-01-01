@@ -40,7 +40,7 @@ export function getTopic(id: string) {
 
 export type TopicEditData = Pick<
   Topic,
-  "id" | "type" | "title" | "content" | "attachments"
+  "id" | "type" | "title" | "content" | "attachments" | "imageList"
 > & {
   lessonAudio?: string
   lessonAudioUrl?: string

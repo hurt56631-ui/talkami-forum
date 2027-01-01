@@ -1,37 +1,25 @@
 "use client"
 
 import { DraftTranslation } from "./draft-translation"
-import { compressCommunityImage } from "@/components/editor/upload"
+import { PlainPostEditor } from "./plain-post-editor"
 import { userCanTeach } from "@/lib/auth/roles"
 import { TopicAudioEditor, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
 import Link from "@/components/common/link"
 import { useRouter } from "@/lib/router/navigation"
-import { AlertCircle, Image as ImageIcon, Plus, Trash2, X } from "lucide-react"
+import { AlertCircle, Plus, Trash2 } from "lucide-react"
 
 import { TagInput } from "@/components/common/tag-input"
 import {
   CaptchaChallenge,
   type CaptchaChallengeHandle,
 } from "@/components/auth/captcha-field"
-import {
-  ConfirmDialog,
-  type ConfirmDialogState,
-} from "@/components/common/confirm-dialog"
-import { PreviewableImage } from "@/components/common/image-preview"
-import { ContentEditor } from "@/components/editor/content-editor"
 import { CategoryQuickSelector } from "@/components/topic/category-selector"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { apiFetch } from "@/lib/api/client"
-import {
-  getEditorModeOptions,
-  getEditorSwitchConfirmMessage,
-  type EditorMode,
-} from "@/lib/editor-mode"
 import type {
   ImageInfo,
   SiteConfig,
@@ -263,209 +251,6 @@ function TopicAttachmentField({
           ))}
         </ul>
       ) : null}
-    </div>
-  )
-}
-
-async function uploadTopicImage(file: File) {
-  const body = new FormData()
-  const compressed = await compressCommunityImage(file)
-  body.append("image", compressed, compressed.name)
-  return apiFetch<{ url: string }>("/api/upload?purpose=topic", { method: "POST", body })
-}
-
-function imageSrc(image: ImageInfo) {
-  return image.url || image.preview || ""
-}
-
-function SimpleTopicEditor({
-  content,
-  imageList,
-  height = 200,
-  maxWordCount = 5000,
-  placeholder,
-  disabled,
-  onUploadingChange,
-  onContentChange,
-  onImageListChange,
-  allowImages = true,
-}: {
-  content: string
-  imageList: ImageInfo[]
-  height?: number
-  maxWordCount?: number
-  placeholder: string
-  disabled?: boolean
-  onUploadingChange: (value: boolean) => void
-  onContentChange: (content: string) => void
-  onImageListChange: (imageList: ImageInfo[]) => void
-  allowImages?: boolean
-}) {
-  const { t } = useI18n()
-  const { catchError } = useToastActions()
-  const fileInputRef = React.useRef<HTMLInputElement>(null)
-  const [showImageUpload, setShowImageUpload] = React.useState(false)
-  const [imageUploading, setImageUploading] = React.useState(false)
-  const currentImages = imageList || []
-  const showImageList = allowImages && (showImageUpload || currentImages.length > 0 || imageUploading)
-
-  const uploadFiles = React.useCallback(
-    async (files: File[]) => {
-      const images = files.filter((file) => file.type.startsWith("image/"))
-      if (!allowImages || !images.length || imageUploading) {
-        return
-      }
-
-      setShowImageUpload(true)
-      setImageUploading(true)
-      onUploadingChange(true)
-      try {
-        const uploaded: ImageInfo[] = []
-        for (const file of images) {
-          const result = await uploadTopicImage(file)
-          uploaded.push({ url: result.url })
-        }
-        onImageListChange([...(imageList || []), ...uploaded])
-      } catch (error) {
-        catchError(error)
-      } finally {
-        setImageUploading(false)
-        onUploadingChange(false)
-      }
-    },
-    [
-      allowImages,
-      catchError,
-      imageList,
-      imageUploading,
-      onImageListChange,
-      onUploadingChange,
-    ]
-  )
-
-  function onPaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
-    const files = Array.from(event.clipboardData.items)
-      .filter((item) => item.type.startsWith("image/"))
-      .map((item) => item.getAsFile())
-      .filter((file): file is File => Boolean(file))
-
-    if (!files.length) {
-      return
-    }
-
-    event.preventDefault()
-    void uploadFiles(files)
-  }
-
-  function onDrop(event: React.DragEvent<HTMLTextAreaElement>) {
-    const files = Array.from(event.dataTransfer.files).filter((file) =>
-      file.type.startsWith("image/")
-    )
-    if (!files.length) {
-      return
-    }
-
-    event.preventDefault()
-    event.stopPropagation()
-    void uploadFiles(files)
-  }
-
-  function openImagePicker() {
-    if (!allowImages) return
-    setShowImageUpload(true)
-    fileInputRef.current?.click()
-  }
-
-  return (
-    <div className="simple-editor">
-      <label className="simple-editor-input">
-        <textarea
-          value={content}
-          placeholder={placeholder}
-          style={{ minHeight: height, height }}
-          disabled={disabled}
-          onInput={(event) => onContentChange(event.currentTarget.value)}
-          onPaste={onPaste}
-          onDrop={onDrop}
-        />
-      </label>
-      {showImageList ? (
-        <div className="simple-editor-image-upload">
-          <div className="flex flex-wrap gap-2">
-            {currentImages.map((image, index) => (
-              <div
-                key={`${image.url || image.preview || index}`}
-                className="group relative h-[60px] w-[60px] overflow-hidden rounded bg-background"
-              >
-                <PreviewableImage
-                  src={imageSrc(image)}
-                  previewSrcList={currentImages.map(imageSrc)}
-                  initialIndex={index}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-                <button
-                  type="button"
-                  className="absolute top-1 right-1 hidden rounded bg-black/50 p-0.5 text-white group-hover:block"
-                  onClick={() =>
-                    onImageListChange(
-                      imageList.filter((_, imageIndex) => imageIndex !== index)
-                    )
-                  }
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
-            {!imageUploading ? (
-              <button
-                type="button"
-                className="flex h-[60px] w-[60px] items-center justify-center rounded border border-dashed border-border bg-background text-muted-foreground hover:border-primary hover:text-primary"
-                disabled={disabled}
-                onClick={openImagePicker}
-              >
-                <Plus className="h-5 w-5" />
-              </button>
-            ) : null}
-            {imageUploading ? (
-              <div className="flex h-[60px] min-w-[60px] items-center justify-center rounded bg-background px-2 text-xs text-muted-foreground">
-                {t("component.imageUpload.uploading")}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-      <div className="simple-editor-toolbar">
-        <div className="act-btn">
-          {allowImages && <button
-            type="button"
-            className="act-icon"
-            disabled={disabled}
-            aria-label={t("component.imageUpload.upload")}
-            onClick={openImagePicker}
-          >
-            <ImageIcon className="h-[18px] w-[18px]" />
-            <span>{t("component.imageUpload.upload")}</span>
-          </button>}
-        </div>
-        <div className="publish-container">
-          <span className="tip">
-            {content ? content.length : 0} / {maxWordCount}
-          </span>
-        </div>
-      </div>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        className="hidden"
-        onChange={(event) => {
-          const files = Array.from(event.currentTarget.files || [])
-          void uploadFiles(files)
-          event.currentTarget.value = ""
-        }}
-      />
     </div>
   )
 }
@@ -704,14 +489,12 @@ function validateVote(
 }
 
 export function TopicCreateForm({
-  contentType,
   currentUser,
   config,
   categoryId,
   categories,
   type,
 }: {
-  contentType: TopicCreateFormState["contentType"]
   currentUser: UserSummary
   config: SiteConfig | null
   categoryId: number
@@ -723,7 +506,6 @@ export function TopicCreateForm({
   const canTeach = userCanTeach(currentUser)
   const { t } = useI18n()
   const { catchError, msgWarning } = useToastActions()
-  const editorModeOptions = React.useMemo(() => getEditorModeOptions(t), [t])
   const captchaRef = React.useRef<CaptchaChallengeHandle>(null)
   const lastSubmitAtRef = React.useRef(0)
   const [clips, setClips] = React.useState<Clip[]>([])
@@ -738,16 +520,15 @@ export function TopicCreateForm({
   const [voteModalOpen, setVoteModalOpen] = React.useState(false)
   const [voteEditing, setVoteEditing] = React.useState(false)
   const [voteDraft, setVoteDraft] = React.useState<TopicVoteForm>(defaultVote())
-  const [confirmState, setConfirmState] =
-    React.useState<ConfirmDialogState>(null)
   const [form, setForm] = React.useState<TopicCreateFormState>(() =>
     createInitialForm({
       type,
       categoryId: categoryId || config?.defaultCategoryId || 0,
-      contentType,
+      contentType: "text",
     })
   )
 
+  const allowAudio = form.type===0 || (form.type===2 && canTeach)
   const draftKey = "talkami:post:"+currentUser.id+":"+type
   const [draft,setDraft] = React.useState<Pick<TopicCreateFormState,"title"|"content"|"contentType"|"categoryId"|"type">>()
   React.useEffect(()=>{
@@ -795,7 +576,7 @@ export function TopicCreateForm({
   const canPost = Boolean(config?.modules?.topic)
   const modes = form.type!==1 && <div className="inline-flex rounded-xl bg-muted p-1">
     {[0,2].filter(n=>n===2?canAsk:canPost).map(n=>
-      <button key={n} type="button" aria-pressed={form.type===n} disabled={publishing||audioBusy||attachmentUploading}
+      <button key={n} type="button" aria-pressed={form.type===n} disabled={publishing||audioBusy||attachmentUploading||simpleEditorUploading}
         className="rounded-lg px-4 py-2 text-sm font-semibold aria-pressed:bg-background aria-pressed:text-indigo-600 aria-pressed:shadow-sm"
         onClick={()=>switchMode(n)}>{n===2?tr("提问"):tr("发帖")}</button>)}
   </div>
@@ -825,31 +606,6 @@ export function TopicCreateForm({
     setForm((current) => ({ ...current, ...next }))
   }
 
-  function switchEditor(nextContentType: EditorMode) {
-    const currentContentType: EditorMode =
-      form.contentType === "markdown" ? "markdown" : "html"
-    if (nextContentType === currentContentType) {
-      return
-    }
-    if (form.content.trim()) {
-      setConfirmState({
-        description: getEditorSwitchConfirmMessage(currentContentType, t),
-        confirmText: t("common.confirm"),
-        onConfirm: () => {
-          updateForm({
-            content: "",
-            contentType: nextContentType,
-          })
-        },
-      })
-      return
-    }
-    updateForm({
-      content: "",
-      contentType: nextContentType,
-    })
-  }
-
   async function publish(
     captcha?: ReturnType<CaptchaChallengeHandle["getCaptcha"]>
   ) {
@@ -863,7 +619,7 @@ export function TopicCreateForm({
       msgWarning(t("pages.topic.create.noQaCategorySubmit"))
       return
     }
-    if (form.type === 1 && simpleEditorUploading) {
+    if (simpleEditorUploading) {
       msgWarning(t("component.textEditor.pleaseWait"))
       return
     }
@@ -885,7 +641,7 @@ export function TopicCreateForm({
         method: "POST",
         body: {
           ...form,
-          lessonAudio: form.type === 0 ? clips.map(c=>c.key).join("\n") : "",
+          lessonAudio: allowAudio ? clips.map(c=>c.key).join("\n") : "",
           categoryId: effectiveCategoryId,
           bountyScore: form.type===2 ? Number(form.bountyScore)||0 : 0,
           hideContent: form.type===0 ? form.hideContent : "",
@@ -989,43 +745,24 @@ export function TopicCreateForm({
       <div className="publish-form">
         <div className="form-title flex-wrap gap-2">
           {form.type===1 ? titleForType(form.type,t) : modes}
-          {form.type !== 1 && form.type !== 2 ? (
-            <div
-              className="editor-mode-switch flex"
-              aria-label={t("component.editorMode.switchLabel")}
-            >
-              <span className="editor-mode-switch-label max-sm:hidden">
-                {t("component.editorMode.label")}
-              </span>
-              <Tabs
-                value={form.contentType === "markdown" ? "markdown" : "html"}
-                onValueChange={(value) => switchEditor(value as EditorMode)}
-              >
-                <TabsList className="h-7 p-0.5 group-data-horizontal/tabs:h-7">
-                  {editorModeOptions.map((option) => (
-                    <TabsTrigger
-                      key={option.value}
-                      value={option.value}
-                      className="h-6 px-2 py-0 text-xs"
-                    >
-                      {option.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-            </div>
-          ) : null}
         </div>
 
         {draft && <div className="mb-3 flex flex-wrap justify-between gap-2 rounded-xl bg-muted p-3 text-sm">
           <button type="button" className="font-medium text-primary" onClick={()=>{
             const {title,content,categoryId,type,contentType}=draft
-            updateForm({title,content,categoryId,type,contentType})
+            let plain = content
+            if (contentType==="html") {
+              const template = document.createElement("template")
+              template.innerHTML = content
+              template.content.querySelectorAll("br,p,div,li").forEach(node=>node.after("\n"))
+              plain = template.content.textContent?.trim() || ""
+            }
+            updateForm({title,content:plain,categoryId,type,contentType:"text"})
             setDraft(undefined)
           }}>{tr("恢复文字草稿")}</button>
           <button type="button" onClick={()=>{setDraft(undefined);try{sessionStorage.removeItem(draftKey)}catch{}}}>{tr("丢弃草稿")}</button>
         </div>}
-        {form.type===2 && (clips.length>0 || attachmentList.length>0 || form.vote) && <p className="mb-3 text-sm text-muted-foreground">{tr("切换到提问时，投票、附件和课程音频仅保留在普通帖中")}</p>}
+        {form.type===2 && ((!canTeach && clips.length>0) || attachmentList.length>0 || form.vote) && <p className="mb-3 text-sm text-muted-foreground">{tr("切换到提问时，投票、附件和课程音频仅保留在普通帖中")}</p>}
         <div className="field">
           <CategoryQuickSelector
             value={effectiveCategoryId}
@@ -1052,49 +789,14 @@ export function TopicCreateForm({
           </div>
         ) : null}
 
-        {form.type === 1 ? (
-          <div className="field">
-            <SimpleTopicEditor allowImages={canTeach}
-              content={form.content}
-              imageList={form.imageList}
-              height={200}
-              placeholder={t("pages.topic.create.contentPlaceholder")}
-              disabled={publishing}
-              onUploadingChange={setSimpleEditorUploading}
-              onContentChange={(content) => updateForm({ content })}
-              onImageListChange={(imageList) => updateForm({ imageList })}
-            />
-          </div>
-        ) : (
-          <div className="field">
-            <ContentEditor topic allowImages={canTeach}
-              contentType={
-                form.contentType === "markdown" ? "markdown" : "html"
-              }
-              value={form.content}
-              placeholder={form.type===2?tr("请描述你的问题"):t("pages.topic.create.contentPlaceholder")}
-              height="220px"
-              onChange={(content) => updateForm({ content })}
-            />
-          </div>
-        )}
-
-        <div className="mb-3"><DraftTranslation owner={currentUser.id} value={form.content} html={form.type!==1 && form.contentType!=="markdown"} apply={content=>updateForm({content})}/></div>
-        {form.type === 0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
+        <PlainPostEditor allowImages={canTeach} content={form.content} images={form.imageList}
+          disabled={publishing} onBusy={setSimpleEditorUploading}
+          placeholder={form.type===2?tr("请描述你的问题"):tr("分享你的想法…")}
+          onText={content=>updateForm({content})} onImages={imageList=>updateForm({imageList})}/>
+        <div className="mb-3"><DraftTranslation owner={currentUser.id} value={form.content} apply={content=>updateForm({content})}/></div>
+        {allowAudio && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
         <details className="mb-3 rounded-lg border px-3 py-2">
           <summary className="cursor-pointer text-sm text-muted-foreground">{tr("更多设置")}</summary>
-        {form.type !== 1 && form.type !== 2 && config?.enableHideContent ? (
-          <div className="field">
-            <ContentEditor topic allowImages={canTeach}
-              contentType="html"
-              value={form.hideContent}
-              placeholder={t("pages.topic.detail.hideContent")}
-              height="200px"
-              onChange={(hideContent) => updateForm({ hideContent })}
-            />
-          </div>
-        ) : null}
-
         <div className="field">
           <TagInput
             value={form.tags}
@@ -1223,12 +925,6 @@ export function TopicCreateForm({
         onVerified={() => {
           const captcha = captchaRef.current?.getCaptcha()
           void publish(captcha)
-        }}
-      />
-      <ConfirmDialog
-        state={confirmState}
-        onOpenChange={(open) => {
-          if (!open) setConfirmState(null)
         }}
       />
     </>
