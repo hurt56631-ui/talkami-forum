@@ -1,4 +1,5 @@
 import path from "node:path"
+import { copyFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { build } from "vite"
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -19,3 +20,6 @@ await build({
     },
   }
 })
+
+// Share the pinned local engine with the static exercise page.
+await copyFile(path.join(web,"components/tiny-asr.worker.js"),path.join(web,"learning-static/tiny-asr.worker.js"))

@@ -38,8 +38,8 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
  const {user,profile:p}=entry
  const presence=connected?entry.presence:undefined
  return <article style={{height:rowHeight}} className="relative flex items-center gap-3 px-4 py-1">
-  <Link to={"/user/"+user.id} aria-label={user.name} className={"relative flex size-14 shrink-0 rounded-full "+(presence?.online?"ring-2 ring-teal-400 ring-offset-2 ring-offset-background":"")}>
-    <FlagAvatar size={56} country={p.country} label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}>
+  <Link to={"/user/"+user.id} aria-label={user.name} className="relative flex size-14 shrink-0 rounded-full">
+    <FlagAvatar size={56} country={p.country} online={!!presence?.online} onlineLabel={tr("在线")} label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}>
     <span className="grid size-14 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
     {user.avatar?<img loading="lazy" decoding="async" width={56} height={56} className="size-full rounded-full object-cover" alt="" src={user.avatar}/>:user.name.slice(0,1)}
     </span></FlagAvatar>

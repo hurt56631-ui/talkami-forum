@@ -81,7 +81,7 @@
 .scene-skip{display:block;margin:18px auto 0;min-height:44px;padding:0 26px;background:transparent;border:1px solid #d1d3e7;border-radius:24px;font:inherit;font-size:15px;color:#504a82}
 
 /* Lightweight continuous route: no large artwork, animated particles or external assets. */
-.scene-map{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.scene-map{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .scene-theme{padding:13px 14px 4px;background:linear-gradient(180deg,var(--scene-soft),#fafbf9 220px);border-bottom:4px solid #eef0ed}
 .scene-banner{gap:12px;padding:13px 14px;box-shadow:0 3px 0 var(--scene-edge);border-radius:19px}
 .scene-theme-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:#ffffff23;flex:none;font-size:24px}

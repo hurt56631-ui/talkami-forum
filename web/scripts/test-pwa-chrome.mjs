@@ -88,7 +88,8 @@ try{
     ${home}
     portalLearningHome()
     const controls=[...viewport.querySelectorAll("button,a")]
-    return controls.length===10&&controls.every(e=>e.getBoundingClientRect().right<=${width}+1&&e.scrollWidth<=e.clientWidth+1)
+    const saves=viewport.querySelector(".home-saves"),books=viewport.querySelector(".home-books"),tools=viewport.querySelector(".home-tools")
+    return saves.getBoundingClientRect().bottom<=books.getBoundingClientRect().top+1&&books.getBoundingClientRect().bottom<=tools.getBoundingClientRect().top+1&&controls.length===10&&controls.every(e=>e.getBoundingClientRect().right<=${width}+1&&e.scrollWidth<=e.clientWidth+1)
    })()`)
    assert.ok(ok,"Home overflow at "+width+" language "+lang)
   }
