@@ -59,7 +59,7 @@ try{
  })
  const evaluate=async expression=>{
   const result=await cdp("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true})
-  if(result.exceptionDetails)throw Error(result.exceptionDetails.text)
+  if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text)
   return result.result.value
  }
  await cdp("Page.enable")
@@ -76,7 +76,7 @@ try{
  const shell=await readFile("learning-static/index.html","utf8")
  const styles=[...shell.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join("\n")
  const home=shell.slice(shell.indexOf("function portalLearningHome()"),shell.indexOf("function attachPortalAccount()"))
- const helpers=shell.split("\n").filter(line=>/^(const icons=|const svg=|const labels=)/.test(line)).join("\n")
+ const helpers=shell.split("\n").filter(line=>/^(const icons=|Object\.assign\(icons,|const svg=|const labels=|const escapeHTML=)/.test(line)).join("\n")
  for(const width of [320,390,480]){
   await cdp("Emulation.setDeviceMetricsOverride",{width,height:800,deviceScaleFactor:1,mobile:false})
   for(const lang of [0,1]){
