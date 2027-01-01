@@ -328,3 +328,25 @@ test("primary nav, local speech and compact online marks",async()=>{
  const {portalText}=await import("../lib/i18n/portal-text.ts")
  assert.notEqual(portalText("my-MM","聊天背景"),"聊天背景")
 })
+
+test("silent audio unlock cannot complete the real utterance",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const source=await readFile("learning-static/libretts.js","utf8")
+ let audio,release
+ const pending=new Promise(resolve=>{release=resolve})
+ const window={navigator:{userActivation:{isActive:true}},location:{protocol:"https:",href:"https://example.org/"},
+ Audio:class{constructor(){audio=this}setAttribute(){}play(){return Promise.resolve()}pause(){}removeAttribute(){}load(){}},
+ fetch:()=>pending}
+ new Function("window",source)(window)
+ window.TalkamiLibreTTS.save({voice:"zh-CN-XiaoyouNeural"})
+ const playback=window.TalkamiLibreTTS.play("我也想去。")
+ try{
+   assert.match(audio.src,/^data:audio/)
+   assert.equal(audio.onended,null)
+   release({ok:false,status:503})
+   await new Promise(resolve=>setImmediate(resolve))
+   assert.match(audio.src,/^https:/)
+   audio.onended()
+   assert.equal(await playback.done,true)
+ }finally{playback.cancel()}
+})
