@@ -1,5 +1,6 @@
 "use client"
 
+import { DraftTranslation } from "./draft-translation"
 import { compressCommunityImage } from "@/components/editor/upload"
 import { userCanTeach } from "@/lib/auth/roles"
 import { TopicAudioEditor, type Clip } from "@/components/topic/lesson-audio"
@@ -747,6 +748,50 @@ export function TopicCreateForm({
     })
   )
 
+  const draftKey = "talkami:post:"+currentUser.id+":"+type
+  const [draft,setDraft] = React.useState<Pick<TopicCreateFormState,"title"|"content"|"contentType"|"categoryId"|"type">>()
+  React.useEffect(()=>{
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey)||"null")
+      if (saved && typeof saved.title==="string" && typeof saved.content==="string" &&
+          (saved.type===type || (type!==1 && [0,2].includes(saved.type))) &&
+          ["html","text","markdown"].includes(saved.contentType)) setDraft(saved)
+    } catch {}
+  },[draftKey])
+  const edited = React.useRef(false)
+  const published = React.useRef(false)
+  const pendingSave = React.useRef<() => void>(()=>{})
+  React.useEffect(()=>()=>pendingSave.current(),[draftKey])
+  React.useEffect(()=>{
+    const {title,content,type,categoryId,contentType} = form
+    if (!title && (!content || content==="<p></p>")) {
+      if (edited.current) {
+        try {sessionStorage.removeItem(draftKey)} catch {}
+        pendingSave.current = ()=>{}
+      }
+      return
+    }
+    edited.current = true
+    setDraft(undefined)
+    function save() {
+      if (!published.current) try {
+        sessionStorage.setItem(draftKey,JSON.stringify({title,content,type,categoryId,contentType}))
+      } catch {}
+    }
+    pendingSave.current = save
+    const timer = setTimeout(save,500)
+    window.addEventListener("pagehide",save)
+    return ()=>{clearTimeout(timer);window.removeEventListener("pagehide",save)}
+  },[draftKey,form])
+  const canAsk = Boolean(config?.modules?.qa)
+  const canPost = Boolean(config?.modules?.topic)
+  const modes = form.type!==1 && <div className="inline-flex rounded-xl bg-muted p-1">
+    {[0,2].filter(n=>n===2?canAsk:canPost).map(n=>
+      <button key={n} type="button" aria-pressed={form.type===n} disabled={publishing||audioBusy||attachmentUploading}
+        className="rounded-lg px-4 py-2 text-sm font-semibold aria-pressed:bg-background aria-pressed:text-indigo-600 aria-pressed:shadow-sm"
+        onClick={()=>updateForm({type:n})}>{n===2?tr("提问"):tr("发帖")}</button>)}
+  </div>
+
   const availableNodes = React.useMemo(
     () => filterCategoryTree(categories, categoryTypeMatches(form.type)),
     [form.type, categories]
@@ -822,7 +867,7 @@ export function TopicCreateForm({
       msgWarning(t("pages.topic.create.attachmentUploading"))
       return
     }
-    if (!validateVote(form.vote, t, msgWarning)) {
+    if (form.type !== 2 && !validateVote(form.vote, t, msgWarning)) {
       return
     }
 
@@ -834,10 +879,11 @@ export function TopicCreateForm({
           ...form,
           lessonAudio: form.type === 0 ? clips.map(c=>c.key).join("\n") : "",
           categoryId: effectiveCategoryId,
-          bountyScore: Number(form.bountyScore) || 0,
+          bountyScore: form.type===2 ? Number(form.bountyScore)||0 : 0,
+          hideContent: form.type===0 ? form.hideContent : "",
           attachmentIds:
             form.type === 0 ? attachmentList.map((item) => item.id) : [],
-          vote: form.vote
+          vote: form.type !== 2 && form.vote
             ? {
                 ...form.vote,
                 voteNum: form.vote.type === 1 ? 1 : form.vote.voteNum,
@@ -851,6 +897,8 @@ export function TopicCreateForm({
           captchaProtocol: captcha?.captchaProtocol || 2,
         },
       })
+      published.current = true
+      try {sessionStorage.removeItem(draftKey)} catch {}
       router.push(`/topic/${data.id}`)
     } catch (error) {
       catchError(error)
@@ -894,6 +942,7 @@ export function TopicCreateForm({
     return (
       <Alert>
         <AlertCircle className="h-4 w-4 shrink-0" />
+        {modes}
         <AlertTitle>{featureDisabledMessage}</AlertTitle>
       </Alert>
     )
@@ -918,6 +967,7 @@ export function TopicCreateForm({
     return (
       <Alert>
         <AlertCircle className="h-4 w-4 shrink-0" />
+        {modes}
         <AlertTitle>{t("pages.topic.create.noQaCategoryTitle")}</AlertTitle>
         <AlertDescription>
           {t("pages.topic.create.noQaCategoryDescription")}
@@ -929,8 +979,8 @@ export function TopicCreateForm({
   return (
     <>
       <div className="publish-form">
-        <div className="form-title">
-          <div className="form-title-name">{titleForType(form.type, t)}</div>
+        <div className="form-title flex-wrap gap-2">
+          {form.type===1 ? titleForType(form.type,t) : modes}
           {form.type !== 1 && form.type !== 2 ? (
             <div
               className="editor-mode-switch flex"
@@ -959,6 +1009,15 @@ export function TopicCreateForm({
           ) : null}
         </div>
 
+        {draft && <div className="mb-3 flex flex-wrap justify-between gap-2 rounded-xl bg-muted p-3 text-sm">
+          <button type="button" className="font-medium text-primary" onClick={()=>{
+            const {title,content,categoryId,type,contentType}=draft
+            updateForm({title,content,categoryId,type,contentType})
+            setDraft(undefined)
+          }}>{tr("恢复文字草稿")}</button>
+          <button type="button" onClick={()=>{setDraft(undefined);try{sessionStorage.removeItem(draftKey)}catch{}}}>{tr("丢弃草稿")}</button>
+        </div>}
+        {form.type===2 && (clips.length>0 || attachmentList.length>0 || form.vote) && <p className="mb-3 text-sm text-muted-foreground">{tr("切换到提问时，投票、附件和课程音频仅保留在普通帖中")}</p>}
         <div className="field">
           <CategoryQuickSelector
             value={effectiveCategoryId}
@@ -971,11 +1030,12 @@ export function TopicCreateForm({
           <div className="field">
             <Input
               value={form.title}
-              placeholder={t("pages.topic.create.titlePlaceholder")}
+              placeholder={form.type===2?tr("问题标题"):t("pages.topic.create.titlePlaceholder")}
               onChange={(event) =>
                 updateForm({ title: event.currentTarget.value })
               }
             />
+            <DraftTranslation owner={currentUser.id} title value={form.title} apply={title=>updateForm({title})}/>
           </div>
         ) : null}
 
@@ -999,13 +1059,14 @@ export function TopicCreateForm({
                 form.contentType === "markdown" ? "markdown" : "html"
               }
               value={form.content}
-              placeholder={t("pages.topic.create.contentPlaceholder")}
+              placeholder={form.type===2?tr("请描述你的问题"):t("pages.topic.create.contentPlaceholder")}
               height="220px"
               onChange={(content) => updateForm({ content })}
             />
           </div>
         )}
 
+        <div className="mb-3"><DraftTranslation owner={currentUser.id} value={form.content} html={form.type!==1 && form.contentType!=="markdown"} apply={content=>updateForm({content})}/></div>
         {form.type === 0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
         <details className="mb-3 rounded-lg border px-3 py-2">
           <summary className="cursor-pointer text-sm text-muted-foreground">{tr("更多设置")}</summary>
@@ -1124,7 +1185,7 @@ export function TopicCreateForm({
         ) : null}
 
         </details>
-        <div className="form-footer">
+        <div className="form-footer sticky bottom-0 z-10 bg-background py-2 pb-[max(8px,env(safe-area-inset-bottom))] [&>button]:w-full [&>button]:rounded-xl">
           <Button
             type="button"
             disabled={
