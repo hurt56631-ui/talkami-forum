@@ -2,6 +2,9 @@ package api
 
 import (
  "strconv"
+ "bbs-go/internal/cache"
+ "bbs-go/internal/pkg/validate"
+ "bbs-go/internal/pkg/config"
  "net/http"
  "strings"
  "unicode/utf8"
@@ -24,19 +27,34 @@ func dmLanguage(s string) bool {
  return false
 }
 
+// Private editing fields never enter the public directory projection.
+type partnerIdentity struct {
+ Username string `json:"username"`
+ Nickname string `json:"nickname"`
+ Gender string `json:"gender"`
+ Description string `json:"description"`
+}
+type partnerEdit struct {
+ models.PartnerProfile
+ Identity *partnerIdentity `json:"identity,omitempty"`
+}
 func dmPartner(c *gin.Context) {
  me:=common.GetCurrentUser(c).Id
  p:=models.PartnerProfile{UserID:me}
  if sqls.DB().Where("user_id = ?",me).Limit(1).Find(&p).Error!=nil {c.Status(500);return}
- ginx.WriteJSON(c,p)
+ u:=common.GetCurrentUser(c)
+ gender:=""
+ switch u.Gender {case constants.GenderMale:gender="m";case constants.GenderFemale:gender="f"}
+ ginx.WriteJSON(c,partnerEdit{p,&partnerIdentity{u.Username.String,u.Nickname,gender,u.Description}})
 }
 
 func dmSavePartner(c *gin.Context) {
  u:=common.GetCurrentUser(c)
  if err:=services.UserService.CheckPostStatus(u);err!=nil {ginx.WriteJSON(c,err);return}
  c.Request.Body= http.MaxBytesReader(c.Writer,c.Request.Body,8192)
- var p models.PartnerProfile
- if c.ShouldBindJSON(&p)!=nil {c.Status(400);return}
+ var edit partnerEdit
+ if c.ShouldBindJSON(&edit)!=nil {c.Status(400);return}
+ p:=edit.PartnerProfile
  p.UserID=u.Id
  p.Intro=strings.TrimSpace(p.Intro)
  p.Country=strings.ToUpper(strings.TrimSpace(p.Country))
@@ -45,8 +63,43 @@ func dmSavePartner(c *gin.Context) {
   ginx.WriteJSON(c,ginx.ErrorMessage("请填写不同的母语和学习语言、自我介绍（最多280字）及HSK水平"));return
  }
  if len(services.ForbiddenWordService.Check(p.Intro))>0 {ginx.WriteJSON(c,ginx.ErrorMessage("内容包含违禁词，请修改后重试"));return}
- if sqls.DB().Clauses(clause.OnConflict{Columns:[]clause.Column{{Name:"user_id"}},DoUpdates:clause.AssignmentColumns([]string{"visible","native","learning","hsk","intro","country","reject_strangers","show_presence"})}).Create(&p).Error!=nil {c.Status(500);return}
- ginx.WriteJSON(c,p)
+ fields:=map[string]any{}
+ if info:=edit.Identity;info!=nil {
+  info.Username=strings.TrimSpace(info.Username)
+  info.Nickname=strings.TrimSpace(info.Nickname)
+  if info.Username!=u.Username.String {
+   if info.Username=="" || len(info.Username)>32 || validate.IsUsername(info.Username)!=nil || services.UserService.GetByUsername(info.Username)!=nil {
+    ginx.WriteJSON(c,ginx.ErrorMessage("用户名无效或已被使用"));return
+   }
+   fields["username"]=info.Username
+  }
+  if info.Nickname!=u.Nickname {
+   min,max:=constants.NicknameMinLengthEnUS,constants.NicknameMaxLengthEnUS
+   if config.Instance.Language==config.LanguageZhCN || config.Instance.Language==config.LanguageZhTW {min,max=constants.NicknameMinLengthZhCN,constants.NicknameMaxLengthZhCN}
+   if n:=utf8.RuneCountInString(info.Nickname);n<min||n>max||n>16 {ginx.WriteJSON(c,ginx.ErrorMessage("昵称长度不合适"));return}
+   fields["nickname"]=info.Nickname
+  }
+  if info.Description!=u.Description {
+   if utf8.RuneCountInString(info.Description)>280 {ginx.WriteJSON(c,ginx.ErrorMessage("简介最多280字"));return}
+   fields["description"]=info.Description
+  }
+  for _,value:=range fields {if len(services.ForbiddenWordService.Check(value.(string)))>0 {ginx.WriteJSON(c,ginx.ErrorMessage("内容包含违禁词，请修改后重试"));return}}
+  switch info.Gender {
+  case "m":fields["gender"]=constants.GenderMale
+  case "f":fields["gender"]=constants.GenderFemale
+  case "":fields["gender"]=""
+  default:c.Status(400);return
+  }
+ }
+ err:=sqls.DB().Transaction(func(tx *gorm.DB) error {
+  if len(fields)>0 {
+   if err:=tx.Model(&models.User{}).Where("id = ?",u.Id).Updates(fields).Error;err!=nil{return err}
+  }
+  return tx.Clauses(clause.OnConflict{Columns:[]clause.Column{{Name:"user_id"}},DoUpdates:clause.AssignmentColumns([]string{"visible","native","learning","hsk","intro","country","reject_strangers","show_presence"})}).Create(&p).Error
+ })
+ if err!=nil {c.Status(500);return}
+ if len(fields)>0 {cache.UserCache.Invalidate(u.Id)}
+ ginx.WriteJSON(c,edit)
 }
 
 func dmBatchUsers(db *gorm.DB,ids []int64) (map[int64]*models.User,error) {

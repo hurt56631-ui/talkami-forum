@@ -1,3 +1,4 @@
+import { TranslationSettings, translateText, preferredTarget, translationVersion } from "@/components/translation"
 import { FlagAvatar } from "@/components/common/flag-avatar"
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
@@ -127,15 +128,15 @@ function Sheet({close,children}:{close:()=>void;children:React.ReactNode}){
   </dialog>
 }
 const MessageActions=React.createContext<(action:string,note:Note)=>void>(()=>{})
-const InboxItem=React.memo(function InboxItem({owner,row,selected}:{owner:string;row:Thread;selected:boolean;day:string}) {
+const InboxItem=React.memo(function InboxItem({owner,row,selected,active}:{active:boolean;owner:string;row:Thread;selected:boolean;day:string}) {
   const {user,note,unread,blocked}=row
   const tr=usePortalText()
   const [open,setOpen]=React.useState(false)
   const hold=useHold(()=>setOpen(true))
   function edit(action:string,value=""){setOpen(false);void manage(owner,user,tr,action,value)}
   return <><Link {...hold} style={{WebkitTouchCallout:"none",userSelect:"none"}} to={"/direct?peer="+user.id}
-        className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(selected?"bg-indigo-500/10":row.pinned?"bg-muted/70":"hover:bg-muted")}>
-        <Avatar user={user}/>
+        className={"flex items-center gap-3 px-4 py-2.5 "+(selected?"bg-indigo-500/10":row.pinned?"bg-muted/70":"hover:bg-muted")}>
+        <span className={"inline-flex shrink-0 rounded-full "+(active?"ring-2 ring-teal-400 ring-offset-2 ring-offset-background":"")} aria-label={active?tr("在线"):undefined}><Avatar user={user}/></span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong>{row.pinned&&<small>{tr("置顶")}</small>}{row.muted&&<small>{tr("免打扰")}</small>}<time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
           <div className="mt-1 flex items-center gap-2"><span className="truncate text-sm text-muted-foreground">{blocked?tr("已拉黑"):note.recalled?tr("消息已撤回"):(note.mine?tr("我："):"")+(note.mime.startsWith("audio/")?"[语音] ":note.mime?"[图片] ":"")+note.text}</span>
@@ -149,7 +150,7 @@ const InboxItem=React.memo(function InboxItem({owner,row,selected}:{owner:string
         <button className="text-red-600" onClick={()=>edit("remove")}>{tr("删除")}</button>
       </Sheet>}</>
 },(a,b)=>{
-  if (a.owner!==b.owner || a.selected!==b.selected || a.day!==b.day) return false
+  if (a.active!==b.active || a.owner!==b.owner || a.selected!==b.selected || a.day!==b.day) return false
   const x=a.row,y=b.row
   return x===y || (x.pinned===y.pinned && x.muted===y.muted && x.note.recalled===y.note.recalled && x.unread===y.unread && x.blocked===y.blocked && samePerson(x.user,y.user) &&
     x.note.id===y.note.id && x.note.mine===y.note.mine && x.note.time===y.note.time &&
@@ -243,19 +244,46 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
       .filter(r=>!needle||r.user.name.toLowerCase().includes(needle))
       .sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.note.id-a.note.id)
   },[list,extraPins,needle])
+  const tick=usePresenceTick()
+  const connected=useDirectOnline()
+  const [start,setStart]=React.useState(0)
+  const [states,setStates]=React.useState<Record<string,Presence>>({})
+  React.useEffect(()=>{
+    const el=box.current
+    if(!el||!visible)return
+    let timer=0
+    const measure=()=>{
+      const items=el.querySelectorAll(":scope > a")
+      let low=0,high=items.length
+      const y=el.getBoundingClientRect().top
+      while(low<high){const i=(low+high)>>1;if(items[i].getBoundingClientRect().bottom<=y)low=i+1;else high=i}
+      setStart(Math.max(0,low-2))
+    }
+    const update=()=>{clearTimeout(timer);timer=window.setTimeout(measure,130)}
+    measure();el.addEventListener("scroll",update)
+    return()=>{clearTimeout(timer);el.removeEventListener("scroll",update)}
+  },[rows,visible])
+  const ids=visible&&connected?rows?.slice(start,start+24).filter(r=>!r.blocked).map(r=>r.user.id).join(","):""
+  React.useEffect(()=>{
+    if(!ids){setStates({});return}
+    const ctrl=new AbortController()
+    directRequest<Record<string,Presence>>(owner,"/api/direct/presence",{params:{ids},signal:ctrl.signal})
+     .then(r=>{if(!ctrl.signal.aborted)setStates(r)}).catch(()=>{if(!ctrl.signal.aborted)setStates({})})
+    return()=>ctrl.abort()
+  },[owner,ids,tick])
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
     <div className="px-3 pb-2 pt-3">
       <div className="mb-2 flex items-center gap-2">{!portal && <Link to="/" aria-label={tr("回首页")} className={icon}><ArrowLeft size={20}/></Link>}<h1 className="text-xl font-semibold tracking-tight">{tr("消息")}</h1>
       </div>
       <input type="search" placeholder={tr("搜索会话")} aria-label={tr("搜索会话")} value={query} onChange={e=>setQuery(e.target.value)} className="w-full rounded-xl bg-muted px-3 py-2 text-sm outline-teal-600"/>
     </div>
-    <Link to="/user/messages" className="flex shrink-0 items-center gap-3 border-b border-border/60 px-3 py-3 hover:bg-muted">
+    <Link to="/user/messages" className="flex shrink-0 items-center gap-3 px-4 py-3 hover:bg-muted">
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700"><Bell size={23}/></span>
       <div className="min-w-0 flex-1"><strong className="text-[15px]">{tr("课堂与互动通知")}</strong><p className="mt-0.5 truncate text-xs text-muted-foreground">{tr("回复、点赞与系统通知")}</p></div>
       {notificationCount > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{notificationCount}</span>}
     </Link>
     <div ref={box} onScroll={e=>{position.current=e.currentTarget.scrollTop}} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain "+(portal&&!peer?"pb-[calc(88px+env(safe-area-inset-bottom))]":"pb-5")}>
-      {rows?.map(row=><InboxItem owner={owner} key={row.user.id} row={row} selected={peer===row.user.id} day={day}/>)}
+      {rows?.map(row=><InboxItem active={connected&&!row.blocked&&!!states[row.user.id]?.online} owner={owner} key={row.user.id} row={row} selected={peer===row.user.id} day={day}/>)}
       {error ? <button className="w-full p-4" onClick={()=>failedBefore.current&&list?.more?more():void runner.current?.request()}>{tr("加载失败，点此重试")}</button> : !rows?.length && <div className="px-6 py-14 text-center text-sm text-muted-foreground">
         <MessagesSquare className="mx-auto mb-4 text-indigo-600" size={36}/>{!list?tr("正在加载…"):query?tr("没有匹配的会话"):tr("去同学或老师的个人主页，点击「发私信」开始交流。")}
       </div>}
@@ -303,6 +331,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const pageRef=React.useRef(page)
   const first=React.useRef(true)
   const [reply,setReply]=React.useState<Note>()
+  const [settings,setSettings]=React.useState(false)
   const [menu,setMenu] = React.useState(false)
   const [report,setReport] = React.useState(false)
   const [error,setError] = React.useState("")
@@ -492,13 +521,15 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     <VirtualGroup quotes={quotes} key={group.key} group={group} self={self} peer={partner} observers={groupObservers}/>
   ),[groups,groupObservers,partner,self,quotes])
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
-    <div className="relative flex min-h-12 items-center gap-2 border-b border-border/40 bg-[#f1f3f6] px-2 py-1 dark:bg-slate-950">
+    <div className="relative z-10 mx-2 mt-[max(8px,env(safe-area-inset-top))] flex min-h-14 items-center gap-2 rounded-[22px] bg-background/95 px-2 py-1.5 shadow-sm">
       <Link to="/direct" className={icon+" md:hidden"} aria-label={tr("返回私信")}><ChevronLeft size={24}/></Link>
       {page && <>
         <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar user={page.user} small/><div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{online&&!page.blocked&&presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
         <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
+        {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
+          <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setSettings(true)}}>{tr("翻译设置")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);void manage(owner,page.user,tr,"remark")}}>{tr("备注")}</button>
           <button className="rounded-xl px-5 py-3 text-red-600" onClick={()=>{setMenu(false);void manage(owner,page.user,tr,"clear")}}>{tr("清空消息")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setReport(true)}}>{tr("举报用户")}</button>
@@ -543,8 +574,6 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
   const sendLock=React.useRef(false)
   const attemptRef=React.useRef<SendAttempt|undefined>(undefined)
   React.useEffect(()=>rememberDraft(owner,peer,text),[owner,peer,text])
-  const [draftMenu,setDraftMenu]=React.useState(false)
-  const [draftTarget,setDraftTarget]=React.useState('my')
   const [translating,setTranslating]=React.useState(false)
   const [error,setError]=React.useState("")
   const restricted = rejected || remaining === 0
@@ -554,10 +583,12 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
     setPreview(url)
     return ()=>URL.revokeObjectURL(url)
   },[file])
+  const [settings,setSettings]=React.useState(false)
+  const draftHold=useHold(()=>setSettings(true))
   async function translateDraft(){
     const original=text.trim();if(!original||translating||sending)return
     setTranslating(true);setError("")
-    try{saveTarget(draftTarget);const data=await translateText(owner,original,draftTarget);setText(current=>current.trim()===original?data.text:current);setDraftMenu(false)}catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setTranslating(false)}
+    try{const data=await translateText(owner,original,preferredTarget(original));setText(current=>current.trim()===original?data.text:current)}catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setTranslating(false)}
   }
   async function send() {
     if(restricted||textBusy||busy||sendLock.current||translating||(!text.trim()&&!file))return
@@ -568,7 +599,7 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
         return
       }
       clearReply();rememberDraft(owner,peer,"")
-      setText("");setError("");setDraftMenu(false)
+      setText("");setError("")
       if(input.current)input.current.style.height="auto"
       return
     }
@@ -602,28 +633,22 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
       <VoiceBubble key={preview} src={preview}/>
       <button aria-label={tr("移除附件")} className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
-    {draftMenu && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-background p-2"><label className="text-xs">{tr("将草稿翻译为")}</label><select aria-label={tr("草稿目标语言")} value={draftTarget} disabled={translating} onChange={e=>setDraftTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background p-1.5">{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><button type="button" disabled={translating||!text.trim()} onClick={()=>void translateDraft()} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs text-white disabled:opacity-40">{translating?"翻译中…":"翻译"}</button><button type="button" aria-label={tr("关闭草稿翻译")} onClick={()=>setDraftMenu(false)}><X size={18}/></button><p className="w-full text-[10px] text-muted-foreground">{tr("点击翻译才会发送草稿给翻译服务，不会自动发送消息。")}</p></div>}
     <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
       <textarea ref={input} rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
-      <button type="button" aria-label={tr("翻译草稿")} className={icon} disabled={!text.trim()||sending||translating} onClick={()=>{setDraftTarget(preferredTarget(text));setDraftMenu(v=>!v)}}><Languages size={19}/></button>
+      {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
+      <button {...draftHold} type="button" aria-label={tr("翻译草稿")} className={icon} disabled={sending||translating} onClick={()=>void translateDraft()}><Languages size={19}/></button>
       {(!file&&(!text.trim()||busy))?<AudioInput compact recordOnly disabled={sending || textBusy || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>:<button aria-label={tr("发送")} onClick={send} disabled={!online||restricted||busy||textBusy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>}
     </div>
   </div>
 }
 
-const languages = [["zh-CN","简体中文"],["zh-TW","繁體中文"],["my","မြန်မာ"],["en","English"],["th","ไทย"],["vi","Tiếng Việt"],["ja","日本語"],["ko","한국어"],["id","Indonesia"],["ms","Melayu"],["fr","Français"],["es","Español"],["hi","हिन्दी"]]
 const translations = new Map<string,string>()
-function preferredTarget(text:string){let saved="";try{saved=localStorage.getItem("talkami.translate.target")||""}catch{}return languages.some(([code])=>code===saved)?saved:/[\u1000-\u109f]/.test(text)?"zh-CN":"my"}
-function saveTarget(target:string){try{localStorage.setItem("talkami.translate.target",target)}catch{}}
-function translateText(owner:string,text:string,target:string){return directRequest<{text:string}>(owner,"/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text,target}})}
 const MessageText=React.memo(function MessageText({note,quote,owner,quick=false,lastInRun=false,children}:{note:Note;quote?:Note;owner:string;quick?:boolean;lastInRun?:boolean;children?:React.ReactNode}) {
   const tr=usePortalText()
   const [open,setOpen]=React.useState(false)
-  const [target,setTarget]=React.useState(()=>preferredTarget(note.text))
-  const selected=languages.some(([code])=>code===target)?target:/[\u1000-\u109f]/.test(note.text)?"zh-CN":"my"
   const [result,setResult]=React.useState("")
   const [expanded,setExpanded]=React.useState(false)
   const [error,setError]=React.useState("")
@@ -631,9 +656,11 @@ const MessageText=React.memo(function MessageText({note,quote,owner,quick=false,
   const action=React.useContext(MessageActions)
   const hold=useHold(()=>{setError("");setOpen(true)})
   function choose(key:string){setOpen(false);action(key,note)}
-  async function translate(targetLanguage=selected){
+  const [settings,setSettings]=React.useState(false)
+  const settingsHold=useHold(()=>{setOpen(false);setSettings(true)})
+  async function translate(targetLanguage=preferredTarget(note.text)){
     if(busy)return
-    const key=owner+":"+note.id+":"+targetLanguage+":"+note.text
+    const key=translationVersion()+":"+owner+":"+note.id+":"+targetLanguage+":"+note.text
     const cached=translations.get(key)
     if(cached){setResult(cached);setExpanded(true);setOpen(false);return}
     setBusy(true);setError("")
@@ -652,11 +679,10 @@ const MessageText=React.memo(function MessageText({note,quote,owner,quick=false,
     </div>
     {!open && error && <p role="alert" className="mt-1 text-xs text-rose-600">{error}</p>}
     {result && <div className="mt-2 border-t border-current/15 pt-1.5 text-sm"><button type="button" aria-label={expanded?tr("折叠译文"):tr("展开译文")} aria-expanded={expanded} className="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground" onClick={()=>setExpanded(v=>!v)}><span>译文</span>{expanded?<ChevronUp size={14}/>:<ChevronDown size={14}/>}</button>{expanded && <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{result}</p>}</div>}
+    {settings&&<TranslationSettings owner={owner} close={()=>{setSettings(false);setResult("")}}/>}
     {open&&<Sheet close={()=>setOpen(false)}>
       {!note.mine&&note.text&&<>
-        <select className="my-2 rounded-xl bg-muted p-2" aria-label={tr("目标语言")} value={selected} onChange={e=>{setTarget(e.target.value);saveTarget(e.target.value);setResult("")}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>
-        <button disabled={busy} onClick={()=>{setOpen(false);void translate()}}>{tr("翻译")}</button>
-        <p className="py-2 text-xs leading-relaxed text-muted-foreground">{tr("仅点击翻译时将本条文字发送到 Google 兼容接口。")}</p>
+        <button {...settingsHold} disabled={busy} onClick={()=>{setOpen(false);void translate()}}>{tr("翻译")}</button>
       </>}
       {!note.mine&&!note.recalled&&<button onClick={()=>choose("reply")}>{tr("回复")}</button>}
       {note.text&&<button onClick={()=>{void navigator.clipboard?.writeText(note.text);setOpen(false)}}>{tr("复制")}</button>}
@@ -664,7 +690,7 @@ const MessageText=React.memo(function MessageText({note,quote,owner,quick=false,
       <button className="text-red-600" onClick={()=>choose("delete")}>{tr("删除")}</button>
     </Sheet>}
     </div>
-    {quick && !open && <button type="button" aria-label={busy?tr("翻译中"):result?(expanded?tr("折叠译文"):tr("展开译文")):tr("翻译对方最后一条消息")} title={tr("翻译")} className="mb-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted disabled:opacity-40" disabled={busy} onClick={()=>{if(result){setExpanded(v=>!v);return}const target=preferredTarget(note.text);setTarget(target);void translate(target)}}><Languages size={18}/></button>}
+    {quick && !open && <button {...settingsHold} type="button" aria-label={busy?tr("翻译中"):result?(expanded?tr("折叠译文"):tr("展开译文")):tr("翻译对方最后一条消息")} title={tr("翻译")} className="mb-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted disabled:opacity-40" disabled={busy} onClick={()=>{if(result){setExpanded(v=>!v);return}const target=preferredTarget(note.text);void translate(target)}}><Languages size={18}/></button>}
   </div>
 })
 
@@ -727,4 +753,3 @@ const VirtualGroup=React.memo(function VirtualGroup({quotes,group,self,peer,obse
   </div>
 },(a,b)=>a.observers===b.observers && samePerson(a.self,b.self) &&
   samePerson(a.peer,b.peer) && sameHistoryGroup(a.group,b.group) && !a.group.notes.some(n=>n.replyId&&a.quotes.get(n.replyId)!==b.quotes.get(n.replyId)))
-

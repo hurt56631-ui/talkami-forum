@@ -1,7 +1,8 @@
 "use client"
 import * as React from "react"
 import { Link, useLocation, useNavigate } from "react-router"
-import { useCurrentUser } from "@/components/app/app-provider"
+import { apiFetch, toFormData } from "@/lib/api/client"
+import { useAppState, useCurrentUser } from "@/components/app/app-provider"
 import { useDirectConnection } from "@/components/direct-badge"
 import { Languages, Search, SquarePen } from "lucide-react"
 import { SiteFooter } from "@/components/layout/site-footer"
@@ -9,6 +10,27 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { useI18n, setPortalLanguage } from "@/lib/i18n/provider"
 import { PortalNav, usePortal } from "@/components/layout/portal-nav"
 
+const Translator=React.lazy(()=>import("@/components/translator"))
+async function changeAvatar(file:File){
+  if(file.size>15*1024*1024||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error()
+  const img=await createImageBitmap(file)
+  const side=Math.min(img.width,img.height)
+  const canvas=document.createElement("canvas")
+  canvas.width=canvas.height=Math.min(512,side)
+  try{
+    const ctx=canvas.getContext("2d")
+    if(!ctx)throw Error()
+    ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,canvas.width,canvas.height)
+  }finally{img.close()}
+  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/webp",0.82))
+  if(blob?.type!=="image/webp")throw Error()
+  const body=new FormData()
+  body.append("image",blob,"avatar.webp")
+  const {url}=await apiFetch<{url:string}>("/api/upload",{method:"POST",body})
+  if(!url)throw Error()
+  await apiFetch("/api/user/update_avatar",{method:"POST",body:toFormData({avatar:url})})
+  return url
+}
 const LEARNING_HASH = /^#(?:learn|words|phrases|grammar|pinyin|practice|me)(?:\/[^#]*)?$/
 const FORUM_PATH = /^\/(?:topics(?:[/.]|$)|topic\/|user\/|direct(?:\/|$)|partners(?:\/|$)|search(?:\/|$)|article\/|dashboard(?:\/|$)|reader(?:\/|$))/
 function PortalHeader({language}: {language:string}) {
@@ -24,6 +46,11 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
   const {pathname,search,hash}=useLocation()
   const navigate=useNavigate()
   const currentUser=useCurrentUser()
+  const {setCurrentUser}=useAppState()
+  const uploading=React.useRef(false)
+  const [upload,setUpload]=React.useState(false)
+  const [translate,setTranslate]=React.useState(false)
+  React.useEffect(()=>setTranslate(false),[pathname,hash])
   const learning=pathname==="/"
   const wanted=LEARNING_HASH.test(hash)?hash:"#learn"
   const frame=React.useRef<HTMLIFrameElement>(null)
@@ -55,6 +82,15 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
       // Language comes from the shared preferences store, including on direct navigation.
       if(data.action==="ready"){setReady(true);setSlow(false);if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause");return}
       if(!state.current.learning)return
+      if(data.action==="translator"){setTranslate(true);return}
+      if(data.action==="avatar"&&state.current.wanted==="#me"&&currentUser&&data.id===currentUser.id&&data.file instanceof File&&!uploading.current){
+        uploading.current=true;setUpload(true)
+        void changeAvatar(data.file).then(url=>{
+          setCurrentUser(u=>u?.id===data.id&&u?{...u,avatar:url,smallAvatar:url}:u)
+          send("refresh-account")
+        }).catch(()=>alert(language==="my"?"ပုံပြောင်းလို့ မရပါ။ 15 MB အောက်ပုံနဲ့ ပြန်စမ်းပါ။":"更换失败，请选择 15 MB 以内的 JPG、PNG 或 WebP 图片重试")).finally(()=>{uploading.current=false;setUpload(false)})
+        return
+      }
       if(data.action==="route"&&typeof data.hash==="string"&&LEARNING_HASH.test(data.hash)&&data.hash!==state.current.wanted)navigate("/"+data.hash,{replace:true})
       if(data.action==="open"&&typeof data.href==="string"){
         const url=new URL(data.href,window.location.origin)
@@ -65,10 +101,12 @@ function PersistentPortal({children}: {children:React.ReactNode}) {
     }
     window.addEventListener("message",receive)
     return ()=>window.removeEventListener("message",receive)
-  },[navigate,send])
+  },[navigate,send,currentUser,language,setCurrentUser])
   const system=pathname==="/install"||pathname.startsWith("/dashboard")
   const immersive=system||(pathname==="/direct"&&!!new URLSearchParams(search).get("peer"))||/^\/topic\/[^/]+$/.test(pathname)||pathname.startsWith("/topic/edit/")||pathname.startsWith("/article/")||pathname.startsWith("/user/signin")||pathname==="/user/signup"
   return <>
+    {upload&&<div role="status" className="fixed inset-x-0 top-5 z-[100] mx-auto w-fit rounded-xl bg-indigo-600 px-5 py-3 text-white">{language==="my"?"ပုံတင်နေတယ်…":"正在更新头像…"}</div>}
+    {translate&&learning&&<React.Suspense fallback={<div className="fixed inset-0 z-[100] grid place-items-center bg-background">…</div>}><Translator owner={currentUser?.id||""} close={()=>setTranslate(false)}/></React.Suspense>}
     {currentUser&&<PortalConnection key={currentUser.id}/>}
     {mounted && <iframe key={attempt} ref={frame} title={language==="my"?"Talkami လေ့လာရန်":"Talkami 学习"} allow="microphone; autoplay" src={"/learning-app.html"+(attempt?"?retry="+attempt:"")+(attempt?retryHash.current:initialHash.current)} onLoad={()=>{loaded.current=true;send("ready-check");if(state.current.learning)send("navigate",{hash:state.current.wanted});else send("pause")}} style={{display:learning?"block":"none",position:"fixed",inset:"0 0 auto",width:"100%",height:"100dvh",border:0,background:"#f3f5f8"}}/>}
     {learning&&!ready&&<div role="status" className="fixed inset-x-0 top-0 bottom-0 z-30 grid place-content-center gap-3 bg-background text-center"><p className="text-sm text-muted-foreground">{slow?(language==="my"?"သင်ခန်းစာ ဖွင့်ရန်ကြာနေသည်":"学习页面加载较慢"):(language==="my"?"သင်ခန်းစာ ဖွင့်နေသည်…":"正在打开学习…")}</p>{slow&&<button type="button" className="rounded-xl bg-muted px-4 py-2 text-sm" onClick={()=>{loaded.current=false;retryHash.current=state.current.wanted;setSlow(false);setAttempt(v=>v+1)}}>{language==="my"?"ထပ်စမ်းရန်":"重新加载"}</button>}</div>}
@@ -83,4 +121,3 @@ export function LayoutChrome({children}: {children:React.ReactNode}) {
   if(pathname==="/install"||pathname.startsWith("/dashboard"))return <>{children}</>
   return <><SiteHeader/>{children}<SiteFooter/></>
 }
-

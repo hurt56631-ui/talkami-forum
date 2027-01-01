@@ -1,7 +1,7 @@
 import { FlagAvatar, countries } from "@/components/common/flag-avatar"
 import * as React from "react"
-import { Link, useSearchParams } from "react-router"
-import { ArrowLeft, MessageCircle, SlidersHorizontal, SquarePen, X } from "lucide-react"
+import { Link, useNavigate, useSearchParams } from "react-router"
+import { ArrowLeft, MessageCircle, SlidersHorizontal, X } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { useCurrentUser } from "@/components/app/app-provider"
 import { useDirectOnline, usePresenceTick } from "@/components/direct-badge"
@@ -13,7 +13,7 @@ import { requireUser, requireUserClient } from "../route-helpers/auth"
 export async function loader(args:{request:Request}) {await requireUser(args);return null}
 export async function clientLoader(args:{request:Request}) {await requireUserClient(args);return null}
 export const meta=()=>[{title:"语伴 · Talkami"},{name:"robots",content:"noindex,nofollow"}]
-type Profile={visible:boolean;native:string;learning:string;hsk:number;intro:string;country:string;rejectStrangers:boolean;showPresence:boolean}
+type Profile={identity?:{username:string;nickname:string;gender:string;description:string};visible:boolean;native:string;learning:string;hsk:number;intro:string;country:string;rejectStrangers:boolean;showPresence:boolean}
 type Person={id:string;name:string;avatar:string}
 type Entry={user:Person;profile:Pick<Profile,"native"|"learning"|"hsk"|"intro"|"country">;presence?:Presence}
 type Page={rows:Entry[];cursor:string;more:boolean}
@@ -38,12 +38,12 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
  const {user,profile:p}=entry
  const presence=connected?entry.presence:undefined
  return <article style={{height:rowHeight}} className="relative flex items-center gap-3 px-4 py-3">
-  <Link to={"/user/"+user.id} aria-label={user.name} className="relative flex size-14 shrink-0">
+  <Link to={"/user/"+user.id} aria-label={user.name} className={"relative flex size-14 shrink-0 rounded-full "+(presence?.online?"ring-2 ring-teal-400 ring-offset-2 ring-offset-background":"")}>
     <FlagAvatar size={56} country={p.country} label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}>
     <span className="grid size-14 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
     {user.avatar?<img loading="lazy" decoding="async" width={56} height={56} className="size-full rounded-full object-cover" alt="" src={user.avatar}/>:user.name.slice(0,1)}
     </span></FlagAvatar>
-    {presence?.online&&<span aria-label={tr("在线")} className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-background bg-emerald-500"/>}
+
   </Link>
   <div className="min-w-0 flex-1">
    <Link to={"/user/"+user.id} className="block truncate font-semibold">{user.name}</Link>
@@ -116,6 +116,11 @@ function PartnersContent({owner}:{owner:string}) {
   finally{if(profileRequest.current===ctrl){profileRequest.current=null;if(!ctrl.signal.aborted)setProfileLoading(false)}}
  }
  const [params,setParams]=useSearchParams()
+ const navigate=useNavigate()
+ const fromMe=React.useRef(params.get("from")==="me")
+ function closeEditor(){setEditing(false);if(fromMe.current)navigate("/#me",{replace:true})}
+ const info=draft.identity
+ function identity(key:string,value:string){if(info)setDraft({...draft,identity:{...info,[key]:value}})}
  React.useEffect(()=>{
   if(owner && params.get("edit")==="1"){
    const next=new URLSearchParams(params)
@@ -257,10 +262,12 @@ function PartnersContent({owner}:{owner:string}) {
   if(connected&&list===active.current&&list?.more&&!!list.cursor&&!busy&&!error&&!editing&&end>=list.rows.length-4)void load(list.cursor)
  },[list,busy,error,end,load,editing,connected])
  async function save(e:React.FormEvent) {
-  e.preventDefault();setSaving(true);setError("")
+  e.preventDefault()
+  if(info&&info.username.trim()!==profile?.identity?.username&&!window.confirm(tr("修改后请使用新用户名登录，确认修改？")))return
+  setSaving(true);setError("")
   try {
    const p=await directRequest<Profile>(owner,"/api/direct/partner",{method:"POST",headers:{"X-Direct":"1"},body:draft})
-   setProfile(p);setEditing(false)
+   setProfile(p);closeEditor()
   }catch(e){setError(e instanceof Error?tr(e.message):tr("保存失败"))}finally{setSaving(false)}
  }
  function reload(){
@@ -276,8 +283,7 @@ function PartnersContent({owner}:{owner:string}) {
    <div className="mx-auto flex max-w-xl items-center gap-2">
     {!portal&&<Link to="/direct" aria-label={tr("返回消息")}><ArrowLeft size={22}/></Link>}
     {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 text-xs "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} aria-pressed={filters.online===on} onClick={()=>setFilters(f=>f.online===on?f:{...f,online:Boolean(on)})}>{String(label)}</button>)}
-    <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label={tr("编辑语伴资料")} disabled={profileLoading} onClick={()=>void openEditor()}><SquarePen size={19}/></button>
-    <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("筛选")} aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
+    <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label={tr("筛选")} aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
    </div>
    {(profileLoading||profileError)&&<p role="status" className="mx-auto max-w-xl pt-2 text-xs text-muted-foreground">{profileError||tr("正在加载…")}</p>}
    {filter&&<div className="mx-auto mt-2 grid max-w-xl grid-cols-2 gap-2"><Language value={filters.native} onChange={native=>setFilters(f=>({...f,native}))} placeholder={tr("对方母语 · 全部")}/><Language value={filters.learning} onChange={learning=>setFilters(f=>({...f,learning}))} placeholder={tr("对方学习 · 全部")}/><select aria-label={tr("HSK筛选")} className={field} value={filters.hsk} onChange={e=>setFilters(f=>({...f,hsk:e.target.value}))}><option value="0">{tr("全部 HSK")}</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select></div>}
@@ -292,8 +298,14 @@ function PartnersContent({owner}:{owner:string}) {
   </div>
   {editing&&<div className="absolute inset-0 z-10 flex items-end justify-center bg-black/40 sm:items-center">
    <form onSubmit={save} className="max-h-[90%] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-3xl">
-    <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{tr("编辑语伴资料")}</h2><button type="button" aria-label={tr("关闭")} onClick={()=>setEditing(false)}><X size={22}/></button></div>
+    <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{tr("编辑语伴资料")}</h2><button type="button" aria-label={tr("关闭")} onClick={closeEditor}><X size={22}/></button></div>
     <div className="space-y-4">
+     {info&&<>
+      <label className="block text-sm">{tr("昵称")}<input className={field} required maxLength={16} value={info.nickname} onChange={e=>identity("nickname",e.target.value)}/></label>
+      <label className="block text-sm">{tr("登录用户名")}<input className={field} autoCapitalize="none" maxLength={32} value={info.username} onChange={e=>identity("username",e.target.value)}/></label>
+      <label className="block text-sm">{tr("性别")}<select className={field} value={info.gender} onChange={e=>identity("gender",e.target.value)}><option value="">{tr("未设置")}</option><option value="m">{tr("男")}</option><option value="f">{tr("女")}</option></select></label>
+      <label className="block text-sm">{tr("个人简介")}<textarea rows={2} maxLength={280} className={field} value={info.description} onChange={e=>identity("description",e.target.value)}/></label>
+     </>}
      <p className="text-xs leading-loose text-muted-foreground">{tr("公开资料后才能主动打招呼，每24小时最多联系10位新语伴。")}</p>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.visible} onChange={e=>setDraft({...draft,visible:e.target.checked})}/>{tr("公开我的语伴资料")}</label>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.showPresence} onChange={e=>setDraft({...draft,showPresence:e.target.checked})}/>{tr("公开在线及最近活跃状态")}</label>

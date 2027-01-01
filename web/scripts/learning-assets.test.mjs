@@ -214,7 +214,7 @@ test("floating portal reserves only scroll-tail space and retry keeps the frame 
  assert.doesNotMatch(nav,/whitespace-nowrap/)
  assert.match(css,/Noto Sans Myanmar UI/)
  const flags=await read("components/common/flag-avatar.tsx")
- assert.match(flags,/bottom-0 -left-px/)
+ assert.match(flags,/bottom-0 left-0/)
  assert.match(flags,/maskImage:mask/)
  assert.doesNotMatch(partners,/setPortalLanguage|onClick=\{reload\}/)
  assert.doesNotMatch(direct,/UserPlus|找语伴/)

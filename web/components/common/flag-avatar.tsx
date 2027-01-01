@@ -7,12 +7,12 @@ export function FlagAvatar({country,size,label,children}:{country?:string;size:n
   const [failed,setFailed]=useState("")
   if(!country || failed===country || !countries.some(([code])=>code===country))return <>{children}</>
   const d=Math.round(size*23/56)
-  const center=d/2-1
+  const center=d/2
   const mask="radial-gradient(circle at "+center+"px "+(size-d/2)+"px,transparent "+(d/2+0.15)+"px,black "+(d/2+0.85)+"px)"
   return <span className="relative inline-flex shrink-0 align-middle" style={{width:size,height:size}}>
     <span className="inline-flex size-full overflow-hidden rounded-full" style={{maskImage:mask,WebkitMaskImage:mask}}>{children}</span>
     <img alt={label||country} width={d} height={d} decoding="async" loading="lazy"
-      className="pointer-events-none absolute bottom-0 -left-px rounded-full object-cover"
+      className="pointer-events-none absolute bottom-0 left-0 rounded-full object-cover"
       style={{width:d,height:d}} referrerPolicy="no-referrer"
       src={local[country]||"https://flagcdn.com/w40/"+country.toLowerCase()+".png"}
       onError={()=>setFailed(country)}/>
