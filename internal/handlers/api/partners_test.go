@@ -114,3 +114,12 @@ func TestPresenceBatchPrivacy(t *testing.T) {
         if len(allowed)!=want {t.Fatalf("allowed %v, want %d",allowed,want)}
     }
 }
+
+func TestPartnerCountry(t *testing.T) {
+ for _,value:=range []string{"","MM","CN","TH","MY","US"} {
+  if !dmCountry(value){t.Fatalf("valid country rejected: %q",value)}
+ }
+ for _,value:=range []string{"ZZ","my","CN<script>","🇲🇲","中国","123"} {
+  if dmCountry(value){t.Fatalf("invalid country accepted: %q",value)}
+ }
+}

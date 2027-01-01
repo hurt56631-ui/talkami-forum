@@ -155,3 +155,45 @@ test("IP shell revalidates, model reuses immutable bytes, private routes stay ou
   assert.equal((await fetch(base+"/api/direct/media/1",{headers})).status,404)
  }finally{server.closeAllConnections();await new Promise(done=>server.close(done));await rm(directory,{recursive:true,force:true})}
 })
+
+test("Burmese public dictionary covers every original public key and retains interpolation",async()=>{
+ const {default:zh}=await import("../lib/i18n/messages/zh-CN.ts")
+ const {default:my}=await import("../lib/i18n/messages/my-MM.ts")
+ function verify(a,b,path){
+   for(const [key,value] of Object.entries(a)){
+     if(path==="pages"&&key==="install")continue
+     const where=path+"."+key
+     if(typeof value==="string"){
+       assert.equal(typeof b?.[key],"string",where)
+       const tokens=x=>[...x.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]).sort()
+       assert.deepEqual(tokens(value),tokens(b[key]),where)
+       if(value!=="微信"&&/[\u4e00-\u9fff]/.test(value))assert.ok(/[\u1000-\u109f]/.test(b[key]),where)
+     }else verify(value,b?.[key],where)
+   }
+ }
+ for(const key of ["common","dialog","layout","captcha","composables","component","pages","user","meta"])verify(zh[key],my[key],key)
+ const {portalText}=await import("../lib/i18n/portal-text.ts")
+ assert.equal(portalText("my-MM","语伴"),"မိတ်ဖက်")
+ assert.match(portalText("my-MM","还可发送{n}条，对方回复后可继续",{n:3}),/3/)
+ assert.equal(portalText("zh-CN","我的收藏"),"我的收藏")
+ const {presenceLabel}=await import("../components/partner-presence.ts")
+ assert.equal(presenceLabel({online:true},100000,"my-MM"),"အွန်လိုင်း")
+})
+
+test("embedded nav starts hidden; parent has one nav and a recovery handshake",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8")
+ const [html,chrome,nav,partners,comment,worker]=await Promise.all(["learning-static/index.html","components/layout/layout-chrome.tsx","components/layout/portal-nav.tsx","app/routes/partners.tsx","components/comment/index.tsx","learning-static/sw.js"].map(read))
+ assert.match(html,/^.*dataset\.portalEmbedded="true"/)
+ assert.match(html,/<nav hidden id="bottom-nav"/)
+ assert.match(html,/ready-check/)
+ assert.match(chrome,/setReady\(true\)/)
+ assert.match(chrome,/send\("ready-check"\)/)
+ assert.equal([...chrome.matchAll(/<PortalNav /g)].length,1)
+ assert.match(nav,/label: "社区".*Icon: Newspaper/)
+ assert.match(nav,/label: "语伴".*my:"မိတ်ဖက်".*Icon: UsersRound/)
+ assert.doesNotMatch(partners,/FollowButton|onFollow=/)
+ assert.doesNotMatch(comment,/direct\?peer=/)
+ assert.match(partners,/draft\.country/)
+ assert.match(worker,/if\(u\.pathname==='\/talkami-portal-config\.js'\)return/)
+})

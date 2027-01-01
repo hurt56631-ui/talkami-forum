@@ -39,7 +39,7 @@ import type {
   Category,
   UserSummary,
 } from "@/lib/api/types"
-import { useI18n } from "@/lib/i18n/provider"
+import { useI18n, usePortalText } from "@/lib/i18n/provider"
 import { formatDate } from "@/lib/format"
 import {
   getFirstCategoryId,
@@ -717,6 +717,7 @@ export function TopicCreateForm({
   categories: Category[]
   type: number
 }) {
+  const tr=usePortalText()
   const router = useRouter()
   const canTeach = userCanTeach(currentUser)
   const { t } = useI18n()
@@ -814,7 +815,7 @@ export function TopicCreateForm({
       return
     }
     if (audioBusy) {
-      msgWarning("请等待音频上传完成")
+      msgWarning(tr("请等待音频上传完成"))
       return
     }
     if (attachmentUploading) {
@@ -1007,7 +1008,7 @@ export function TopicCreateForm({
 
         {form.type === 0 && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
         <details className="mb-3 rounded-lg border px-3 py-2">
-          <summary className="cursor-pointer text-sm text-muted-foreground">更多设置</summary>
+          <summary className="cursor-pointer text-sm text-muted-foreground">{tr("更多设置")}</summary>
         {form.type !== 1 && form.type !== 2 && config?.enableHideContent ? (
           <div className="field">
             <ContentEditor topic allowImages={canTeach}
@@ -1159,3 +1160,4 @@ export function TopicCreateForm({
     </>
   )
 }
+

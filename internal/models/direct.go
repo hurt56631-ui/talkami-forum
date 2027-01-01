@@ -28,8 +28,10 @@ type PartnerProfile struct {
  Native string `gorm:"size:12;index:idx_partner_native,priority:2" json:"native"`
  Learning string `gorm:"size:12;index:idx_partner_learning,priority:2" json:"learning"`
  HSK int `gorm:"not null;default:0;index:idx_partner_hsk,priority:2" json:"hsk"`
+ Country string `gorm:"size:2;not null;default:''" json:"country"`
  Intro string `gorm:"size:280" json:"intro"`
  ShowPresence bool `gorm:"not null;default:false" json:"showPresence"`
  RejectStrangers bool `gorm:"not null;default:false" json:"rejectStrangers"`
 }
+
 

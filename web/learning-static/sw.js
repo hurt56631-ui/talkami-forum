@@ -1,5 +1,5 @@
-const CACHE='talkami-forum-learning-v2';
-const ASSETS=['./talkami-portal-config.js','./learning-app.html','./libretts.js','./shuotts-worker.js','./patterns-v2.js','./patterns-v2.css','./learning/patterns/catalog.json','./app-v7.js?v=20261230-books','./practical-sync-v1.js','./app-v7.css','./study.js','./study.css','./scene-practice.js','./scene-practice.css','./tutor.js','./tutor-chat.js','./tutor.css','./vendor/markdown-it.js','./phrase-data-v3.js','./grammar-v10.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./word-learning.html','./learning-ui/word-app.js','./learning-ui/word-app.js?v=20261224-libretts','./learning-ui/word-app.css','./learning/words/catalog.json?v=20261220-1','./learning/words/hsk30_reviewed_words_v2.json?v=20261216-2','./learning/words/hsk30_reviewed_examples_v1.json?v=20261216-2'];
+const CACHE='talkami-forum-learning-v3';
+const ASSETS=['./learning-app.html','./libretts.js','./shuotts-worker.js','./patterns-v2.js','./patterns-v2.css','./learning/patterns/catalog.json','./app-v7.js?v=20261230-books','./practical-sync-v1.js','./app-v7.css','./study.js','./study.css','./scene-practice.js','./scene-practice.css','./tutor.js','./tutor-chat.js','./tutor.css','./vendor/markdown-it.js','./phrase-data-v3.js','./grammar-v10.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./word-learning.html','./learning-ui/word-app.js','./learning-ui/word-app.js?v=20261224-libretts','./learning-ui/word-app.css','./learning/words/catalog.json?v=20261220-1','./learning/words/hsk30_reviewed_words_v2.json?v=20261216-2','./learning/words/hsk30_reviewed_examples_v1.json?v=20261216-2'];
 const INDEX=new URL('./learning-app.html',self.registration.scope).href;
 const PATHS=new Set(ASSETS.map(p=>new URL(p,self.registration.scope).pathname));
 const ROOT=new URL('./',self.registration.scope).pathname;
@@ -7,6 +7,7 @@ self.addEventListener('install',event=>{self.skipWaiting();event.waitUntil((asyn
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const next=await caches.open(CACHE);for(const k of await caches.keys())if(k.startsWith('talkami-forum-learning-')&&k!==CACHE){const old=await caches.open(k);for(const req of await old.keys()){const p=new URL(req.url).pathname;if(/^\/(?:audio\/|learning\/words\/)/.test(p)&&!await next.match(req)){const hit=await old.match(req);if(hit)await next.put(req,hit).catch(()=>{})}}await caches.delete(k)}await self.clients.claim()})())});
 self.addEventListener('fetch',event=>{
  const r=event.request,u=new URL(r.url);
+ if(u.pathname==='/talkami-portal-config.js')return;
  if(r.method!=='GET'||u.origin!==self.location.origin||r.headers.has('range'))return;
  if(r.mode==='navigate'&&u.pathname===ROOT){
    event.respondWith(fetch(r).catch(async()=>{const c=await caches.open(CACHE);return (await c.match(INDEX))||new Response('Offline content unavailable',{status:503})}));

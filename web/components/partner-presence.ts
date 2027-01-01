@@ -1,10 +1,10 @@
 export type Presence={online:boolean;lastActive?:number}
-export function presenceLabel(p?:Presence,now=Date.now()) {
+export function presenceLabel(p?:Presence,now=Date.now(),locale="zh-CN") {
  if(!p)return ""
- if(p.online)return "在线"
- if(!p.lastActive||now-p.lastActive>86400000)return "离线"
+ if(p.online)return (locale==="my-MM"?"အွန်လိုင်း":"在线")
+ if(!p.lastActive||now-p.lastActive>86400000)return (locale==="my-MM"?"အော့ဖ်လိုင်း":"离线")
  const minutes=Math.max(1,Math.round((now-p.lastActive)/60000))
- return minutes<60?minutes+"分钟前活跃":Math.floor(minutes/60)+"小时前活跃"
+ return minutes<60?(locale==="my-MM"? "လွန်ခဲ့သော "+minutes+" မိနစ်":minutes+"分钟前活跃"):(locale==="my-MM"?"လွန်ခဲ့သော "+Math.floor(minutes/60)+" နာရီ":Math.floor(minutes/60)+"小时前活跃")
 }
 
 export function partnerWindow(length:number,scroll:number,height:number,rowHeight:number,overscan=4) {

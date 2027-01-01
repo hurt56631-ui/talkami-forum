@@ -36,7 +36,7 @@ import { PERMISSIONS } from "@/lib/auth/permissions.generated"
 import { uploadCommunityImage } from "@/components/editor/upload"
 import { userCanTeach, userHasPermission } from "@/lib/auth/roles"
 import { prettyDate } from "@/lib/format"
-import { useI18n } from "@/lib/i18n/provider"
+import { useI18n, usePortalText } from "@/lib/i18n/provider"
 import { useAppConfig, useCurrentUser } from "@/components/app/app-provider"
 import { buildSigninHref, toast, useToastActions } from "@/lib/toast"
 import { cn } from "@/lib/utils"
@@ -128,6 +128,7 @@ function useCommentActions() {
 }
 
 function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{value:ReplyValue;onText:(v:string)=>void;onVoice:(v?:Clip)=>void;onImages:(v:ImageInfo[])=>void;busy:boolean;onBusy:(v:boolean)=>void;onSubmit:()=>void}) {
+  const tr=usePortalText()
   const teacher=userCanTeach(useCurrentUser())
   const {catchError}=useToastActions()
   const imageInput=React.useRef<HTMLInputElement>(null)
@@ -144,17 +145,17 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
     } catch(error){catchError(error)} finally{setUploading(false)}
   }
   return <div className="rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
-    {!!value.imageList.length && <div className="flex flex-wrap gap-2 px-2 py-2">{value.imageList.map((image,i)=><div key={i} className="relative"><img src={imageSrc(image)} alt="" className="size-14 rounded-lg object-cover"/><button type="button" disabled={uploading||busy} aria-label="移除图片" onClick={()=>onImages(value.imageList.filter((_,index)=>index!==i))} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-background border"><X size={13}/></button></div>)}</div>}
+    {!!value.imageList.length && <div className="flex flex-wrap gap-2 px-2 py-2">{value.imageList.map((image,i)=><div key={i} className="relative"><img src={imageSrc(image)} alt="" className="size-14 rounded-lg object-cover"/><button type="button" disabled={uploading||busy} aria-label={tr("移除图片")} onClick={()=>onImages(value.imageList.filter((_,index)=>index!==i))} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-background border"><X size={13}/></button></div>)}</div>}
     <div className="flex flex-wrap items-end gap-1">
       <AudioInput lesson={teacher} allowRecording recordOnly={!teacher} compact disabled={uploading} value={value.voice} onChange={onVoice} onBusy={onBusy}/>
-      {teacher && <><input hidden ref={imageInput} type="file" accept="image/*" multiple onChange={e=>{void addImages(e.target.files);e.target.value=""}}/><button type="button" disabled={busy||uploading||value.imageList.length>=9} aria-label="添加图片" title="添加图片" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-40" onClick={()=>imageInput.current?.click()}><ImagePlus size={20}/></button></>}
-      <textarea aria-label="回复内容" placeholder="说点什么…" rows={1} value={value.content} maxLength={5000}
+      {teacher && <><input hidden ref={imageInput} type="file" accept="image/*" multiple onChange={e=>{void addImages(e.target.files);e.target.value=""}}/><button type="button" disabled={busy||uploading||value.imageList.length>=9} aria-label={tr("添加图片")} title={tr("添加图片")} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-40" onClick={()=>imageInput.current?.click()}><ImagePlus size={20}/></button></>}
+      <textarea aria-label={tr("回复内容")} placeholder={tr("说点什么…")} rows={1} value={value.content} maxLength={5000}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{onText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(112,e.target.scrollHeight)+"px"}}/>
-      <button type="button" aria-label="发送回复" disabled={busy||uploading||(!value.content.trim()&&!value.voice&&!value.imageList.length)} onClick={onSubmit}
+      <button type="button" aria-label={tr("发送回复")} disabled={busy||uploading||(!value.content.trim()&&!value.voice&&!value.imageList.length)} onClick={onSubmit}
         className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
     </div>
-    {uploading&&<p role="status" className="px-3 text-xs text-muted-foreground">正在上传图片…</p>}
+    {uploading&&<p role="status" className="px-3 text-xs text-muted-foreground">{tr("正在上传图片…")}</p>}
   </div>
 }
 
@@ -288,6 +289,7 @@ function CommentSubList({
   replyCount?: number
   onReply: (comment: Comment) => void
 }) {
+  const tr=usePortalText()
   const { t, currentUser, catchError, msgSignIn } = useCommentActions()
   const [replies, setReplies] = React.useState(data)
   const [loadingMore, setLoadingMore] = React.useState(false)
@@ -572,7 +574,7 @@ function CommentSubList({
               disabled={loadingMore}
               onClick={() => void loadMore()}
             >
-              <span>{replies.results?.length ? t("component.comment.subList.loadMore") : "查看 "+replyCount+" 条回复"}</span>
+              <span>{replies.results?.length ? t("component.comment.subList.loadMore") : tr("查看{n}条回复",{n:replyCount})}</span>
               <ChevronRight className="h-[13px] w-[13px] rotate-90" />
             </button>
           </div>
@@ -613,6 +615,7 @@ function CommentItem({
   onChanged: (comment: Comment) => void
   onDeleted: (comment: Comment) => void
 }) {
+  const tr=usePortalText()
   const { t, currentUser, catchError, msgSignIn } = useCommentActions()
   const teacher = React.useContext(TeacherContext)
   const lesson = React.useContext(LessonContext)
@@ -796,10 +799,9 @@ function CommentItem({
           </div>
           <div>
             {teacher && (lesson || teacher === comment.user.id) && <div className="my-1 flex flex-wrap items-center gap-2 text-xs">
-              {teacher === comment.user.id ? <strong className="text-teal-600">楼主</strong> :
-                lesson && <span className={comment.reviewed ? "rounded-full bg-teal-100 px-2 py-1 text-teal-800" : "rounded-full bg-amber-50 px-2 py-1 text-amber-800"}>{comment.reviewed ? "已批改" : "待批改"}</span>}
-              {lesson && teacher === currentUser?.id && teacher !== comment.user.id && <button type="button" disabled={savingReview} onClick={review}>{comment.reviewed ? "撤销批改" : "标为已批改"}</button>}
-              {currentUser && currentUser.id !== comment.user.id && <Link href={"/direct?peer="+comment.user.id} className="text-teal-600">私聊</Link>}
+              {teacher === comment.user.id ? <strong className="text-teal-600">{tr("楼主")}</strong> :
+                lesson && <span className={comment.reviewed ? "rounded-full bg-teal-100 px-2 py-1 text-teal-800" : "rounded-full bg-amber-50 px-2 py-1 text-amber-800"}>{comment.reviewed ? tr("已批改") : tr("待批改")}</span>}
+              {lesson && teacher === currentUser?.id && teacher !== comment.user.id && <button type="button" disabled={savingReview} onClick={review}>{comment.reviewed ? tr("撤销批改") : tr("标为已批改")}</button>}
             </div>}
             {commentContent(comment)}
             {comment.voiceUrl && <VoiceBubble src={comment.voiceUrl}/>}
@@ -953,6 +955,7 @@ export function CommentSection({
   initialData?: PageData<Comment>
   onCreated?: (comment: Comment) => void
 }) {
+  const tr=usePortalText()
   const { t } = useI18n()
   const pathname = usePathname()
   const config = useAppConfig()
@@ -1010,7 +1013,7 @@ export function CommentSection({
       const ret = await apiFetch<PageData<Comment>>("/api/comment/comments", {params:{entityType,entityId,teacher:onlyTeacher ? 0 : 1}})
       setPageData({...ret,results:ret.results || []})
       setOnlyTeacher(!onlyTeacher)
-    } catch {setFilterError("加载失败，请重试")} finally {setLoading(false)}
+    } catch {setFilterError(tr("加载失败，请重试"))} finally {setLoading(false)}
   }
 
   function onCommentCreated(comment: Comment) {
@@ -1055,7 +1058,7 @@ export function CommentSection({
     <section id="JComment" className="flex flex-col rounded-lg bg-background p-3 md:p-4 max-md:rounded-none">
       <div className="flex text-base font-medium text-foreground">
         <span>{title || t("component.comment.title")}</span>
-        {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? "全部跟帖" : "只看楼主"}</button>}
+        {teacher && <button type="button" disabled={loading} aria-pressed={onlyTeacher} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterTeacher}>{onlyTeacher ? tr("全部跟帖") : tr("只看楼主")}</button>}
         {filterError && <span role="alert">{filterError}</span>}
         {commentCount && commentCount > 0 ? (
           <span>&nbsp;{commentCount}</span>
@@ -1129,3 +1132,4 @@ export function CommentSection({
     </section>
   )
 }
+

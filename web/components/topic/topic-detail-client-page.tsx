@@ -29,7 +29,7 @@ import type {
   TopicHideContent,
   UserSummary,
 } from "@/lib/api/types"
-import { useI18n } from "@/lib/i18n/provider"
+import { useI18n, usePortalText } from "@/lib/i18n/provider"
 import { useRouteData, useRouteSegment } from "@/lib/spa-route"
 import { markTopicRead } from "@/lib/topic-read"
 import { useDocumentTitle } from "@/lib/use-document-title"
@@ -52,6 +52,7 @@ export function TopicDetailClientPage({
 }: {
   initialTopic?: Topic
 }) {
+  const tr=usePortalText()
   const id = useRouteSegment(1)
   const { t } = useI18n()
   const currentUser = useCurrentUser()
@@ -150,7 +151,7 @@ export function TopicDetailClientPage({
       className="max-md:!m-0 max-md:!p-0" asideClassName="!h-auto self-stretch max-md:!hidden"
     >
       <div className="main-content no-padding no-bg space-y-2 max-md:!m-0 max-md:!p-0">
-        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b bg-background px-3 md:hidden"><Link href="/" aria-label="返回论坛"><ChevronLeft size={25}/></Link><strong>话题</strong></header>
+        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b bg-background px-3 md:hidden"><Link href="/" aria-label={tr("返回论坛")}><ChevronLeft size={25}/></Link><strong>{tr("话题")}</strong></header>
         {topic.status === 2 ? (
           <div className="my-5 w-full rounded-md border border-amber-300 bg-amber-100 px-4 py-3 text-amber-800">
             {t("pages.topic.detail.pending")}
@@ -213,3 +214,4 @@ export function TopicDetailClientPage({
     </MainShell>
   )
 }
+

@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next"
 
 import enUS from "./messages/en-US"
 import zhCN from "./messages/zh-CN"
+import myMM from "./messages/my-MM"
 import zhTW from "./messages/zh-TW"
 
 export type Locale = keyof typeof messages
@@ -12,6 +13,7 @@ export const messages = {
   "en-US": enUS,
   "zh-CN": zhCN,
   "zh-TW": zhTW,
+  "my-MM": myMM,
 } as const
 
 export const supportedLocales = Object.keys(messages) as Locale[]
@@ -20,10 +22,11 @@ const resources = {
   "en-US": { translation: enUS },
   "zh-CN": { translation: zhCN },
   "zh-TW": { translation: zhTW },
+  "my-MM": { translation: myMM },
 }
 
 const i18nextOptions = {
-  fallbackLng: { "zh-TW": ["zh-CN", "en-US"], default: ["en-US"] },
+  fallbackLng: { "my-MM": ["zh-CN", "en-US"], "zh-TW": ["zh-CN", "en-US"], default: ["en-US"] },
   supportedLngs: supportedLocales,
   defaultNS: "translation",
   interpolation: {
@@ -40,7 +43,7 @@ const i18nextOptions = {
 } as const
 
 export function normalizeLocale(value: unknown): Locale {
-  return value === "zh-CN" || value === "zh-TW" ? value : "en-US"
+  return value === "zh-CN" || value === "zh-TW" || value === "my-MM" ? value : "en-US"
 }
 
 export function createI18nextInstance(locale: Locale = "en-US"): I18nextInstance {
@@ -70,3 +73,4 @@ void i18n.use(initReactI18next).init({
   ...i18nextOptions,
   lng: "en-US",
 })
+

@@ -1,3 +1,4 @@
+import { usePortalText } from "@/lib/i18n/provider"
 "use client"
 
 import * as React from "react"
@@ -22,6 +23,7 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal, r
   onChange: (value?: Clip) => void
   onBusy: (busy: boolean) => void
 }) {
+  const tr=usePortalText()
   const [status, setStatus] = React.useState<"idle" | "waiting" | "recording" | "uploading">("idle")
   const [error, setError] = React.useState("")
   const [seconds, setSeconds] = React.useState(0)
@@ -61,7 +63,7 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal, r
 
   async function upload(blob: Blob, recorded=false) {
     const max=recorded?4:limit
-    if (!blob.size || blob.size > max * 1024 * 1024) return finish("文件为空或超过 " + max + " MB")
+    if (!blob.size || blob.size > max * 1024 * 1024) return finish(tr("文件为空或超过 {n} MB",{n:max}))
     setError("")
     if (onLocal) { onLocal(blob); finish(); return }
     setStatus("uploading")
@@ -73,7 +75,7 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal, r
       if (mounted.current) onChange(clip)
       finish()
     } catch (err) {
-      finish(err instanceof Error ? err.message : "上传失败，请重试")
+      finish(err instanceof Error ? err.message : tr("上传失败，请重试"))
     }
   }
 
@@ -97,7 +99,7 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal, r
         rec.onstop = null
         window.clearInterval(timer.current)
         rec.stream.getTracks().forEach(track => track.stop())
-        finish("录音失败，请重试")
+        finish(tr("录音失败，请重试"))
       }
       rec.onstop = () => {
         window.clearInterval(timer.current)
@@ -116,38 +118,39 @@ export function AudioInput({ lesson = false, value, onChange, onBusy, onLocal, r
       }, 500)
     } catch {
       stream?.getTracks().forEach(track => track.stop())
-      finish("请在 HTTPS 页面允许麦克风权限")
+      finish(tr("请在 HTTPS 页面允许麦克风权限"))
     }
   }
 
   return <div className={compact ? "max-w-full min-w-0" : "my-1 space-y-2"}>
     {value ? <div className="flex items-center gap-2">
       <VoiceBubble src={value.url}/>
-      <button type="button" className={action} onClick={() => onChange()}><X size={15}/>移除</button>
+      <button type="button" className={action} onClick={() => onChange()}><X size={15}/>{tr("移除")}</button>
     </div> : <div className="flex flex-wrap items-center gap-2">
       {allowRecording && (status === "recording" ?
         <div className="flex w-full items-center gap-2 rounded-full bg-muted px-2 py-1">
           <span className="size-2 animate-pulse rounded-full bg-red-500"/><span className="text-sm font-medium tabular-nums">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</span>
-          <button type="button" aria-label="取消录音" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-background" onClick={cancelRecording}><X size={18}/></button>
-          <button type="button" aria-label="结束录音" className="ml-auto grid size-9 place-items-center rounded-full bg-red-500 text-white" onClick={()=>recorder.current?.stop()}><Square size={14} fill="currentColor"/></button>
+          <button type="button" aria-label={tr("取消录音")} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-background" onClick={cancelRecording}><X size={18}/></button>
+          <button type="button" aria-label={tr("结束录音")} className="ml-auto grid size-9 place-items-center rounded-full bg-red-500 text-white" onClick={()=>recorder.current?.stop()}><Square size={14} fill="currentColor"/></button>
         </div> :
-        <button type="button" disabled={disabled || status !== "idle"} aria-label="录制语音" className={compact ? "grid size-10 shrink-0 place-items-center rounded-full text-foreground hover:bg-muted disabled:opacity-50" : action} onClick={record}><Mic size={21}/>{compact ? null : onLocal ? "录音" : "录音回复"}</button>)}
+        <button type="button" disabled={disabled || status !== "idle"} aria-label={tr("录制语音")} className={compact ? "grid size-10 shrink-0 place-items-center rounded-full text-foreground hover:bg-muted disabled:opacity-50" : action} onClick={record}><Mic size={21}/>{compact ? null : onLocal ? "录音" : "录音回复"}</button>)}
       {!recordOnly && <><input hidden ref={input} type="file" accept="audio/*" onChange={event => {
         const file = event.target.files?.[0]
         event.target.value = ""
         if (file && !recordOnly) void upload(file)
       }}/>
-      <button type="button" aria-label="上传音频" title="上传音频" className={compact?"grid size-10 shrink-0 place-items-center rounded-full text-foreground hover:bg-muted disabled:opacity-50":action} disabled={disabled || status !== "idle"} onClick={() => input.current?.click()}><Upload size={compact?19:15}/>{compact?null:lesson ? "添加音频" : "选音频"}</button></>}
-      {(!compact || status !== "idle") && <span role="status" className="text-xs text-muted-foreground">{status === "uploading" ? "正在上传…" : status === "waiting" ? "等待麦克风授权…" : status === "recording" ? "" : (lesson ? "MP3 / WAV / M4A · 16 MB" : "录音最长 2 分钟 · 文件 4 MB")}</span>}
+      <button type="button" aria-label={tr("上传音频")} title={tr("上传音频")} className={compact?"grid size-10 shrink-0 place-items-center rounded-full text-foreground hover:bg-muted disabled:opacity-50":action} disabled={disabled || status !== "idle"} onClick={() => input.current?.click()}><Upload size={compact?19:15}/>{compact?null:lesson ? "添加音频" : "选音频"}</button></>}
+      {(!compact || status !== "idle") && <span role="status" className="text-xs text-muted-foreground">{status === "uploading" ? tr("正在上传…") : status === "waiting" ? tr("等待麦克风授权…") : status === "recording" ? "" : (lesson ? "MP3 / WAV / M4A · 16 MB" : "录音最长 2 分钟 · 文件 4 MB")}</span>}
     </div>}
     {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
   </div>
 }
 
 export function TopicAudioEditor({clips,onChange,onBusy,allowUpload=true}:{clips:Clip[];onChange:(v:Clip[])=>void;onBusy:(v:boolean)=>void;allowUpload?:boolean}) {
+  const tr=usePortalText()
  return <section className="my-2 space-y-1">
-  <div className="flex items-center justify-between text-sm font-medium"><span>{allowUpload?"教学音频（可选）":"录音（可选）"}</span><span className="text-xs text-muted-foreground">{clips.length}/8</span></div>
-  {clips.map((clip,i)=><div key={clip.key} className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{i+1}</span><VoiceBubble src={clip.url}/><button type="button" aria-label="移除音频" className="ml-auto p-2" onClick={()=>onChange(clips.filter(c=>c.key!==clip.key))}><X size={16}/></button></div>)}
+  <div className="flex items-center justify-between text-sm font-medium"><span>{allowUpload?tr("教学音频（可选）"):tr("录音（可选）")}</span><span className="text-xs text-muted-foreground">{clips.length}/8</span></div>
+  {clips.map((clip,i)=><div key={clip.key} className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{i+1}</span><VoiceBubble src={clip.url}/><button type="button" aria-label={tr("移除音频")} className="ml-auto p-2" onClick={()=>onChange(clips.filter(c=>c.key!==clip.key))}><X size={16}/></button></div>)}
   {clips.length<8 && <AudioInput compact allowRecording lesson={allowUpload} recordOnly={!allowUpload} onBusy={onBusy} onChange={clip=>{if(clip)onChange([...clips,clip].slice(0,8))}}/>}
  </section>
 }
@@ -158,6 +161,7 @@ export function LessonPanel({urls}:{urls:string[]}) {
 }
 let playing: HTMLAudioElement | undefined
 export function VoiceBubble({src}: {src:string}) {
+  const tr=usePortalText()
   const audio = React.useRef<HTMLAudioElement>(null)
   const [active,setActive] = React.useState(false)
   const [at,setAt] = React.useState(0)
@@ -180,7 +184,7 @@ export function VoiceBubble({src}: {src:string}) {
       onEnded={() => { setActive(false); setAt(duration) }}
       onTimeUpdate={e => {setAt(e.currentTarget.currentTime);updateDuration(e.currentTarget)}}
       onLoadedMetadata={e=>updateDuration(e.currentTarget)} onDurationChange={e=>updateDuration(e.currentTarget)} />
-    <button type="button" aria-label={active ? "暂停语音" : "播放语音"}
+    <button type="button" aria-label={active ? tr("暂停语音") : tr("播放语音")}
       className="grid size-9 shrink-0 place-items-center rounded-full text-foreground hover:bg-background"
       onClick={async () => {
         const node = audio.current
@@ -195,13 +199,14 @@ export function VoiceBubble({src}: {src:string}) {
       {active ? <Pause size={18}/> : <Play fill="currentColor" size={18}/>}
     </button>
     <div className="min-w-0 flex-1">
-      <input type="range" aria-label="播放进度" min={0} max={duration||1} step={0.1} value={Math.min(at,duration||0)} disabled={!duration}
+      <input type="range" aria-label={tr("播放进度")} min={0} max={duration||1} step={0.1} value={Math.min(at,duration||0)} disabled={!duration}
         className="block h-4 w-full cursor-pointer accent-slate-500 disabled:opacity-40"
         onChange={e=>{const node=audio.current;if(node&&duration){const v=Number(e.target.value);try{node.currentTime=v;setAt(v)}catch{}}}}/>
-      <div className="flex justify-between gap-1 text-[10px] tabular-nums text-muted-foreground"><span>{failed?"播放失败":time(at)}</span><span>{duration?time(duration):"--:--"}</span></div>
+      <div className="flex justify-between gap-1 text-[10px] tabular-nums text-muted-foreground"><span>{failed?tr("播放失败"):time(at)}</span><span>{duration?time(duration):"--:--"}</span></div>
     </div>
-    <select aria-label="播放速度" value={rate} className="max-w-[58px] shrink-0 rounded-md bg-transparent px-0.5 py-1 text-xs font-medium text-muted-foreground" onChange={e=>{const v=Number(e.target.value);setRate(v);if(audio.current)audio.current.playbackRate=v}}>
+    <select aria-label={tr("播放速度")} value={rate} className="max-w-[58px] shrink-0 rounded-md bg-transparent px-0.5 py-1 text-xs font-medium text-muted-foreground" onChange={e=>{const v=Number(e.target.value);setRate(v);if(audio.current)audio.current.playbackRate=v}}>
       {[0.5,0.75,1,1.25,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}
     </select>
   </div>
 }
+
