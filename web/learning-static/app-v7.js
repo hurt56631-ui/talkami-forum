@@ -326,18 +326,31 @@ function handleV3Click(e){
  return true;
 }
 let deferredInstall=null,pwaReg=null,pwaReady=false,pwaInstalling=false;
-function standalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function installController(){try{return window.parent.TalkamiPWA}catch{return window.TalkamiPWA}}
 function addInstallPanel(){
  const page=$('.page',viewport);if(!page||$('#pwa-panel'))return;
- page.insertAdjacentHTML('beforeend','<section id="pwa-panel" class="pwa-panel"><div class="pwa-title">'+svg('home')+'<strong>'+T('安装 Talkami','Talkami ထည့်သွင်းရန်')+'</strong></div><p id="pwa-status"></p><div class="pwa-actions"><button type="button" data-pwa-install>'+T('添加到主屏幕','ပင်မမျက်နှာပြင်သို့ ထည့်ရန်')+'</button><button type="button" data-pwa-update>'+T('检查更新','အပ်ဒိတ် စစ်ရန်')+'</button></div><p class="pwa-help">'+T('在 Chrome 或 Safari 中打开，使用浏览器菜单添加到主屏幕。Telegram 内置浏览器可能不支持安装。离线仅支持已缓存的已开放教材，不保证设备朗读离线可用。','Chrome သို့မဟုတ် Safari တွင် ဖွင့်၍ ပင်မမျက်နှာပြင်သို့ ထည့်နိုင်ပါသည်။ သိမ်းထားသော နမူနာသင်ခန်းစာများသာ အော့ဖ်လိုင်း အသုံးပြုနိုင်ပါသည်။')+'</p></section>');updatePWAStatus()
+ page.insertAdjacentHTML('beforeend','<section id="pwa-panel" class="pwa-panel"><div class="pwa-title">'+svg('home')+'<strong>'+T('安装 Talkami','Talkami ထည့်သွင်းရန်')+'</strong></div><p id="pwa-status"></p><div class="pwa-actions"><button type="button" data-pwa-install>'+T('安装应用','အက်ပ်ထည့်ရန်')+'</button><button type="button" data-pwa-update>'+T('检查更新','အပ်ဒိတ် စစ်ရန်')+'</button></div></section>');updatePWAStatus()
 }
-function updatePWAStatus(){const status=$('#pwa-status');if(!status)return;status.textContent=standalone()?T('已在独立应用模式运行','အက်ပ်ပုံစံဖြင့် အသုံးပြုနေပါသည်'):pwaReady?T('已开放教材已准备离线使用','အော့ဖ်လိုင်း သင်ခန်းစာများ အဆင်သင့်ဖြစ်ပါပြီ'):T('首次联网打开后准备离线教材','အင်တာနက်ဖြင့် ပထမဆုံးဖွင့်ပါ');const b=$('[data-pwa-install]',viewport);if(b)b.hidden=standalone()}
-async function installPWA(){if(deferredInstall){try{await deferredInstall.prompt();await deferredInstall.userChoice}catch(_){}deferredInstall=null;updatePWAStatus()}else toast(T('请在浏览器菜单中选择“添加到主屏幕”或“安装应用”。','ဘရောက်ဇာမီနူးမှ ပင်မမျက်နှာပြင်သို့ ထည့်ပါ။'))}
-async function checkPWAUpdate(){if(!pwaReg){toast(T('请在支持 PWA 的浏览器中打开。','PWA ထောက်ပံ့သော ဘရောက်ဇာဖြင့် ဖွင့်ပါ။'));return}try{await pwaReg.update();toast(T('已检查更新；重新打开应用可获取新版。','အပ်ဒိတ် စစ်ဆေးပြီးပါပြီ။ အက်ပ်ကို ပြန်ဖွင့်ပါ။'))}catch(_){toast(T('暂时无法检查更新，请检查网络。','အင်တာနက် စစ်ဆေးပါ။'))}}
+function updatePWAStatus(){
+ const status=$('#pwa-status');if(!status)return;
+ const s=installController()?.state();
+ status.textContent=!s?.secure?T('安装需要 HTTPS 安全连接。','HTTPS လိုအပ်ပါတယ်။'):s.installed?T('已在独立应用模式运行','အက်ပ်ပုံစံနဲ့ သုံးနေပါတယ်။'):s.waiting?T('有新版，点击检查更新即可启用。','ဗားရှင်းအသစ် ရှိပါတယ်။'):s.failed?T('安装服务未就绪，请刷新重试。','စာမျက်နှာ ပြန်ဖွင့်ပါ။'):s.available?T('可以安装到手机桌面。','ပင်မမျက်နှာပြင်မှာ ထည့်လို့ရပါပြီ။'):T('Chrome 或 Safari 菜单也可添加到主屏幕。','Chrome ဒါမှမဟုတ် Safari မီနူးကနေ ပင်မမျက်နှာပြင်မှာ ထည့်ပါ။');
+ const b=$('[data-pwa-install]',viewport);if(b)b.hidden=!!s?.installed;
+}
+async function installPWA(){
+ const result=await installController()?.install();
+ if(result==='https')toast(T('请通过 HTTPS 域名打开网站。','HTTPS နဲ့ ဖွင့်ပါ။'));
+ else if(!result||result==='menu')toast(T('Chrome：菜单 → 安装应用；Safari：分享 → 添加到主屏幕。','Chrome မီနူး ဒါမှမဟုတ် Safari Share ကနေ ပင်မမျက်နှာပြင်မှာ ထည့်ပါ။'));
+ updatePWAStatus();
+}
+async function checkPWAUpdate(){
+ const result=await installController()?.update();
+ toast(result==='updating'?T('正在更新…','အပ်ဒိတ် လုပ်နေတယ်…'):result==='current'?T('已是最新版本','နောက်ဆုံးဗားရှင်းပါ။'):result==='downloading'?T('正在下载更新，稍后再检查','အပ်ဒိတ် ဒေါင်းနေတယ်…'):T('暂时无法检查更新，请稍后重试。','အပ်ဒိတ် စစ်မရသေးပါ။'));
+ updatePWAStatus()
+}
 function initPWA(){
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;updatePWAStatus()});window.addEventListener('appinstalled',()=>{deferredInstall=null;updatePWAStatus()});
- if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{pwaReg=r;return navigator.serviceWorker.ready}).then(()=>{pwaReady=true;updatePWAStatus()}).catch(()=>{pwaReady=false;updatePWAStatus()});
+ try{window.parent.addEventListener('talkami-pwa-change',updatePWAStatus)}catch{}
+ updatePWAStatus();
 }
 
 // Stable scene-based colors; these colors are decorative, not difficulty labels.
@@ -457,4 +470,3 @@ function bindPhraseCardPress(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPhraseHold()});
 }
 function initViewportHeight(){const sync=()=>{const h=Math.min(window.innerHeight||Infinity,window.visualViewport?.height||Infinity);if(Number.isFinite(h)&&h>100)document.documentElement.style.setProperty('--app-height',Math.floor(h)+'px')};sync();window.addEventListener('resize',sync,{passive:true});window.visualViewport?.addEventListener('resize',sync,{passive:true})}
-

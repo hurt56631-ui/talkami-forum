@@ -39,6 +39,7 @@ RUN node scripts/build-learning.mjs \
 	&& rm -rf build \
 	&& mv build-ssr build \
 	&& mv build-spa build/spa
+RUN apk add --no-cache chromium && node scripts/test-pwa-chrome.mjs
 RUN pnpm prune --prod
 
 FROM golang:1.26-alpine AS server-builder

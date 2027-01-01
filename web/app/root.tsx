@@ -107,6 +107,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/icons/icon-192.png" />
+        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+        <meta name="theme-color" content="#f5f7fb" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <script src="/pwa.js" defer />
         <Meta />
         <Links />
         {scriptInjections.map((script) =>
@@ -276,4 +282,3 @@ export function ErrorBoundary() {
     </AppProvider>
   )
 }
-

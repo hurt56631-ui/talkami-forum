@@ -1,26 +1,16 @@
 {
-  "id": "./",
-  "name": "Talkami · 中文学习",
+  "id": "/",
+  "name": "Talkami",
   "short_name": "Talkami",
-  "lang": "my",
-  "description": "Chinese learning for Burmese speakers",
-  "start_url": "./#phrases",
-  "scope": "./",
+  "description": "学习中文 · 语伴 · 社区 · 私信",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f4f5",
-  "theme_color": "#f4f4f5",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
   "icons": [
-    {
-      "src": "./icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }

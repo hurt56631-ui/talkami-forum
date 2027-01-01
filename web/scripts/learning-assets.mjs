@@ -3,7 +3,7 @@ import { createReadStream, statSync } from "node:fs"
 import { pipeline } from "node:stream/promises"
 import { Readable } from "node:stream"
 
-const localFiles = new Set(["/index.html","/patterns-v2.js","/patterns-v2.css","/shuotts-worker.js","/app-v7.js","/app-v7.css","/grammar-v10.js","/libretts.js","/phrase-data-v3.js","/practical-sync-v1.js","/scene-practice.css","/scene-practice.js","/study.css","/study.js","/tutor-chat.js","/tutor.css","/tutor.js","/manifest.webmanifest","/word-learning.html","/sw.js","/learning-ui/word-app.js","/learning-ui/word-app.css"])
+const localFiles = new Set(["/pwa.js","/offline.html","/icons/icon-192.png","/icons/icon-512.png","/index.html","/patterns-v2.js","/patterns-v2.css","/shuotts-worker.js","/app-v7.js","/app-v7.css","/grammar-v10.js","/libretts.js","/phrase-data-v3.js","/practical-sync-v1.js","/scene-practice.css","/scene-practice.js","/study.css","/study.js","/tutor-chat.js","/tutor.css","/tutor.js","/manifest.webmanifest","/word-learning.html","/sw.js","/learning-ui/word-app.js","/learning-ui/word-app.css"])
 
 export function learningOrigin(value) {
   if (!value) return null
@@ -60,6 +60,7 @@ async function servePublicFile(req,res,file,stat,pathname) {
   }
   let start=0,end=stat.size-1,status=200
   const headers={"Content-Type":type(file),"Accept-Ranges":"bytes",...cache,"X-Content-Type-Options":"nosniff"}
+  if(pathname==="/sw.js")headers["Service-Worker-Allowed"]="/";
   // A weak validator cannot satisfy If-Range. Send a fresh full response.
   const range=req.headers["if-range"]?undefined:req.headers.range
   if(range){
