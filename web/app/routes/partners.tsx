@@ -37,7 +37,7 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
  const {locale}=useI18n()
  const {user,profile:p}=entry
  const presence=connected?entry.presence:undefined
- return <article style={{height:rowHeight}} className="relative flex items-center gap-3 px-4 py-3 after:absolute after:bottom-0 after:left-[84px] after:right-4 after:h-px after:bg-border/60">
+ return <article style={{height:rowHeight}} className="relative flex items-center gap-3 px-4 py-3">
   <Link to={"/user/"+user.id} aria-label={user.name} className="relative flex size-14 shrink-0">
     <FlagAvatar size={56} country={p.country} label={tr(countries.find(([id])=>id===p.country)?.[1]||"")}>
     <span className="grid size-14 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
@@ -54,7 +54,7 @@ const PartnerRow=React.memo(function PartnerRow({entry,connected}:{entry:Entry;c
     {p.hsk>0&&<span className="shrink-0 font-medium text-muted-foreground">HSK {p.hsk}</span>}
    </div>
    <p className="truncate text-xs leading-[1.8] text-muted-foreground">{p.intro||tr("期待一起练习语言")}</p>
-   {presence&&<p className={"truncate text-[11px] leading-[1.8] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</p>}
+   {presence?.online&&<p className="truncate text-[11px] leading-[1.8] text-emerald-600">{presenceLabel(presence,Date.now(),locale)}</p>}
   </div>
   <div className="flex shrink-0 flex-col items-end gap-2">
    <Link to={"/direct?peer="+user.id} className="flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-2 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200"><MessageCircle size={14}/>{tr("打招呼")}</Link>
@@ -275,7 +275,6 @@ function PartnersContent({owner}:{owner:string}) {
   <header className="shrink-0 border-b px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
    <div className="mx-auto flex max-w-xl items-center gap-3">
     {!portal&&<Link to="/direct" aria-label={tr("返回消息")}><ArrowLeft size={22}/></Link>}
-    <h1 className="text-xl font-bold">{tr("语伴")}</h1>
     <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label={tr("编辑语伴资料")} disabled={profileLoading} onClick={()=>void openEditor()}><SquarePen size={19}/></button>
     <button type="button" className="rounded-full bg-muted p-2.5" aria-label={tr("筛选")} aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
    </div>
