@@ -116,3 +116,25 @@ func TestDirectReadPages(t *testing.T) {
  rows,more,err=dmInboxPage(db,1,rows[29].LastNote)
  if err!=nil||queries!=2||len(rows)!=1||more||rows[0].Nickname!="two"||rows[0].Avatar!="pic"||rows[0].Peer!=2 {t.Fatalf("tail %+v %v",rows,err)}
 }
+
+func TestDirectUploadBounds(t *testing.T) {
+ for _,size:=range []int64{-1,0,11,dmMaxAudio+1} {
+  if _,err:=dmReadAudio(nil,size);err==nil {t.Fatalf("accepted %d",size)}
+ }
+ if _,err:=dmReadAudio(strings.NewReader("short"),50);err==nil {t.Fatal("accepted truncated audio")}
+ src:="OggS"+strings.Repeat("x",dmMaxAudio-12)+"OpusHead"
+ data,err:=dmReadAudio(strings.NewReader(src),dmMaxAudio)
+ if err!=nil||len(data)!=dmMaxAudio||cap(data)!=dmMaxAudio {t.Fatalf("audio buffer %d %d %v",len(data),cap(data),err)}
+ if _,mime:=audioFormat(data);mime!="audio/ogg" {t.Fatal("lost codec marker")}
+ db:=setupTopicHandlerCategoryTestDB(t)
+ if err:=db.AutoMigrate(&models.DirectNote{});err!=nil {t.Fatal(err)}
+ for peer:=int64(2);peer<=15;peer++ {
+  for i:=0;i<2;i++ {
+   n:=models.DirectNote{Sender:1,Recipient:peer,Pair:dmPair(1,peer),Sent:peer}
+   if err:=db.Create(&n).Error;err!=nil {t.Fatal(err)}
+  }
+ }
+ for since,want:=range map[int64]int64{1:10,6:10,7:9,15:1,16:0} {
+  if got,err:=dmRecentContactCount(db,1,since);err!=nil||got!=want {t.Fatalf("since %d: %d %v",since,got,err)}
+ }
+}

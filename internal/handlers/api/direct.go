@@ -187,7 +187,7 @@ func dmMedia(c *gin.Context) {
  me:=common.GetCurrentUser(c).Id
  id,_:=strconv.ParseInt(c.Param("id"),10,64)
  var n models.DirectNote
- if id<1 || sqls.DB().Where("id = ? AND (sender = ? OR recipient = ?)",id,me,me).Take(&n).Error!=nil || n.Media=="" {
+ if id<1 || sqls.DB().WithContext(c.Request.Context()).Select("media","mime").Where("id = ? AND (sender = ? OR recipient = ?)",id,me,me).Take(&n).Error!=nil || n.Media=="" {
   c.Status(404);return
  }
  c.Header("X-Content-Type-Options","nosniff")
@@ -195,6 +195,17 @@ func dmMedia(c *gin.Context) {
  c.Header("Cross-Origin-Resource-Policy","same-origin")
  c.Header("Content-Type",n.Mime)
  c.File(filepath.Join(dmDir,filepath.Base(n.Media)))
+}
+
+const dmMaxAudio = 4 << 20
+
+// Multipart parsing already validated the part length. Allocate once for
+// format checks that may inspect codec markers near the end of a recording.
+func dmReadAudio(src io.Reader, size int64) ([]byte,error) {
+ if size<12 || size>dmMaxAudio {return nil,errors.New("invalid audio size")}
+ data:=make([]byte,size)
+ if _,err:=io.ReadFull(src,data);err!=nil {return nil,err}
+ return data,nil
 }
 
 func dmStore(n *models.DirectNote, data []byte) error {
@@ -263,14 +274,14 @@ func dmCheckStranger(remaining int, rejected bool, text string, recent int64) er
 }
 
 func dmRecentContactCount(tx *gorm.DB, me, since int64) (int64,error) {
- var count int64
+ var ids []int64
  // Only the first note in each pair is a new contact. The sender/sent
  // and pair/id indexes bound this check to recent outgoing messages.
  err:=tx.Table("t_direct_note AS recent").
   Where("recent.sender = ? AND recent.sent >= ?",me,since).
   Where("NOT EXISTS (SELECT 1 FROM t_direct_note AS prior WHERE prior.pair = recent.pair AND prior.id < recent.id)").
-  Count(&count).Error
- return count,err
+  Limit(10).Pluck("recent.id",&ids).Error
+ return int64(len(ids)),err
 }
 
 func dmWrite(c *gin.Context) {
@@ -300,17 +311,17 @@ func dmWrite(c *gin.Context) {
   var count int64
   if sqls.DB().Model(&models.DirectNote{}).Where("sender = ? AND sent > ?",me,n.Sent-60000).Count(&count).Error!=nil || count>=40 {fail("发送过快，请稍后再试");return}
   c.Request.Body=http.MaxBytesReader(c.Writer,c.Request.Body,(4<<20)+(32<<10))
-  if c.Request.ParseMultipartForm(4<<20)!=nil {fail("请发送文字或 4 MB 以内的文件");return}
+  if c.Request.ParseMultipartForm(128<<10)!=nil || c.Request.MultipartForm==nil {fail("请发送文字或 4 MB 以内的文件");return}
   defer c.Request.MultipartForm.RemoveAll()
   n.Body=strings.TrimSpace(c.PostForm("text"))
   if !utf8.ValidString(n.Body) || utf8.RuneCountInString(n.Body)>2000 {fail("最多 2000 字");return}
   if len(c.Request.MultipartForm.File["file"])>0 {
    if sqls.DB().Model(&models.DirectNote{}).Where("sender = ? AND sent > ? AND media <> ''",me,n.Sent-3600000).Count(&count).Error!=nil || count>=60 {fail("本小时媒体发送已达上限");return}
-   f,_,err:=c.Request.FormFile("file")
+   f,header,err:=c.Request.FormFile("file")
    if err!=nil {fail("无法读取附件");return}
    defer f.Close()
-   data,err:=io.ReadAll(io.LimitReader(f,(4<<20)+1))
-   if err!=nil || len(data)>4<<20 || dmStore(&n,data)!=nil {fail("仅支持 4 MB 以内的音频");return}
+   data,err:=dmReadAudio(f,header.Size)
+   if err!=nil || dmStore(&n,data)!=nil {fail("仅支持 4 MB 以内的音频");return}
   }
   if n.Body=="" && n.Media=="" {fail("消息不能为空");return}
  }
