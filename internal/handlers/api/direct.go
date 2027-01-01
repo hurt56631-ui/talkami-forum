@@ -61,10 +61,11 @@ func RegisterDirect(g *gin.RouterGroup) {
  g.GET("/media/:id", dmMedia)
  g.GET("/count", func(c *gin.Context){
   var count int64
-  err := sqls.DB().Model(&models.DirectThread{}).Where("owner = ?",common.GetCurrentUser(c).Id).Select("COALESCE(SUM(unread),0)").Scan(&count).Error
+  err := sqls.DB().Model(&models.DirectThread{}).Where("owner = ? AND muted = ?",common.GetCurrentUser(c).Id,false).Select("COALESCE(SUM(unread),0)").Scan(&count).Error
   if err != nil { c.Status(500); return }
   ginx.WriteJSON(c,gin.H{"count":count})
  })
+ g.POST("/manage",dmManage)
  g.POST("/read",dmRead)
  g.POST("/send",dmWrite)
  g.POST("/translate",dmTranslate)
@@ -78,6 +79,8 @@ func dmPair(a,b int64) string {
 
 func dmNote(n models.DirectNote, me int64) gin.H {
  row:=gin.H{"id":n.Id,"mine":n.Sender==me,"text":n.Body,"mime":n.Mime,"time":n.Sent}
+ row["replyId"]=n.ReplyID
+ row["recalled"]=n.Recalled
  // Only the sender needs this value to reconcile an echo after a lost HTTP response.
  if n.Sender==me && n.ClientID!=nil {row["clientId"]=*n.ClientID}
  return row
@@ -85,7 +88,8 @@ func dmNote(n models.DirectNote, me int64) gin.H {
 
 type dmPreview struct {
  Peer, LastNote, Unread, Sender, Sent int64
- Blocked bool
+ Blocked, Pinned, Muted, BlankNote, Recalled bool
+ Remark, Country string
  Nickname, Avatar, Body, Mime string
 }
 
@@ -93,10 +97,14 @@ type dmPreview struct {
 // truncated message. Both SQLite and MySQL SUBSTR count characters for text.
 func dmInboxPage(db *gorm.DB, me, before int64, peers ...int64) ([]dmPreview,bool,error) {
  q:=db.Table("t_direct_thread AS t").
-  Select("t.peer,t.last_note,t.unread,t.blocked,n.sender,n.sent,n.mime,SUBSTR(n.body,1,65) AS body,COALESCE(u.nickname,'用户') AS nickname,u.avatar").
+  Select(`t.peer,t.last_note,t.unread,t.blocked,t.pinned,t.muted,t.remark,p.country,n.sender,n.sent,
+   CASE WHEN t.last_note<=t.cleared OR (n.sender=t.owner AND n.sender_hidden) OR (n.recipient=t.owner AND n.recipient_hidden) THEN 1 ELSE 0 END AS blank_note,
+   n.recalled, n.mime,SUBSTR(n.body,1,65) AS body,COALESCE(u.nickname,'用户') AS nickname,u.avatar`).
+  Joins("LEFT JOIN t_partner_profile p ON p.user_id=t.peer AND p.visible=1").
   Joins("JOIN t_direct_note AS n ON n.id=t.last_note AND ((n.sender=t.owner AND n.recipient=t.peer) OR (n.sender=t.peer AND n.recipient=t.owner))").
   Joins("LEFT JOIN t_user AS u ON u.id=t.peer").
   Where("t.owner = ? AND t.last_note > 0",me)
+ if before==-1 {q=q.Where("t.pinned = ?",true)}
  if before>0 { q=q.Where("t.last_note < ?",before) }
  if len(peers)>0 {q=q.Where("t.peer IN ?",peers)}
  var rows []dmPreview
@@ -104,6 +112,7 @@ func dmInboxPage(db *gorm.DB, me, before int64, peers ...int64) ([]dmPreview,boo
  more:=len(rows)>30
  if more {rows=rows[:30]}
  for i:=range rows {
+  if rows[i].BlankNote {rows[i].Body="";rows[i].Mime="";rows[i].Recalled=false}
   if body:=[]rune(rows[i].Body);len(body)>64 {rows[i].Body=string(body[:64])+"…"}
  }
  return rows,more,nil
@@ -122,27 +131,39 @@ func dmInbox(c *gin.Context) {
    peers=append(peers,peer)
   }
  }
+ if before<0 {c.Status(400);return}
  page,more,err:=dmInboxPage(sqls.DB().WithContext(c.Request.Context()),me,before,peers...)
  if err!=nil {c.Status(500);return}
+ if before==0 && len(peers)==0 && more {
+  pins,_,e:=dmInboxPage(sqls.DB().WithContext(c.Request.Context()),me,-1)
+  if e!=nil {c.Status(500);return}
+  boundary:=page[len(page)-1].LastNote
+  for _,pin:=range pins {if pin.LastNote<boundary {page=append(page,pin)}}
+ }
  rows:=make([]gin.H,0,len(page))
  for _,t:=range page {
-  n:=models.DirectNote{Id:t.LastNote,Sender:t.Sender,Body:t.Body,Mime:t.Mime,Sent:t.Sent}
+  n:=models.DirectNote{Id:t.LastNote,Sender:t.Sender,Body:t.Body,Mime:t.Mime,Sent:t.Sent,Recalled:t.Recalled}
   user:=models.User{Model:models.Model{Id:t.Peer},Nickname:t.Nickname,Avatar:t.Avatar}
-  rows=append(rows,gin.H{"user":dmUserProfile(&user),"note":dmNote(n,me),"unread":t.Unread,"blocked":t.Blocked})
+  person:=dmUserProfile(&user)
+  person["country"]=t.Country
+  person["remark"]=t.Remark
+  if t.Remark!="" {person["name"]=t.Remark}
+  rows=append(rows,gin.H{"user":person,"pinned":t.Pinned,"muted":t.Muted,"note":dmNote(n,me),"unread":t.Unread,"blocked":t.Blocked})
  }
  ginx.WriteJSON(c,gin.H{"rows":rows,"more":more,"partial":len(peers)>0})
 }
 
 type dmThreadInfo struct {
- Nickname, Avatar string
- LastNote, Unread int64
+ Nickname, Avatar, Country, Remark string
+ LastNote, Unread, Cleared, Revision int64
  Blocked bool
 }
 
 func dmLoadThread(db *gorm.DB,me,peer int64) (dmThreadInfo,error) {
  var info dmThreadInfo
  err:=db.Table("t_user AS u").
-  Select("u.nickname,u.avatar,t.last_note,t.unread,t.blocked").
+  Select("u.nickname,u.avatar,p.country,t.remark,t.last_note,t.unread,t.blocked,t.cleared,t.revision").
+  Joins("LEFT JOIN t_partner_profile p ON p.user_id=u.id AND p.visible=1").
   Joins("LEFT JOIN t_direct_thread AS t ON t.owner=? AND t.peer=u.id",me).
   Where("u.id=?",peer).Take(&info).Error
  return info,err
@@ -170,12 +191,23 @@ func dmHistory(c *gin.Context) {
  user:=models.User{Model:models.Model{Id:peer},Nickname:t.Nickname,Avatar:t.Avatar}
  remaining,rejected,err:=dmStrangerState(db,me,peer)
  if err!=nil {c.Status(500);return}
+ canGreet,err:=dmCanGreet(db,me,remaining)
+ if err!=nil {c.Status(500);return}
+ person:=dmUserProfile(&user)
+ person["country"]=t.Country
+ person["remark"]=t.Remark
+ if t.Remark!="" {person["name"]=t.Remark}
+ revision,_:=strconv.ParseInt(c.Query("revision"),10,64)
+ changed:=revision!=t.Revision
+ last:=t.LastNote
+ if last<=t.Cleared {last=0}
  // A reader browsing an older window needs only the latest cursor and permissions.
- if c.Query("meta")=="1" {ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":[]gin.H{},"more":false,"strangerRemaining":remaining,"strangerRejected":rejected});return}
- q:=db.Select("id","sender","body","mime","sent","client_id").Where("pair = ?",dmPair(me,peer))
+ if c.Query("meta")=="1" && !changed {ginx.WriteJSON(c,gin.H{"user":person,"revision":t.Revision,"blocked":t.Blocked,"unread":t.Unread,"last":last,"rows":[]gin.H{},"more":false,"strangerRemaining":remaining,"strangerRejected":rejected,"needsProfile":!canGreet});return}
+ q:=db.Select("id","sender","body","mime","sent","client_id","reply_id","recalled").Where("pair = ?",dmPair(me,peer))
+ q=dmVisible(q,me,t.Cleared)
  after,_:=strconv.ParseInt(c.Query("after"),10,64)
- reset:=false
- if c.Query("catchup")=="1" && c.Query("before")=="0" {
+ reset:=changed
+ if !changed && c.Query("catchup")=="1" && c.Query("before")=="0" {
   reset,err=dmNeedsTail(db,dmPair(me,peer),after,t.LastNote)
   if err!=nil {c.Status(500);return}
  }
@@ -187,17 +219,17 @@ func dmHistory(c *gin.Context) {
   if more {notes=notes[:50]}
   rows:=[]gin.H{}
   for _,n:=range notes {rows=append(rows,dmNote(n,me))}
-  ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected})
+  ginx.WriteJSON(c,gin.H{"user":person,"revision":t.Revision,"blocked":t.Blocked,"unread":t.Unread,"last":last,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected,"needsProfile":!canGreet})
   return
  }
- if before,_:=strconv.ParseInt(c.Query("before"),10,64);before>0 {q=q.Where("id < ?",before)}
+ if before,_:=strconv.ParseInt(c.Query("before"),10,64);before>0 && !changed {q=q.Where("id < ?",before)}
  var notes []models.DirectNote
  if q.Order("id DESC").Limit(21).Find(&notes).Error!=nil {c.Status(500);return}
  more:=len(notes)>20
  if more { notes=notes[:20] }
  rows:=[]gin.H{}
  for i:=len(notes)-1;i>=0;i-- {rows=append(rows,dmNote(notes[i],me))}
- ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected,"reset":reset})
+ ginx.WriteJSON(c,gin.H{"user":person,"revision":t.Revision,"blocked":t.Blocked,"unread":t.Unread,"last":last,"rows":rows,"more":more,"strangerRemaining":remaining,"strangerRejected":rejected,"needsProfile":!canGreet,"reset":reset})
 }
 
 func dmRead(c *gin.Context) {
@@ -213,7 +245,7 @@ func dmMedia(c *gin.Context) {
  me:=common.GetCurrentUser(c).Id
  id,_:=strconv.ParseInt(c.Param("id"),10,64)
  var n models.DirectNote
- if id<1 || sqls.DB().WithContext(c.Request.Context()).Select("media","mime").Where("id = ? AND (sender = ? OR recipient = ?)",id,me,me).Take(&n).Error!=nil || n.Media=="" {
+ if id<1 || sqls.DB().WithContext(c.Request.Context()).Table("t_direct_note n").Select("n.media,n.mime").Joins("JOIN t_direct_thread t ON t.owner=? AND t.peer=CASE WHEN n.sender=? THEN n.recipient ELSE n.sender END",me,me).Where("n.id=? AND n.id>t.cleared AND n.recalled=0 AND ((n.sender=? AND n.sender_hidden=0) OR (n.recipient=? AND n.recipient_hidden=0))",id,me,me).Take(&n).Error!=nil || n.Media=="" {
   c.Status(404);return
  }
  c.Header("X-Content-Type-Options","nosniff")
@@ -264,6 +296,15 @@ func dmLookupClientID(db *gorm.DB, sender, peer int64, id *string) (int64,error)
  return note.Id,nil
 }
 var dmStrangerLimit=errors.New("最多发送3条消息，等待对方回复后可继续")
+var dmProfileRequired=errors.New("请先公开语伴资料并填写国籍、母语和学习语言")
+
+func dmCanGreet(db *gorm.DB, me int64, remaining int) (bool,error) {
+ if remaining<0 {return true,nil}
+ var p models.PartnerProfile
+ err:=db.Select("visible","country","native","learning").Where("user_id=?",me).Limit(1).Find(&p).Error
+ return p.Visible && dmCountry(p.Country) && dmLanguage(p.Native) && dmLanguage(p.Learning) && p.Native!=p.Learning,err
+}
+
 var dmNewLimit=errors.New("24小时内最多主动联系10位新语伴")
 var dmRejected=errors.New("对方不接收陌生人消息")
 var dmLink=errors.New("对方回复前不能发送链接")
@@ -339,8 +380,10 @@ func dmWrite(c *gin.Context) {
   c.Request.Body=http.MaxBytesReader(c.Writer,c.Request.Body,(4<<20)+(32<<10))
   if c.Request.ParseMultipartForm(128<<10)!=nil || c.Request.MultipartForm==nil {fail("请发送文字或 4 MB 以内的文件");return}
   defer c.Request.MultipartForm.RemoveAll()
+  n.ReplyID,_=strconv.ParseInt(c.PostForm("replyId"),10,64)
   n.Body=strings.TrimSpace(c.PostForm("text"))
   if !utf8.ValidString(n.Body) || utf8.RuneCountInString(n.Body)>2000 {fail("最多 2000 字");return}
+  if len(services.ForbiddenWordService.Check(n.Body))>0 {fail("内容包含违禁词，请修改后重试");return}
   if len(c.Request.MultipartForm.File["file"])>0 {
    if sqls.DB().Model(&models.DirectNote{}).Where("sender = ? AND sent > ? AND media <> ''",me,n.Sent-3600000).Count(&count).Error!=nil || count>=60 {fail("本小时媒体发送已达上限");return}
    f,header,err:=c.Request.FormFile("file")
@@ -369,6 +412,10 @@ func dmWrite(c *gin.Context) {
    if err:=tx.Clauses(clause.OnConflict{DoNothing:true}).Create(&t).Error;err!=nil{return err}
    var locked models.DirectThread
    if err:=tx.Clauses(clause.Locking{Strength:"UPDATE"}).Where("owner = ? AND peer = ?",t.Owner,t.Peer).Take(&locked).Error;err!=nil{return err}
+   if t.Owner==me && n.ReplyID!=0 {
+    var original models.DirectNote
+    if dmVisible(tx,me,locked.Cleared).Select("id").Where("pair=? AND id=? AND recalled=0",n.Pair,n.ReplyID).Take(&original).Error!=nil {return dmBlocked}
+   }
    if !blocking && locked.Blocked {return dmBlocked}
   }
   own:=tx.Model(&models.DirectThread{}).Where("owner = ? AND peer = ?",me,peer)
@@ -377,6 +424,9 @@ func dmWrite(c *gin.Context) {
   if err!=nil {return err}
   // Reject invalid messages before any daily-contact lookup.
   if err:=dmCheckStranger(remaining,rejected,n.Body,0);err!=nil{return err}
+  ok,err:=dmCanGreet(tx,me,remaining)
+  if err!=nil{return err}
+  if !ok{return dmProfileRequired}
   if remaining==3 {
    count,err:=dmRecentContactCount(tx,me,n.Sent-24*60*60*1000)
    if err!=nil {return err}
@@ -388,7 +438,7 @@ func dmWrite(c *gin.Context) {
  })
  if err!=nil {
   if n.Media!="" {os.Remove(filepath.Join(dmDir,n.Media))}
-  if errors.Is(err,dmBlocked){fail("当前会话无法发送消息")}else if errors.Is(err,dmClientIDConflict){fail(err.Error())}else if errors.Is(err,dmStrangerLimit)||errors.Is(err,dmRejected)||errors.Is(err,dmNewLimit)||errors.Is(err,dmLink){fail(err.Error())}else{fail("保存失败，请重试")}
+  if errors.Is(err,dmBlocked){fail("当前会话无法发送消息")}else if errors.Is(err,dmClientIDConflict){fail(err.Error())}else if errors.Is(err,dmProfileRequired)||errors.Is(err,dmStrangerLimit)||errors.Is(err,dmRejected)||errors.Is(err,dmNewLimit)||errors.Is(err,dmLink){fail(err.Error())}else{fail("保存失败，请重试")}
   return
  }
  if duplicate>0 {
@@ -467,3 +517,92 @@ func ReviewLessonReply(c *gin.Context) {
  ginx.WriteJSON(c,gin.H{"ok":true})
 }
 
+
+func dmVisible(db *gorm.DB, me, cleared int64) *gorm.DB {
+ return db.Where("id > ? AND ((sender=? AND sender_hidden=0) OR (recipient=? AND recipient_hidden=0))",cleared,me,me)
+}
+
+func dmManage(c *gin.Context) {
+ me,peer:=common.GetCurrentUser(c).Id,idcodec.Decode(c.Query("peer"))
+ if peer<=0 || peer==me {c.Status(400);return}
+ c.Request.Body=http.MaxBytesReader(c.Writer,c.Request.Body,8192)
+ if c.Request.ParseMultipartForm(8192)!=nil {c.Status(400);return}
+ defer c.Request.MultipartForm.RemoveAll()
+ action:=c.PostForm("action")
+ id,_:=strconv.ParseInt(c.PostForm("id"),10,64)
+ if err:=dmEdit(sqls.DB().WithContext(c.Request.Context()),me,peer,action,c.PostForm("value"),id);err!=nil {c.Status(400);return}
+ dmNotify(me,"update")
+ if action=="recall" {dmNotify(peer,"update")}
+ ginx.WriteJSON(c,gin.H{"ok":true})
+}
+
+func dmEdit(db *gorm.DB,me,peer int64,action,value string,id int64) error {
+ var media string
+ err:=db.Transaction(func(tx *gorm.DB)error{
+  var thread models.DirectThread
+  lock:=clause.Locking{Strength:"UPDATE"}
+  if action=="remark" || action=="pin" {
+   var user models.User
+   if err:=tx.Clauses(lock).Select("id").Where("id=?",me).Take(&user).Error;err!=nil{return err}
+   if action=="remark" {
+    var target models.User
+    if err:=tx.Select("id").Where("id=?",peer).Take(&target).Error;err!=nil{return err}
+    if err:=tx.Clauses(clause.OnConflict{DoNothing:true}).Create(&models.DirectThread{Owner:me,Peer:peer}).Error;err!=nil{return err}
+   }
+  }
+  if action=="recall" {
+   var pair []models.DirectThread
+   if err:=tx.Clauses(lock).Where("(owner=? AND peer=?) OR (owner=? AND peer=?)",me,peer,peer,me).Order("owner").Find(&pair).Error;err!=nil{return err}
+   if len(pair)!=2 {return dmBlocked}
+  }
+  if err:=tx.Clauses(lock).Where("owner=? AND peer=?",me,peer).Take(&thread).Error;err!=nil{return err}
+  own:=func()*gorm.DB{return tx.Model(&models.DirectThread{}).Where("owner=? AND peer=?",me,peer)}
+  rev:=gorm.Expr("revision + 1")
+  switch action {
+  case "remark":
+   value=strings.TrimSpace(value)
+   if !utf8.ValidString(value)||utf8.RuneCountInString(value)>60 {return dmBlocked}
+   return own().Update("remark",value).Error
+  case "mute":
+   return own().Update("muted",value=="1").Error
+  case "pin":
+   if !thread.Pinned && value=="1" {
+    var count int64
+    if err:=tx.Model(&models.DirectThread{}).Where("owner=? AND pinned=1",me).Count(&count).Error;err!=nil{return err}
+    if count>=30 {return dmBlocked}
+   }
+   return own().Update("pinned",value=="1").Error
+  case "clear","remove":
+   changes:=map[string]any{"cleared":max(thread.LastNote,thread.Cleared),"unread":0,"revision":rev}
+   if action=="remove" {changes["last_note"]=0;changes["pinned"]=false}
+   return own().Updates(changes).Error
+  case "delete","recall":
+   var n models.DirectNote
+   if err:=dmVisible(tx,me,thread.Cleared).Where("id=? AND pair=?",id,dmPair(me,peer)).Take(&n).Error;err!=nil{return err}
+   if action=="recall" {
+    if n.Sender!=me || n.Recalled {return dmBlocked}
+    media=n.Media
+    if err:=tx.Model(&n).Updates(map[string]any{"body":"","mime":"","media":"","recalled":true,"reply_id":0}).Error;err!=nil{return err}
+    return tx.Model(&models.DirectThread{}).Where("(owner=? AND peer=?) OR (owner=? AND peer=?)",me,peer,peer,me).Update("revision",rev).Error
+   }
+   field:="recipient_hidden"
+   if n.Sender==me {field="sender_hidden"}
+   if err:=tx.Model(&n).Update(field,true).Error;err!=nil{return err}
+   changes:=map[string]any{"revision":rev}
+   if thread.LastNote==id {
+    var prev []models.DirectNote
+    if err:=dmVisible(tx,me,thread.Cleared).Select("id").Where("pair=?",n.Pair).Order("id DESC").Limit(1).Find(&prev).Error;err!=nil{return err}
+    if len(prev)>0 {changes["last_note"]=prev[0].Id} else {changes["cleared"]=id}
+   }
+   if n.Recipient==me && thread.Unread>0 {
+    var newer int64
+    if err:=tx.Model(&models.DirectNote{}).Where("pair=? AND recipient=? AND recipient_hidden=0 AND id>?",n.Pair,me,id).Count(&newer).Error;err!=nil{return err}
+    if newer<thread.Unread {changes["unread"]=thread.Unread-1}
+   }
+   return own().Updates(changes).Error
+  }
+  return dmBlocked
+ })
+ if err==nil && media!="" {os.Remove(filepath.Join(dmDir,filepath.Base(media)))}
+ return err
+}

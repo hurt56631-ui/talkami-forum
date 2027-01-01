@@ -40,10 +40,11 @@ func dmSavePartner(c *gin.Context) {
  p.UserID=u.Id
  p.Intro=strings.TrimSpace(p.Intro)
  p.Country=strings.ToUpper(strings.TrimSpace(p.Country))
- if !dmCountry(p.Country) {ginx.WriteJSON(c,ginx.ErrorMessage("请选择有效的国家或地区"));return}
+ if !dmCountry(p.Country) {ginx.WriteJSON(c,ginx.ErrorMessage("请选择国籍"));return}
  if !utf8.ValidString(p.Intro) || utf8.RuneCountInString(p.Intro)>280 || p.HSK<0 || p.HSK>9 || (p.Visible && (!dmLanguage(p.Native)||!dmLanguage(p.Learning)||p.Native==p.Learning)) || (p.Native!=""&&!dmLanguage(p.Native)) || (p.Learning!=""&&!dmLanguage(p.Learning)) {
   ginx.WriteJSON(c,ginx.ErrorMessage("请填写不同的母语和学习语言、自我介绍（最多280字）及HSK水平"));return
  }
+ if len(services.ForbiddenWordService.Check(p.Intro))>0 {ginx.WriteJSON(c,ginx.ErrorMessage("内容包含违禁词，请修改后重试"));return}
  if sqls.DB().Clauses(clause.OnConflict{Columns:[]clause.Column{{Name:"user_id"}},DoUpdates:clause.AssignmentColumns([]string{"visible","native","learning","hsk","intro","country","reject_strangers","show_presence"})}).Create(&p).Error!=nil {c.Status(500);return}
  ginx.WriteJSON(c,p)
 }
@@ -82,7 +83,7 @@ func dmPartnerCandidates(db *gorm.DB, me int64, native, learning string, hsk int
   Joins("JOIN t_user AS u ON u.id = p.user_id").
   Select("p.user_id","p.native","p.learning","p.intro","p.country","p.hsk","p.show_presence","u.nickname","u.avatar").
   Where("u.status = ? AND u.forbidden_end_time <> -1 AND u.forbidden_end_time <= ?",constants.StatusOk,now).
-  Where("p.visible = ? AND p.user_id <> ?",true,me).
+  Where("p.visible = ? AND p.country <> '' AND p.user_id <> ?",true,me).
   Where("NOT EXISTS (?) AND NOT EXISTS (?)",outgoing,incoming)
  if native!="" {q=q.Where("p.native = ?",native)}
  if learning!="" {q=q.Where("p.learning = ?",learning)}
@@ -149,6 +150,6 @@ func dmPartners(c *gin.Context) {
 
 // A flag is only displayed from a user-selected, validated country code.
 func dmCountry(s string) bool {
- switch s {case "", "MM","CN","TH","SG","MY","JP","KR","VN","ID","LA","KH","US","IN","BD","GB","AU":return true}
+ switch s {case "MM","CN","TH","SG","MY","JP","KR","VN","ID","LA","KH","US","IN","BD","GB","AU":return true}
  return false
 }

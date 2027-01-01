@@ -2,6 +2,10 @@ package models
 
 // DirectNote stores one copy of each message. Media lives outside the static tree.
 type DirectNote struct {
+ ReplyID int64 `gorm:"not null;default:0"`
+ SenderHidden bool `gorm:"not null;default:false"`
+ RecipientHidden bool `gorm:"not null;default:false"`
+ Recalled bool `gorm:"not null;default:false"`
 	Id int64 `gorm:"primaryKey;autoIncrement;index:idx_dm_history,priority:2;index:idx_dm_pair_sender,priority:3"`
 	Pair string `gorm:"size:48;not null;index:idx_dm_history,priority:1;index:idx_dm_pair_sender,priority:1"`
 	Sender int64 `gorm:"not null;index:idx_dm_sender,priority:1;index:idx_dm_pair_sender,priority:2;uniqueIndex:idx_dm_client_id,priority:1"`
@@ -16,6 +20,11 @@ type DirectNote struct {
 
 // One row per participant, including an independent block setting.
 type DirectThread struct {
+ Remark string `gorm:"size:60;not null;default:''"`
+ Pinned bool `gorm:"not null;default:false"`
+ Muted bool `gorm:"not null;default:false"`
+ Cleared int64 `gorm:"not null;default:0"`
+ Revision int64 `gorm:"not null;default:0"`
 	Owner int64 `gorm:"primaryKey;autoIncrement:false;index:idx_dm_inbox,priority:1"`
 	Peer int64 `gorm:"primaryKey;autoIncrement:false;index:idx_dm_peer_block,priority:1"`
 	LastNote int64 `gorm:"index:idx_dm_inbox,priority:2"`

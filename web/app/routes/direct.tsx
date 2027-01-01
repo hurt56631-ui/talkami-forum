@@ -1,8 +1,9 @@
+import { FlagAvatar } from "@/components/common/flag-avatar"
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
 import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
-import { subscribeInbox, useDirectUpdates, refreshPeer, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
+import { subscribeInbox, useDirectUpdates, refreshPeer, refreshDirect, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
 import { createInboxChanges, boundedRead, createReadSync } from "@/components/direct-events"
 import { createChatGroupObservers } from "@/components/chat-group-observers"
@@ -37,10 +38,10 @@ export function meta({
 }
 
 
-type Person = {id:string;name:string;avatar:string}
-type Note = {id:number;clientId?:string;mine:boolean;text:string;mime:string;time:number}
-type Thread = {user:Person;note:Note;unread:number;blocked:boolean}
-type HistoryPage = Omit<Thread,"note"> & {rows:Note[];more:boolean;last:number;reset?:boolean;strangerRemaining?:number;strangerRejected?:boolean}
+type Person = {country?:string;remark?:string;id:string;name:string;avatar:string}
+type Note = {replyId?:number;recalled?:boolean;id:number;clientId?:string;mine:boolean;text:string;mime:string;time:number}
+type Thread = {pinned?:boolean;muted?:boolean;user:Person;note:Note;unread:number;blocked:boolean}
+type HistoryPage = Omit<Thread,"note"> & {needsProfile?:boolean;revision?:number;rows:Note[];more:boolean;last:number;reset?:boolean;strangerRemaining?:number;strangerRejected?:boolean}
 type Inbox = {rows:Thread[];more:boolean}
 const icon = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-teal-500/10 disabled:opacity-40"
 // Private cache is tab-memory only, bounded and cleared on account change. No plaintext on disk.
@@ -70,29 +71,87 @@ function stamp(ms:number) {
 }
 function Avatar({user,small=false}:{user:Person;small?:boolean}) {
   const tr=usePortalText()
-  return <span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-10":"size-12")}>
+  return <FlagAvatar size={small?40:48} country={user.country}><span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-10":"size-12")}>
     {user.avatar ? <img src={user.avatar} loading="lazy" decoding="async" alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
-  </span>
+  </span></FlagAvatar>
 }
 function post<T=unknown>(owner:string,action:string,peer:string,body?:FormData,signal?:AbortSignal,requestID?:string) {
   return directRequest<T>(owner,"/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1",...(requestID?{"X-Direct-Request":requestID}:{})},body,signal})
 }
-const InboxItem=React.memo(function InboxItem({row,selected}:{row:Thread;selected:boolean;day:string}) {
+type Tr=ReturnType<typeof usePortalText>
+async function manage(owner:string,user:Person,tr:Tr,action:string,value="",id=0){
+  if(action==="remark"){
+    const next=window.prompt(tr("备注（留空恢复原名）"),user.remark||"")
+    if(next===null)return
+    value=next.trim()
+    if(Array.from(value).length>60){window.alert(tr("备注最多60个字"));return}
+  }
+  const question:Record<string,string>={clear:"清空我这边的全部消息？",remove:"删除会话并清空我这边的记录？",delete:"仅删除我这边的消息？",recall:"撤回这条消息？双方将看不到原文。"}
+  if(question[action]&&!window.confirm(tr(question[action])))return
+  const form=new FormData()
+  form.set("action",action);form.set("value",value);form.set("id",String(id))
+  try{
+    await boundedRead(undefined,signal=>post(owner,"manage",user.id,form,signal))
+    if(cacheOwner===owner){
+      cache.delete(user.id);inboxSnapshot=undefined;translations.clear()
+      refreshDirect()
+    }
+    return true
+  }catch{window.alert(tr("操作失败，请重试"))}
+}
+function useHold(open:()=>void){
+  const timer=React.useRef<number|undefined>(undefined)
+  const start=React.useRef([0,0])
+  const held=React.useRef(false)
+  const cancel=()=>window.clearTimeout(timer.current)
+  React.useEffect(()=>()=>window.clearTimeout(timer.current),[])
+  function show(){cancel();held.current=true;open()}
+  return {
+    onPointerDown:(e:React.PointerEvent)=>{held.current=false;cancel();if(e.button!==0)return;start.current=[e.clientX,e.clientY];timer.current=window.setTimeout(show,450)},
+    onPointerMove:(e:React.PointerEvent)=>{if(Math.hypot(e.clientX-start.current[0],e.clientY-start.current[1])>10)cancel()},
+    onPointerUp:cancel,onPointerCancel:cancel,onPointerLeave:cancel,
+    onContextMenu:(e:React.MouseEvent)=>{e.preventDefault();show()},
+    onClickCapture:(e:React.MouseEvent)=>{if(held.current){held.current=false;e.preventDefault();e.stopPropagation()}},
+    onKeyDown:(e:React.KeyboardEvent)=>{if((e.key==="Enter" && e.currentTarget.tagName==="DIV" && e.target===e.currentTarget)||e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){e.preventDefault();show()}}
+  }
+}
+function Sheet({close,children}:{close:()=>void;children:React.ReactNode}){
+  const ref=React.useRef<HTMLDialogElement>(null)
+  const tr=usePortalText()
+  React.useEffect(()=>{const el=ref.current!;el.showModal();return()=>el.close()},[])
+  return <dialog ref={ref} onCancel={close} onClick={e=>{e.stopPropagation();if(e.target===e.currentTarget)close()}}
+    className="fixed inset-0 m-auto w-[min(90vw,320px)] rounded-3xl bg-background p-0 text-foreground shadow-xl backdrop:bg-black/35">
+    <div className="grid divide-y px-4 py-2 text-center text-base leading-loose [&>button]:min-h-12 [&>button]:py-2">
+      {children}<button className="text-muted-foreground" onClick={close}>{tr("取消")}</button>
+    </div>
+  </dialog>
+}
+const MessageActions=React.createContext<(action:string,note:Note)=>void>(()=>{})
+const InboxItem=React.memo(function InboxItem({owner,row,selected}:{owner:string;row:Thread;selected:boolean;day:string}) {
   const {user,note,unread,blocked}=row
   const tr=usePortalText()
-  return <Link to={"/direct?peer="+user.id}
-        className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(selected?"bg-indigo-500/10":"hover:bg-muted")}>
+  const [open,setOpen]=React.useState(false)
+  const hold=useHold(()=>setOpen(true))
+  function edit(action:string,value=""){setOpen(false);void manage(owner,user,tr,action,value)}
+  return <><Link {...hold} style={{WebkitTouchCallout:"none",userSelect:"none"}} to={"/direct?peer="+user.id}
+        className={"flex items-center gap-3 border-b border-border/50 px-3 py-2.5 "+(selected?"bg-indigo-500/10":row.pinned?"bg-muted/70":"hover:bg-muted")}>
         <Avatar user={user}/>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong><time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
-          <div className="mt-1 flex items-center gap-2"><span className="truncate text-sm text-muted-foreground">{blocked?tr("已拉黑"):(note.mine?tr("我："):"")+(note.mime.startsWith("audio/")?"[语音] ":note.mime?"[图片] ":"")+note.text}</span>
+          <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong>{row.pinned&&<small>{tr("置顶")}</small>}{row.muted&&<small>{tr("免打扰")}</small>}<time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
+          <div className="mt-1 flex items-center gap-2"><span className="truncate text-sm text-muted-foreground">{blocked?tr("已拉黑"):note.recalled?tr("消息已撤回"):(note.mine?tr("我："):"")+(note.mime.startsWith("audio/")?"[语音] ":note.mime?"[图片] ":"")+note.text}</span>
           {unread>0 && <span className="ml-auto min-w-5 shrink-0 rounded-full bg-red-600 px-1.5 text-center text-xs font-semibold leading-5 text-white">{unread>99?"99+":unread}</span>}</div>
         </div>
       </Link>
+      {open&&<Sheet close={()=>setOpen(false)}>
+        <button onClick={()=>edit("pin",row.pinned?"0":"1")}>{tr(row.pinned?"取消置顶":"置顶")}</button>
+        <button onClick={()=>edit("mute",row.muted?"0":"1")}>{tr(row.muted?"取消免打扰":"免打扰")}</button>
+        <button onClick={()=>edit("remark")}>{tr("备注")}</button>
+        <button className="text-red-600" onClick={()=>edit("remove")}>{tr("删除")}</button>
+      </Sheet>}</>
 },(a,b)=>{
-  if (a.selected!==b.selected || a.day!==b.day) return false
+  if (a.owner!==b.owner || a.selected!==b.selected || a.day!==b.day) return false
   const x=a.row,y=b.row
-  return x===y || (x.unread===y.unread && x.blocked===y.blocked && samePerson(x.user,y.user) &&
+  return x===y || (x.pinned===y.pinned && x.muted===y.muted && x.note.recalled===y.note.recalled && x.unread===y.unread && x.blocked===y.blocked && samePerson(x.user,y.user) &&
     x.note.id===y.note.id && x.note.mine===y.note.mine && x.note.time===y.note.time &&
     x.note.mime===y.note.mime && x.note.text===y.note.text)
 })
@@ -109,6 +168,7 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
   },[])
   const visible=!peer || wide
   const runner=React.useRef<ReturnType<typeof createReadSync>|null>(null)
+  const [extraPins,setExtraPins]=React.useState<Thread[]>([])
   const [list,setList] = React.useState<Inbox|undefined>(initial?.list)
   const box=React.useRef<HTMLDivElement>(null)
   const position=React.useRef(initial?.scroll||0)
@@ -139,11 +199,15 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
       const page = await directRequest<Inbox & {partial?:boolean}>(owner,"/api/direct/inbox",{params:{before,peers},signal})
       if (signal?.aborted) return
       if (page.partial && peers) {
+        setExtraPins(old=>old.map(r=>page.rows.find(t=>t.user.id===r.user.id)??r).filter(t=>t.pinned))
         setList(prev=>prev ? patchInbox(prev,page.rows) : prev)
         return
       }
       fetchedAt.current=Date.now()
-      setList(prev=>mergeInbox(prev,page,before))
+      if(!before){
+        setExtraPins(page.rows.slice(30))
+        setList({...page,rows:page.rows.slice(0,30)})
+      }else setList(prev=>mergeInbox(prev,page,before))
     } catch (error) {
       if (signal?.aborted) return
       failedBefore.current=before
@@ -172,7 +236,13 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
   }
   const day=new Date().toDateString()
   const needle=query.trim().toLowerCase()
-  const rows = needle ? list?.rows.filter(t=>t.user.name.toLowerCase().includes(needle)) : list?.rows
+  const rows=React.useMemo(()=>{
+    if(!list)return
+    const known=new Set(list.rows.map(r=>r.user.id))
+    return [...list.rows,...extraPins.filter(r=>!known.has(r.user.id))]
+      .filter(r=>!needle||r.user.name.toLowerCase().includes(needle))
+      .sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.note.id-a.note.id)
+  },[list,extraPins,needle])
   return <aside className={(peer?"hidden md:flex":"flex")+" min-h-0 w-full flex-col border-r bg-background md:w-80 md:shrink-0"}>
     <div className="px-3 pb-2 pt-3">
       <div className="mb-2 flex items-center gap-2">{!portal && <Link to="/" aria-label={tr("回首页")} className={icon}><ArrowLeft size={20}/></Link>}<h1 className="text-xl font-semibold tracking-tight">{tr("消息")}</h1>
@@ -185,7 +255,7 @@ function InboxList({peer,owner}:{peer:string;owner:string}) {
       {notificationCount > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{notificationCount}</span>}
     </Link>
     <div ref={box} onScroll={e=>{position.current=e.currentTarget.scrollTop}} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain "+(portal&&!peer?"pb-[calc(88px+env(safe-area-inset-bottom))]":"pb-5")}>
-      {rows?.map(row=><InboxItem key={row.user.id} row={row} selected={peer===row.user.id} day={day}/>)}
+      {rows?.map(row=><InboxItem owner={owner} key={row.user.id} row={row} selected={peer===row.user.id} day={day}/>)}
       {error ? <button className="w-full p-4" onClick={()=>failedBefore.current&&list?.more?more():void runner.current?.request()}>{tr("加载失败，点此重试")}</button> : !rows?.length && <div className="px-6 py-14 text-center text-sm text-muted-foreground">
         <MessagesSquare className="mx-auto mb-4 text-indigo-600" size={36}/>{!list?tr("正在加载…"):query?tr("没有匹配的会话"):tr("去同学或老师的个人主页，点击「发私信」开始交流。")}
       </div>}
@@ -232,6 +302,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   },[owner,peer,presenceTick,online,!!page?.blocked])
   const pageRef=React.useRef(page)
   const first=React.useRef(true)
+  const [reply,setReply]=React.useState<Note>()
   const [menu,setMenu] = React.useState(false)
   const [report,setReport] = React.useState(false)
   const [error,setError] = React.useState("")
@@ -244,7 +315,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   React.useEffect(()=>()=>pageRequest.current?.abort(),[peer,owner])
   const [pending,setPending] = React.useState(false)
   const box = React.useRef<HTMLDivElement>(null)
-  const history = (before=0,signal?:AbortSignal,after=0,meta=false,catchup=false)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,catchup:catchup?"1":"",meta:meta?"1":""},signal})
+  const history = (before=0,signal?:AbortSignal,after=0,meta=false,catchup=false)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,revision:pageRef.current?.revision||0,catchup:catchup?"1":"",meta:meta?"1":""},signal})
   const bottom = () => {
     const el=box.current
     if(el) { el.scrollTop=el.scrollHeight; setPending(false) }
@@ -284,7 +355,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       const force=jumpRef.current
       if(!force&&previous&&!atLatest(previous.rows,previous.last)){
         const meta=await history(0,signal,0,true)
-        if(!signal.aborted&&!jumpRef.current)preserve(meta)
+        if(!signal.aborted&&!jumpRef.current){if(meta.reset){commit(meta);setPending(false)}else preserve(meta)}
         return
       }
       let cursor=force?0:previous?.rows.at(-1)?.id||0
@@ -300,6 +371,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         if(!end||end<=cursor)throw Error("cursor")
         cursor=end
         next=await history(0,signal,cursor)
+        if(next.reset){rows=next.rows;replaced=true;break}
         rows=mergeNotes(rows,next.rows).slice(-CHAT_WINDOW_LIMIT)
       }
       if(delta&&!replaced&&next.more&&!signal.aborted&&nearBottom()){
@@ -311,7 +383,8 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       first.current=false
       // Pagination may have moved to an older window while a live request ran.
       // Never splice a disconnected range into the reader's visible history.
-      if(!force&&current&&(!atLatest(current.rows,current.last)||(replaced&&!stick))){
+      if(current && (next.revision||0)<(current.revision||0))return
+      if(!force&&current&&next.revision===current.revision&&(!atLatest(current.rows,current.last)||(replaced&&!stick))){
         preserve(next);return
       }
       const window=delta&&!replaced?slideHistoryWindow(current?.rows||[],rows,stick?"newer":"older"):{rows,trimmed:false}
@@ -348,6 +421,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       const next=await history(direction==="older"?cursor:0,ctrl.signal,direction==="newer"?cursor:0)
       if(ctrl.signal.aborted)return
       const prev=pageRef.current
+      if(prev && (next.revision||0)!==(prev.revision||0)){refreshPeer(peer);return}
       if(!prev||(direction==="older"?prev.rows[0]?.id:prev.rows.at(-1)?.id)!==cursor)return
       if(next.more&&!next.rows.length)throw Error("cursor")
       captureAnchor()
@@ -372,7 +446,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     if(page)outbox.reconcile(owner,peer,page.rows)
   },[owner,peer,page?.rows])
   function startText(attempt:SendAttempt,retry=false) {
-    if(!page || page.blocked || page.strangerRejected || page.strangerRemaining===0 || uploading || !outbox.begin(owner,peer,attempt,retry))return false
+    if(!page || page.needsProfile || page.blocked || page.strangerRejected || page.strangerRemaining===0 || uploading || !outbox.begin(owner,peer,attempt,retry))return false
     if(detached)jumpLatest()
     else requestAnimationFrame(bottom)
     void submitText(attempt)
@@ -384,6 +458,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     try {
       const form=new FormData()
       form.append("text",attempt.text)
+      if(attempt.replyId)form.append("replyId",String(attempt.replyId))
       const result=await post<{id:number}>(owner,"send",peer,form,ctrl.signal,attempt.id)
       if(!result?.id)throw Error("missing message id")
       if(outbox.settle(owner,peer,attempt,{id:result.id}))refreshPeer(peer)
@@ -400,22 +475,32 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       refreshPeer(peer)
     } catch {setError(tr("操作失败，请重试"))}
   }
+  const messageAction=React.useCallback((action:string,note:Note)=>{
+    const user=pageRef.current?.user
+    if(!user)return
+    if(action==="reply"){setReply(note);return}
+    void manage(owner,user,tr,action,"",note.id)
+  },[owner,tr])
+  React.useEffect(()=>{setReply(undefined)},[page?.revision])
   const groups=React.useMemo(()=>groupHistory(page?.rows||[]),[page?.rows])
   const self=React.useMemo(()=>({
     id:owner,name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""
   }),[owner,me?.nickname,me?.username,me?.smallAvatar,me?.avatar])
   const partner=page?.user
+  const quotes=React.useMemo(()=>new Map(page?.rows.map(n=>[n.id,n] as const)),[page?.rows])
   const historyGroups=React.useMemo(()=>partner && groups.map(group=>
-    <VirtualGroup key={group.key} group={group} self={self} peer={partner} observers={groupObservers}/>
-  ),[groups,groupObservers,partner,self])
+    <VirtualGroup quotes={quotes} key={group.key} group={group} self={self} peer={partner} observers={groupObservers}/>
+  ),[groups,groupObservers,partner,self,quotes])
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
     <div className="relative flex min-h-12 items-center gap-2 border-b border-border/40 bg-[#f1f3f6] px-2 py-1 dark:bg-slate-950">
       <Link to="/direct" className={icon+" md:hidden"} aria-label={tr("返回私信")}><ChevronLeft size={24}/></Link>
       {page && <>
         <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{online&&!page.blocked&&presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
+        <Avatar user={page.user} small/><div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{online&&!page.blocked&&presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
         <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
+          <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);void manage(owner,page.user,tr,"remark")}}>{tr("备注")}</button>
+          <button className="rounded-xl px-5 py-3 text-red-600" onClick={()=>{setMenu(false);void manage(owner,page.user,tr,"clear")}}>{tr("清空消息")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setReport(true)}}>{tr("举报用户")}</button>
           <button className="rounded-xl px-5 py-3 text-rose-600 hover:bg-muted" onClick={block}>{page.blocked?tr("解除拉黑"):tr("拉黑用户")}</button>
         </div>}
@@ -427,9 +512,9 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={!!paging||jumping} onClick={()=>void move("older")}>{tr("查看更早消息")}</button>}
       {!error && !page && <p className="text-center text-sm">{tr("正在打开会话…")}</p>}
       {page && !echoes.length && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>{tr("和{name}打个招呼吧",{name:page.user.name})}</div>}
-      {historyGroups}
+      <MessageActions.Provider value={messageAction}>{historyGroups}</MessageActions.Provider>
       {page && !detached && echoes.map(({attempt,state,error:reason})=>
-        <div key={attempt.id} className="mb-2 mr-12 flex flex-col items-end gap-1">
+        <div key={attempt.id} className="mb-2 flex flex-col items-end gap-1">
           <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#dce8ff] px-3 py-2 text-[15px] leading-relaxed text-[#192b48] [overflow-wrap:anywhere] dark:bg-indigo-800 dark:text-white">{attempt.text}</p>
           {state==="failed" ?
             <div className="flex max-w-full flex-wrap items-center justify-end gap-x-2 text-xs leading-relaxed text-rose-700 dark:text-rose-300">
@@ -443,11 +528,11 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     </div>
     {(detached||pending) && <button disabled={jumping} onClick={()=>{if(detached)jumpLatest();else{bottom();refreshPeer(peer)}}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white disabled:opacity-50">{tr(jumping?"正在加载…":detached?"返回最新消息":"新消息 ↓")}</button>}
     {error && <button className="p-2 text-sm text-rose-600" onClick={()=>refreshPeer(peer)}>{error}</button>}
-    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">{tr("已拉黑，点击解除")}</button> : <Composer online={online} textBusy={textBusy} startText={startText} setUploading={setUploading} peer={peer} owner={owner} remaining={page.strangerRemaining} rejected={page.strangerRejected} onSent={()=>{const current=pageRef.current;if(current&&!atLatest(current.rows,current.last))jumpLatest();else refreshPeer(peer)}}/>)}
+    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">{tr("已拉黑，点击解除")}</button> : page.needsProfile ? <Link className="block bg-background px-5 py-4 text-center text-sm font-medium leading-loose text-indigo-600" to="/partners?edit=1">{tr("请先公开语伴资料并填写国籍、母语和学习语言")} →</Link> : <Composer reply={reply} clearReply={()=>setReply(undefined)} online={online} textBusy={textBusy} startText={startText} setUploading={setUploading} peer={peer} owner={owner} remaining={page.strangerRemaining} rejected={page.strangerRejected} onSent={()=>{const current=pageRef.current;if(current&&!atLatest(current.rows,current.last))jumpLatest();else refreshPeer(peer)}}/>)}
   </section>
 }
 
-function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUploading,online}:{online:boolean;startText:(attempt:SendAttempt)=>boolean;textBusy:boolean;setUploading:(value:boolean)=>void;peer:string;owner:string;remaining?:number;rejected?:boolean;onSent:()=>void}) {
+function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startText,textBusy,setUploading,online}:{reply?:Note;clearReply:()=>void;online:boolean;startText:(attempt:SendAttempt)=>boolean;textBusy:boolean;setUploading:(value:boolean)=>void;peer:string;owner:string;remaining?:number;rejected?:boolean;onSent:()=>void}) {
   const tr=usePortalText()
   const [text,setText]=React.useState(()=>owner&&cacheOwner===owner?drafts.get(peer)||"":"")
   const [file,setFile]=React.useState<Blob>()
@@ -478,11 +563,11 @@ function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUp
     if(restricted||textBusy||busy||sendLock.current||translating||(!text.trim()&&!file))return
     if(navigator.onLine===false){setError(tr("网络未连接，草稿已保留"));return}
     if(!file){
-      if(!startText(prepareSend(undefined,text.trim()))){
+      if(!startText({...prepareSend(undefined,text.trim()),replyId:reply?.id})){
         setError(tr("请先处理未发送的消息"))
         return
       }
-      rememberDraft(owner,peer,"")
+      clearReply();rememberDraft(owner,peer,"")
       setText("");setError("");setDraftMenu(false)
       if(input.current)input.current.style.height="auto"
       return
@@ -492,15 +577,16 @@ function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUp
     const timer=window.setTimeout(()=>ctrl.abort(),120000)
     const original=text
     try {
-      const attempt=prepareSend(attemptRef.current,original.trim(),file)
+      const attempt={...prepareSend(attemptRef.current?.replyId===reply?.id?attemptRef.current:undefined,original.trim(),file),replyId:reply?.id}
       attemptRef.current=attempt
       const form=new FormData()
       form.append("text",attempt.text)
+      if(attempt.replyId)form.append("replyId",String(attempt.replyId))
       if(attempt.file)form.append("file",attempt.file,"message")
       await post(owner,"send",peer,form,ctrl.signal,attempt.id)
       attemptRef.current=undefined
       if(cacheOwner===owner&&drafts.get(peer)===original)rememberDraft(owner,peer,"")
-      setText("");setFile(undefined)
+      clearReply();setText("");setFile(undefined)
       onSent()
     } catch(e) {
       if(e instanceof ApiError&&(e.status||0)<500&&!ctrl.signal.aborted)setError(tr(e.message))
@@ -508,6 +594,7 @@ function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUp
     } finally {window.clearTimeout(timer);sendLock.current=false;setSending(false);setUploading(false)}
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
+    {reply&&<div className="mb-1 flex items-center gap-2 rounded-xl border-l-4 border-indigo-500 bg-background px-3 text-sm"><span className="flex-1 truncate">{tr("回复：")}{reply.text||tr("语音消息")}</span><button aria-label={tr("取消回复")} className={icon} onClick={clearReply}><X size={16}/></button></div>}
     {remaining !== undefined && remaining >= 0 && <p className="mb-2 text-center text-xs text-muted-foreground">{rejected ? tr("对方不接收陌生人消息") : remaining ? tr("还可发送{n}条，对方回复后可继续",{n:remaining}) : tr("请等待对方回复后继续聊天")}</p>}
     {!online && <p role="status" className="mb-2 text-xs text-muted-foreground">{tr("网络未连接，草稿已保留")}</p>}
     {error && <p role="alert" className="mb-2 text-sm text-rose-600">{error}</p>}
@@ -517,13 +604,12 @@ function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUp
     </div>}
     {draftMenu && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-background p-2"><label className="text-xs">{tr("将草稿翻译为")}</label><select aria-label={tr("草稿目标语言")} value={draftTarget} disabled={translating} onChange={e=>setDraftTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background p-1.5">{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><button type="button" disabled={translating||!text.trim()} onClick={()=>void translateDraft()} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs text-white disabled:opacity-40">{translating?"翻译中…":"翻译"}</button><button type="button" aria-label={tr("关闭草稿翻译")} onClick={()=>setDraftMenu(false)}><X size={18}/></button><p className="w-full text-[10px] text-muted-foreground">{tr("点击翻译才会发送草稿给翻译服务，不会自动发送消息。")}</p></div>}
     <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
-      {!file && <AudioInput compact recordOnly disabled={sending || textBusy || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>} 
       <textarea ref={input} rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
       <button type="button" aria-label={tr("翻译草稿")} className={icon} disabled={!text.trim()||sending||translating} onClick={()=>{setDraftTarget(preferredTarget(text));setDraftMenu(v=>!v)}}><Languages size={19}/></button>
-      <button aria-label={tr("发送")} onClick={send} disabled={!online||restricted||busy||textBusy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
+      {(!file&&(!text.trim()||busy))?<AudioInput compact recordOnly disabled={sending || textBusy || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>:<button aria-label={tr("发送")} onClick={send} disabled={!online||restricted||busy||textBusy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>}
     </div>
   </div>
 }
@@ -533,20 +619,18 @@ const translations = new Map<string,string>()
 function preferredTarget(text:string){let saved="";try{saved=localStorage.getItem("talkami.translate.target")||""}catch{}return languages.some(([code])=>code===saved)?saved:/[\u1000-\u109f]/.test(text)?"zh-CN":"my"}
 function saveTarget(target:string){try{localStorage.setItem("talkami.translate.target",target)}catch{}}
 function translateText(owner:string,text:string,target:string){return directRequest<{text:string}>(owner,"/api/direct/translate",{method:"POST",headers:{"X-Direct":"1"},body:{text,target}})}
-const MessageText=React.memo(function MessageText({note,owner,quick=false,lastInRun=false,children}:{note:Note;owner:string;quick?:boolean;lastInRun?:boolean;children?:React.ReactNode}) {
+const MessageText=React.memo(function MessageText({note,quote,owner,quick=false,lastInRun=false,children}:{note:Note;quote?:Note;owner:string;quick?:boolean;lastInRun?:boolean;children?:React.ReactNode}) {
   const tr=usePortalText()
   const [open,setOpen]=React.useState(false)
-  const [target,setTarget]=React.useState("")
+  const [target,setTarget]=React.useState(()=>preferredTarget(note.text))
   const selected=languages.some(([code])=>code===target)?target:/[\u1000-\u109f]/.test(note.text)?"zh-CN":"my"
   const [result,setResult]=React.useState("")
   const [expanded,setExpanded]=React.useState(false)
   const [error,setError]=React.useState("")
   const [busy,setBusy]=React.useState(false)
-  const timer=React.useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
-  const origin=React.useRef({x:0,y:0})
-  const cancel=()=>{if(timer.current){clearTimeout(timer.current);timer.current=undefined}}
-  React.useEffect(()=>cancel,[])
-  function openMenu(){try{setTarget(localStorage.getItem('talkami.translate.target')||'')}catch{}setError('');setOpen(true)}
+  const action=React.useContext(MessageActions)
+  const hold=useHold(()=>{setError("");setOpen(true)})
+  function choose(key:string){setOpen(false);action(key,note)}
   async function translate(targetLanguage=selected){
     if(busy)return
     const key=owner+":"+note.id+":"+targetLanguage+":"+note.text
@@ -561,39 +645,43 @@ const MessageText=React.memo(function MessageText({note,owner,quick=false,lastIn
   }
   return <div className="flex min-w-0 max-w-[calc(100%_-_48px)] items-end gap-1 md:max-w-[75%]">
     <div className={"min-w-0 rounded-[16px] px-3 py-2 text-[15px] leading-relaxed "+(note.mine?"bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"bg-background")+(lastInRun?(note.mine?" rounded-br-sm":" rounded-bl-sm"):"")}>
+    <div {...hold} tabIndex={0} style={{WebkitTouchCallout:"none",userSelect:"none"}} aria-label={tr("消息，长按或按菜单键操作")}>
+    {!!note.replyId&&<div className="mb-1 max-w-64 truncate rounded-lg border-l-2 border-indigo-400 bg-black/5 px-2 py-1 text-xs leading-relaxed">{tr("回复：")}{quote?.recalled?tr("消息已撤回"):quote?(quote.text||tr("语音消息")):tr("原消息不可用")}</div>}
     {children}
-    {note.text && <p tabIndex={0} aria-label={tr("消息，长按或按菜单键操作")} className="whitespace-pre-wrap [overflow-wrap:anywhere] select-none"
-      onPointerDown={e=>{if(e.button!==0)return;cancel();origin.current={x:e.clientX,y:e.clientY};timer.current=setTimeout(openMenu,450)}}
-      onPointerMove={e=>{if(Math.hypot(e.clientX-origin.current.x,e.clientY-origin.current.y)>10)cancel()}}
-      onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
-      onContextMenu={e=>{e.preventDefault();cancel();openMenu()}} onKeyDown={e=>{if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")||e.key==="Enter"){e.preventDefault();openMenu()}}}>{note.text}</p>}
+    {note.recalled?<p className={muted}>{tr("消息已撤回")}</p>:note.text&&<p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{note.text}</p>}
+    </div>
     {!open && error && <p role="alert" className="mt-1 text-xs text-rose-600">{error}</p>}
     {result && <div className="mt-2 border-t border-current/15 pt-1.5 text-sm"><button type="button" aria-label={expanded?tr("折叠译文"):tr("展开译文")} aria-expanded={expanded} className="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground" onClick={()=>setExpanded(v=>!v)}><span>译文</span>{expanded?<ChevronUp size={14}/>:<ChevronDown size={14}/>}</button>{expanded && <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{result}</p>}</div>}
-    {open && <div className="mt-2 grid min-w-[170px] gap-2 rounded-xl border bg-background p-2 text-xs text-foreground" onClick={e=>e.stopPropagation()}>
-      <div className="flex items-center justify-between"><button onClick={()=>{void navigator.clipboard?.writeText(note.text);setOpen(false)}}>{tr("复制")}</button><button onClick={()=>setOpen(false)} aria-label={tr("关闭菜单")}><X size={16}/></button></div>
-      <label className="flex items-center gap-1"><Languages size={15}/>{tr("目标语言")}</label>
-      <select aria-label={tr("目标语言")} className="w-full rounded-md border bg-background p-1.5" value={selected} disabled={busy} onChange={e=>{setTarget(e.target.value);setResult("");try{localStorage.setItem("talkami.translate.target",e.target.value)}catch{}}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>
-      <p className="text-[10px] text-muted-foreground">{tr("仅点击翻译时将本条文字发送到 Google 兼容接口。")}</p>
-      <button className="rounded-lg bg-indigo-600 py-2 text-white" disabled={busy} onClick={()=>void translate()}>{busy?tr("翻译中…"):tr("翻译")}</button>{error&&<p role="alert" className="text-rose-600">{error}</p>}
-    </div>}
+    {open&&<Sheet close={()=>setOpen(false)}>
+      {!note.mine&&note.text&&<>
+        <select className="my-2 rounded-xl bg-muted p-2" aria-label={tr("目标语言")} value={selected} onChange={e=>{setTarget(e.target.value);saveTarget(e.target.value);setResult("")}}>{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>
+        <button disabled={busy} onClick={()=>{setOpen(false);void translate()}}>{tr("翻译")}</button>
+        <p className="py-2 text-xs leading-relaxed text-muted-foreground">{tr("仅点击翻译时将本条文字发送到 Google 兼容接口。")}</p>
+      </>}
+      {!note.mine&&!note.recalled&&<button onClick={()=>choose("reply")}>{tr("回复")}</button>}
+      {note.text&&<button onClick={()=>{void navigator.clipboard?.writeText(note.text);setOpen(false)}}>{tr("复制")}</button>}
+      {note.mine&&!note.recalled&&<button onClick={()=>choose("recall")}>{tr("撤回")}</button>}
+      <button className="text-red-600" onClick={()=>choose("delete")}>{tr("删除")}</button>
+    </Sheet>}
     </div>
     {quick && !open && <button type="button" aria-label={busy?tr("翻译中"):result?(expanded?tr("折叠译文"):tr("展开译文")):tr("翻译对方最后一条消息")} title={tr("翻译")} className="mb-0.5 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted disabled:opacity-40" disabled={busy} onClick={()=>{if(result){setExpanded(v=>!v);return}const target=preferredTarget(note.text);setTarget(target);void translate(target)}}><Languages size={18}/></button>}
   </div>
 })
 
 type GroupProps = {
+  quotes:Map<number,Note>
   group:HistoryGroup<Note>
   self:Person
   peer:Person
   observers:ReturnType<typeof createChatGroupObservers>
 }
 function samePerson(a:Person,b:Person) {
-  return a.id===b.id && a.name===b.name && a.avatar===b.avatar
+  return a.id===b.id && a.name===b.name && a.avatar===b.avatar && a.country===b.country && a.remark===b.remark
 }
 
 // Build bubble elements only for mounted groups. A metadata refresh can
 // return a new peer object even when the name and avatar have not changed.
-const VirtualGroup=React.memo(function VirtualGroup({group,self,peer,observers}:GroupProps) {
+const VirtualGroup=React.memo(function VirtualGroup({quotes,group,self,peer,observers}:GroupProps) {
   const tr=usePortalText()
   const owner=self.id
   const node=React.useRef<HTMLDivElement>(null)
@@ -629,14 +717,14 @@ const VirtualGroup=React.memo(function VirtualGroup({group,self,peer,observers}:
           {(!previous || n.time-previous.time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
           <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
             {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
-            <MessageText key={n.id} note={n} owner={owner} quick={n.id===group.quick} lastInRun={lastInRun}>
+            <MessageText key={n.id+":"+!!n.recalled} quote={quotes.get(n.replyId||0)} note={n} owner={owner} quick={n.id===group.quick} lastInRun={lastInRun}>
               {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={tr("私信图片")} loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
             </MessageText>
-            {n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
+
           </div>
         </div>
       })}
   </div>
 },(a,b)=>a.observers===b.observers && samePerson(a.self,b.self) &&
-  samePerson(a.peer,b.peer) && sameHistoryGroup(a.group,b.group))
+  samePerson(a.peer,b.peer) && sameHistoryGroup(a.group,b.group) && !a.group.notes.some(n=>n.replyId&&a.quotes.get(n.replyId)!==b.quotes.get(n.replyId)))
 

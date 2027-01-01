@@ -1,6 +1,6 @@
 import { FlagAvatar, countries } from "@/components/common/flag-avatar"
 import * as React from "react"
-import { Link } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { ArrowLeft, MessageCircle, SlidersHorizontal, SquarePen, X } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { useCurrentUser } from "@/components/app/app-provider"
@@ -109,6 +109,30 @@ function PartnersContent({owner}:{owner:string}) {
    if(!ctrl.signal.aborted){setProfile(p);setDraft(p);setEditing(true)}
   }catch{if(!ctrl.signal.aborted)setProfileError(tr("加载失败，请重试"))}
   finally{if(profileRequest.current===ctrl){profileRequest.current=null;if(!ctrl.signal.aborted)setProfileLoading(false)}}
+ }
+ const [params,setParams]=useSearchParams()
+ React.useEffect(()=>{
+  if(owner && params.get("edit")==="1"){
+   const next=new URLSearchParams(params)
+   next.delete("edit")
+   setParams(next,{replace:true})
+   void openEditor()
+  }
+ },[owner,params,setParams])
+ const [collapsed,setCollapsed]=React.useState(false)
+ const pivot=React.useRef(0)
+ React.useEffect(()=>{setCollapsed(false);pivot.current=position.current},[key,editing,filter])
+ function scrollDirectory(e:React.UIEvent<HTMLDivElement>){
+  const el=e.currentTarget
+  const top=Math.max(0,Math.min(el.scrollTop,el.scrollHeight-el.clientHeight))
+  const delta=top-pivot.current
+  if(!filter&&!editing&&!profileLoading){
+   if(top<12 || delta < -10){setCollapsed(false);pivot.current=top}
+   else if(delta>24 && top>64 && el.scrollHeight-el.clientHeight>260){setCollapsed(true);pivot.current=top}
+   else if((!collapsed&&delta<0)||(collapsed&&delta>0))pivot.current=top
+  }
+  position.current=top
+  setScroll(Math.floor(top/rowHeight)*rowHeight)
  }
  const load=React.useCallback(async(cursor?:string,quiet=false)=>{
   if(!owner||busyRef.current||key!==loadedKey.current)return
@@ -241,6 +265,8 @@ function PartnersContent({owner}:{owner:string}) {
   void load()
  }
  return <main className={"fixed inset-x-0 top-0 flex h-dvh flex-col bg-background text-foreground font-sans leading-[1.8] "+(editing?"z-[70]":"z-40")}>
+  <div className={"grid shrink-0 transition-[grid-template-rows] duration-200 motion-reduce:transition-none "+(collapsed?"grid-rows-[0fr]":"grid-rows-[1fr]")} onFocus={()=>setCollapsed(false)}>
+  <div className="min-h-0 overflow-hidden">
   <header className="shrink-0 border-b px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
    <div className="mx-auto flex max-w-xl items-center gap-3">
     {!portal&&<Link to="/direct" aria-label={tr("返回消息")}><ArrowLeft size={22}/></Link>}
@@ -253,8 +279,8 @@ function PartnersContent({owner}:{owner:string}) {
     {[[false,tr("全部")],[true,tr("在线")]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} aria-pressed={filters.online===on} onClick={()=>setFilters(f=>f.online===on?f:{...f,online:Boolean(on)})}>{String(label)}</button>)}
    </div>
    {filter&&<div className="mx-auto mt-2 grid max-w-xl grid-cols-2 gap-2"><Language value={filters.native} onChange={native=>setFilters(f=>({...f,native}))} placeholder={tr("对方母语 · 全部")}/><Language value={filters.learning} onChange={learning=>setFilters(f=>({...f,learning}))} placeholder={tr("对方学习 · 全部")}/><select aria-label={tr("HSK筛选")} className={field} value={filters.hsk} onChange={e=>setFilters(f=>({...f,hsk:e.target.value}))}><option value="0">{tr("全部 HSK")}</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select></div>}
-  </header>
-  <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(88px+env(safe-area-inset-bottom))]" onScroll={e=>{position.current=e.currentTarget.scrollTop;setScroll(Math.floor(position.current/rowHeight)*rowHeight)}}>
+  </header></div></div>
+  <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(88px+env(safe-area-inset-bottom))]" onScroll={scrollDirectory}>
    <div className="mx-auto max-w-xl">
     <div aria-hidden style={{height:start*rowHeight}}/>
     {visible.map(row=><PartnerRow key={row.user.id} entry={row} connected={connected} clock={row.presence?.lastActive?tick:0}/>)}
@@ -266,13 +292,14 @@ function PartnersContent({owner}:{owner:string}) {
    <form onSubmit={save} className="max-h-[90%] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-3xl">
     <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{tr("编辑语伴资料")}</h2><button type="button" aria-label={tr("关闭")} onClick={()=>setEditing(false)}><X size={22}/></button></div>
     <div className="space-y-4">
+     <p className="text-xs leading-loose text-muted-foreground">{tr("公开资料后才能主动打招呼，每24小时最多联系10位新语伴。")}</p>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.visible} onChange={e=>setDraft({...draft,visible:e.target.checked})}/>{tr("公开我的语伴资料")}</label>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.showPresence} onChange={e=>setDraft({...draft,showPresence:e.target.checked})}/>{tr("公开在线及最近活跃状态")}</label>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.rejectStrangers} onChange={e=>setDraft({...draft,rejectStrangers:e.target.checked})}/>{tr("拒收陌生人发来的新消息")}</label>
      <Language value={draft.native} onChange={native=>setDraft({...draft,native})} placeholder={tr("选择母语")}/>
      <Language value={draft.learning} onChange={learning=>setDraft({...draft,learning})} placeholder={tr("选择学习语言")}/>
      <select aria-label={tr("HSK水平")} value={draft.hsk} onChange={e=>setDraft({...draft,hsk:Number(e.target.value)})} className={field}><option value={0}>{tr("HSK 未设置")}</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select>
-     <label className="block text-sm">{tr("国家或地区（可选）")}<select className={field} value={draft.country||""} onChange={e=>setDraft({...draft,country:e.target.value})}><option value="">{tr("不显示国旗")}</option>{countries.map(([id,label])=><option key={id} value={id}>{flag(id)} {tr(label)}</option>)}</select></label>
+     <label className="block text-sm">{tr("国籍（必填）")}<select required className={field} value={draft.country||""} onChange={e=>setDraft({...draft,country:e.target.value})}><option disabled value="">{tr("请选择国籍")}</option>{countries.map(([id,label])=><option key={id} value={id}>{flag(id)} {tr(label)}</option>)}</select></label>
      <textarea maxLength={280} rows={3} placeholder={tr("介绍自己的学习目标和兴趣")} className={field} value={draft.intro} onChange={e=>setDraft({...draft,intro:e.target.value})}/>
      {error&&<p className="text-sm text-rose-600">{error}</p>}
      <button className={button+" w-full"} disabled={saving}>{saving?tr("保存中…"):tr("保存资料")}</button>

@@ -116,10 +116,10 @@ func TestPresenceBatchPrivacy(t *testing.T) {
 }
 
 func TestPartnerCountry(t *testing.T) {
- for _,value:=range []string{"","MM","CN","TH","MY","US"} {
+ for _,value:=range []string{"MM","CN","TH","MY","US"} {
   if !dmCountry(value){t.Fatalf("valid country rejected: %q",value)}
  }
- for _,value:=range []string{"ZZ","my","CN<script>","🇲🇲","中国","123"} {
+ for _,value:=range []string{"","ZZ","my","CN<script>","🇲🇲","中国","123"} {
   if dmCountry(value){t.Fatalf("invalid country accepted: %q",value)}
  }
 }
@@ -141,7 +141,7 @@ func TestPartnerFiltersBeforePagination(t *testing.T) {
   if id==28 {end=-1}
   if id==29 {end=now+60000}
   if err:=db.Exec("INSERT INTO t_user VALUES (?,?,?,'partner','portrait')",id,status,end).Error;err!=nil {t.Fatal(err)}
-  if err:=db.Create(&models.PartnerProfile{UserID:id,Visible:id!=27,Native:"my",Learning:"zh",HSK:2,ShowPresence:true}).Error;err!=nil {t.Fatal(err)}
+  if err:=db.Create(&models.PartnerProfile{UserID:id,Visible:id!=27,Country:"MM",Native:"my",Learning:"zh",HSK:2,ShowPresence:true}).Error;err!=nil {t.Fatal(err)}
  }
  for _,pair:=range [][2]int64{{1,30},{26,1}} {
   if err:=db.Create(&models.DirectThread{Owner:pair[0],Peer:pair[1],Blocked:true}).Error;err!=nil {t.Fatal(err)}

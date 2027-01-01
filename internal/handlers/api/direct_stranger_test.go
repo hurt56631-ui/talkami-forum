@@ -152,3 +152,56 @@ func TestDirectUploadBounds(t *testing.T) {
   if got,err:=dmRecentContactCount(db,1,since);err!=nil||got!=want {t.Fatalf("since %d: %d %v",since,got,err)}
  }
 }
+
+func TestDirectManage(t *testing.T) {
+ db:=setupTopicHandlerCategoryTestDB(t)
+ if err:=db.AutoMigrate(&models.DirectNote{},&models.DirectThread{},&models.PartnerProfile{});err!=nil {t.Fatal(err)}
+ exec:=func(sql string){
+  t.Helper()
+  if err:=db.Exec(sql).Error;err!=nil {t.Fatal(err)}
+ }
+ exec("CREATE TABLE t_user(id INTEGER PRIMARY KEY,nickname TEXT,avatar TEXT)")
+ exec("INSERT INTO t_user VALUES (1,'one',''),(2,'two',''),(3,'three','')")
+ exec("INSERT INTO t_partner_profile(user_id,visible,country) VALUES (2,1,'MM'),(1,0,'CN')")
+ exec("INSERT INTO t_direct_thread(owner,peer,last_note,unread) VALUES (1,2,12,1),(2,1,12,0)")
+ exec("INSERT INTO t_direct_note(id,pair,sender,recipient,body) VALUES (11,'1:2',1,2,'hello'),(12,'1:2',2,1,'world'),(13,'1:3',1,3,'private')")
+ edit:=func(action,value string,id int64){
+  t.Helper()
+  if err:=dmEdit(db,1,2,action,value,id);err!=nil {t.Fatal(action,err)}
+ }
+ for _,tc:=range []struct{me int64; remaining int; want bool}{{1,3,false},{1,2,false},{1,-1,true},{2,3,false},{3,3,false}} {
+  if ok,err:=dmCanGreet(db,tc.me,tc.remaining);err!=nil||ok!=tc.want {t.Fatal("greeting visibility",tc,err)}
+ }
+ exec("UPDATE t_partner_profile SET native='my',learning='zh' WHERE user_id=2")
+ if ok,err:=dmCanGreet(db,2,3);err!=nil||!ok {t.Fatal("public greeting",err)}
+ exec("UPDATE t_partner_profile SET country='' WHERE user_id=2")
+ if ok,err:=dmCanGreet(db,2,3);err!=nil||ok {t.Fatal("missing nationality allowed",err)}
+ exec("UPDATE t_partner_profile SET country='MM' WHERE user_id=2")
+ edit("remark","小明",0);edit("mute","1",0);edit("pin","1",0)
+ rows,_,err:=dmInboxPage(db,1,-1)
+ if err!=nil||len(rows)!=1||!rows[0].Muted||!rows[0].Pinned||rows[0].Country!="MM"||rows[0].Remark!="小明"{t.Fatalf("settings %+v %v",rows,err)}
+ other,err:=dmLoadThread(db,2,1)
+ if err!=nil||other.Country!=""||other.Remark!="" {t.Fatalf("privacy %+v %v",other,err)}
+ if dmEdit(db,1,2,"recall","",12)==nil||dmEdit(db,1,2,"delete","",13)==nil {t.Fatal("invalid message ownership")}
+ edit("delete","",12)
+ mine,err:=dmLoadThread(db,1,2)
+ if err!=nil||mine.LastNote!=11||mine.Unread!=0 {t.Fatalf("delete %+v %v",mine,err)}
+ var notes []models.DirectNote
+ if err:=dmVisible(db,2,0).Where("pair=?","1:2").Find(&notes).Error;err!=nil||len(notes)!=2 {t.Fatal("peer lost message")}
+ edit("recall","",11)
+ var note models.DirectNote
+ if err:=db.Take(&note,11).Error;err!=nil||!note.Recalled||note.Body!="" {t.Fatal("recall failed")}
+ other,err=dmLoadThread(db,2,1)
+ if err!=nil||other.Revision!=1 {t.Fatal("other device not invalidated")}
+ edit("clear","",0)
+ rows,_,err=dmInboxPage(db,1,0)
+ if err!=nil||len(rows)!=1||rows[0].Body!=""||!rows[0].BlankNote {t.Fatal("clear preview")}
+ edit("remove","",0)
+ rows,_,err=dmInboxPage(db,1,0)
+ if err!=nil||len(rows)!=0 {t.Fatal("remove failed")}
+ exec("INSERT INTO t_direct_note(id,pair,sender,recipient,body) VALUES (14,'1:2',2,1,'new')")
+ exec("UPDATE t_direct_thread SET last_note=14 WHERE owner=1 AND peer=2")
+ mine,err=dmLoadThread(db,1,2)
+ if err!=nil {t.Fatal(err)}
+ if err:=dmVisible(db,1,mine.Cleared).Where("pair=?","1:2").Find(&notes).Error;err!=nil||len(notes)!=1||notes[0].Id!=14 {t.Fatal("old history restored")}
+}

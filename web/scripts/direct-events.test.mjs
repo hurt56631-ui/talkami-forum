@@ -214,7 +214,7 @@ test("chat server metadata mode bypasses the history query and drafts remain tab
  assert.match(route,/sendLock\.current=true/)
  assert.match(route,/发送结果未确认/)
  // The web Docker test runs before the Go source is copied into its stage.
- if(server){const start=server.indexOf('if c.Query("meta")=="1"');assert.ok(start>=0);assert.ok(start<server.indexOf('q:=db.Select("id","sender","body","mime","sent","client_id").Where("pair',start))}
+ if(server){const start=server.indexOf('if c.Query("meta")=="1"');assert.ok(start>=0);assert.ok(start<server.indexOf('q:=db.Select("id","sender","body","mime","sent","client_id","reply_id","recalled").Where("pair',start))}
 })
 
 test("unchanged retries reuse the request ID while a new payload gets a new ID",()=>{
