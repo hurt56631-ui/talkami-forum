@@ -1,4 +1,5 @@
 import { TranslationSettings, translateText, preferredTarget, translationVersion } from "@/components/translation"
+import { ChatBackgroundSettings, useChatBackground } from "@/components/chat-background"
 import { FlagAvatar } from "@/components/common/flag-avatar"
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
@@ -70,9 +71,9 @@ function stamp(ms:number) {
   return (d.toDateString()===new Date().toDateString() ? "" : (d.getMonth()+1)+"/"+d.getDate()+" ") +
     d.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false})
 }
-function Avatar({user,small=false}:{user:Person;small?:boolean}) {
+function Avatar({user,small=false,active=false}:{user:Person;small?:boolean;active?:boolean}) {
   const tr=usePortalText()
-  return <FlagAvatar size={small?40:48} country={user.country}><span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-10":"size-12")}>
+  return <FlagAvatar size={small?40:48} country={user.country} online={active} onlineLabel={tr("在线")}><span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-10":"size-12")}>
     {user.avatar ? <img src={user.avatar} loading="lazy" decoding="async" alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span></FlagAvatar>
 }
@@ -136,7 +137,7 @@ const InboxItem=React.memo(function InboxItem({owner,row,selected,active}:{activ
   function edit(action:string,value=""){setOpen(false);void manage(owner,user,tr,action,value)}
   return <><Link {...hold} style={{WebkitTouchCallout:"none",userSelect:"none"}} to={"/direct?peer="+user.id}
         className={"flex items-center gap-3 px-4 py-2.5 "+(selected?"bg-indigo-500/10":row.pinned?"bg-muted/70":"hover:bg-muted")}>
-        <span className={"inline-flex shrink-0 rounded-full "+(active?"ring-2 ring-teal-400 ring-offset-2 ring-offset-background":"")} aria-label={active?tr("在线"):undefined}><Avatar user={user}/></span>
+        <Avatar user={user} active={active}/>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2"><strong className="truncate text-base">{user.name}</strong>{row.pinned&&<small>{tr("置顶")}</small>}{row.muted&&<small>{tr("免打扰")}</small>}<time className={"ml-auto shrink-0 "+muted}>{stamp(note.time)}</time></div>
           <div className="mt-1 flex items-center gap-2"><span className="truncate text-sm text-muted-foreground">{blocked?tr("已拉黑"):note.recalled?tr("消息已撤回"):(note.mine?tr("我："):"")+(note.mime.startsWith("audio/")?"[语音] ":note.mime?"[图片] ":"")+note.text}</span>
@@ -333,6 +334,8 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const [reply,setReply]=React.useState<Note>()
   const [settings,setSettings]=React.useState(false)
   const [menu,setMenu] = React.useState(false)
+  const [backgroundOpen,setBackgroundOpen]=React.useState(false)
+  const background=useChatBackground(owner)
   const [report,setReport] = React.useState(false)
   const [error,setError] = React.useState("")
   const [paging,setPaging] = React.useState<"older"|"newer"|null>(null)
@@ -543,16 +546,19 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const historyGroups=React.useMemo(()=>partner && groups.map(group=>
     <VirtualGroup quotes={quotes} key={group.key} group={group} self={self} peer={partner} observers={groupObservers}/>
   ),[groups,groupObservers,partner,self,quotes])
-  return <section className="relative flex min-w-0 flex-1 flex-col bg-[linear-gradient(150deg,#e2f2f3,#edf0fb_55%,#e6f5ed)] dark:bg-[linear-gradient(150deg,#102330,#181d30)]">
+  return <section style={background.style} className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-[linear-gradient(150deg,#e2f2f3,#edf0fb_55%,#e6f5ed)] dark:bg-[linear-gradient(150deg,#102330,#181d30)]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[calc(max(8px,env(safe-area-inset-top))+86px)] backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"/>
     <div className="absolute inset-x-2 top-[max(8px,env(safe-area-inset-top))] z-20 flex h-[54px] items-center justify-between gap-2">
-      <Link to="/direct" className={icon+" !size-11 bg-background/75 backdrop-blur-xl shadow-sm ring-1 ring-black/5"} aria-label={tr("返回私信")}><ChevronLeft size={23}/></Link>
+      <Link to="/direct" className={icon+" !size-11 bg-background shadow-sm ring-1 ring-black/5"} aria-label={tr("返回私信")}><ChevronLeft size={23}/></Link>
       {page && <>
-        <Link to={"/user/"+page.user.id} className="flex min-w-0 h-full flex-1 items-center gap-2 rounded-full pl-1.5 pr-2 bg-background/75 backdrop-blur-xl shadow-sm ring-1 ring-black/5">
-        <Avatar user={page.user} small/><div className="min-w-0"><strong className="block truncate leading-5">{page.user.name}</strong>{online&&!page.blocked&&presence&&(presence.online||!!presence.lastActive)&&<span className={"block text-[11px] leading-4 [overflow-wrap:anywhere] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
-        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" !size-11 bg-background/75 backdrop-blur-xl shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
+        <Link to={"/user/"+page.user.id} className="flex min-w-0 h-full flex-1 items-center gap-2 rounded-full pl-1.5 pr-2 bg-background shadow-sm ring-1 ring-black/5">
+        <Avatar user={page.user} small active={!!(online&&!page.blocked&&presence?.online)}/><div className="min-w-0"><strong className="block truncate leading-5">{page.user.name}</strong>{online&&!page.blocked&&presence&&(presence.online||!!presence.lastActive)&&<span className={"block text-[11px] leading-4 [overflow-wrap:anywhere] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence,Date.now(),locale)}</span>}</div></Link>
+        <button type="button" aria-label={tr("会话选项")} aria-expanded={menu} className={icon+" !size-11 bg-background shadow-sm ring-1 ring-black/5"} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
+        {backgroundOpen&&<ChatBackgroundSettings value={background.value} onChange={background.save} close={()=>setBackgroundOpen(false)}/>}
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setSettings(true)}}>{tr("翻译设置")}</button>
+          <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setBackgroundOpen(true)}}>{tr("聊天背景")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);void manage(owner,page.user,tr,"remark")}}>{tr("备注")}</button>
           <button className="rounded-xl px-5 py-3 text-red-600" onClick={()=>{setMenu(false);void manage(owner,page.user,tr,"clear")}}>{tr("清空消息")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setReport(true)}}>{tr("举报用户")}</button>
@@ -581,8 +587,9 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       {detached && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600 disabled:opacity-50" disabled={!!paging||jumping} onClick={()=>void move("newer")}>{tr("查看较新消息")}</button>}
     </div>
     <div ref={dock} className="absolute inset-x-0 bottom-0 z-10 flex flex-col">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-7 backdrop-blur-[5px] [mask-image:linear-gradient(to_top,black,transparent)]"/>
       <button ref={jumpButton} hidden type="button" disabled={jumping} aria-label={tr("返回最新消息")}
-        className="absolute bottom-full right-3 mb-2 size-11 rounded-full bg-background/90 shadow-md ring-1 ring-black/5 backdrop-blur-lg disabled:opacity-50"
+        className="absolute bottom-full right-3 mb-2 size-11 rounded-full bg-background shadow-md ring-1 ring-black/5 disabled:opacity-50"
         onClick={()=>{if(jumpButton.current)jumpButton.current.hidden=true;if(detached)jumpLatest();else{bottom();refreshPeer(peer)}}}>
         <ChevronDown className="mx-auto" size={23}/>
       </button>
@@ -663,7 +670,7 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
       <VoiceBubble key={preview} src={preview}/>
       <button aria-label={tr("移除附件")} className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
-    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background/75 backdrop-blur-xl shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
       <textarea ref={input} rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}

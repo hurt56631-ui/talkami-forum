@@ -11,16 +11,10 @@ const packs:Record<string,[string,string,string]>={
  id:["id-ms","id","id-ID"],ms:["id-ms","ms","ms-MY"]
 }
 const field="min-w-0 flex-1 rounded-2xl bg-background p-3 text-sm leading-loose"
-type Speech={
- lang:string;start():void;stop():void;abort():void
- onresult:(event:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void
- onerror:()=>void;onend:()=>void
-}
 export default function Translator({owner,close}:{owner:string;close:()=>void}){
  const tr=usePortalText()
  const [target,setTarget]=React.useState(()=>preferredTarget(""))
  const [source,setSource]=React.useState(target==="zh-CN"?"my":"zh-CN")
- const [tiny,setTiny]=React.useState(false)
  const [ready,setReady]=React.useState(false)
  const [input,setInput]=React.useState("")
  const [result,setResult]=React.useState("")
@@ -34,7 +28,7 @@ export default function Translator({owner,close}:{owner:string;close:()=>void}){
  const alive=React.useRef(true)
  const timer=React.useRef(0)
  const my=useI18n().locale==="my-MM"
- const [file,lang,locale]=packs[source]||["","",source]
+ const [file,lang]=packs[source]||["","",source]
  const busy=!!phase
  React.useEffect(()=>{
   alive.current=true
@@ -63,7 +57,7 @@ export default function Translator({owner,close}:{owner:string;close:()=>void}){
  const latest=React.useRef(recognized);latest.current=recognized
  React.useEffect(()=>{
   setReady(false);setError("")
-  if(!tiny||!file)return
+  if(!file)return
   if(!window.DecompressionStream||!window.WebAssembly){fail(my?"ဘရောက်ဇာကို အပ်ဒိတ်လုပ်ပါ။":"浏览器缺少模型解压或运行支持，请更新浏览器。");return}
   const w=new Worker(new URL("./tiny-asr.worker.js",import.meta.url),{type:"module"})
   worker.current=w
@@ -77,24 +71,11 @@ export default function Translator({owner,close}:{owner:string;close:()=>void}){
   }
   w.postMessage({check:true,file})
   return()=>{w.terminate();worker.current=null}
- },[tiny,file])
+ },[file])
  async function start(){
   if(!window.isSecureContext){fail(my?"မိုက်သုံးဖို့ HTTPS နဲ့ ဖွင့်ပါ။":"录音需要 HTTPS，请通过安全域名打开。文字翻译和下载仍可用。");return}
   setError("");setResult("");setPhase("wait")
   try{
-   if(!tiny){
-    const browser=window as Window & {SpeechRecognition?:new()=>Speech;webkitSpeechRecognition?:new()=>Speech}
-    const Engine=browser.webkitSpeechRecognition||browser.SpeechRecognition
-    if(!Engine)throw Error()
-    const speech=new Engine()
-    let done=false
-    speech.lang=locale
-    speech.onresult=e=>{if(!done){done=true;recognized(e.results[0][0].transcript)}}
-    speech.onerror=speech.onend=()=>{if(!done){done=true;fail()}}
-    stop.current=()=>{if(!done)speech.stop()}
-    dispose.current=()=>{done=true;speech.abort()}
-    speech.start()
-   }else{
     if(!worker.current||!ready||!window.MediaRecorder)throw Error()
     const stream=await navigator.mediaDevices.getUserMedia({audio:true})
     const release=()=>stream.getTracks().forEach(t=>t.stop())
@@ -118,7 +99,6 @@ export default function Translator({owner,close}:{owner:string;close:()=>void}){
     }
     stop.current=()=>{if(recorder.state==="recording")recorder.stop()}
     recorder.start()
-   }
    setPhase("record")
    timer.current=window.setTimeout(()=>stop.current(),30000)
   }catch{dispose.current();fail()}
@@ -136,16 +116,16 @@ export default function Translator({owner,close}:{owner:string;close:()=>void}){
   <div className="flex items-center gap-3">{select(source,setSource,true)}<button disabled={busy} aria-label={tr("交换语言")} onClick={()=>{setSource(target);setTarget(source);if(result)setInput(result);setResult("")}}><ArrowLeftRight size={19}/></button>{select(target,setTarget)}</div>
   <textarea className="min-h-40 w-full resize-none rounded-3xl bg-background p-5 text-lg leading-loose shadow-sm outline-indigo-400" disabled={busy} maxLength={2000} placeholder={tr("输入文字或点击麦克风")} value={input} onChange={e=>{setInput(e.target.value);setResult("")}}/>
   <div className="flex gap-3">
-   <button className="grid size-14 shrink-0 place-items-center rounded-2xl bg-teal-600 text-white disabled:opacity-40" aria-label={tr(phase==="record"?"停止录音":"语音识别")} disabled={(busy&&phase!=="record")||(tiny&&!ready)} onClick={()=>phase==="record"?stop.current():void start()}>{phase==="record"?<Square/>:<Mic/>}</button>
+   <button className="grid size-14 shrink-0 place-items-center rounded-2xl bg-teal-600 text-white disabled:opacity-40" aria-label={tr(phase==="record"?"停止录音":"语音识别")} disabled={(busy&&phase!=="record")||!ready} onClick={()=>phase==="record"?stop.current():void start()}>{phase==="record"?<Square/>:<Mic/>}</button>
    <button className="flex-1 rounded-2xl bg-indigo-600 px-3 text-white disabled:opacity-50" disabled={busy||!input.trim()} onClick={()=>void translate(input)}>{tr(phase==="record"?"正在录音…":phase==="translate"?"翻译中":busy?"正在加载…":"翻译")}</button>
   </div>
   {error&&<div role="alert" className="text-sm text-rose-600">{error}</div>}
   {result&&<div aria-live="polite" className="whitespace-pre-wrap rounded-3xl bg-indigo-500/10 p-5 text-lg [overflow-wrap:anywhere]">{result}</div>}
   <div className="flex flex-wrap items-center gap-2 text-sm">
-   <select className={field} aria-label={tr("语音识别")} value={tiny?"local":"web"} disabled={busy} onChange={e=>setTiny(e.target.value==="local")}><option value="web">Google / Web Speech</option><option value="local">TinyASR</option></select>
-   {tiny&&(!file?<span>{tr("暂无语言包")}</span>:ready?<span>{tr("已下载")}</span>:<button disabled={busy} className="flex items-center gap-1 text-indigo-600" onClick={()=>{if(!worker.current){fail();return}setError("");setPhase("download");worker.current.postMessage({file})}}><Download size={16}/>{progress||tr("下载语言包")}</button>)}
+   <span className="rounded-xl bg-background px-3 py-2 font-medium">TinyASR · {tr("语音识别")}</span>
+   {!file?<span>{tr("暂无语言包")}</span>:ready?<span className="text-teal-600">{tr("已下载")}</span>:<button disabled={busy} className="flex items-center gap-1 text-indigo-600" onClick={()=>{if(!worker.current){fail();return}setError("");setPhase("download");worker.current.postMessage({file})}}><Download size={16}/>{progress||tr("下载语言包")}</button>}
   </div>
-  <p className="text-xs leading-loose text-muted-foreground">{tr(tiny?"每种语言约 30–40 MB。设备识别，文字发送到翻译服务。":"浏览器可能将录音发往云端识别。")}</p>
+  <p className="text-xs leading-loose text-muted-foreground">{tr("每种语言约 30–40 MB。设备识别，文字发送到翻译服务。")}</p>
   </>}
  </div></main>
 }

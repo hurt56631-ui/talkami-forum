@@ -76,10 +76,13 @@ function installScenePractice(){
  },{passive:true});
  const normalize=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu,'');
  const mastered=q=>{const m=state.mastered[q.id];return !!m&&m.answer===normalize(q.answer)&&Date.now()-m.at<30*DAY};
- let recognition=null,requestEpoch=0,current=null;
- function cancelVoice(){if(recognition){const r=recognition;recognition=null;try{r.abort()}catch{}}}
+ let recognition=null,requestEpoch=0,current=null,speechWorker=null,speechIdle=0;
+ function releaseSpeech(){clearTimeout(speechIdle);speechWorker?.terminate();speechWorker=null}
+ function cancelVoice(){if(recognition){const r=recognition;recognition=null;try{r.abort()}catch{}releaseSpeech()}}
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.source==='talkami-portal'&&e.data.action==='pause'){cancelVoice();releaseSpeech()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelVoice();releaseSpeech()}});
  const stop=()=>{cancelVoice();stopAudio()};
- window.addEventListener('hashchange',()=>{cancelVoice();if(!location.hash.startsWith('#practice/scene/')){requestEpoch++;current=null}},true);
+ window.addEventListener('hashchange',()=>{cancelVoice();releaseSpeech();if(!location.hash.startsWith('#practice/scene/')){requestEpoch++;current=null}},true);
  window.addEventListener('pagehide',()=>{if(current)stop()});
  const routeTo=(id,review=false)=>{
   if(!allowed(id))return;
@@ -257,7 +260,7 @@ function installScenePractice(){
   return '<section class="scene-voice"><button type="button" data-scene-mic class="scene-mic">'+
    '<span class="scene-mic-disc"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 14a10 10 0 0 0 20 0M16 24v5m-5 0h10"/></svg></span>'+
    '<span id="scene-mic-label">'+T('点击说中文','နှိပ်ပြီး တရုတ်လိုပြောပါ')+'</span></button>'+
-   '<p id="scene-voice-note" role="status">'+T('说出这句话，浏览器可能使用在线语音识别。','တရုတ်လို ပြောကြည့်ပါ။ အွန်လိုင်း အသံစနစ် သုံးနိုင်ပါတယ်။')+'</p></section>';
+   '<p id="scene-voice-note" role="status">'+T('TinyASR 本地识别，首次需要下载中文语言包。','TinyASR နဲ့ စက်ထဲမှာ အသံစစ်ပေးမယ်။ ပထမဆုံး တရုတ်ဘာသာဖိုင် ဒေါင်းရပါမယ်။')+'</p></section>';
  }
  function mic(){
   const s=current,q=s?.byId.get(s.queue[s.index]);
@@ -267,40 +270,64 @@ function installScenePractice(){
    btn.dataset.state=mode;label.textContent=title;note.textContent=message;
   };
   const retry=msg=>status('retry',T('再说一次','ထပ်ပြောပါ'),msg);
+  if(recognition?.finish){recognition.finish();return}
   if(recognition){cancelVoice();retry(T('录音已取消。','အသံဖမ်းတာ ရပ်လိုက်ပါပြီ။'));return}
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){btn.disabled=true;status('unsupported',T('语音识别不可用','အသံဖမ်းလို့ မရပါ'),T('此浏览器不支持语音识别，请换浏览器或跳过。','ဒီဘရောက်ဇာမှာ အသံမသိနိုင်ပါ။ ကျော်လို့ရပါတယ်။'));return}
-  stopAudio();
-  let r;
-  try{r=new R()}catch{retry(T('麦克风无法启动，请检查浏览器权限。','မိုက် သုံးခွင့်ကို စစ်ပေးပါ။'));return}
-  recognition=r;r.lang='zh-CN';r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
-  status('starting',T('正在连接麦克风','မိုက် ဖွင့်နေပါတယ်'),T('首次使用请允许访问麦克风。','မိုက် သုံးခွင့်ပေးပါ။'));
+  if(!window.isSecureContext||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia||!window.WebAssembly||!window.DecompressionStream){
+   retry(T('本地语音识别需要 HTTPS 和支持录音的新版浏览器，可以跳过本题。','HTTPS နဲ့ အသံဖမ်းလို့ရတဲ့ ဘရောက်ဇာအသစ် လိုပါတယ်။ ဒီမေးခွန်းကို ကျော်လို့ရပါတယ်။'));return;
+  }
+  stopAudio();clearTimeout(speechIdle);
+  let recorder,stream,timeout=0;
+  const release=()=>{clearTimeout(timeout);stream?.getTracks().forEach(t=>t.stop());stream=null};
+  const r={abort(){if(recorder?.state==='recording'){recorder.onstop=null;recorder.stop()}release()}};
+  recognition=r;
   const active=()=>recognition===r&&current===s&&s.byId.get(s.queue[s.index])===q;
-  r.onstart=()=>{if(active())status('listening',T('正在听，请说中文','နားထောင်နေပါတယ်'),T('说完自动识别，点击可取消。','ပြောပြီးရင် အလိုအလျောက် စစ်ပေးမယ်။ နှိပ်ရင် ရပ်မယ်။'))};
-  r.onspeechend=()=>{if(active())status('processing',T('正在识别…','စစ်နေပါတယ်…'),T('点击取消','နှိပ်ပြီး ရပ်မယ်'))};
-  r.onresult=e=>{
+  const fail=msg=>{if(active()){cancelVoice();retry(msg)}};
+  const idle=()=>{speechIdle=setTimeout(releaseSpeech,45000)};
+  async function record(){
    if(!active())return;
-   const expected=[q.answer,...q.acceptedAnswers].map(normalize);
-   const heard=Array.from(e.results[e.resultIndex||0]).map(a=>a.transcript);
-   const hit=heard.find(h=>expected.includes(normalize(h)));
-   recognition=null;
-   if(hit)answer(hit,true);
-   else retry(T('听到的是「','ကြားလိုက်တာက «')+(heard[0]||'…')+T('」，请再试一次。','» ပါ။ ထပ်စမ်းပါ။'));
-  };
-  const silence=T('没听清，请靠近麦克风再说一次。','မကြားလိုက်ပါဘူး။ မိုက်နားကပ်ပြီး ပြန်ပြောပါ။');
-  r.onerror=e=>{
-   if(!active())return;recognition=null;
-   const messages={
-    'not-allowed':T('请在浏览器的网站设置中允许使用麦克风。','ဘရောက်ဇာ ဆက်တင်မှာ မိုက် သုံးခွင့်ပေးပါ။'),
-    'service-not-allowed':T('浏览器限制了语音识别，请换浏览器或跳过。','ဒီဘရောက်ဇာမှာ အသံစစ်လို့ မရပါ။ ကျော်လို့ရပါတယ်။'),
-    'audio-capture':T('麦克风不可用，请检查是否被其他应用占用。','တခြားအက်ပ်က မိုက် သုံးနေလား စစ်ပါ။'),
-    'network':T('连不上语音服务，请检查网络后重试。','အင်တာနက် စစ်ပြီး ထပ်စမ်းပါ။'),
-    'no-speech':silence
+   try{
+    status('starting',T('正在连接麦克风','မိုက် ဖွင့်နေပါတယ်'),T('首次使用请允许访问麦克风。','မိုက် သုံးခွင့်ပေးပါ။'));
+    const media=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(!active()){media.getTracks().forEach(t=>t.stop());return}
+    stream=media;recorder=new MediaRecorder(stream);const chunks=[];
+    recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onerror=()=>fail(T('录音失败，请重试。','အသံဖမ်းမရပါ။ ထပ်စမ်းပါ။'));
+    recorder.onstop=async()=>{
+     release();if(!active())return;
+     status('processing',T('正在识别…','စစ်နေပါတယ်…'),T('点击可取消','နှိပ်ပြီး ရပ်မယ်'));
+     try{
+      const ctx=new OfflineAudioContext(1,1,16000);
+      const audio=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());
+      if(!active())return;
+      const pcm=audio.getChannelData(0).slice();
+      speechWorker.postMessage({file:'zh',lang:'zh-Hans',pcm},[pcm.buffer]);
+     }catch{fail(T('录音无法识别，请重试。','အသံကို မစစ်နိုင်ပါ။ ထပ်စမ်းပါ။'))}
+    };
+    // A second tap while listening submits the recording rather than discarding it.
+    r.finish=()=>{if(recorder.state==='recording'){r.finish=null;recorder.stop()}};
+    recorder.start();timeout=setTimeout(()=>r.finish?.(),15000);
+    status('listening',T('正在听，请说中文','နားထောင်နေပါတယ်'),T('说完点击停止并识别。','ပြောပြီးရင် နှိပ်ပြီး စစ်ပါ။'));
+   }catch{fail(T('无法启动麦克风，请检查权限。','မိုက် သုံးခွင့်ကို စစ်ပါ။'))}
+  }
+  try{
+   speechWorker||=new Worker('/tiny-asr.worker.js',{type:'module'});
+   speechWorker.onerror=()=>fail(T('语音引擎启动失败，请重试。','အသံစနစ် ဖွင့်မရပါ။ ထပ်စမ်းပါ။'));
+   speechWorker.onmessage=({data})=>{
+    if(!active())return;
+    if(data.error){fail(T('语言包加载或识别失败，请重试。','ဘာသာစကားဖိုင် သို့မဟုတ် အသံစစ်တာ မအောင်မြင်ပါ။ ထပ်စမ်းပါ။'));return}
+    if(data.progress){status('starting',T('下载语言包','ဘာသာစကားဖိုင် ဒေါင်းရန်'),data.progress);return}
+    if(data.ready){void record();return}
+    if(typeof data.text==='string'){
+     release();recognition=null;idle();
+     const expected=[q.answer,...(q.acceptedAnswers||[])].map(normalize);
+     if(data.text&&expected.includes(normalize(data.text)))answer(data.text,true);
+     else retry(T('听到的是「','ကြားလိုက်တာက «')+(data.text||'…')+T('」，请再试一次。','» ပါ။ ထပ်စမ်းပါ။'));
+    }
    };
-   retry(messages[e.error]||T('识别失败，请重试或跳过。','အသံမသိနိုင်ပါ။ ထပ်စမ်းပါ သို့မဟုတ် ကျော်ပါ။'));
-  };
-  r.onend=()=>{if(active()){recognition=null;retry(silence)}};
-  try{r.start()}catch{recognition=null;retry(T('无法启动麦克风，请检查权限。','မိုက် သုံးခွင့်ကို စစ်ပါ။'))}
+   status('starting',T('正在加载中文语言包…','တရုတ်ဘာသာဖိုင် ဖွင့်နေတယ်…'),T('点击可取消','နှိပ်ပြီး ရပ်မယ်'));
+   speechWorker.postMessage({file:'zh'});
+  }catch{fail(T('语音引擎启动失败，请重试。','အသံစနစ် ဖွင့်မရပါ။ ထပ်စမ်းပါ။'))}
+
  }
  practiceHome=function(){showMap()};
  quizPage=function(){if(route.detail==='scene')void start();else oldPage()};

@@ -90,6 +90,13 @@ COPY docker/entrypoint.sh /app/entrypoint.sh
 RUN ln -s /app/data/bbs-go.yaml /app/bbs-go.yaml \
 	&& chmod +x /app/entrypoint.sh
 
+# Record the size of the installed runtime and its largest application directories.
+RUN echo "Talkami runtime disk usage (KiB):" \
+    && du -skx / \
+    && du -sk /app \
+    && du -sk /app/node_modules /app/build /app/learning-static /app/bbs-go \
+    && du -sk /app/learning-static/tinyasr /app/learning-static/shuotts /app/learning-static/reader
+
 EXPOSE 3000 8082
 VOLUME ["/app/data", "/app/logs", "/app/res/uploads"]
 

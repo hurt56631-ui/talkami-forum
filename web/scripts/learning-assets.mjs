@@ -3,7 +3,7 @@ import { createReadStream, statSync } from "node:fs"
 import { pipeline } from "node:stream/promises"
 import { Readable } from "node:stream"
 
-const localFiles = new Set(["/pwa.js","/offline.html","/icons/icon-192.png","/icons/icon-512.png","/index.html","/patterns-v2.js","/patterns-v2.css","/shuotts-worker.js","/app-v7.js","/app-v7.css","/grammar-v10.js","/libretts.js","/phrase-data-v3.js","/practical-sync-v1.js","/scene-practice.css","/scene-practice.js","/study.css","/study.js","/tutor-chat.js","/tutor.css","/tutor.js","/manifest.webmanifest","/word-learning.html","/sw.js","/learning-ui/word-app.js","/learning-ui/word-app.css"])
+const localFiles = new Set(["/tiny-asr.worker.js","/pwa.js","/offline.html","/icons/icon-192.png","/icons/icon-512.png","/index.html","/patterns-v2.js","/patterns-v2.css","/shuotts-worker.js","/app-v7.js","/app-v7.css","/grammar-v10.js","/libretts.js","/phrase-data-v3.js","/practical-sync-v1.js","/scene-practice.css","/scene-practice.js","/study.css","/study.js","/tutor-chat.js","/tutor.css","/tutor.js","/manifest.webmanifest","/word-learning.html","/sw.js","/learning-ui/word-app.js","/learning-ui/word-app.css"])
 
 export function learningOrigin(value) {
   if (!value) return null
