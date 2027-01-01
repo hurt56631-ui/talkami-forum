@@ -23,11 +23,13 @@ type DirectThread struct {
 
  // PartnerProfile is an explicit opt-in directory entry, independent of account data.
 type PartnerProfile struct {
- UserID int64 `gorm:"primaryKey;autoIncrement:false;index:idx_partner_visible,priority:2;index:idx_partner_native,priority:3;index:idx_partner_learning,priority:3" json:"-"`
- Visible bool `gorm:"not null;default:false;index:idx_partner_visible,priority:1;index:idx_partner_native,priority:1;index:idx_partner_learning,priority:1" json:"visible"`
+ UserID int64 `gorm:"primaryKey;autoIncrement:false;index:idx_partner_visible,priority:2;index:idx_partner_native,priority:3;index:idx_partner_learning,priority:3;index:idx_partner_hsk,priority:3" json:"-"`
+ Visible bool `gorm:"not null;default:false;index:idx_partner_visible,priority:1;index:idx_partner_native,priority:1;index:idx_partner_learning,priority:1;index:idx_partner_hsk,priority:1" json:"visible"`
  Native string `gorm:"size:12;index:idx_partner_native,priority:2" json:"native"`
  Learning string `gorm:"size:12;index:idx_partner_learning,priority:2" json:"learning"`
- HSK int `gorm:"not null;default:0" json:"hsk"`
+ HSK int `gorm:"not null;default:0;index:idx_partner_hsk,priority:2" json:"hsk"`
  Intro string `gorm:"size:280" json:"intro"`
+ ShowPresence bool `gorm:"not null;default:false" json:"showPresence"`
  RejectStrangers bool `gorm:"not null;default:false" json:"rejectStrangers"`
 }
+

@@ -79,6 +79,10 @@ test("one persistent portal nav and hidden child navigation", async()=>{
  assert.match(chrome,/event.source!==frame.current\?\.contentWindow/)
  assert.match(nav,/label: "社区"/)
  assert.match(nav,/MessageCircle/)
+ assert.match(nav,/label: "语伴"/)
+ assert.doesNotMatch(nav,/label: "练习"/)
+ assert.match(html,/\['practice','互动练习'/)
+ assert.doesNotMatch(chrome,/\|\|pathname==="\/partners"/)
  assert.doesNotMatch(nav,/reloadDocument/)
  assert.equal(remoteLearningPath("/learning/patterns/catalog.json"),true)
  assert.equal(remoteLearningPath("/shuotts/v3.1.0/model.part0"),true)
@@ -95,4 +99,17 @@ test("public projections do not contain locked patterns or private lesson files"
  assert.equal(rows.filter(x=>x.access==="free").flatMap(x=>x.examples).length,15)
  assert.ok(rows.filter(x=>x.access!=="free").every(x=>!x.examples?.length&&!x.usage_my&&!x.pattern))
  for(const id of ["01.01","01.02","01.03"]){const d=JSON.parse(await readFile(new URL("../learning-static/learning/practice/01/"+id+".json",import.meta.url),"utf8"));assert.equal(d.unitId,id);assert.ok(d.questions.length>0)}
+})
+
+
+test("partner virtual list stays bounded and presence labels expire",async()=>{
+ const {partnerWindow,presenceLabel}=await import("../components/partner-presence.ts")
+ assert.deepEqual(partnerWindow(10000,0,600,112),{start:0,end:10})
+ const mid=partnerWindow(10000,112000,600,112)
+ assert.ok(mid.end-mid.start<=15)
+ assert.deepEqual(partnerWindow(0,200,600,112),{start:0,end:0})
+ assert.equal(presenceLabel(undefined),"")
+ assert.equal(presenceLabel({online:true}),"在线")
+ assert.equal(presenceLabel({online:false,lastActive:100000},400000),"5分钟前活跃")
+ assert.equal(presenceLabel({online:false,lastActive:100000},100000+86400001),"离线")
 })

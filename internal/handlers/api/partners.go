@@ -6,6 +6,9 @@ import (
  "strings"
  "unicode/utf8"
  "bbs-go/internal/models"
+ "bbs-go/internal/handlers/render"
+ "bbs-go/internal/pkg/idcodec"
+ "gorm.io/gorm"
  "bbs-go/internal/models/constants"
  "bbs-go/internal/pkg/common"
  "bbs-go/internal/pkg/ginx"
@@ -38,43 +41,96 @@ func dmSavePartner(c *gin.Context) {
  if !utf8.ValidString(p.Intro) || utf8.RuneCountInString(p.Intro)>280 || p.HSK<0 || p.HSK>9 || (p.Visible && (!dmLanguage(p.Native)||!dmLanguage(p.Learning)||p.Native==p.Learning)) || (p.Native!=""&&!dmLanguage(p.Native)) || (p.Learning!=""&&!dmLanguage(p.Learning)) {
   ginx.WriteJSON(c,ginx.ErrorMessage("请填写不同的母语和学习语言、自我介绍（最多280字）及HSK水平"));return
  }
- if sqls.DB().Clauses(clause.OnConflict{Columns:[]clause.Column{{Name:"user_id"}},DoUpdates:clause.AssignmentColumns([]string{"visible","native","learning","hsk","intro","reject_strangers"})}).Create(&p).Error!=nil {c.Status(500);return}
+ if sqls.DB().Clauses(clause.OnConflict{Columns:[]clause.Column{{Name:"user_id"}},DoUpdates:clause.AssignmentColumns([]string{"visible","native","learning","hsk","intro","reject_strangers","show_presence"})}).Create(&p).Error!=nil {c.Status(500);return}
  ginx.WriteJSON(c,p)
+}
+
+func dmBatchUsers(ids []int64) (map[int64]*models.User,error) {
+ result:=map[int64]*models.User{}
+ if len(ids)==0{return result,nil}
+ var users []models.User
+ if err:=sqls.DB().Where("id IN ?",ids).Find(&users).Error;err!=nil{return nil,err}
+ for i:=range users {result[users[i].Id]=&users[i]}
+ return result,nil
+}
+
+func dmUserProfile(u *models.User) gin.H {
+ return gin.H{"id":idcodec.Encode(u.Id),"name":u.Nickname,"avatar":render.HandleOssImageStyleAvatar(u.Avatar)}
+}
+
+func dmBlockedUsers(me int64,ids []int64) (map[int64]bool,error) {
+ blocked:=map[int64]bool{}
+ if len(ids)==0{return blocked,nil}
+ var threads []models.DirectThread
+ if err:=sqls.DB().Where("blocked = ? AND ((owner = ? AND peer IN ?) OR (peer = ? AND owner IN ?))",true,me,ids,me,ids).Find(&threads).Error;err!=nil{return nil,err}
+ for _,t:=range threads {if t.Owner==me {blocked[t.Peer]=true}else{blocked[t.Owner]=true}}
+ return blocked,nil
+}
+
+func dmPartnerCursor(s string) (offline bool, before int64) {
+ if strings.HasPrefix(s,"a:"){offline=true;s=strings.TrimPrefix(s,"a:")}else{s=strings.TrimPrefix(s,"o:")}
+ before,_=strconv.ParseInt(s,10,64)
+ return
 }
 
 func dmPartners(c *gin.Context) {
  me:=common.GetCurrentUser(c).Id
  native,learning:=c.Query("native"),c.Query("learning")
- before,_:=strconv.ParseInt(c.Query("before"),10,64)
- if (native!=""&&!dmLanguage(native)) || (learning!=""&&!dmLanguage(learning)) {c.Status(400);return}
- q:=sqls.DB().Where("visible = ? AND user_id <> ?",true,me)
- if before>0 {q=q.Where("user_id < ?",before)}
- if native!="" {q=q.Where("native = ?",native)}
- if learning!="" {q=q.Where("learning = ?",learning)}
- var profiles []models.PartnerProfile
- if q.Order("user_id DESC").Limit(25).Find(&profiles).Error!=nil {c.Status(500);return}
- more:=len(profiles)>24
- if more {profiles=profiles[:24]}
- ids:=[]int64{}
- for _,p:=range profiles {ids=append(ids,p.UserID)}
- blocked:=map[int64]bool{}
+ offline,before:=dmPartnerCursor(c.Query("before"))
+ onlineOnly:=c.Query("online")=="1"
+ hsk,err:=strconv.Atoi(c.DefaultQuery("hsk","0"))
+ if err!=nil||hsk<0||hsk>9||(native!=""&&!dmLanguage(native))||(learning!=""&&!dmLanguage(learning)){c.Status(400);return}
+ onlineIDs:=dmOnlineIDs()
+ base:=func()*gorm.DB{
+  q:=sqls.DB().Where("visible = ? AND user_id <> ?",true,me)
+  if native!="" {q=q.Where("native = ?",native)}
+  if learning!="" {q=q.Where("learning = ?",learning)}
+  if hsk>0 {q=q.Where("hsk = ?",hsk)}
+  return q
+ }
+ type candidate struct{profile models.PartnerProfile;offline bool}
+ candidates:=make([]candidate,0,25)
+ if !offline&&len(onlineIDs)>0 {
+  q:=base().Where("show_presence = ? AND user_id IN ?",true,onlineIDs)
+  if before>0 {q=q.Where("user_id < ?",before)}
+  var profiles []models.PartnerProfile
+  if q.Order("user_id DESC").Limit(25).Find(&profiles).Error!=nil {c.Status(500);return}
+  for _,p:=range profiles {candidates=append(candidates,candidate{p,false})}
+ }
+ if !onlineOnly&&len(candidates)<25 {
+  q:=base()
+  if len(onlineIDs)>0 {q=q.Where("(show_presence = ? OR user_id NOT IN ?)",false,onlineIDs)}
+  if offline&&before>0 {q=q.Where("user_id < ?",before)}
+  var profiles []models.PartnerProfile
+  if q.Order("user_id DESC").Limit(25-len(candidates)).Find(&profiles).Error!=nil {c.Status(500);return}
+  for _,p:=range profiles {candidates=append(candidates,candidate{p,true})}
+ }
+ more:=len(candidates)>24
+ if more {candidates=candidates[:24]}
+ ids:=make([]int64,0,len(candidates))
+ for _,p:=range candidates {ids=append(ids,p.profile.UserID)}
+ blocked,err:=dmBlockedUsers(me,ids)
+ if err!=nil {c.Status(500);return}
+ users,err:=dmBatchUsers(ids)
+ if err!=nil {c.Status(500);return}
  followed:=map[int64]bool{}
  if len(ids)>0 {
-  var threads []models.DirectThread
-  if sqls.DB().Where("blocked = ? AND ((owner = ? AND peer IN ?) OR (peer = ? AND owner IN ?))",true,me,ids,me,ids).Find(&threads).Error!=nil {c.Status(500);return}
-  for _,t:=range threads {if t.Owner==me {blocked[t.Peer]=true}else{blocked[t.Owner]=true}}
   var follows []models.UserFollow
   if sqls.DB().Where("user_id = ? AND other_id IN ? AND status IN ?",me,ids,[]int{constants.FollowStatusFollow,constants.FollowStatusBoth}).Find(&follows).Error!=nil {c.Status(500);return}
   for _,f:=range follows {followed[f.OtherId]=true}
  }
+ states:=dmPresenceFor(ids)
  rows:=[]gin.H{}
- var cursor int64
- for _,p:=range profiles {
-  cursor=p.UserID
-  if blocked[p.UserID] {continue}
-  u:=services.UserService.Get(p.UserID)
-  if u==nil || u.Status!=constants.StatusOk || u.IsForbidden(){continue}
-  rows=append(rows,gin.H{"user":dmProfile(p.UserID),"profile":p,"followed":followed[p.UserID]})
+ cursor:=""
+ for _,entry:=range candidates {
+  p:=entry.profile
+  prefix:="o:";if entry.offline {prefix="a:"}
+  cursor=prefix+strconv.FormatInt(p.UserID,10)
+  u,ok:=users[p.UserID]
+  if blocked[p.UserID]||!ok||u.Status!=constants.StatusOk||u.IsForbidden(){continue}
+  row:=gin.H{"user":dmUserProfile(u),"profile":gin.H{"native":p.Native,"learning":p.Learning,"hsk":p.HSK,"intro":p.Intro},"followed":followed[p.UserID]}
+  if p.ShowPresence {row["presence"]=states[p.UserID]}
+  rows=append(rows,row)
  }
- ginx.WriteJSON(c,gin.H{"rows":rows,"cursor":strconv.FormatInt(cursor,10),"more":more})
+ ginx.WriteJSON(c,gin.H{"rows":rows,"cursor":cursor,"more":more})
 }

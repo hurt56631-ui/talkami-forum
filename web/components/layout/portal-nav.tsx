@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, UsersRound, MessageCircle, UserRound } from "lucide-react"
+import { BookOpen, ContactRound, UsersRound, MessageCircle, UserRound } from "lucide-react"
 import { Link, useLocation, useRouteLoaderData } from "react-router"
 import type { RootLoaderData } from "@/app/route-helpers/types"
 import { useUnreadMessageCount } from "@/components/app/app-provider"
@@ -8,8 +8,9 @@ export function usePortal() {
 }
 
 export function portalTab(pathname: string, hash: string) {
-  if (pathname === "/") return hash.startsWith("#practice") ? "practice" : hash.startsWith("#me") ? "me" : "learn"
-  if (pathname === "/direct" || pathname === "/partners" || pathname === "/user/messages") return "messages"
+  if (pathname === "/") return hash.startsWith("#me") ? "me" : "learn"
+  if (pathname === "/partners") return "partners"
+  if (pathname === "/direct" || pathname === "/user/messages") return "messages"
   return pathname.startsWith("/user/") ? "me" : "community"
 }
 
@@ -19,8 +20,8 @@ export function PortalNav({language="zh"}: {language?: string}) {
   const active = portalTab(pathname,hash)
   const tabs = [
     { id: "learn", label: "学习", my:"လေ့လာရန်", href: "/#learn", Icon: BookOpen },
-    { id: "practice", label: "练习", my:"လေ့ကျင့်", href: "/#practice", Icon: ClipboardCheck },
     { id: "community", label: "社区", my:"အသိုင်းအဝိုင်း", href: "/topics", Icon: UsersRound },
+    { id: "partners", label: "语伴", my:"ဘာသာစကားမိတ်ဆွေ", href: "/partners", Icon: ContactRound },
     { id: "messages", label: "消息", my:"စာများ", href: "/direct", Icon: MessageCircle },
     { id: "me", label: "我的", my:"ကျွန်ုပ်", href: "/#me", Icon: UserRound },
   ]
@@ -32,3 +33,4 @@ export function PortalNav({language="zh"}: {language?: string}) {
     </div>
   </nav>
 }
+

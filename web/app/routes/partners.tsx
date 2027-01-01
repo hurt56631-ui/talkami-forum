@@ -1,115 +1,195 @@
 import * as React from "react"
 import { Link } from "react-router"
-import { ArrowLeft, ArrowRightLeft, MessageCircle, SlidersHorizontal, Users, X } from "lucide-react"
+import { ArrowLeft, MessageCircle, SlidersHorizontal, Users, X } from "lucide-react"
 import { FollowButton } from "@/components/user/follow-button"
+import { useCurrentUser } from "@/components/app/app-provider"
+import { useDirectUpdates, usePresenceTick } from "@/components/direct-badge"
+import { usePortal } from "@/components/layout/portal-nav"
+import { presenceLabel, partnerWindow, type Presence } from "@/components/partner-presence"
 import { apiFetch } from "@/lib/api/client"
 import { requireUser, requireUserClient } from "../route-helpers/auth"
 
 export async function loader(args:{request:Request}) {await requireUser(args);return null}
 export async function clientLoader(args:{request:Request}) {await requireUserClient(args);return null}
 export const meta=()=>[{title:"语伴 · Talkami"},{name:"robots",content:"noindex,nofollow"}]
-type Profile={visible:boolean;native:string;learning:string;hsk:number;intro:string;rejectStrangers:boolean}
+type Profile={visible:boolean;native:string;learning:string;hsk:number;intro:string;rejectStrangers:boolean;showPresence:boolean}
 type Person={id:string;name:string;avatar:string}
-type Entry={user:Person;profile:Profile;followed:boolean}
+type Entry={user:Person;profile:Pick<Profile,"native"|"learning"|"hsk"|"intro">;followed:boolean;presence?:Presence}
 type Page={rows:Entry[];cursor:string;more:boolean}
-const empty:Profile={visible:false,native:"",learning:"",hsk:0,intro:"",rejectStrangers:false}
+type Filters={native:string;learning:string;hsk:string;online:boolean}
+const empty:Profile={visible:false,native:"",learning:"",hsk:0,intro:"",rejectStrangers:false,showPresence:false}
+const defaultFilters:Filters={native:"",learning:"",hsk:"0",online:false}
 const languages=[["zh","中文"],["my","缅甸语"],["en","英语"],["th","泰语"],["vi","越南语"],["ja","日语"],["ko","韩语"],["id","印尼语"],["other","其他"]]
 const name=(id:string)=>languages.find(l=>l[0]===id)?.[1]||"未设置"
 const field="w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground"
 const button="rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-const themes=["bg-indigo-50 dark:bg-indigo-950/60","bg-emerald-50 dark:bg-emerald-950/60","bg-rose-50 dark:bg-rose-950/60","bg-sky-50 dark:bg-sky-950/60","bg-amber-50 dark:bg-amber-950/60"]
+const rowHeight=112
+// Never persist directory data to localStorage. One account, one filter, short TTL.
+let snapshot:{owner:string;filters:Filters;page:Page;scroll:number;at:number}|undefined
 function Language({value,onChange,placeholder}:{value:string;onChange:(s:string)=>void;placeholder:string}) {
  return <select aria-label={placeholder} className={field} value={value} onChange={e=>onChange(e.target.value)}><option value="">{placeholder}</option>{languages.map(([id,label])=><option value={id} key={id}>{label}</option>)}</select>
 }
-export default function Partners() {
+const PartnerRow=React.memo(function PartnerRow({entry,onFollow}:{entry:Entry;onFollow:(id:string,followed:boolean)=>void}) {
+ const {user,profile:p,followed,presence}=entry
+ return <article style={{height:rowHeight}} className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
+  <Link to={"/user/"+user.id} className="relative grid size-14 shrink-0 place-items-center rounded-full bg-indigo-100 text-lg font-bold text-indigo-700">
+    {user.avatar?<img loading="lazy" decoding="async" width={56} height={56} className="size-full rounded-full object-cover" alt="" src={user.avatar}/>:user.name.slice(0,1)}
+    {presence?.online&&<span aria-label="在线" className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-background bg-emerald-500"/>}
+  </Link>
+  <div className="min-w-0 flex-1">
+   <Link to={"/user/"+user.id} className="block truncate font-semibold">{user.name}</Link>
+   <p className="truncate text-xs text-muted-foreground">{name(p.native)} → {name(p.learning)}{p.hsk>0?" · HSK "+p.hsk:""}</p>
+   <p className="truncate text-xs text-muted-foreground">{p.intro||"期待一起练习语言"}</p>
+   {presence&&<p className={"truncate text-[11px] "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence)}</p>}
+  </div>
+  <div className="flex shrink-0 flex-col items-end gap-2">
+   <Link to={"/direct?peer="+user.id} className="flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-2 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200"><MessageCircle size={14}/>打招呼</Link>
+   <FollowButton userId={user.id} initialFollowed={followed} onChanged={v=>onFollow(user.id,v)}/>
+  </div>
+ </article>
+})
+export default function Partners(){
+ const me=useCurrentUser()
+ return <PartnersContent key={me?.id||""} owner={me?.id||""}/>
+}
+function PartnersContent({owner}:{owner:string}) {
+ const portal=usePortal()
+ useDirectUpdates()
+ const tick=usePresenceTick()
+ const initial=React.useRef(owner&&snapshot?.owner===owner&&Date.now()-snapshot.at<30000?snapshot:undefined).current
+ const [filters,setFilters]=React.useState(initial?.filters||defaultFilters)
  const [profile,setProfile]=React.useState<Profile>()
  const [draft,setDraft]=React.useState<Profile>(empty)
  const [editing,setEditing]=React.useState(false)
- const [native,setNative]=React.useState("")
- const [learning,setLearning]=React.useState("")
  const [filter,setFilter]=React.useState(false)
- const [list,setList]=React.useState<Page>()
+ const [list,setList]=React.useState<Page|undefined>(initial?.page)
  const [error,setError]=React.useState("")
  const [saving,setSaving]=React.useState(false)
  const [busy,setBusy]=React.useState(false)
- const generation=React.useRef(0)
+ const [scroll,setScroll]=React.useState(initial?.scroll||0)
+ const [height,setHeight]=React.useState(600)
+ const box=React.useRef<HTMLDivElement>(null)
+ const request=React.useRef<AbortController|null>(null)
+ const active=React.useRef<Page|undefined>(initial?.page)
+ const position=React.useRef(initial?.scroll||0)
+ const fetchedAt=React.useRef(initial?.at||0)
+ const filterRef=React.useRef(filters);filterRef.current=filters
+ const key=JSON.stringify(filters)
+ const loadedKey=React.useRef(initial?JSON.stringify(initial.filters):"")
  const [revision,refresh]=React.useReducer(n=>n+1,0)
+ const busyRef=React.useRef(false)
+ React.useEffect(()=>{
+  if(snapshot?.owner!==owner)snapshot=undefined
+  return()=>{request.current?.abort();if(owner&&active.current&&active.current.rows.length<=480)snapshot={owner,filters:filterRef.current,page:active.current,scroll:position.current,at:fetchedAt.current}}
+ },[owner])
  React.useEffect(()=>{
   const ctrl=new AbortController()
-  apiFetch<Profile>("/api/direct/partner",{signal:ctrl.signal}).then(p=>{setProfile(p);setDraft(p)}).catch(()=>{})
+  apiFetch<Profile>("/api/direct/partner",{signal:ctrl.signal}).then(p=>{if(!ctrl.signal.aborted){setProfile(p);setDraft(p)}}).catch(()=>{})
   return ()=>ctrl.abort()
  },[revision])
- async function load(cursor?:string,signal?:AbortSignal) {
-  const seq=++generation.current
-  setBusy(true);setError("")
+ const load=React.useCallback(async(cursor?:string)=>{
+  if(!owner||busyRef.current)return
+  const ctrl=new AbortController();request.current=ctrl;busyRef.current=true;setBusy(true);setError("")
   try {
-   const p=await apiFetch<Page>("/api/direct/partners",{params:{native,learning,before:cursor||""},signal})
-   if(seq!==generation.current||signal?.aborted)return
-   setList(old=>cursor&&old?{...p,rows:[...new Map([...old.rows,...p.rows].map(row=>[row.user.id,row])).values()]}:p)
-  } catch {if(seq===generation.current&&!signal?.aborted)setError("语伴加载失败，请重试")}
-  finally {if(seq===generation.current&&!signal?.aborted)setBusy(false)}
- }
+   const p=await apiFetch<Page>("/api/direct/partners",{params:{native:filters.native,learning:filters.learning,hsk:filters.hsk,online:filters.online?"1":"0",before:cursor||""},signal:ctrl.signal})
+   if(ctrl.signal.aborted)return
+   const old=active.current
+   if(cursor&&p.more&&p.cursor===cursor)throw Error("cursor")
+   const next=cursor&&old?{...p,rows:[...new Map([...old.rows,...p.rows].map(row=>[row.user.id,row])).values()]}:p
+   active.current=next;fetchedAt.current=Date.now();setList(next)
+  }catch{if(!ctrl.signal.aborted)setError("语伴加载失败，请重试")}
+  finally{if(request.current===ctrl){busyRef.current=false;setBusy(false);request.current=null}}
+ },[owner,key])
  React.useEffect(()=>{
-  const ctrl=new AbortController();setList(undefined);void load(undefined,ctrl.signal)
-  return ()=>{ctrl.abort();generation.current++}
- },[native,learning,revision])
+  if(loadedKey.current===key&&active.current){if(box.current)box.current.scrollTop=position.current;return}
+  loadedKey.current=key
+  request.current?.abort();request.current=null;busyRef.current=false
+  active.current=undefined;setList(undefined);position.current=0;setScroll(0)
+  if(box.current)box.current.scrollTop=0
+  void load()
+ },[key,owner,load])
+ React.useEffect(()=>{
+  const el=box.current;if(!el)return
+  const update=()=>{setHeight(el.clientHeight)}
+  update()
+  const observer=new ResizeObserver(update);observer.observe(el);return()=>observer.disconnect()
+ },[])
+ const {start,end}=partnerWindow(list?.rows.length||0,scroll,height,rowHeight)
+ const visible=(list?.rows||[]).slice(start,end)
+ const visibleIDs=React.useRef("");visibleIDs.current=visible.map(r=>r.user.id).slice(0,24).join(",")
+ React.useEffect(()=>{
+  const ids=visibleIDs.current
+  if(!ids||!tick)return
+  const currentFilter=key
+  const ctrl=new AbortController()
+  // The initial page already includes presence. Revalidate only the visible batch
+  // on shared heartbeat; delaying avoids a request for each scroll event.
+  const timer=window.setTimeout(()=>{
+   if(document.hidden)return
+   apiFetch<Record<string,Presence>>("/api/direct/presence",{params:{ids},signal:ctrl.signal}).then(data=>{
+    if(ctrl.signal.aborted||!active.current||JSON.stringify(filterRef.current)!==currentFilter)return
+    const requested=new Set(ids.split(","))
+    const page={...active.current,rows:active.current.rows.map(r=>requested.has(r.user.id)?{...r,presence:data[r.user.id]}:r).filter(r=>!filterRef.current.online||!requested.has(r.user.id)||r.presence?.online)}
+    active.current=page;setList(page)
+   }).catch(()=>{})
+  },800)
+  return()=>{window.clearTimeout(timer);ctrl.abort()}
+ },[tick,key])
+ React.useEffect(()=>{
+  if(list?.more&&list.rows.length>0&&!busy&&!error&&end>=list.rows.length-4)void load(list.cursor)
+ },[list?.cursor,list?.more,busy,error,end,load])
+ const onFollow=React.useCallback((id:string,followed:boolean)=>{
+  if(!active.current)return
+  const next={...active.current,rows:active.current.rows.map(r=>r.user.id===id?{...r,followed}:r)}
+  active.current=next;setList(next)
+ },[])
  async function save(e:React.FormEvent) {
   e.preventDefault();setSaving(true);setError("")
   try {
    const p=await apiFetch<Profile>("/api/direct/partner",{method:"POST",headers:{"X-Direct":"1"},body:draft})
    setProfile(p);setEditing(false)
-  } catch(e){setError(e instanceof Error?e.message:"保存失败")}finally{setSaving(false)}
+  }catch(e){setError(e instanceof Error?e.message:"保存失败")}finally{setSaving(false)}
  }
- return <main className="fixed inset-0 z-50 flex h-dvh flex-col bg-slate-50 text-foreground dark:bg-slate-950">
-  <header className="border-b bg-background px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
-   <div className="mx-auto flex max-w-4xl items-center gap-3">
-    <Link to="/direct" aria-label="返回消息" className="grid size-10 place-items-center rounded-full hover:bg-muted"><ArrowLeft size={22}/></Link>
-    <h1 className="text-2xl font-bold">语伴</h1>
-    <Link to="/direct" aria-label="私信" className="ml-auto grid size-10 place-items-center text-indigo-600"><MessageCircle size={22}/></Link>
-    <button type="button" className="grid size-10 place-items-center rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200" aria-label="筛选" aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
+ function reload(){request.current?.abort();request.current=null;busyRef.current=false;active.current=undefined;setList(undefined);position.current=0;setScroll(0);if(box.current)box.current.scrollTop=0;void load();refresh()}
+ return <main className={"fixed inset-x-0 top-0 z-40 flex flex-col bg-background text-foreground "+(portal?"h-[calc(100dvh-76px-env(safe-area-inset-bottom))]":"h-dvh")}>
+  <header className="shrink-0 border-b px-4 pb-2 pt-[max(12px,env(safe-area-inset-top))]">
+   <div className="mx-auto flex max-w-xl items-center gap-3">
+    {!portal&&<Link to="/direct" aria-label="返回消息"><ArrowLeft size={22}/></Link>}
+    <h1 className="text-xl font-bold">语伴</h1>
+    <button type="button" className="ml-auto rounded-full bg-muted p-2.5" aria-label="筛选" aria-expanded={filter} onClick={()=>setFilter(!filter)}><SlidersHorizontal size={19}/></button>
    </div>
-   {filter && <div className="mx-auto mt-3 grid max-w-4xl grid-cols-2 gap-2"><Language value={native} onChange={setNative} placeholder="对方母语 · 全部"/><Language value={learning} onChange={setLearning} placeholder="对方学习 · 全部"/></div>}
+   <div className="mx-auto flex max-w-xl gap-2 pt-3 text-xs">
+    {[[false,"全部"],[true,"在线"]].map(([on,label])=><button key={String(on)} className={"rounded-full px-3 py-2 "+(filters.online===on?"bg-indigo-100 text-indigo-700":"bg-muted")} onClick={()=>setFilters(f=>({...f,online:Boolean(on)}))}>{String(label)}</button>)}
+    <button className="rounded-full bg-muted px-3 py-2" onClick={reload}>刷新</button>
+   </div>
+   {filter&&<div className="mx-auto mt-2 grid max-w-xl grid-cols-2 gap-2"><Language value={filters.native} onChange={native=>setFilters(f=>({...f,native}))} placeholder="对方母语 · 全部"/><Language value={filters.learning} onChange={learning=>setFilters(f=>({...f,learning}))} placeholder="对方学习 · 全部"/><select aria-label="HSK筛选" className={field} value={filters.hsk} onChange={e=>setFilters(f=>({...f,hsk:e.target.value}))}><option value="0">全部 HSK</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select></div>}
   </header>
-  <div className="min-h-0 flex-1 overflow-auto">
-   <div className="mx-auto max-w-4xl space-y-4 p-4 pb-24">
-    <div className="flex items-center gap-3 rounded-2xl border bg-background p-4">
-     <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-indigo-700"><Users size={23}/></span>
-     <div className="min-w-0 flex-1"><p className="text-sm font-semibold">我的语伴资料</p><p className="text-xs text-muted-foreground">{profile?.visible?"已公开 · 可被其他学习者发现":"未公开 · 自愿加入"}</p></div>
-     <button className={button} disabled={!profile} onClick={()=>{setDraft(profile||empty);setEditing(true)}}>{profile?.visible?"编辑":"加入"}</button>
-     {!profile && <button className="text-xs text-indigo-600" onClick={refresh}>重试</button>}
-    </div>
-    {error&&!editing && <button className="w-full rounded-xl border p-3 text-sm text-rose-600" onClick={refresh}>{error} · 重试</button>}
-    <div className="grid gap-3 sm:grid-cols-2">
-     {list?.rows.map(({user,profile:p,followed},i)=><article key={user.id} className={"rounded-3xl border border-transparent p-4 "+themes[i%themes.length]}>
-      <div className="flex gap-3">
-       <Link to={"/user/"+user.id} className="grid size-[72px] shrink-0 place-items-center overflow-hidden rounded-full bg-background text-xl font-bold text-indigo-600 ring-2 ring-indigo-300 ring-offset-2 ring-offset-background">{user.avatar?<img loading="lazy" className="size-full object-cover" alt="" src={user.avatar}/>:user.name.slice(0,1)}</Link>
-       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2"><Link to={"/user/"+user.id} className="truncate text-base font-semibold">{user.name}</Link><FollowButton userId={user.id} initialFollowed={followed}/></div>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs"><span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-800">母语 {name(p.native)}</span><ArrowRightLeft size={13}/><span className="rounded-full bg-sky-100 px-2 py-1 text-sky-800">学习 {name(p.learning)}</span></div>
-        {p.hsk>0 && <span className="mt-2 inline-block rounded-full bg-indigo-100 px-2 py-1 text-xs font-medium text-indigo-700">HSK {p.hsk}</span>}
-       </div>
-      </div>
-      {p.intro && <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6">{p.intro}</p>}
-      <Link to={"/direct?peer="+user.id} className="mt-4 flex min-h-10 items-center justify-center gap-2 rounded-full bg-background text-sm font-semibold text-indigo-600"><MessageCircle size={17}/>打招呼</Link>
-     </article>)}
-    </div>
-    {busy&&!list && <p className="p-8 text-center text-sm text-muted-foreground">正在寻找语伴…</p>}
-    {!busy && list&&!list.rows.length && <p className="p-8 text-center text-sm text-muted-foreground">{list.more?"这一页暂时没有可显示的语伴":"暂无符合条件的语伴，欢迎先完善自己的资料。"}</p>}
-    {list?.more && <button disabled={busy} onClick={()=>void load(list.cursor)} className="w-full rounded-xl border bg-background p-3 text-sm">{busy?"加载中…":"查看更多语伴"}</button>}
+  <div className="mx-auto flex w-full max-w-xl shrink-0 items-center gap-3 border-b px-4 py-3">
+   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-100 text-indigo-700"><Users size={21}/></span>
+   <div className="min-w-0 flex-1"><p className="text-sm font-semibold">我的语伴资料</p><p className="text-xs text-muted-foreground">{profile?.visible?"已公开":"未公开 · 自愿加入"}</p></div>
+   <button className={button} disabled={!profile} onClick={()=>{setDraft(profile||empty);setEditing(true)}}>{profile?.visible?"编辑":"加入"}</button>
+   {!profile&&<button className="text-xs" onClick={refresh}>重试</button>}
+  </div>
+  <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onScroll={e=>{position.current=e.currentTarget.scrollTop;setScroll(Math.floor(position.current/rowHeight)*rowHeight)}}>
+   <div className="mx-auto max-w-xl">
+    <div aria-hidden style={{height:start*rowHeight}}/>
+    {visible.map(row=><PartnerRow key={row.user.id} entry={row} onFollow={onFollow}/>)}
+    <div aria-hidden style={{height:Math.max(0,(list?.rows.length||0)-end)*rowHeight}}/>
+    {error&&!editing?<button className="w-full p-4 text-sm text-rose-600" onClick={()=>void load(list?.cursor)}>{error}</button>:busy?<p className="p-4 text-center text-sm text-muted-foreground">正在寻找语伴…</p>:list&&!list.rows.length&&!list.more?<p className="p-8 text-center text-sm text-muted-foreground">暂无符合条件的语伴</p>:list?.more?<button onClick={()=>void load(list.cursor)} className="w-full p-4 text-sm text-indigo-600">查看更多</button>:null}
    </div>
   </div>
-  {editing && <div className="absolute inset-0 z-10 flex items-end justify-center bg-black/40 sm:items-center">
-   <form onSubmit={save} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-3xl">
+  {editing&&<div className="absolute inset-0 z-10 flex items-end justify-center bg-black/40 sm:items-center">
+   <form onSubmit={save} className="max-h-[90%] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-background p-5 sm:rounded-3xl">
     <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">编辑语伴资料</h2><button type="button" aria-label="关闭" onClick={()=>setEditing(false)}><X size={22}/></button></div>
     <div className="space-y-4">
-     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.visible} onChange={e=>setDraft({...draft,visible:e.target.checked})}/>在语伴目录公开我的资料</label>
+     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.visible} onChange={e=>setDraft({...draft,visible:e.target.checked})}/>公开我的语伴资料</label>
+     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.showPresence} onChange={e=>setDraft({...draft,showPresence:e.target.checked})}/>公开在线及最近活跃状态</label>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.rejectStrangers} onChange={e=>setDraft({...draft,rejectStrangers:e.target.checked})}/>拒收陌生人发来的新消息</label>
      <Language value={draft.native} onChange={native=>setDraft({...draft,native})} placeholder="选择母语"/>
      <Language value={draft.learning} onChange={learning=>setDraft({...draft,learning})} placeholder="选择学习语言"/>
-     <select aria-label="HSK水平" className={field} value={draft.hsk} onChange={e=>setDraft({...draft,hsk:Number(e.target.value)})}><option value={0}>HSK 未设置</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select>
+     <select aria-label="HSK水平" value={draft.hsk} onChange={e=>setDraft({...draft,hsk:Number(e.target.value)})} className={field}><option value={0}>HSK 未设置</option>{Array.from({length:9},(_,i)=><option key={i+1} value={i+1}>HSK {i+1}</option>)}</select>
      <textarea maxLength={280} rows={3} placeholder="介绍自己的学习目标和兴趣" className={field} value={draft.intro} onChange={e=>setDraft({...draft,intro:e.target.value})}/>
-     <p className="text-xs text-muted-foreground">公开后登录用户可以看到你的昵称、头像与这些资料，随时可关闭公开。</p>
-     {error && <p className="text-sm text-rose-600">{error}</p>}
+     {error&&<p className="text-sm text-rose-600">{error}</p>}
      <button className={button+" w-full"} disabled={saving}>{saving?"保存中…":"保存资料"}</button>
     </div>
    </form>

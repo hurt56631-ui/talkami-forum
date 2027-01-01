@@ -1,8 +1,9 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
 import { ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell, UserPlus } from "lucide-react"
-import { useDirectUpdates, refreshDirect } from "@/components/direct-badge"
+import { useDirectUpdates, refreshDirect, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
+import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
 import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
 import { UserReportDialog } from "@/components/common/user-report-dialog"
@@ -52,7 +53,7 @@ function stamp(ms:number) {
 }
 function Avatar({user,small=false}:{user:Person;small?:boolean}) {
   return <span className={"grid shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-100 font-semibold text-indigo-900 "+(small?"size-10":"size-12")}>
-    {user.avatar ? <img src={user.avatar} alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
+    {user.avatar ? <img src={user.avatar} loading="lazy" decoding="async" alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span>
 }
 function post(action:string,peer:string,body?:FormData) {
@@ -126,7 +127,7 @@ export default function Direct() {
   React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();cacheOwner=me?.id||""}},[me?.id])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
-  return <main style={viewport ? {height:portal && !peer ? "calc("+viewport.height+"px - 56px - env(safe-area-inset-bottom))" : viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className={"fixed inset-0 z-40 flex bg-slate-100 text-foreground dark:bg-slate-950 md:p-0 "+(portal && !peer ? "h-[calc(100dvh-56px-env(safe-area-inset-bottom))]" : "h-dvh")}>
+  return <main style={viewport ? {height:portal && !peer ? "calc("+viewport.height+"px - 76px - env(safe-area-inset-bottom))" : viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className={"fixed inset-0 z-40 flex bg-slate-100 text-foreground dark:bg-slate-950 md:p-0 "+(portal && !peer ? "h-[calc(100dvh-76px-env(safe-area-inset-bottom))]" : "h-dvh")}>
     <div className="mx-auto flex min-h-0 w-full max-w-6xl overflow-hidden bg-background md:border-x">
       <InboxList peer={peer} version={version}/>
       {peer ? <Conversation key={(me?.id||"")+":"+peer} peer={peer} owner={me?.id||""} version={version}/> :
@@ -140,6 +141,13 @@ export default function Direct() {
 
 function Conversation({peer,owner,version}:{peer:string;owner:string;version:number}) {
   const me=useCurrentUser()
+  const presenceTick=usePresenceTick()
+  const [presence,setPresence]=React.useState<Presence>()
+  React.useEffect(()=>{
+    const ctrl=new AbortController()
+    apiFetch<Record<string,Presence>>("/api/direct/presence",{params:{ids:peer},signal:ctrl.signal}).then(r=>{if(!ctrl.signal.aborted)setPresence(r[peer])}).catch(()=>{if(!ctrl.signal.aborted)setPresence(undefined)})
+    return()=>ctrl.abort()
+  },[peer,presenceTick])
   const [page,setPage] = React.useState<HistoryPage>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
   const pageRef=React.useRef(page)
   const first=React.useRef(true)
@@ -221,7 +229,7 @@ function Conversation({peer,owner,version}:{peer:string;owner:string;version:num
       <Link to="/direct" className={icon+" md:hidden"} aria-label="返回私信"><ChevronLeft size={24}/></Link>
       {page && <>
         <Link to={"/user/"+page.user.id} className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong></div></Link>
+        <div className="min-w-0"><strong className="block truncate">{page.user.name}</strong>{presence&&<span className={"text-xs "+(presence.online?"text-emerald-600":"text-muted-foreground")}>{presenceLabel(presence)}</span>}</div></Link>
         <button type="button" aria-label="会话选项" aria-expanded={menu} className={icon} onClick={()=>setMenu(!menu)}><MoreHorizontal size={20}/></button>
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setReport(true)}}>举报用户</button>
@@ -410,3 +418,4 @@ function VirtualGroup({children}:{children:React.ReactNode}) {
     {visible?children:null}
   </div>
 }
+
