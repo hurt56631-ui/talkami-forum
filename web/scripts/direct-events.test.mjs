@@ -4,7 +4,7 @@ import { createDirectEvents, serialSync } from "../components/direct-events.ts"
 import { applyPresence } from "../components/partner-presence.ts"
 import { createChatGroupObservers } from "../components/chat-group-observers.ts"
 import { CHAT_WINDOW_LIMIT, slideHistoryWindow, atLatest, mergeHistoryRows } from "../components/chat-history-window.ts"
-import { prepareSend } from "../components/direct-send.ts"
+import { createTextOutbox, prepareSend } from "../components/direct-send.ts"
 
 function browser(t) {
   t.mock.timers.enable({apis:["setTimeout","setInterval","Date"], now:100000})
@@ -214,7 +214,7 @@ test("chat server metadata mode bypasses the history query and drafts remain tab
  assert.match(route,/sendLock\.current=true/)
  assert.match(route,/发送结果未确认/)
  // The web Docker test runs before the Go source is copied into its stage.
- if(server){const start=server.indexOf('if c.Query("meta")=="1"');assert.ok(start>=0);assert.ok(start<server.indexOf('q:=db.Select("id","sender","body","mime","sent").Where("pair',start))}
+ if(server){const start=server.indexOf('if c.Query("meta")=="1"');assert.ok(start>=0);assert.ok(start<server.indexOf('q:=db.Select("id","sender","body","mime","sent","client_id").Where("pair',start))}
 })
 
 test("unchanged retries reuse the request ID while a new payload gets a new ID",()=>{
@@ -253,4 +253,97 @@ test("repeated terminal stream failures back off, fallback remains active",t=>{
  streams[3].close();tick(30000);tick(121)
  assert.equal(streams.length,5)
  stop()
+})
+
+function textSession() {
+  const outbox=createTextOutbox()
+  outbox.reset("alice")
+  const attempt=prepareSend(undefined,"你好，မင်္ဂလာပါ")
+  assert.equal(outbox.begin("alice","bob",attempt),true)
+  return {outbox,attempt,rows:()=>outbox.get("alice","bob")}
+}
+
+test("history before POST resolves the echo and late timeout cannot resurrect it",()=>{
+  const {outbox,attempt,rows}=textSession()
+  assert.equal(rows()[0].state,"sending")
+  assert.equal(outbox.begin("alice","bob",attempt),false)
+  outbox.reconcile("alice","bob",[{id:77,mine:false,clientId:attempt.id}])
+  outbox.reconcile("alice","eve",[{id:77,mine:true,clientId:attempt.id}])
+  assert.equal(rows().length,1)
+  outbox.reconcile("alice","bob",[{id:77,mine:true,clientId:attempt.id}])
+  assert.equal(rows().length,0)
+  assert.equal(outbox.settle("alice","bob",attempt,{error:"timeout"}),false)
+  assert.equal(outbox.settle("alice","bob",attempt,{id:77}),false)
+  assert.equal(rows().length,0)
+})
+
+test("ACK first: two intentionally identical sends survive until their own history rows arrive",()=>{
+  const {outbox,attempt,rows}=textSession()
+  const repeat=prepareSend(undefined,attempt.text)
+  assert.equal(outbox.begin("alice","bob",repeat),false)
+  assert.ok(outbox.settle("alice","bob",attempt,{id:101}))
+  assert.equal(rows()[0].state,"accepted")
+  assert.ok(outbox.begin("alice","bob",repeat))
+  outbox.reconcile("alice","bob",[{id:101,mine:true}])
+  assert.deepEqual(rows().map(row=>row.attempt),[repeat])
+  outbox.reconcile("alice","bob",[{id:500,mine:true,clientId:repeat.id}])
+  assert.equal(rows().length,0)
+})
+
+test("timeout retains immutable attempt for manual retry, including across resubscription",()=>{
+  const {outbox,attempt,rows}=textSession()
+  let calls=0
+  const stop=outbox.subscribe(()=>calls++)
+  outbox.settle("alice","bob",attempt,{error:"timeout"})
+  assert.equal(calls,1)
+  stop()
+  assert.equal(rows()[0].state,"failed")
+  assert.equal(rows()[0].attempt,attempt)
+  assert.equal(outbox.begin("alice","bob",prepareSend(undefined,attempt.text),true),false)
+  assert.ok(outbox.begin("alice","bob",attempt,true))
+  assert.equal(outbox.begin("alice","bob",attempt,true),false)
+  assert.equal(rows()[0].attempt.id,attempt.id)
+  outbox.dismiss("alice","bob",attempt)
+  assert.equal(rows().length,1)
+  outbox.settle("alice","bob",attempt,{error:"timeout again"})
+  outbox.reconcile("alice","bob",[{id:23,mine:true,clientId:attempt.id}])
+  assert.equal(rows().length,0)
+  assert.equal(calls,1)
+})
+
+test("outbox does not retain blobs or expose other accounts' text after switches",()=>{
+  const {outbox,attempt,rows}=textSession()
+  assert.equal(outbox.get("other","bob").length,0)
+  assert.equal(outbox.begin("alice","eve",prepareSend(undefined,"text",new Blob(["voice"]))),false)
+  outbox.reset("other")
+  assert.equal(rows().length,0)
+  assert.equal(outbox.settle("alice","bob",attempt,{error:"late"}),false)
+  outbox.reset("alice")
+  assert.equal(rows().length,0)
+})
+
+test("bounded text outbox never evicts a failed or in-flight message",()=>{
+  const {outbox,attempt,rows}=textSession()
+  outbox.settle("alice","bob",attempt,{error:"offline"})
+  for(let i=1;i<8;i++){
+    const next=prepareSend(undefined,"test"+i)
+    assert.ok(outbox.begin("alice","bob",next))
+    outbox.settle("alice","bob",next,{error:"offline"})
+  }
+  assert.equal(outbox.begin("alice","bob",prepareSend(undefined,"overflow")),false)
+  assert.equal(rows()[0].attempt,attempt)
+  outbox.dismiss("alice","bob",attempt)
+  assert.ok(outbox.begin("alice","bob",prepareSend(undefined,"replacement")))
+  for(let i=1;i<16;i++)assert.ok(outbox.begin("alice","peer"+i,prepareSend(undefined,"new")))
+  assert.equal(outbox.begin("alice","too-many",prepareSend(undefined,"extra")),false)
+  assert.equal(rows().length,8)
+})
+
+test("a confirmed echo older than a reopened history window does not reappear at the bottom",()=>{
+  const {outbox,attempt,rows}=textSession()
+  outbox.settle("alice","bob",attempt,{id:17})
+  const missing=prepareSend(undefined,"another")
+  outbox.begin("alice","bob",missing)
+  outbox.reconcile("alice","bob",[{id:210,mine:false}])
+  assert.deepEqual(rows().map(row=>row.attempt),[missing])
 })

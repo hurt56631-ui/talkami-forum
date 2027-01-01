@@ -67,7 +67,10 @@ func dmPair(a,b int64) string {
 }
 
 func dmNote(n models.DirectNote, me int64) gin.H {
- return gin.H{"id":n.Id,"mine":n.Sender==me,"text":n.Body,"mime":n.Mime,"time":n.Sent}
+ row:=gin.H{"id":n.Id,"mine":n.Sender==me,"text":n.Body,"mime":n.Mime,"time":n.Sent}
+ // Only the sender needs this value to reconcile an echo after a lost HTTP response.
+ if n.Sender==me && n.ClientID!=nil {row["clientId"]=*n.ClientID}
+ return row
 }
 
 func dmInbox(c *gin.Context) {
@@ -116,7 +119,7 @@ func dmHistory(c *gin.Context) {
  if err!=nil {c.Status(500);return}
  // A reader browsing an older window needs only the latest cursor and permissions.
  if c.Query("meta")=="1" {ginx.WriteJSON(c,gin.H{"user":dmUserProfile(&user),"blocked":t.Blocked,"unread":t.Unread,"last":t.LastNote,"rows":[]gin.H{},"more":false,"strangerRemaining":remaining,"strangerRejected":rejected});return}
- q:=db.Select("id","sender","body","mime","sent").Where("pair = ?",dmPair(me,peer))
+ q:=db.Select("id","sender","body","mime","sent","client_id").Where("pair = ?",dmPair(me,peer))
  after,_:=strconv.ParseInt(c.Query("after"),10,64)
  if after>0 {
   // Within a pair, sends serialize on both thread rows before allocating IDs.

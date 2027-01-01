@@ -46,6 +46,11 @@ func TestDirectRequestIdempotency(t *testing.T) {
  key:="0123456789abcdef0123456789abcdef"
  first:=models.DirectNote{Pair:"1:2",Sender:1,Recipient:2,Body:"new",ClientID:&key}
  if err:=db.Create(&first).Error;err!=nil {t.Fatal(err)}
+ var saved models.DirectNote
+ if err:=db.Select("id","sender","body","mime","sent","client_id").Where("id = ?",first.Id).Take(&saved).Error;err!=nil {t.Fatal(err)}
+ if dmNote(saved,1)["clientId"]!=key {t.Fatal("sender cannot match history to request")}
+ if _,ok:=dmNote(saved,2)["clientId"];ok {t.Fatal("recipient saw sender request ID")}
+ if _,ok:=dmNote(models.DirectNote{Sender:1},1)["clientId"];ok {t.Fatal("legacy note has request ID")}
  if got,err:=dmLookupClientID(db,1,2,&key);err!=nil||got!=first.Id {t.Fatalf("retry returned %d %v, want %d",got,err,first.Id)}
  if _,err:=dmLookupClientID(db,1,3,&key);err!=dmClientIDConflict {t.Fatalf("cross-peer key accepted: %v",err)}
  if got,err:=dmLookupClientID(db,2,1,&key);err!=nil||got!=0 {t.Fatalf("sender scope leaked: %d %v",got,err)}

@@ -6,7 +6,7 @@ import { useDirectUpdates, refreshPeer, usePresenceTick } from "@/components/dir
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
 import { serialSync } from "@/components/direct-events"
 import { createChatGroupObservers } from "@/components/chat-group-observers"
-import { prepareSend, type SendAttempt } from "@/components/direct-send"
+import { createTextOutbox, prepareSend, type SendAttempt } from "@/components/direct-send"
 import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest } from "@/components/chat-history-window"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
@@ -37,7 +37,7 @@ export function meta({
 
 
 type Person = {id:string;name:string;avatar:string}
-type Note = {id:number;mine:boolean;text:string;mime:string;time:number}
+type Note = {id:number;clientId?:string;mine:boolean;text:string;mime:string;time:number}
 type Thread = {user:Person;note:Note;unread:number;blocked:boolean}
 type HistoryPage = Omit<Thread,"note"> & {rows:Note[];more:boolean;last:number;strangerRemaining?:number;strangerRejected?:boolean}
 type Inbox = {rows:Thread[];more:boolean}
@@ -47,7 +47,7 @@ const cache = new Map<string,HistoryPage>()
 let cacheOwner = ""
 const drafts=new Map<string,string>()
 // Only text attempts survive a route change; audio blobs stay in the composer.
-const pendingTextSends=new Map<string,SendAttempt>()
+const outbox=createTextOutbox()
 function rememberDraft(owner:string,peer:string,text:string){
   if(!owner||cacheOwner!==owner)return
   drafts.delete(peer)
@@ -73,8 +73,8 @@ function Avatar({user,small=false}:{user:Person;small?:boolean}) {
     {user.avatar ? <img src={user.avatar} loading="lazy" decoding="async" alt="" className="size-full object-cover"/> : user.name?.slice(0,1) || "友"}
   </span>
 }
-function post(action:string,peer:string,body?:FormData,signal?:AbortSignal,requestID?:string) {
-  return apiFetch("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1",...(requestID?{"X-Direct-Request":requestID}:{})},body,signal})
+function post<T=unknown>(action:string,peer:string,body?:FormData,signal?:AbortSignal,requestID?:string) {
+  return apiFetch<T>("/api/direct/"+action+(action.includes("?")?"&":"?")+"peer="+encodeURIComponent(peer),{method:"POST",headers:{"X-Direct":"1",...(requestID?{"X-Direct-Request":requestID}:{})},body,signal})
 }
 function InboxList({peer,owner}:{peer:string;owner:string}) {
   const initial=React.useRef(owner&&inboxSnapshot?.owner===owner&&Date.now()-inboxSnapshot.at<120000?inboxSnapshot:undefined).current
@@ -175,7 +175,7 @@ export default function Direct() {
   const [params] = useSearchParams()
   const peer = params.get("peer") || ""
   const me = useCurrentUser()
-  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();drafts.clear();pendingTextSends.clear();cacheOwner=me?.id||""}},[me?.id])
+  React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();drafts.clear();cacheOwner=me?.id||"";outbox.reset(cacheOwner)}},[me?.id])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
   return <main style={viewport ? {height:viewport.height,top:viewport.top,bottom:"auto"} : undefined} key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-0">
@@ -335,6 +335,40 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     void runner.current?.request()
   }
   const detached=!!page&&!atLatest(page.rows,page.last)
+  const echoes=React.useSyncExternalStore(outbox.subscribe,()=>outbox.get(owner,peer),()=>outbox.get("",""))
+  const textBusy=echoes.some(item=>item.state==="sending")
+  const [uploading,setUploading]=React.useState(false)
+  const [online,setOnline]=React.useState(true)
+  React.useEffect(()=>{
+    const update=()=>setOnline(navigator.onLine!==false)
+    update();window.addEventListener("online",update);window.addEventListener("offline",update)
+    return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)}
+  },[])
+  React.useLayoutEffect(()=>{
+    if(page)outbox.reconcile(owner,peer,page.rows)
+  },[owner,peer,page?.rows])
+  function startText(attempt:SendAttempt,retry=false) {
+    if(!page || page.blocked || page.strangerRejected || page.strangerRemaining===0 || uploading || !outbox.begin(owner,peer,attempt,retry))return false
+    if(detached)jumpLatest()
+    else requestAnimationFrame(bottom)
+    void submitText(attempt)
+    return true
+  }
+  async function submitText(attempt:SendAttempt) {
+    const ctrl=new AbortController()
+    const timer=window.setTimeout(()=>ctrl.abort(),30000)
+    try {
+      const form=new FormData()
+      form.append("text",attempt.text)
+      const result=await post<{id:number}>("send",peer,form,ctrl.signal,attempt.id)
+      if(!result?.id)throw Error("missing message id")
+      if(outbox.settle(owner,peer,attempt,{id:result.id}))refreshPeer(peer)
+    } catch(e) {
+      const known=e instanceof ApiError && !!e.status && e.status<500 && !ctrl.signal.aborted
+      const reason=known ? e.message : "发送结果未确认，可重试同一条消息"
+      if(outbox.settle(owner,peer,attempt,{error:reason}) && !known)refreshPeer(peer)
+    } finally {window.clearTimeout(timer)}
+  }
   async function block(){
     setMenu(false)
     try {
@@ -347,6 +381,25 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     const rows=page?.rows
     if(rows)for(let i=rows.length-1;i>=0;i--)if(!rows[i].mine && rows[i].text)return rows[i].id
   },[page?.rows])
+  // Local delivery state, presence and menu changes should not rebuild up to 300 bubbles.
+  const historyGroups=React.useMemo(()=>
+    page && groups.map(group=><VirtualGroup key={group.key} observers={groupObservers}>{group.items.map(({note:n,index:i})=>{
+        const url="/api/direct/media/"+n.id
+        const next=page.rows[i+1]
+        const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
+        const sender=n.mine ? {id:me?.id||"",name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""} : page.user
+        return <div key={n.id} data-note-id={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
+          {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
+          <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
+            {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
+            <MessageText key={n.id} note={n} owner={owner} quick={n.id===latestReceived} lastInRun={lastInRun}>
+              {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={tr("私信图片")} loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
+            </MessageText>
+            {n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
+          </div>
+        </div>
+      })}</VirtualGroup>),
+    [groups,groupObservers,page?.rows,page?.user,me,owner,latestReceived,tr])
   return <section className="relative flex min-w-0 flex-1 flex-col bg-[#f1f3f6] dark:bg-slate-950">
     <div className="relative flex min-h-12 items-center gap-2 border-b border-border/40 bg-[#f1f3f6] px-2 py-1 dark:bg-slate-950">
       <Link to="/direct" className={icon+" md:hidden"} aria-label={tr("返回私信")}><ChevronLeft size={24}/></Link>
@@ -365,46 +418,37 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       onScroll={e=>{const el=e.currentTarget;if(pending && !detached && el.scrollHeight-el.clientHeight-el.scrollTop<32){setPending(false);refreshPeer(peer)}}}>
       {page?.more && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600" disabled={!!paging||jumping} onClick={()=>void move("older")}>{tr("查看更早消息")}</button>}
       {!error && !page && <p className="text-center text-sm">{tr("正在打开会话…")}</p>}
-      {page && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>{tr("和{name}打个招呼吧",{name:page.user.name})}</div>}
-      {page && groups.map(group=><VirtualGroup key={group.key} observers={groupObservers}>{group.items.map(({note:n,index:i})=>{
-        const url="/api/direct/media/"+n.id
-        const next=page.rows[i+1]
-        const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
-        const sender=n.mine ? {id:me?.id||"",name:me?.nickname||me?.username||"我",avatar:me?.smallAvatar||me?.avatar||""} : page.user
-        return <div key={n.id} data-note-id={n.id} style={{contentVisibility:"auto",containIntrinsicSize:"auto 80px"}}>
-          {(!i || n.time-page.rows[i-1].time>300000) && <p className={"my-2 text-center "+muted}>{stamp(n.time)}</p>}
-          <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
-            {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
-            <MessageText key={n.id} note={n} owner={owner} quick={n.id===latestReceived} lastInRun={lastInRun}>
-              {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={tr("私信图片")} loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
-            </MessageText>
-            {n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
-          </div>
-        </div>
-      })}</VirtualGroup>)}
+      {page && !echoes.length && !page.rows.length && <div className="mt-14 text-center text-sm text-muted-foreground"><p className="mb-2 text-2xl">👋</p>{tr("和{name}打个招呼吧",{name:page.user.name})}</div>}
+      {historyGroups}
+      {page && !detached && echoes.map(({attempt,state,error:reason})=>
+        <div key={attempt.id} className="mb-2 mr-12 flex flex-col items-end gap-1">
+          <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#dce8ff] px-3 py-2 text-[15px] leading-relaxed text-[#192b48] [overflow-wrap:anywhere] dark:bg-indigo-800 dark:text-white">{attempt.text}</p>
+          {state==="failed" ?
+            <div className="flex max-w-full flex-wrap items-center justify-end gap-x-2 text-xs leading-relaxed text-rose-700 dark:text-rose-300">
+              <span role="alert">{tr(reason||"发送失败，请重试")}</span>
+              <button type="button" className="min-h-10 px-2 font-semibold underline disabled:opacity-50" disabled={!online||textBusy||uploading||page.blocked||page.strangerRejected||page.strangerRemaining===0} onClick={()=>startText(attempt,true)}>{tr("重新发送")}</button>
+              <button type="button" className={icon} aria-label={tr("移除本地消息")} onClick={()=>outbox.dismiss(owner,peer,attempt)}><X size={16}/></button>
+            </div> :
+            <span role="status" className={muted}>{tr(state==="sending"?"发送中...":"已发送")}</span>}
+        </div>)}
       {detached && <button className="mx-auto block rounded-full bg-background px-4 py-2 text-xs text-teal-600 disabled:opacity-50" disabled={!!paging||jumping} onClick={()=>void move("newer")}>{tr("查看较新消息")}</button>}
     </div>
     {(detached||pending) && <button disabled={jumping} onClick={()=>{if(detached)jumpLatest();else{bottom();refreshPeer(peer)}}} className="mx-auto rounded-full bg-teal-700 px-4 py-2 text-xs text-white disabled:opacity-50">{tr(jumping?"正在加载…":detached?"返回最新消息":"新消息 ↓")}</button>}
     {error && <button className="p-2 text-sm text-rose-600" onClick={()=>refreshPeer(peer)}>{error}</button>}
-    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">{tr("已拉黑，点击解除")}</button> : <Composer peer={peer} owner={owner} remaining={page.strangerRemaining} rejected={page.strangerRejected} onSent={()=>{const current=pageRef.current;if(current&&!atLatest(current.rows,current.last))jumpLatest();else refreshPeer(peer)}}/>)}
+    {page && (page.blocked ? <button onClick={block} className="bg-background p-5 text-sm">{tr("已拉黑，点击解除")}</button> : <Composer online={online} textBusy={textBusy} startText={startText} setUploading={setUploading} peer={peer} owner={owner} remaining={page.strangerRemaining} rejected={page.strangerRejected} onSent={()=>{const current=pageRef.current;if(current&&!atLatest(current.rows,current.last))jumpLatest();else refreshPeer(peer)}}/>)}
   </section>
 }
 
-function Composer({peer,owner,remaining,rejected,onSent}:{peer:string;owner:string;remaining?:number;rejected?:boolean;onSent:()=>void}) {
+function Composer({peer,owner,remaining,rejected,onSent,startText,textBusy,setUploading,online}:{online:boolean;startText:(attempt:SendAttempt)=>boolean;textBusy:boolean;setUploading:(value:boolean)=>void;peer:string;owner:string;remaining?:number;rejected?:boolean;onSent:()=>void}) {
   const tr=usePortalText()
   const [text,setText]=React.useState(()=>owner&&cacheOwner===owner?drafts.get(peer)||"":"")
   const [file,setFile]=React.useState<Blob>()
   const [preview,setPreview]=React.useState("")
   const [busy,setBusy]=React.useState(false)
   const [sending,setSending]=React.useState(false)
+  const input=React.useRef<HTMLTextAreaElement>(null)
   const sendLock=React.useRef(false)
   const attemptRef=React.useRef<SendAttempt|undefined>(undefined)
-  const [online,setOnline]=React.useState(true)
-  React.useEffect(()=>{
-    const update=()=>setOnline(navigator.onLine!==false)
-    update();window.addEventListener("online",update);window.addEventListener("offline",update)
-    return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)}
-  },[])
   React.useEffect(()=>rememberDraft(owner,peer,text),[owner,peer,text])
   const [draftMenu,setDraftMenu]=React.useState(false)
   const [draftTarget,setDraftTarget]=React.useState('my')
@@ -423,35 +467,37 @@ function Composer({peer,owner,remaining,rejected,onSent}:{peer:string;owner:stri
     try{saveTarget(draftTarget);const data=await translateText(original,draftTarget);setText(current=>current.trim()===original?data.text:current);setDraftMenu(false)}catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setTranslating(false)}
   }
   async function send() {
-    if(restricted||busy||sendLock.current||translating||(!text.trim()&&!file))return
+    if(restricted||textBusy||busy||sendLock.current||translating||(!text.trim()&&!file))return
     if(navigator.onLine===false){setError(tr("网络未连接，草稿已保留"));return}
-    sendLock.current=true;setSending(true);setError("")
+    if(!file){
+      if(!startText(prepareSend(undefined,text.trim()))){
+        setError(tr("请先处理未发送的消息"))
+        return
+      }
+      rememberDraft(owner,peer,"")
+      setText("");setError("");setDraftMenu(false)
+      if(input.current)input.current.style.height="auto"
+      return
+    }
+    sendLock.current=true;setSending(true);setUploading(true);setError("")
     const ctrl=new AbortController()
-    // A slow upload has a longer deadline. Never retry a send automatically:
-    // a lost response may still mean the server committed the message.
-    const timer=window.setTimeout(()=>ctrl.abort(),file?120000:30000)
+    const timer=window.setTimeout(()=>ctrl.abort(),120000)
     const original=text
     try {
-      const previous=attemptRef.current||(!file&&cacheOwner===owner?pendingTextSends.get(peer):undefined)
-      const attempt=prepareSend(previous,original.trim(),file)
+      const attempt=prepareSend(attemptRef.current,original.trim(),file)
       attemptRef.current=attempt
-      if(!file&&cacheOwner===owner&&owner){
-        pendingTextSends.delete(peer);pendingTextSends.set(peer,attempt)
-        while(pendingTextSends.size>8)pendingTextSends.delete(pendingTextSends.keys().next().value!)
-      }
       const form=new FormData()
       form.append("text",attempt.text)
       if(attempt.file)form.append("file",attempt.file,"message")
       await post("send",peer,form,ctrl.signal,attempt.id)
       attemptRef.current=undefined
-      if(cacheOwner===owner&&pendingTextSends.get(peer)?.id===attempt.id)pendingTextSends.delete(peer)
       if(cacheOwner===owner&&drafts.get(peer)===original)rememberDraft(owner,peer,"")
       setText("");setFile(undefined)
       onSent()
     } catch(e) {
       if(e instanceof ApiError&&(e.status||0)<500&&!ctrl.signal.aborted)setError(tr(e.message))
       else {setError(tr("发送结果未确认，可重试同一条消息"));refreshPeer(peer)}
-    } finally {window.clearTimeout(timer);sendLock.current=false;setSending(false)}
+    } finally {window.clearTimeout(timer);sendLock.current=false;setSending(false);setUploading(false)}
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
     {remaining !== undefined && remaining >= 0 && <p className="mb-2 text-center text-xs text-muted-foreground">{rejected ? tr("对方不接收陌生人消息") : remaining ? tr("还可发送{n}条，对方回复后可继续",{n:remaining}) : tr("请等待对方回复后继续聊天")}</p>}
@@ -463,13 +509,13 @@ function Composer({peer,owner,remaining,rejected,onSent}:{peer:string;owner:stri
     </div>}
     {draftMenu && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-background p-2"><label className="text-xs">{tr("将草稿翻译为")}</label><select aria-label={tr("草稿目标语言")} value={draftTarget} disabled={translating} onChange={e=>setDraftTarget(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background p-1.5">{languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><button type="button" disabled={translating||!text.trim()} onClick={()=>void translateDraft()} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs text-white disabled:opacity-40">{translating?"翻译中…":"翻译"}</button><button type="button" aria-label={tr("关闭草稿翻译")} onClick={()=>setDraftMenu(false)}><X size={18}/></button><p className="w-full text-[10px] text-muted-foreground">{tr("点击翻译才会发送草稿给翻译服务，不会自动发送消息。")}</p></div>}
     <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 bg-background p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
-      {!file && <AudioInput compact recordOnly disabled={sending || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>} 
-      <textarea rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
+      {!file && <AudioInput compact recordOnly disabled={sending || textBusy || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>} 
+      <textarea ref={input} rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
         className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
         onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
       <button type="button" aria-label={tr("翻译草稿")} className={icon} disabled={!text.trim()||sending||translating} onClick={()=>{setDraftTarget(preferredTarget(text));setDraftMenu(v=>!v)}}><Languages size={19}/></button>
-      <button aria-label={tr("发送")} onClick={send} disabled={!online||restricted||busy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
+      <button aria-label={tr("发送")} onClick={send} disabled={!online||restricted||busy||textBusy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
     </div>
   </div>
 }
@@ -506,7 +552,7 @@ const MessageText=React.memo(function MessageText({note,owner,quick=false,lastIn
     }catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setBusy(false)}
   }
   return <div className="flex min-w-0 max-w-[calc(100%_-_48px)] items-end gap-1 md:max-w-[75%]">
-    <div className={"min-w-0 rounded-[16px] px-3 py-2 text-[15px] leading-5 "+(note.mine?"bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"bg-background")+(lastInRun?(note.mine?" rounded-br-sm":" rounded-bl-sm"):"")}>
+    <div className={"min-w-0 rounded-[16px] px-3 py-2 text-[15px] leading-relaxed "+(note.mine?"bg-[#dce8ff] text-[#192b48] dark:bg-indigo-800 dark:text-white":"bg-background")+(lastInRun?(note.mine?" rounded-br-sm":" rounded-bl-sm"):"")}>
     {children}
     {note.text && <p tabIndex={0} aria-label={tr("消息，长按或按菜单键操作")} className="whitespace-pre-wrap [overflow-wrap:anywhere] select-none"
       onPointerDown={e=>{if(e.button!==0)return;cancel();origin.current={x:e.clientX,y:e.clientY};timer.current=setTimeout(openMenu,450)}}
