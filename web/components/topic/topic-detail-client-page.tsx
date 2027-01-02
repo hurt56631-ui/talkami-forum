@@ -118,7 +118,7 @@ export function TopicDetailClientPage({
     initialData
   )
   useDocumentTitle(data?.topic.title)
-  React.useEffect(()=>{if(data?.topic.id && data.comments!==emptyComments)markTopicRead(String(currentUser?.id||'guest'),data.topic.id,data.topic.lastCommentTime||data.topic.createTime||0)},[currentUser?.id,data?.topic.id,data?.topic.lastCommentTime,data?.topic.createTime,data?.comments])
+  React.useEffect(()=>{if(data?.topic.id)markTopicRead(String(currentUser?.id||'guest'),data.topic.id,data.topic.lastCommentTime||data.topic.createTime||0)},[currentUser?.id,data?.topic.id,data?.topic.lastCommentTime,data?.topic.createTime,data?.comments])
 
   if (loading && !data)
     return (
@@ -155,7 +155,7 @@ export function TopicDetailClientPage({
       className="max-md:!m-0 max-md:!p-0" asideClassName="!h-auto self-stretch max-md:!hidden"
     >
       <div className="main-content no-padding no-bg space-y-2 max-md:!m-0 max-md:!p-0">
-        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b bg-background px-3 md:hidden"><button type="button" aria-label={tr("返回论坛")} onClick={()=>location.state?.fromForum ? navigate(-1) : navigate("/topics",{replace:true})}><ChevronLeft size={25}/></button><strong>{tr("话题")}</strong></header>
+
         {topic.status === 2 ? (
           <div className="my-5 w-full rounded-md border border-amber-300 bg-amber-100 px-4 py-3 text-amber-800">
             {t("pages.topic.detail.pending")}
@@ -171,7 +171,7 @@ export function TopicDetailClientPage({
           >
             <TopicSideActionBar />
             <div className="mb-2 px-4 pt-3 pb-1">
-              <TopicMeta topic={topic} currentUser={currentUser} t={t} />
+              <div className="flex items-center gap-1 -ml-2 md:ml-0"><button className="md:hidden grid size-9 place-items-center shrink-0 rounded-full hover:bg-muted" type="button" aria-label={tr("返回论坛")} onClick={()=>location.state?.fromForum ? navigate(-1) : navigate("/topics",{replace:true})}><ChevronLeft size={25}/></button><div className="min-w-0 flex-1"><TopicMeta topic={topic} currentUser={currentUser} t={t} /></div></div>
               {topic.title ? (
                 <h1 className="mt-3 text-xl leading-7 md:text-[26px] md:leading-9 font-bold wrap-break-word text-foreground">
                   {topic.title}

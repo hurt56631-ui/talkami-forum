@@ -111,7 +111,7 @@ export const TopicListItem = memo(function TopicListItem({
         : ""
 
     return (
-      <li ref={row} data-topic-row={topic.id} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
+      <li ref={row} data-topic-row={topic.id} data-read={read} className={`overflow-hidden rounded-xl px-3 py-3 shadow-sm sm:px-4 ${read?"bg-slate-200/80 text-slate-500 grayscale dark:bg-slate-800 [&_a]:!text-slate-500 dark:[&_a]:!text-slate-400":"bg-background"}`}>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <UserAvatar
@@ -200,7 +200,7 @@ export const TopicListItem = memo(function TopicListItem({
   }
 
   return (
-    <li ref={row} data-topic-row={topic.id} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
+    <li ref={row} data-topic-row={topic.id} data-read={read} className={`overflow-hidden rounded-xl px-3 py-3 shadow-sm sm:px-4 ${read?"bg-slate-200/80 text-slate-500 grayscale dark:bg-slate-800 [&_a]:!text-slate-500 dark:[&_a]:!text-slate-400":"bg-background"}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <UserAvatar user={topic.user} size={42} lazy={!first} target={portal ? "_self" : undefined} className="shrink-0 rounded-full" />

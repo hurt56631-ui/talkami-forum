@@ -11,13 +11,13 @@ export function FlagAvatar({country,size,label,online=false,onlineLabel,children
   const center=d/2
   const mask=flag&&!online?"radial-gradient(circle at "+center+"px "+(size-d/2)+"px,transparent "+(d/2+0.15)+"px,black "+(d/2+0.85)+"px)":undefined
   return <span className="relative inline-flex shrink-0 align-middle" style={{width:size,height:size}} aria-label={online?onlineLabel:undefined}>
-    {online&&<span aria-hidden="true" className="absolute -inset-[2px] rounded-full bg-[conic-gradient(#14b8a6,#60a5fa,#a78bfa,#14b8a6)]"/>}
+    {online&&<span aria-hidden="true" className="absolute -inset-[2px] rounded-full motion-safe:animate-[spin_6s_linear_infinite] bg-[conic-gradient(#14b8a6,#60a5fa,#a78bfa,#14b8a6)]"/>}
     <span className="relative inline-flex size-full overflow-hidden rounded-full bg-background" style={{maskImage:mask,WebkitMaskImage:mask}}>{children}</span>
     {flag&&<img alt={label||country} width={d} height={d} decoding="async" loading="lazy"
       className={"pointer-events-none absolute rounded-full object-cover "+(online?"-bottom-0.5 -left-1 ring-1 ring-background":"bottom-0 left-0")}
       style={{width:d,height:d}} referrerPolicy="no-referrer"
       src={local[country!]||"https://flagcdn.com/w40/"+country!.toLowerCase()+".png"}
       onError={()=>setFailed(country!)}/>}
-    {online&&<span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-background bg-emerald-500"/>}
+    {online&&<span aria-hidden="true" className="absolute top-[4%] right-[4%] size-3 rounded-full border-2 border-background bg-emerald-500"/>}
   </span>
 }

@@ -82,34 +82,26 @@ function CommentImages({
   images?: ImageInfo[]
   size?: "normal" | "small" | "quote"
 }) {
+  const topicContext=React.useContext(TopicVoiceContext)
   if (!images?.length) {
     return null
   }
 
-  const imageClass =
-    size === "normal"
-      ? "h-[72px] w-[72px]"
-      : size === "small"
-        ? "h-[62px] w-[62px]"
-        : "h-[50px] w-[50px]"
-
+  const topic=Boolean(topicContext)
+  const wide=topic && size!=="quote"
+  const imageClass=wide?"block !w-full !max-w-none !h-auto object-contain hover:scale-100":size==="quote"?"size-12 object-cover":"size-[72px] object-cover"
   return (
-    <div
-      className={cn(
-        "flex flex-wrap gap-2",
-        size === "quote" ? "mt-1" : size === "normal" ? "mt-2.5" : "mt-1.5"
-      )}
-    >
+    <div className={cn("mt-2 grid grid-cols-1 gap-2",wide?size==="normal"?"-ml-[54px] -mr-3 md:-ml-[58px] md:-mr-4":"-ml-[92px] -mr-5 md:-ml-[96px] md:-mr-6":"flex flex-wrap")}>
       {images.map((image, index) => (
         <PreviewableImage
           key={`${imageSrc(image)}-${index}`}
-          src={imageSrc(image)}
+          src={imageSrc(image)} loading="lazy" decoding="async"
           previewSrcList={images.map(imageSrc)}
           initialIndex={index}
           alt=""
           className={cn(
             imageClass,
-            "cursor-pointer object-cover transition-all duration-500 ease-out hover:scale-[1.04]"
+            "cursor-zoom-in hover:scale-100"
           )}
         />
       ))}

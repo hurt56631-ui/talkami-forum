@@ -44,7 +44,7 @@ export function PlainPostEditor({content,images,allowImages,disabled,placeholder
   }
   return <div className="space-y-3">
     <textarea rows={6} value={content} placeholder={placeholder} aria-label={placeholder}
-      disabled={disabled} className="block min-h-40 w-full resize-y bg-transparent py-2 text-base leading-7 outline-none placeholder:text-muted-foreground"
+      disabled={disabled} className="block min-h-[30dvh] w-full resize-y border-t bg-transparent py-4 text-base leading-7 outline-none placeholder:text-muted-foreground"
       onChange={e=>onText(e.target.value)}
       onPaste={e=>{
         const files=Array.from(e.clipboardData.files)
