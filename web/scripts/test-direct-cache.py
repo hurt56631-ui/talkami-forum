@@ -14,7 +14,7 @@ with sync_playwright() as p:
  a.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=source) if r.request.url.endswith('.js') else r.fulfill(content_type='text/html',body='test'))
  a.goto('https://test.example')
  print(a.evaluate("""async()=>{
- const {cached,cacheToken,activateCache,persist,clearDirectCache}=await import('/idb.js')
+ const {usedCacheBytes,cached,cacheToken,activateCache,persist,clearDirectCache}=await import('/idb.js')
  const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
  const check=(v,k)=>{if(!v)throw Error(k)}
  activateCache('123')
@@ -25,6 +25,7 @@ with sync_playwright() as p:
  check((await cached('123','a')).size===51000000,'blob')
  await persist('123','2','b',blob,end,token)
  check(!await cached('123','a')&&await cached('123','b'),'quota')
+ check(await usedCacheBytes()===51000000,'usage after eviction')
  await persist('123','2','c','expires',Date.now()+100,token)
  await wait(200)
  check(!await cached('123','c'),'expiry')
@@ -32,6 +33,7 @@ with sync_playwright() as p:
  await persist('456','2','d','yes',end,cacheToken())
  check(!await cached('456','b')&&!await cached('123','b')&&await cached('456','d')==='yes','account')
  await clearDirectCache()
+ check(await usedCacheBytes()===0,'usage after clear')
  check(!await cached('456','d'),'manual clear')
  await persist('456','2','d','again',end,cacheToken())
  check((await cached('456','d'))==='again','write after clear')

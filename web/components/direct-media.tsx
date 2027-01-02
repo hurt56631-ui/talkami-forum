@@ -24,6 +24,8 @@ export function DirectMedia({
     "/api/direct/media/" + id + "?account=" + encodeURIComponent(owner)
   const ref = React.useRef<HTMLDivElement>(null)
   const object = React.useRef("")
+  const controller = React.useRef<AbortController | null>(null)
+  const [retry, setRetry] = React.useState(false)
   const pending = React.useRef<Promise<string> | null>(null)
   const [image, setImage] = React.useState("")
   const [expired, setExpired] = React.useState(Date.now() >= expires)
@@ -33,10 +35,24 @@ export function DirectMedia({
     if (object.current) return object.current
     if (pending.current) return pending.current
     const token = cacheToken()
+    const ctrl = new AbortController()
+    controller.current = ctrl
+    const check = () => {
+      if (
+        ctrl.signal.aborted ||
+        !ref.current ||
+        token !== cacheToken() ||
+        Date.now() >= expires
+      )
+        throw Error("stale")
+    }
+    const timeout = setTimeout(() => ctrl.abort(), 25000)
     const request = async () => {
       let blob = await cached<Blob>(owner, key)
+      check()
       if (!blob) {
         const r = await fetch(url, {
+          signal: ctrl.signal,
           cache: "no-store",
           headers: { "X-Direct-Account": owner },
         })
@@ -48,21 +64,32 @@ export function DirectMedia({
           )
         )
           throw Error("mime")
+        check()
         void persist(owner, peer, key, blob, expires, token)
       }
-      if (!ref.current || token !== cacheToken() || Date.now() >= expires)
-        throw Error("stale")
+      check()
       return (object.current = URL.createObjectURL(blob))
     }
     pending.current = request()
     try {
       return await pending.current
     } finally {
-      pending.current = null
+      clearTimeout(timeout)
+      if (controller.current === ctrl) {
+        pending.current = null
+        controller.current = null
+      }
     }
   }, [owner, peer, key, url, expires])
   React.useEffect(() => {
+    function cancel() {
+      controller.current?.abort()
+      controller.current = null
+      pending.current = null
+    }
     function release() {
+      cancel()
+      if (!audio) setRetry(true)
       URL.revokeObjectURL(object.current)
       object.current = ""
       setImage("")
@@ -77,21 +104,24 @@ export function DirectMedia({
     )
     window.addEventListener("direct-cache-clear", release)
     return () => {
+      cancel()
       clearTimeout(timer)
       window.removeEventListener("direct-cache-clear", release)
       URL.revokeObjectURL(object.current)
       object.current = ""
     }
-  }, [expires])
+  }, [expires, audio])
   React.useEffect(() => {
-    if (audio || expired || !ref.current) return
+    if (audio || expired || retry || !ref.current) return
     let live = true
     const show = () =>
       void load()
         .then((v) => {
           if (live) setImage(v)
         })
-        .catch(() => {})
+        .catch(() => {
+          if (live) setRetry(true)
+        })
     const observer =
       typeof IntersectionObserver === "undefined"
         ? null
@@ -107,13 +137,20 @@ export function DirectMedia({
       live = false
       observer?.disconnect()
     }
-  }, [audio, expired, load])
+  }, [audio, expired, load, retry])
   if (expired)
     return <span className="text-xs opacity-70">{tr("附件已过期")}</span>
   return (
     <div ref={ref}>
       {audio ? (
         <VoiceBubble key={version} src={url} resolveSrc={load} />
+      ) : retry ? (
+        <button
+          className="rounded-xl p-3 text-sm"
+          onClick={() => setRetry(false)}
+        >
+          {tr("重新加载图片")}
+        </button>
       ) : (
         <a href={image || undefined} target="_blank" rel="noreferrer">
           <img
