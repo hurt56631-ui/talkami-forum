@@ -350,3 +350,23 @@ test("silent audio unlock cannot complete the real utterance",async()=>{
    assert.equal(await playback.done,true)
  }finally{playback.cancel()}
 })
+
+test("teacher voice speed applies to one utterance without changing study settings",async()=>{
+ const {readFile}=await import("node:fs/promises")
+ const source=await readFile("learning-static/libretts.js","utf8")
+ let audio
+ const window={navigator:{},location:{protocol:"https:",href:"https://example.org/"},
+ Audio:class{constructor(){audio=this}setAttribute(){}play(){return Promise.resolve()}pause(){}removeAttribute(){}load(){}},
+ fetch:async()=>({ok:false,status:503})}
+ new Function("window",source)(window)
+ const engine=window.TalkamiLibreTTS
+ engine.save({voice:"zh-CN-XiaoyouNeural",rate:-20})
+ for(const speed of [20,undefined]){
+   const playback=engine.play("你好。",undefined,undefined,speed)
+   try{
+    await new Promise(resolve=>setImmediate(resolve))
+    assert.equal(new URL(audio.src).searchParams.get("r"),String(speed??-20))
+    assert.equal(engine.load().rate,-20)
+   }finally{playback.cancel()}
+ }
+})

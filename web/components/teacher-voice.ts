@@ -5,7 +5,8 @@ export function microphone(
   myanmar: boolean,
   handsFree: boolean,
   status: (s: string) => void,
-  setStop: (f: () => void) => void
+  setStop: (f: () => void) => void,
+  level?: (rms: number) => void
 ) {
   return new Promise<string>((resolve, reject) => {
     const file = myanmar ? "my" : "zh",
@@ -96,10 +97,10 @@ export function microphone(
           const now = Date.now()
           if (analyser) {
             analyser.getFloatTimeDomainData(samples)
-            if (
-              samples.reduce((n, v) => n + v * v, 0) / samples.length >
-              0.00035
-            ) {
+            const energy =
+              samples.reduce((n, v) => n + v * v, 0) / samples.length
+            level?.(Math.sqrt(energy))
+            if (energy > 0.00035) {
               last = now
               loud++
             }

@@ -61,7 +61,7 @@
       for(const k of keys.slice(0,Math.max(0,keys.length-MAX_CLIPS)))await cache.delete(k);
     }catch(_){}
   }
-  function playOnline(text,media){
+  function playOnline(text,media,config){
     let audio=null,timer=0,settled=false,resolve,objectURL='';
     const controller=typeof AbortController==='function'?new AbortController():null;
     const done=new Promise(r=>{resolve=r});
@@ -116,7 +116,7 @@
       }
     }
     try{
-      const link=url(text);
+      const link=url(text,config);
       if(!link||!w.Audio)throw Error('Unavailable');
       audio=media||new w.Audio();audio.preload='none';audio.setAttribute('playsinline','true');audio.playbackRate=1;
 
@@ -243,7 +243,7 @@
   }
 
   let cancelPreviousLocal=null;
-  function playLocal(text,media){
+  function playLocal(text,media,config){
     cancelPreviousLocal?.();
     unlock();
     let stopped=false,source=null,online=null,resolve,timer=0;
@@ -267,7 +267,7 @@
       if(!value||!/[A-Za-z\u3400-\u9FFF\uF900-\uFAFF]/.test(value)||value.length>2000){finish(false);return}
       try{
         if(!context)throw Error('AudioContext unavailable');
-        const rate=load().rate,key=await pcmKey(value,rate).catch(()=>null);
+        const rate=config.rate,key=await pcmKey(value,rate).catch(()=>null);
         let result=await cachedPCM(key);
         if(stopped)return;
         if(!result){result=await synthesize(value,rate,()=>stopped);void rememberPCM(key,result)}
@@ -286,21 +286,23 @@
         if(stopped)return;
         update({message:String(e?.message||e)});
         // The selected engine stays local; only this failed utterance falls back.
-        online=playOnline(text,media);online.done.then(finish);
+        online=playOnline(text,media,config);online.done.then(finish);
       }
     }
     void run();
     return {done,cancel};
   }
   let gestureMedia=null;
-  function play(text,recording,media){
+  function play(text,recording,media,rateOverride){
     // Older pages and Folio call this entry directly from a tap. Prime a reusable
     // HTML audio player before any asynchronous recording/online fallback work.
     if(!media&&w.navigator?.userActivation?.isActive&&w.Audio){
       try{gestureMedia ||= new w.Audio();media=gestureMedia;media.src='data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';media.volume=1;media.play()?.catch(()=>{})}catch(_){}
     }
     const candidate=typeof recording==='string'&&/^\/api\/word-audio\/practical_v5_(?:0[1-9]|1[0-6])\/100\d{4}\.mp3$/.test(recording)?recording:'';
-    const tts=()=>localSelected()?playLocal(text,media):playOnline(text,media);
+    const config=load();
+    const settings=rates.includes(rateOverride)?{...config,rate:rateOverride}:config;
+    const tts=()=>settings.voice===LOCAL?playLocal(text,media,settings):playOnline(text,media,settings);
     if(!candidate||!w.Audio)return tts();
     // Legacy practical cards have exact pack/word IDs. The React word module
     // independently handles installed audio, matching IDs and revised clips.
