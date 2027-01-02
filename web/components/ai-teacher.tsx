@@ -1,0 +1,773 @@
+import { useEffect, useRef, useState, type RefObject } from "react"
+import {
+  ArrowLeft,
+  ArrowUp,
+  Bookmark,
+  ChevronDown,
+  Copy,
+  History,
+  Mic,
+  Phone,
+  PhoneOff,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Square,
+  Trash2,
+  Volume2,
+  X,
+  Pencil,
+} from "lucide-react"
+import { useI18n } from "@/lib/i18n/provider"
+import { microphone } from "./teacher-voice"
+
+type Line = {
+  role: "user" | "assistant"
+  content: string
+  star?: boolean
+  provider: string
+}
+type Thread = { id: number; lines: Line[] }
+type Config = { base: string; model: string; key: string }
+type Learning = Window & {
+  loadTeacherChat(): Promise<{
+    endpoint: (s: string) => string
+    gateway: string
+    model: string
+    request: (
+      config: Config & { custom: boolean; stream: boolean },
+      messages: unknown[],
+      signal: AbortSignal,
+      update: (s: string) => void
+    ) => Promise<{ text: string; incomplete: boolean }>
+  }>
+  TalkamiLibreTTS: {
+    unlock(): void
+    play(text: string): { done: Promise<boolean>; cancel: () => void }
+  }
+}
+const pill =
+  "rounded-full bg-background/90 shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+const icon =
+  "grid size-10 place-items-center rounded-full disabled:opacity-40 hover:bg-violet-400/10"
+const blank = (): Thread => ({ id: Date.now(), lines: [] })
+const defaults = { base: "", model: "", key: "" }
+export default function Teacher({
+  owner,
+  frame,
+  close,
+}: {
+  owner: string
+  frame: RefObject<HTMLIFrameElement | null>
+  close: () => void
+}) {
+  const my = useI18n().locale === "my-MM",
+    t = (cn: string, mm: string) => (my ? mm : cn)
+  const learning = () => frame.current!.contentWindow as Learning
+  const [threads, save] = useState<Thread[]>(() => [blank()])
+  const [current] = threads,
+    lines = current.lines
+  const [draft, write] = useState(""),
+    [phase, status] = useState(""),
+    [partial, preview] = useState("")
+  const [call, calling] = useState(false),
+    [panel, show] = useState(""),
+    [error, warn] = useState("")
+  const [api, setApi] = useState(defaults),
+    [burmese, setLang] = useState(false)
+  const [ready, loaded] = useState(!owner),
+    [local, setLocal] = useState(false)
+  const run = useRef<AbortController | null>(null),
+    stop = useRef(() => {}),
+    scroll = useRef<HTMLDivElement>(null)
+  const database = useRef<IDBDatabase | null>(null)
+  const title = t("AI 中文老师", "AI တရုတ်စာဆရာ")
+  const labels: Record<string, string> = {
+    listen: t("正在听，点按结束", "နားထောင်နေတယ်၊ ပြီးရင်နှိပ်ပါ"),
+    recognize: t("正在识别", "အသံဖော်နေတယ်"),
+    load: t("准备语音包", "အသံဖိုင် ပြင်နေတယ်"),
+    think: t("正在思考", "စဉ်းစားနေတယ်"),
+    speak: t("正在朗读", "ဖတ်ပြနေတယ်"),
+  }
+  const label = labels[phase] || phase
+  function cancel() {
+    run.current?.abort()
+    run.current = null
+    status("")
+    preview("")
+    stop.current = () => {}
+  }
+  function begin(s: string) {
+    cancel()
+    warn("")
+    status(s)
+    const c = new AbortController()
+    run.current = c
+    return c.signal
+  }
+  useEffect(() => {
+    let dead = false
+    const hide = () => {
+      if (document.hidden) {
+        calling(false)
+        cancel()
+      }
+    }
+    document.addEventListener("visibilitychange", hide)
+    if (owner)
+      try {
+        const req = indexedDB.open("talkami-teacher", 1)
+        req.onupgradeneeded = () => req.result.createObjectStore("sessions")
+        req.onerror = req.onblocked = () => loaded(true)
+        req.onsuccess = () => {
+          const db = req.result
+          if (dead) {
+            db.close()
+            return
+          }
+          database.current = db
+          const read = db
+            .transaction("sessions")
+            .objectStore("sessions")
+            .get(owner)
+          read.onsuccess = () => {
+            if (dead) return
+            if (read.result?.length) save(read.result)
+            setLocal(true)
+            loaded(true)
+          }
+          read.onerror = () => loaded(true)
+        }
+      } catch {
+        loaded(true)
+      }
+    return () => {
+      dead = true
+      document.removeEventListener("visibilitychange", hide)
+      run.current?.abort()
+      database.current?.close()
+    }
+  }, [owner])
+  useEffect(() => {
+    if (!local) return
+    try {
+      const tx = database.current!.transaction("sessions", "readwrite")
+      tx.onabort = () => setLocal(false)
+      tx.objectStore("sessions").put(threads, owner)
+    } catch {
+      setLocal(false)
+    }
+  }, [threads, local, owner])
+  useEffect(() => {
+    const el = scroll.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [lines.length, current.id, partial, call])
+  function reset(next: Thread[]) {
+    cancel()
+    show("")
+    warn("")
+    write("")
+    save(next.length ? next : [blank()])
+  }
+  function update(next: Line[]) {
+    save((old) => [{ ...old[0], lines: next }, ...old.slice(1)])
+  }
+  async function listen(auto: boolean, history = lines) {
+    if (!window.isSecureContext) {
+      warn(t("麦克风需要 HTTPS", "မိုက်သုံးဖို့ HTTPS လိုပါတယ်"))
+      return
+    }
+    learning().TalkamiLibreTTS.unlock()
+    const signal = begin("load")
+    try {
+      const text = await microphone(
+        signal,
+        burmese,
+        auto,
+        status,
+        (f) => (stop.current = f)
+      )
+      if (signal.aborted) return
+      if (!text) throw Error()
+      cancel()
+      if (auto) void ask(text, history, true)
+      else write((old) => old + text)
+    } catch {
+      if (!signal.aborted) {
+        cancel()
+        warn(
+          t(
+            "没听清，请检查麦克风权限和语言包后重试",
+            "မကြားရပါ။ မိုက်ခွင့်နဲ့ အသံဖိုင်ကို စစ်ပါ။"
+          )
+        )
+      }
+    }
+  }
+  async function play(text: string, resume?: Line[]) {
+    const signal = begin("speak")
+    try {
+      const engine = learning().TalkamiLibreTTS
+      engine.unlock()
+      const chinese =
+        text
+          .split(/\n/)
+          .filter((x) => /[\u3400-\u9fff]/.test(x))
+          .join("。") || text
+      for (const sentence of chinese
+        .replace(/[*#`]/g, "")
+        .match(/[^。！？!?]{1,160}[。！？!?]?/g) || []) {
+        const audio = engine.play(sentence)
+        signal.addEventListener("abort", audio.cancel, { once: true })
+        const ok = await audio.done
+        signal.removeEventListener("abort", audio.cancel)
+        if (signal.aborted) return
+        if (!ok) throw Error()
+      }
+      cancel()
+      if (resume) void listen(true, resume)
+    } catch {
+      if (!signal.aborted) {
+        cancel()
+        warn(t("朗读失败，请检查学习页语音设置", "အသံဆက်တင် စစ်ပါ"))
+      }
+    }
+  }
+  async function ask(input: string, history = lines, auto = false) {
+    if (!input.trim() || !ready) return
+    const next: Line[] = [
+      ...history,
+      { role: "user", content: input.trim(), provider: api.base },
+    ]
+    update(next)
+    if (!auto) write("")
+    const signal = begin("think")
+    const timeout = window.setTimeout(() => {
+      if (!signal.aborted) {
+        cancel()
+        warn(t("请求超时，请重试", "အချိန်ကုန်သွားပါတယ်"))
+      }
+    }, 90000)
+    try {
+      const chat = await learning().loadTeacherChat()
+      if (signal.aborted) return
+      const system =
+        "你是 Talkami 中文口语老师，学生是缅甸初学者。用自然简短的中文，每轮一个问题，先温和纠错再继续场景。纯文本。" +
+        (auto
+          ? "正在语音通话，只说一两句中文，不要拼音或符号说明。"
+          : "例句另起一行写带声调拼音。" +
+            (my ? "用口语缅语简短解释。" : "用简单中文解释。"))
+      const messages = [
+        { role: "system", content: system },
+        ...next
+          .filter((m) => m.provider === api.base)
+          .slice(-11)
+          .map(({ role, content }) => ({ role, content })),
+      ]
+      const config = api.base
+        ? api
+        : { base: chat.gateway, model: chat.model, key: "" }
+      const result = await chat.request(
+        { ...config, custom: !!api.base, stream: true },
+        messages,
+        signal,
+        (v) => {
+          if (!signal.aborted) preview(v)
+        }
+      )
+      if (signal.aborted) return
+      const answer: Line[] = [
+        ...next,
+        { role: "assistant", content: result.text, provider: api.base },
+      ]
+      update(answer)
+      cancel()
+      if (result.incomplete) warn(t("回答被截断，可继续提问", "အဖြေမပြီးသေးပါ"))
+      else if (auto) void play(result.text, answer)
+    } catch {
+      if (!signal.aborted) {
+        cancel()
+        warn(
+          t(
+            "请求失败，可能限流或网络不可用。请重试或切换模型。",
+            "မရသေးပါ။ ထပ်စမ်းပါ သို့မဟုတ် မော်ဒယ်ပြောင်းပါ။"
+          )
+        )
+      }
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+  const retry = () => ask(lines.at(-1)!.content, lines.slice(0, -1), call)
+  const prompts = [
+    [t("餐厅点餐", "စားစရာမှာမယ်"), "你当服务员，我来点餐。"],
+    [t("面试练习", "အလုပ်အင်တာဗျူး"), "请用简单中文面试我。"],
+    [t("帮我纠错", "အမှားပြင်မယ်"), "我说一句，你帮我纠错并示范。"],
+    [
+      t("短句跟读", "လိုက်ဖတ်မယ်"),
+      "教我五句买东西的常用短句，每次只教一句，等我跟读。",
+    ],
+  ]
+  const orb = (
+    <span
+      className={
+        "grid place-items-center rounded-full bg-linear-to-br from-sky-300 via-indigo-400 to-violet-500 text-white shadow-xl shadow-indigo-400/25 " +
+        (call ? "size-36 motion-safe:animate-pulse" : "size-16")
+      }
+    >
+      <Sparkles size={call ? 52 : 28} />
+    </span>
+  )
+  const notice = (
+    <p className="text-xs leading-6 text-muted-foreground">
+      {t(
+        "同一服务最近 11 条文字（含识别结果）发送至",
+        "နောက်ဆုံး စာ ၁၁ စောင် ပို့မယ့်နေရာ"
+      )}{" "}
+      {api.base ? new URL(api.base).host : "Kilo"} ·{" "}
+      {t(
+        "语音本地识别，朗读按学习设置使用本地或在线服务",
+        "အသံကို စက်ထဲမှာ စာပြောင်းပြီး ဆက်တင်အတိုင်း ဖတ်ပြမယ်"
+      )}
+    </p>
+  )
+  const failure = (
+    <div role="status" className="text-center text-sm text-orange-600">
+      {error}
+      {!phase && lines.at(-1)?.role === "user" && (
+        <button className="p-2 text-indigo-500" onClick={() => void retry()}>
+          {t("重新回答", "ပြန်ဖြေပါ")}
+        </button>
+      )}
+    </div>
+  )
+  return (
+    <section
+      style={{
+        top: "var(--mini-top,0px)",
+        height: "var(--mini-height,100dvh)",
+      }}
+      className="fixed inset-x-0 z-[110] bg-linear-to-b from-violet-50 via-white to-slate-50 text-foreground dark:from-neutral-900 dark:via-neutral-950 dark:to-neutral-900"
+    >
+      <div className="mx-auto flex h-full max-w-3xl flex-col px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        {call ? (
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-evenly gap-3 text-center">
+            <b>{title}</b>
+            <button
+              aria-label={t("打断并说话", "စကားပြောမယ်")}
+              onClick={() =>
+                phase === "listen" ? stop.current() : void listen(true)
+              }
+            >
+              {orb}
+            </button>
+            <p>{label || t("点击圆球说话", "စကားပြောဖို့ နှိပ်ပါ")}</p>
+            <div
+              ref={scroll}
+              className="max-h-[32%] overflow-y-auto text-lg leading-loose [overflow-wrap:anywhere] whitespace-pre-wrap"
+            >
+              {lines.slice(-2).map((m, i) => (
+                <p
+                  className={m.role === "user" ? "text-muted-foreground" : ""}
+                  key={i}
+                >
+                  {m.content}
+                </p>
+              ))}
+              {partial}
+            </div>
+            {failure}
+            <button
+              aria-label={t("挂断", "ဖုန်းချမယ်")}
+              className="rounded-full bg-rose-500 p-5 text-white"
+              onClick={() => {
+                cancel()
+                calling(false)
+                warn("")
+              }}
+            >
+              <PhoneOff />
+            </button>
+          </div>
+        ) : (
+          <>
+            <header className="flex items-center justify-between gap-2">
+              <div className={pill + " flex"}>
+                <button
+                  aria-label={t("返回", "ပြန်မယ်")}
+                  className={icon}
+                  onClick={close}
+                >
+                  <ArrowLeft size={19} />
+                </button>
+                <button
+                  className={icon}
+                  disabled={!ready || !!phase}
+                  aria-label={t("历史", "မှတ်တမ်း")}
+                  onClick={() => show("history")}
+                >
+                  <History size={19} />
+                </button>
+              </div>
+              <button
+                disabled={!!phase}
+                onClick={() => show("api")}
+                className="min-w-0 text-sm font-semibold"
+              >
+                <span className="block truncate">{title}</span>
+                <span className="block truncate text-xs font-normal text-muted-foreground">
+                  {api.model || "Kilo Free"}{" "}
+                  <ChevronDown className="inline" size={13} />
+                </span>
+              </button>
+              <div className={pill + " flex"}>
+                <button
+                  disabled={!ready || !!phase}
+                  className={icon}
+                  aria-label={t("新对话", "အသစ်")}
+                  onClick={() =>
+                    reset([blank(), ...threads.filter((v) => v.lines.length)])
+                  }
+                >
+                  <Plus size={20} />
+                </button>
+                <button
+                  className={icon + " text-indigo-500"}
+                  aria-label={t("通话", "ဖုန်းခေါ်မယ်")}
+                  disabled={!ready || !!phase}
+                  onClick={() => show("call")}
+                >
+                  <Phone size={19} />
+                </button>
+              </div>
+            </header>
+            <main
+              ref={scroll}
+              className="min-h-0 flex-1 overflow-y-auto px-2 py-5 [overflow-wrap:anywhere]"
+            >
+              {!lines.length && (
+                <div className="flex min-h-full flex-col items-center justify-center gap-5 text-center">
+                  {orb}
+                  <h1 className="text-xl font-semibold">
+                    {t("今天想练点什么？", "ဒီနေ့ ဘာလေ့ကျင့်မလဲ။")}
+                  </h1>
+                  <div className="flex max-w-sm flex-wrap justify-center gap-3">
+                    {prompts.map(([name, value]) => (
+                      <button
+                        className={pill + " px-4 py-2 text-sm"}
+                        key={name}
+                        onClick={() => write(value)}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                  {notice}
+                </div>
+              )}
+              {lines.map((m, i) => (
+                <article key={i} className="mb-4">
+                  <p
+                    className={
+                      "leading-[1.9] whitespace-pre-wrap " +
+                      (m.role === "user"
+                        ? "ml-auto w-fit max-w-[88%] rounded-3xl rounded-br-md bg-indigo-100 px-4 py-2 dark:bg-indigo-950"
+                        : "")
+                    }
+                  >
+                    {m.content}
+                  </p>
+                  {!phase && (
+                    <div
+                      className={
+                        "flex text-muted-foreground " +
+                        (m.role === "user" ? "justify-end" : "")
+                      }
+                    >
+                      {m.role === "user" ? (
+                        <button
+                          className={icon}
+                          aria-label={t("编辑后重新发送", "ပြင်ပြီး ပို့မယ်")}
+                          onClick={() => write(m.content)}
+                        >
+                          <Pencil size={15} />
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            className={icon}
+                            aria-label={t("朗读", "ဖတ်ပြမယ်")}
+                            onClick={() => void play(m.content)}
+                          >
+                            <Volume2 size={17} />
+                          </button>
+                          <button
+                            className={icon}
+                            aria-label={t("复制", "ကူးမယ်")}
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(m.content)
+                                warn(t("已复制", "ကူးပြီးပါပြီ"))
+                              } catch {
+                                warn(t("请长按复制", "ဖိပြီး ကူးပါ"))
+                              }
+                            }}
+                          >
+                            <Copy size={16} />
+                          </button>
+                          <button
+                            className={icon}
+                            aria-pressed={!!m.star}
+                            aria-label={t("收藏", "သိမ်းမယ်")}
+                            onClick={() =>
+                              update(
+                                lines.map((v) =>
+                                  v === m ? { ...m, star: !m.star } : v
+                                )
+                              )
+                            }
+                          >
+                            <Bookmark
+                              fill={m.star ? "currentColor" : "none"}
+                              size={16}
+                            />
+                          </button>
+                          {i === lines.length - 1 && (
+                            <button
+                              className={icon}
+                              aria-label={t("重新生成", "ပြန်ဖြေမယ်")}
+                              onClick={() =>
+                                void ask(
+                                  lines[i - 1].content,
+                                  lines.slice(0, i - 1)
+                                )
+                              }
+                            >
+                              <RefreshCw size={16} />
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </article>
+              ))}
+              <p className="leading-loose whitespace-pre-wrap">{partial}</p>
+            </main>
+            {failure}
+            {phase && (
+              <p className="text-center text-sm text-indigo-500">{label}</p>
+            )}
+            <div className="rounded-[28px] border border-black/5 bg-background/85 p-2 shadow-lg backdrop-blur-xl">
+              <textarea
+                rows={1}
+                maxLength={4000}
+                className="block [field-sizing:content] max-h-32 min-h-11 w-full resize-none bg-transparent px-3 py-2 outline-none"
+                placeholder={t("问问老师…", "ဆရာ့ကို မေးမယ်…")}
+                value={draft}
+                onChange={(e) => write(e.target.value)}
+                onKeyDown={(e) => {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing &&
+                    matchMedia("(pointer:fine)").matches
+                  ) {
+                    e.preventDefault()
+                    if (!phase) void ask(draft)
+                  }
+                }}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={!!phase}
+                  className="mr-auto rounded-full bg-muted px-3 py-2 text-xs"
+                  onClick={() => setLang(!burmese)}
+                >
+                  {burmese ? "မြန်မာ" : "中文"} · TinyASR
+                </button>
+                {!phase && (
+                  <button
+                    disabled={!ready}
+                    aria-label={t("语音输入", "အသံသွင်းမယ်")}
+                    className={icon}
+                    onClick={() => void listen(false)}
+                  >
+                    <Mic size={19} />
+                  </button>
+                )}
+                <button
+                  disabled={!ready || (!phase && !draft.trim())}
+                  aria-label={
+                    phase ? t("停止", "ရပ်မယ်") : t("发送", "ပို့မယ်")
+                  }
+                  className={
+                    icon + " bg-indigo-500 text-white hover:bg-indigo-600"
+                  }
+                  onClick={() =>
+                    phase === "listen"
+                      ? stop.current()
+                      : phase
+                        ? cancel()
+                        : void ask(draft)
+                  }
+                >
+                  {phase ? (
+                    <Square size={16} fill="white" />
+                  ) : (
+                    <ArrowUp size={21} />
+                  )}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+        {panel && (
+          <div
+            className="absolute inset-0 flex items-end justify-center bg-black/25"
+            onClick={() => show("")}
+          >
+            <section
+              role="dialog"
+              className="max-h-[85%] w-full max-w-xl space-y-4 overflow-y-auto rounded-t-3xl bg-background p-5 pb-10"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className={icon + " ml-auto"}
+                aria-label={t("关闭", "ပိတ်မယ်")}
+                onClick={() => show("")}
+              >
+                <X />
+              </button>
+              {panel === "history" ? (
+                <>
+                  <h2>
+                    {t("对话记录", "မှတ်တမ်း")} ·{" "}
+                    {local
+                      ? t("仅此设备", "ဒီစက်မှာသာ")
+                      : t("仅本次会话", "ယခုအတွက်သာ")}
+                  </h2>
+                  {threads.map((v) => (
+                    <div className="flex items-center gap-2" key={v.id}>
+                      <button
+                        className="flex-1 truncate text-left"
+                        onClick={() =>
+                          reset([
+                            v,
+                            ...threads.filter((x) => x !== v && x.lines.length),
+                          ])
+                        }
+                      >
+                        {v.lines.some((m) => m.star) && "★ "}
+                        {v.lines[0]?.content || title}
+                      </button>
+                      <button
+                        className={icon}
+                        aria-label={t("删除", "ဖျက်မယ်")}
+                        onClick={() => {
+                          if (confirm(t("删除这段对话？", "ဖျက်မလား။")))
+                            reset(threads.filter((x) => x !== v))
+                        }}
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                    </div>
+                  ))}
+                </>
+              ) : panel === "call" ? (
+                <>
+                  {notice}
+                  <p>
+                    {t(
+                      "首次使用会下载语音包。停顿后自动发送，点圆球打断老师。",
+                      "အသံဖိုင် ဒေါင်းပါမယ်။ ခဏရပ်ရင် စာပို့မယ်။ ဆရာကို ဖြတ်ပြောဖို့ စက်ဝိုင်းကိုနှိပ်ပါ။"
+                    )}
+                  </p>
+                  <button
+                    className="w-full rounded-full bg-indigo-500 p-3 text-white"
+                    onClick={() => {
+                      show("")
+                      calling(true)
+                      void listen(true)
+                    }}
+                  >
+                    {t("开始通话", "စခေါ်မယ်")} · {burmese ? "မြန်မာ" : "中文"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => {
+                      setApi(defaults)
+                      show("")
+                      warn("")
+                    }}
+                  >
+                    Kilo Free · {t("免密钥", "Key မလိုပါ")}
+                  </button>
+                  <form
+                    className="grid gap-3 [&_input]:rounded-xl [&_input]:bg-muted [&_input]:p-3"
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      const data = new FormData(e.currentTarget)
+                      try {
+                        const chat = await learning().loadTeacherChat()
+                        const base = chat.endpoint(String(data.get("base"))),
+                          model = String(data.get("model")).trim()
+                        if (!base || !model) throw Error()
+                        setApi({
+                          base,
+                          model,
+                          key: String(data.get("key")).trim(),
+                        })
+                        show("")
+                        warn("")
+                      } catch {
+                        alert(
+                          t(
+                            "请检查 HTTPS 地址、模型和网络",
+                            "HTTPS လိပ်စာနဲ့ မော်ဒယ်ကို စစ်ပါ"
+                          )
+                        )
+                      }
+                    }}
+                  >
+                    <p>
+                      OpenAI API ·{" "}
+                      {t(
+                        "密钥仅本次使用，发送时会附带最近对话",
+                        "Key ကို ခဏသာသုံးမယ်။ မကြာသေးခင် စာတွေပါ ပို့မယ်။"
+                      )}
+                    </p>
+                    <input
+                      name="base"
+                      type="url"
+                      required
+                      placeholder="https://example.com/v1"
+                      defaultValue={api.base}
+                    />
+                    <input
+                      name="model"
+                      required
+                      placeholder="Model"
+                      defaultValue={api.model}
+                    />
+                    <input
+                      name="key"
+                      autoComplete="off"
+                      type="password"
+                      placeholder="API Key"
+                    />
+                    <button className="rounded-full bg-indigo-500 p-3 text-white">
+                      {t("使用此模型", "ဒီမော်ဒယ်သုံးမယ်")}
+                    </button>
+                  </form>
+                </>
+              )}
+            </section>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

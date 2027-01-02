@@ -990,6 +990,6 @@ window.talkamiTutorChat = (() => {
   function dismiss(){for(const d of document.querySelectorAll('dialog.ta-dialog[open]'))d.close();}
   window.addEventListener('hashchange',dismiss);
   window.addEventListener('pagehide',()=>{dismiss();initialCache.clear();token=null;ttsToken=null;});
-  return {settings,open};
+  return {settings,open,request,endpoint,gateway,model};
 })();
 

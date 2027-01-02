@@ -197,5 +197,6 @@ const phraseTutor = (() => {
     else{const item=byId.get(btn.closest('article')?.dataset.item);if(item&&['phrases','words','grammar'].includes(item.kind))open(item);}
     return true;
   }
+  window.loadTeacherChat=loadModule;
   return {practicalPrompt,askButton,settingsRow,click,open,openExternal,readerProvider,setReaderProvider,readerHint,refreshReaderHint,googleHint,webHint,webMode,webModes,isExternal,service,accountHint,externalProviders:Object.keys(externalServices)};
 })();
