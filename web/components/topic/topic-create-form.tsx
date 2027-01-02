@@ -746,15 +746,7 @@ export function TopicCreateForm({
         <div className="form-title sticky top-0 z-20 -mx-4 !mb-4 !grid grid-cols-[1fr_auto_1fr] items-center gap-1 bg-background/95 px-3 !py-2 backdrop-blur-xl">
           <button type="button" className="grid size-10 place-items-center rounded-full hover:bg-muted" aria-label={tr("取消")} onClick={()=>window.history.state?.idx>0?router.back():router.push("/topics")}><X size={21}/></button>
           {form.type===1 ? titleForType(form.type,t) : modes}
-          <div className="form-footer !m-0 !justify-end !border-0 !p-0"><Button aria-label={publishLabelForType(form.type,t)} className="rounded-full bg-teal-700 px-3 text-white hover:bg-teal-800"
-            type="button"
-            disabled={
-              titleTooLong || audioBusy || publishing || attachmentUploading || simpleEditorUploading
-            }
-            onClick={submit}
-          >
-            {tr("发布")}
-          </Button></div>
+          <div aria-hidden="true" />
         </div>
         {draft && <div className="mb-3 flex flex-wrap justify-between gap-2 rounded-xl bg-muted p-3 text-sm">
           <button type="button" className="font-medium text-primary" onClick={()=>{
@@ -909,6 +901,15 @@ export function TopicCreateForm({
         ) : null}
 
         </details>
+          <div className="form-footer sticky bottom-0 z-20 -mx-4 mt-4 border-t border-border bg-background px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]"><Button aria-label={publishLabelForType(form.type,t)} className="h-12 w-full rounded-xl bg-teal-700 text-base font-semibold text-white hover:bg-teal-800"
+            type="button"
+            disabled={
+              titleTooLong || audioBusy || publishing || attachmentUploading || simpleEditorUploading
+            }
+            onClick={submit}
+          >
+            {tr("发布")}
+          </Button></div>
 
       </div>
       <VoteEditorModal
@@ -929,4 +930,3 @@ export function TopicCreateForm({
     </>
   )
 }
-
