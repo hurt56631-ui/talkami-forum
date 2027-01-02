@@ -211,3 +211,18 @@ test("feed restoration treats compound zero-time cursors as opaque strings",()=>
   assert.equal(restoreTopicPages(ticket,{...first,cursor:"0:41"}).cursor,"0:41")
   setTopicFeedScope(null)
 })
+
+test("read state follows reply timestamps without regressing on stale pages",async t=>{
+  const {createTopicReadStore}=await import("../lib/topic-read-store.ts")
+  let raw='["old"]'
+  globalThis.localStorage={getItem:()=>raw,setItem:(_,v)=>{raw=v}}
+  t.after(()=>{delete globalThis.localStorage})
+  const store=createTopicReadStore()
+  assert.equal(store.legacy("me","old"),true)
+  store.mark("me","old",100)
+  assert.equal(store.has("me","old",101),false)
+  store.mark("me","old",101)
+  store.mark("me","old",90)
+  assert.equal(createTopicReadStore().has("me","old",101),true)
+  assert.equal(createTopicReadStore().has("me","old",102),false)
+})

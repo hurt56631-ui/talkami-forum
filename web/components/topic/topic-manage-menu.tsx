@@ -20,7 +20,8 @@ import { apiFetch, toFormData } from "@/lib/api/client"
 import type { Topic, UserSummary } from "@/lib/api/types"
 import { PERMISSIONS } from "@/lib/auth/permissions.generated"
 import { userHasPermission } from "@/lib/auth/roles"
-import { useI18n } from "@/lib/i18n/provider"
+import { TopicTranslation } from "./topic-translation"
+import { useI18n, usePortalText } from "@/lib/i18n/provider"
 import { msg, useToastActions } from "@/lib/toast"
 
 function actionText(text: string, action: string) {
@@ -41,6 +42,8 @@ export function TopicManageMenu({
   const [sticky, setSticky] = React.useState(Boolean(topic.sticky))
   const [confirmState, setConfirmState] =
     React.useState<ConfirmDialogState>(null)
+  const tr=usePortalText()
+  const [translate,setTranslate]=React.useState(false)
   const [reportOpen, setReportOpen] = React.useState(false)
   const isTopicOwner = Boolean(currentUser && currentUser.id === topic.user.id)
   const canReport = Boolean(currentUser && !isTopicOwner)
@@ -252,6 +255,9 @@ export function TopicManageMenu({
             canForbiddenForever) ? (
             <DropdownMenuSeparator />
           ) : null}
+          {currentUser && (topic.title || topic.content) && <DropdownMenuItem onSelect={()=>setTranslate(true)}>
+            {tr("翻译")}
+          </DropdownMenuItem>}
           {canReport ? (
             <DropdownMenuItem onSelect={() => setReportOpen(true)}>
               {t("component.topicManageMenu.report")}
@@ -259,6 +265,7 @@ export function TopicManageMenu({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      {translate && currentUser && <TopicTranslation key={topic.id} owner={currentUser.id} topic={topic} close={()=>setTranslate(false)}/>}
       <UserReportDialog
         open={reportOpen}
         dataId={topic.id}

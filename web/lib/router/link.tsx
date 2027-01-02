@@ -4,13 +4,14 @@ import { Link as RouterLink } from "react-router-dom"
 type LinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   href: string
   prefetch?: boolean
+  state?: unknown
 }
 
-export default function Link({ href, prefetch: _prefetch, ...props }: LinkProps) {
+export default function Link({ href, prefetch: _prefetch, state, ...props }: LinkProps) {
   if (/^(https?:)?\/\//.test(href) || href.startsWith("mailto:")) {
     return <a href={href} {...props} />
   }
 
   // The learning home may be served by the edge rather than this React Router bundle.
-  return <RouterLink to={href} {...props} />
+  return <RouterLink to={href} state={state} {...props} />
 }
