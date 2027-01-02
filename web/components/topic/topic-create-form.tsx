@@ -8,7 +8,7 @@ import { TopicAudioEditor, type Clip } from "@/components/topic/lesson-audio"
 import * as React from "react"
 import Link from "@/components/common/link"
 import { useRouter } from "@/lib/router/navigation"
-import { AlertCircle, Plus, Trash2 } from "lucide-react"
+import { AlertCircle, Plus, Trash2, X } from "lucide-react"
 
 import { TagInput } from "@/components/common/tag-input"
 import {
@@ -504,7 +504,7 @@ export function TopicCreateForm({
   const tr=usePortalText()
   const router = useRouter()
   const canTeach = userCanTeach(currentUser)
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { catchError, msgWarning } = useToastActions()
   const captchaRef = React.useRef<CaptchaChallengeHandle>(null)
   const lastSubmitAtRef = React.useRef(0)
@@ -574,11 +574,11 @@ export function TopicCreateForm({
   const titleTooLong = form.type !== 1 && titleLength > 128
   const canAsk = Boolean(config?.modules?.qa)
   const canPost = Boolean(config?.modules?.topic)
-  const modes = form.type!==1 && <div className="inline-flex rounded-xl bg-muted p-1">
+  const modes = form.type!==1 && <div className="inline-flex rounded-full bg-muted p-1">
     {[0,2].filter(n=>n===2?canAsk:canPost).map(n=>
       <button key={n} type="button" aria-pressed={form.type===n} disabled={publishing||audioBusy||attachmentUploading||simpleEditorUploading}
-        className="rounded-lg px-4 py-2 text-sm font-semibold aria-pressed:bg-background aria-pressed:text-indigo-600 aria-pressed:shadow-sm"
-        onClick={()=>switchMode(n)}>{n===2?tr("提问"):tr("发帖")}</button>)}
+        className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold aria-pressed:bg-background aria-pressed:text-indigo-600 aria-pressed:shadow-sm"
+        onClick={()=>switchMode(n)}>{locale.startsWith("my")?(n===2?"မေးခွန်း":"ပို့စ်"):n===2?tr("提问"):tr("发帖")}</button>)}
   </div>
 
   const availableNodes = React.useMemo(
@@ -742,11 +742,20 @@ export function TopicCreateForm({
 
   return (
     <>
-      <div className="publish-form">
-        <div className="form-title flex-wrap gap-2">
+      <div className="publish-form mx-auto !max-w-2xl !rounded-none !px-4 !pt-0 pb-28 min-h-[85dvh]">
+        <div className="form-title sticky top-0 z-20 -mx-4 !mb-4 !grid grid-cols-[1fr_auto_1fr] items-center gap-1 bg-background/95 px-3 !py-2 backdrop-blur-xl">
+          <button type="button" className="grid size-10 place-items-center rounded-full hover:bg-muted" aria-label={tr("取消")} onClick={()=>window.history.state?.idx>0?router.back():router.push("/topics")}><X size={21}/></button>
           {form.type===1 ? titleForType(form.type,t) : modes}
+          <div className="form-footer !m-0 !justify-end !border-0 !p-0"><Button aria-label={publishLabelForType(form.type,t)} className="rounded-full bg-teal-700 px-3 text-white hover:bg-teal-800"
+            type="button"
+            disabled={
+              titleTooLong || audioBusy || publishing || attachmentUploading || simpleEditorUploading
+            }
+            onClick={submit}
+          >
+            {tr("发布")}
+          </Button></div>
         </div>
-
         {draft && <div className="mb-3 flex flex-wrap justify-between gap-2 rounded-xl bg-muted p-3 text-sm">
           <button type="button" className="font-medium text-primary" onClick={()=>{
             const {title,content,categoryId,type,contentType}=draft
@@ -763,17 +772,9 @@ export function TopicCreateForm({
           <button type="button" onClick={()=>{setDraft(undefined);try{sessionStorage.removeItem(draftKey)}catch{}}}>{tr("丢弃草稿")}</button>
         </div>}
         {form.type===2 && ((!canTeach && clips.length>0) || attachmentList.length>0 || form.vote) && <p className="mb-3 text-sm text-muted-foreground">{tr("切换到提问时，投票、附件和课程音频仅保留在普通帖中")}</p>}
-        <div className="field">
-          <CategoryQuickSelector
-            value={effectiveCategoryId}
-            categories={availableNodes}
-            onChange={(categoryId) => updateForm({ categoryId })}
-          />
-        </div>
-
         {form.type !== 1 ? (
           <div className="field">
-            <Input
+            <Input className="h-12 rounded-none border-0 bg-transparent px-0 !text-xl font-semibold shadow-none focus-visible:ring-0"
               aria-invalid={titleTooLong}
               aria-describedby="topic-title-count"
               value={form.title}
@@ -782,10 +783,10 @@ export function TopicCreateForm({
                 updateForm({ title: event.currentTarget.value })
               }
             />
-            <div id="topic-title-count" className={titleTooLong?"mt-1 text-right text-xs text-destructive":"mt-1 text-right text-xs text-muted-foreground"}>
+            <div hidden={!titleTooLong&&titleLength<100} id="topic-title-count" className={titleTooLong?"mt-1 text-right text-xs text-destructive":"mt-1 text-right text-xs text-muted-foreground"}>
               {titleTooLong && tr("标题最多 128 个字")} {titleLength}/128
             </div>
-            <DraftTranslation owner={currentUser.id} title value={form.title} apply={title=>updateForm({title})}/>
+            {form.title.trim()&&<DraftTranslation owner={currentUser.id} title value={form.title} apply={title=>updateForm({title})}/>}
           </div>
         ) : null}
 
@@ -793,8 +794,16 @@ export function TopicCreateForm({
           disabled={publishing} onBusy={setSimpleEditorUploading}
           placeholder={form.type===2?tr("请描述你的问题"):tr("分享你的想法…")}
           onText={content=>updateForm({content})} onImages={imageList=>updateForm({imageList})}/>
-        <div className="mb-3"><DraftTranslation owner={currentUser.id} value={form.content} apply={content=>updateForm({content})}/></div>
+        <div hidden={!form.content.trim()} className="mb-3"><DraftTranslation owner={currentUser.id} value={form.content} apply={content=>updateForm({content})}/></div>
         {allowAudio && <TopicAudioEditor allowUpload={canTeach} clips={clips} onChange={setClips} onBusy={setAudioBusy}/>}
+        <div className="mt-4 border-t py-3">
+          <CategoryQuickSelector
+            value={effectiveCategoryId}
+            categories={availableNodes}
+            onChange={(categoryId) => updateForm({ categoryId })}
+          />
+        </div>
+
         <details className="mb-3 rounded-lg border px-3 py-2">
           <summary className="cursor-pointer text-sm text-muted-foreground">{tr("更多设置")}</summary>
         <div className="field">
@@ -900,17 +909,7 @@ export function TopicCreateForm({
         ) : null}
 
         </details>
-        <div className="form-footer sticky bottom-0 z-10 bg-background py-2 pb-[max(8px,env(safe-area-inset-bottom))] [&>button]:w-full [&>button]:rounded-xl">
-          <Button
-            type="button"
-            disabled={
-              titleTooLong || audioBusy || publishing || attachmentUploading || simpleEditorUploading
-            }
-            onClick={submit}
-          >
-            {publishLabelForType(form.type, t)}
-          </Button>
-        </div>
+
       </div>
       <VoteEditorModal
         open={voteModalOpen}

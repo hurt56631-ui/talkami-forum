@@ -64,7 +64,7 @@ export default function TopicCreateRoute() {
 
   return (
     <main className="main">
-      <div className="container">
+      <div className="container max-md:!m-0 max-md:!w-full max-md:!max-w-none max-md:!p-0">
         <TopicCreateForm
           key={`${currentUser.id}:${type}:${categoryId}`}
           currentUser={currentUser}
