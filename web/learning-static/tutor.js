@@ -200,3 +200,8 @@ const phraseTutor = (() => {
   window.loadTeacherChat=loadModule;
   return {practicalPrompt,askButton,settingsRow,click,open,openExternal,readerProvider,setReaderProvider,readerHint,refreshReaderHint,googleHint,webHint,webMode,webModes,isExternal,service,accountHint,externalProviders:Object.keys(externalServices)};
 })();
+
+// Keep the teacher's local practice list independent of paid lesson loading.
+window.teacherCourses=()=>TALKAMI_PHRASES.groups.filter(g=>g.access==='free'&&g.items?.length).map(g=>({
+  id:g.id,zh:g.zh,my:g.my,items:g.items.map(({id,cn,py,tr})=>({id,cn,py,tr}))
+}));
