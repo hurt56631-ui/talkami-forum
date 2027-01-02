@@ -204,7 +204,7 @@ function PostAudio({src,index}:{src:string;index:number}) {
   </div>
 }
 
-export function VoiceBubble({src}: {src:string}) {
+export function VoiceBubble({src,resolveSrc}: {src:string;resolveSrc?:()=>Promise<string>}) {
   const tr=usePortalText()
   const audio = React.useRef<HTMLAudioElement>(null)
   const [active,setActive] = React.useState(false)
@@ -223,7 +223,7 @@ export function VoiceBubble({src}: {src:string}) {
     return () => { node?.pause(); if (playing === node) playing = undefined }
   }, [src])
   return <div className="my-1 flex w-[min(100%,300px)] min-w-0 flex-1 items-center gap-2 rounded-lg bg-muted/50 px-2 py-1">
-    <audio preload="none" ref={audio} src={src}
+    <audio preload="none" ref={audio} src={resolveSrc?undefined:src}
       onPlay={() => setActive(true)} onPause={() => setActive(false)}
       onEnded={() => { setActive(false); setAt(duration) }}
       onTimeUpdate={e => {setAt(e.currentTarget.currentTime);updateDuration(e.currentTarget)}}
@@ -238,7 +238,7 @@ export function VoiceBubble({src}: {src:string}) {
         playing = node
         setFailed(false)
         node.playbackRate=rate
-        try { if(node.ended)node.currentTime=0; await node.play() } catch { setFailed(true) }
+        try { if(resolveSrc){const local=await resolveSrc();if(playing!==node||audio.current!==node)return;if(node.src!==local)node.src=local} if(node.ended)node.currentTime=0; await node.play() } catch { setFailed(true) }
       }}>
       {active ? <Pause size={18}/> : <Play fill="currentColor" size={18}/>}
     </button>

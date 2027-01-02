@@ -1,3 +1,4 @@
+import { clearDirectCache } from "@/lib/direct-cache"
 import { apiFetch, toFormData } from "@/lib/api/client"
 import type { LoginResult } from "@/lib/api/types"
 import { safeRedirect } from "@/lib/site"
@@ -158,6 +159,7 @@ export async function signupAction(
 
 export async function signoutAction() {
   await apiFetch<void>("/api/login/signout")
+  await clearDirectCache(true).catch(()=>{})
 }
 
 export async function sendResetPasswordEmailAction(

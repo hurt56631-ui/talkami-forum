@@ -1,5 +1,6 @@
 "use client"
 
+import { activateCache } from "@/lib/direct-cache"
 import * as React from "react"
 
 import { apiFetch } from "@/lib/api/client"
@@ -41,6 +42,7 @@ export function AppProvider({
     initialState.unreadMessageCount
   )
   const userStateTouchedRef = React.useRef(false)
+  React.useLayoutEffect(()=>{if(authChecked)activateCache(currentUser?String(currentUser.id):"")},[authChecked,currentUser?.id])
 
   const setCurrentUser = React.useCallback<
     React.Dispatch<React.SetStateAction<UserSummary | null>>
