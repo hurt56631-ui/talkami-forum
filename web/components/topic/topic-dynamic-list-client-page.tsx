@@ -4,7 +4,7 @@ import * as React from "react"
 import { useSearchParams } from "react-router-dom"
 
 import { EmptyState } from "@/components/common/empty-state"
-import { LoadMore } from "@/components/common/load-more"
+import { TopicPager } from "@/components/topic/topic-pager"
 import { HomeAside } from "@/components/layout/home-aside"
 import { MainShell } from "@/components/layout/main-shell"
 import { PageLoading } from "@/components/common/page-state"
@@ -62,7 +62,7 @@ export function TopicTagClientPage({
         <div className="topics-main">
           <div className="rounded-lg bg-background">
             {loading ? <PageLoading /> : null}
-            <LoadMore<Topic>
+            <TopicPager
               initialItems={initialData?.topics?.results || []}
               initialCursor={initialData?.topics?.cursor || "0"}
               initialHasMore={initialData?.topics?.hasMore || false}
@@ -252,7 +252,7 @@ export function NodeTopicClientPage({
                 </div>
               </div>
             ) : null}
-            <LoadMore<Topic>
+            <TopicPager
               initialItems={initialData?.topics?.results || []}
               initialCursor={initialData?.topics?.cursor || "0"}
               initialHasMore={initialData?.topics?.hasMore || false}

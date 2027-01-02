@@ -182,7 +182,14 @@ func (s *commentService) Publish(userId int64, form req.CreateCommentReq) (*mode
 
 // onComment 评论被回复（二级评论）
 func (s *commentService) onComment(tx *gorm.DB, comment *models.Comment) error {
-	return repositories.CommentRepository.UpdateColumn(tx, comment.EntityId, "comment_count", gorm.Expr("comment_count + 1"))
+	if err := repositories.CommentRepository.UpdateColumn(tx, comment.EntityId, "comment_count", gorm.Expr("comment_count + 1")); err != nil {
+		return err
+	}
+	// A nested reply changes activity without increasing the top-level count.
+	parent := tx.Model(&models.Comment{}).Select("entity_id").
+		Where("id = ? AND entity_type = ?", comment.EntityId, constants.EntityTopic)
+	return tx.Model(&models.Topic{}).Where("id IN (?) AND last_comment_time < ?", parent, comment.CreateTime).
+		Updates(map[string]interface{}{"last_comment_time": comment.CreateTime, "last_comment_user_id": comment.UserId}).Error
 }
 
 // // 统计数量

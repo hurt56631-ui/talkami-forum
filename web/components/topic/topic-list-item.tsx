@@ -88,7 +88,7 @@ export const TopicListItem = memo(function TopicListItem({
   const portal=usePortal()
   const tr=usePortalText()
   const currentUser=useCurrentUser()
-  const read=useTopicRead(String(currentUser?.id||'guest'),topic.id)
+  const read=useTopicRead(String(currentUser?.id||'guest'),topic.id,topic.lastCommentTime||topic.createTime||0)
   const resolvedVariant: TopicListVariant =
     variant || (config?.topicListStyle === "compact" ? "compact" : "default")
   const row=useRef<HTMLLIElement>(null)
@@ -108,7 +108,7 @@ export const TopicListItem = memo(function TopicListItem({
         : ""
 
     return (
-      <li ref={row} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
+      <li ref={row} data-topic-row={topic.id} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <UserAvatar
@@ -146,7 +146,7 @@ export const TopicListItem = memo(function TopicListItem({
                 ) : null}
                 <TopicContentMarks topic={topic} t={t} />
                 <Link
-                  href={topicHref}
+                  href={topicHref} state={{fromForum:true}}
                   rel="noopener noreferrer"
                   className={`line-clamp-1 min-w-0 text-sm font-medium leading-[1.8] [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} hover:text-primary`}
                 >
@@ -197,7 +197,7 @@ export const TopicListItem = memo(function TopicListItem({
   }
 
   return (
-    <li ref={row} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
+    <li ref={row} data-topic-row={topic.id} className="overflow-hidden rounded-xl bg-background px-3 py-3 shadow-sm sm:px-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <UserAvatar user={topic.user} size={42} lazy={!first} target={portal ? "_self" : undefined} className="shrink-0 rounded-full" />
@@ -224,7 +224,7 @@ export const TopicListItem = memo(function TopicListItem({
         {topic.type !== 1 ? (
           <>
             <Link
-              href={topicHref}
+              href={topicHref} state={{fromForum:true}}
               rel="noopener noreferrer"
               className={`block text-[15px] leading-[1.8] font-semibold [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} sm:text-base`}
             >
@@ -258,7 +258,7 @@ export const TopicListItem = memo(function TopicListItem({
             </Link>
           </>
         ) : (
-          <Link href={topicHref} className={read?"text-muted-foreground":"font-medium"}>{topic.title || tr("查看帖子")}</Link>
+          <Link href={topicHref} state={{fromForum:true}} className={read?"text-muted-foreground":"font-medium"}>{topic.title || tr("查看帖子")}</Link>
         )}
       </div>
 
@@ -288,7 +288,7 @@ export const TopicListItem = memo(function TopicListItem({
             initialLikeCount={topic.likeCount}
           />
           <Link
-            href={topicHref}
+            href={topicHref} state={{fromForum:true}}
             className="inline-flex min-h-8 items-center gap-1.5 transition-colors hover:text-primary"
           >
             <MessageCircle className="h-4 w-4" />

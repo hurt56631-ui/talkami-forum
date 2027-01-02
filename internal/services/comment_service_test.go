@@ -170,3 +170,24 @@ func TestTeacherRoleSync(t *testing.T) {
 		t.Fatal("unexpected teacher grants")
 	}
 }
+
+func TestNestedReplyUpdatesActivityWithoutDoubleCounting(t *testing.T) {
+	setupCommentServiceTestDB(t)
+	db := sqls.DB()
+	if err := db.AutoMigrate(&models.Topic{}); err != nil {
+		t.Fatal(err)
+	}
+	topic := &models.Topic{LastCommentTime: 100, CommentCount: 1}
+	if err := db.Create(topic).Error; err != nil {
+		t.Fatal(err)
+	}
+	parent := mustCreateComment(t, &models.Comment{EntityType: constants.EntityTopic, EntityId: topic.Id, UserId: 2, Content: "parent"})
+	reply := &models.Comment{EntityId: parent.Id, UserId: 3, CreateTime: 200}
+	if err := CommentService.onComment(db, reply); err != nil {
+		t.Fatal(err)
+	}
+	got := TopicService.Get(topic.Id)
+	if got == nil || got.LastCommentTime != 200 || got.CommentCount != 1 || got.LastCommentUserId != 3 {
+		t.Fatalf("unexpected activity: %+v", got)
+	}
+}

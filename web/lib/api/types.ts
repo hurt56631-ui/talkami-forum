@@ -118,6 +118,7 @@ export interface TopicVote {
 }
 
 export interface Topic {
+  lastCommentTime?: number
   lessonAudioUrl?: string
   lessonAudioUrls?: string[]
   id: EntityId

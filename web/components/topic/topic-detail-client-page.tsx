@@ -3,7 +3,7 @@
 import { LessonPanel, TeacherContext, LessonContext, TopicVoiceContext } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
-import Link from "@/components/common/link"
+import { useLocation, useNavigate } from "react-router-dom"
 import { ChevronLeft } from "lucide-react"
 
 import { MainShell } from "@/components/layout/main-shell"
@@ -53,6 +53,8 @@ export function TopicDetailClientPage({
   initialTopic?: Topic
 }) {
   const tr=usePortalText()
+  const location = useLocation()
+  const navigate = useNavigate()
   const id = useRouteSegment(1)
   const { t } = useI18n()
   const currentUser = useCurrentUser()
@@ -114,7 +116,7 @@ export function TopicDetailClientPage({
     initialData
   )
   useDocumentTitle(data?.topic.title)
-  React.useEffect(()=>{if(data?.topic.id)markTopicRead(String(currentUser?.id||'guest'),data.topic.id)},[currentUser?.id,data?.topic.id])
+  React.useEffect(()=>{if(data?.topic.id)markTopicRead(String(currentUser?.id||'guest'),data.topic.id,data.topic.lastCommentTime||data.topic.createTime||0)},[currentUser?.id,data?.topic.id,data?.topic.lastCommentTime,data?.topic.createTime])
 
   if (loading && !data)
     return (
@@ -151,7 +153,7 @@ export function TopicDetailClientPage({
       className="max-md:!m-0 max-md:!p-0" asideClassName="!h-auto self-stretch max-md:!hidden"
     >
       <div className="main-content no-padding no-bg space-y-2 max-md:!m-0 max-md:!p-0">
-        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b bg-background px-3 md:hidden"><Link href="/topics" aria-label={tr("返回论坛")}><ChevronLeft size={25}/></Link><strong>{tr("话题")}</strong></header>
+        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b bg-background px-3 md:hidden"><button type="button" aria-label={tr("返回论坛")} onClick={()=>location.state?.fromForum ? navigate(-1) : navigate("/topics",{replace:true})}><ChevronLeft size={25}/></button><strong>{tr("话题")}</strong></header>
         {topic.status === 2 ? (
           <div className="my-5 w-full rounded-md border border-amber-300 bg-amber-100 px-4 py-3 text-amber-800">
             {t("pages.topic.detail.pending")}

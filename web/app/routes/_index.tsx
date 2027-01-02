@@ -4,7 +4,7 @@ import { useCurrentUser, useAuthChecked } from "@/components/app/app-provider"
 import { topicFeedTicket, restoreTopicPages, rememberTopicPages } from "@/lib/topic-feed-cache"
 
 import { EmptyState } from "@/components/common/empty-state"
-import { LoadMore } from "@/components/common/load-more"
+import { TopicPager } from "@/components/topic/topic-pager"
 import { HomeAside } from "@/components/layout/home-aside"
 import { MainShell } from "@/components/layout/main-shell"
 import { TopicListItem } from "@/components/topic/topic-list-item"
@@ -46,7 +46,7 @@ export function TopicListRoute({ title }: { title?: string }) {
         <TopicsNavContent initialCategories={categories} currentCategoryId={0} />
         <div className="topics-main">
           <div className="rounded-lg bg-background">
-            <LoadMore<Topic>
+            <TopicPager
               initialItems={initial.items}
               initialCursor={initial.cursor}
               initialHasMore={initial.hasMore}
