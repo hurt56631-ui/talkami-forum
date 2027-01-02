@@ -33,8 +33,27 @@ func CommentComments(ctx *gin.Context) {
 		}
 		author = topic.UserId
 	}
+	var root, unread int64
+	if since, _ := params.GetInt64(ctx, "since"); since > 0 && cursor == 0 && author == 0 && entityType == constants.EntityTopic {
+		root, unread = services.CommentService.FirstUnread(entityId, since)
+		if root > 0 {
+			cursor = root - 1
+		}
+	}
 	comments, cursor, hasMore := services.CommentService.GetComments(entityType, entityId, cursor, author)
-	ginx.WriteJSON(ctx, ginx.CursorData(render.BuildComments(comments, currentUser, author == 0, false), strconv.FormatInt(cursor, 10), hasMore))
+	rows := render.BuildComments(comments, currentUser, author == 0, false)
+	if unread > 0 && len(rows) > 0 && rows[0].Id == root {
+		if unread != root {
+			children, next, more := services.CommentService.GetReplies(root, unread-1, 10)
+			rows[0].Replies = &web.CursorResult{
+				Results: render.BuildComments(children, currentUser, false, true),
+				Cursor: strconv.FormatInt(next, 10), HasMore: more,
+			}
+		}
+		ginx.WriteJSON(ctx, gin.H{"results": rows, "cursor": strconv.FormatInt(cursor, 10), "hasMore": hasMore, "firstUnread": unread})
+		return
+	}
+	ginx.WriteJSON(ctx, ginx.CursorData(rows, strconv.FormatInt(cursor, 10), hasMore))
 
 }
 

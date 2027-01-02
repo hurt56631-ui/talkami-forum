@@ -74,5 +74,5 @@ export function createTopicReadStore() {
     const stamp=get(owner).get(id)
     return stamp!==undefined && (stamp===0 || stamp>=lastReply)
   }
-  return {subscribe,mark,has,legacy:(owner:string,id:string)=>get(owner).get(id)===0}
+  return {subscribe,mark,has,stamp:(owner:string,id:string)=>get(owner).get(id),legacy:(owner:string,id:string)=>get(owner).get(id)===0}
 }

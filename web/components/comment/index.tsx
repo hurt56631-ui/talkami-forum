@@ -1,5 +1,6 @@
 "use client"
 
+import { CommentActions } from "./comment-actions"
 import { MessageBar, ReplyStrip } from "@/components/message-bar"
 import { AudioInput, VoiceBubble, TeacherContext, LessonContext, TopicVoiceContext, type Clip } from "@/components/topic/lesson-audio"
 
@@ -508,7 +509,7 @@ function CommentSubList({
     <>
       <div className="mt-2 rounded-xl bg-muted/50 px-2 text-sm">
         {replies.results.map((comment) => (
-          <div key={comment.id} className="flex py-2">
+          <div key={comment.id} data-comment-id={comment.id} className="flex scroll-mt-20 py-2">
             <div>
               <UserAvatar user={comment.user} size={24} />
             </div>
@@ -548,7 +549,9 @@ function CommentSubList({
                 ) : null}
               </div>
               <div>
-                {commentContent(comment, "small")}
+                <CommentActions owner={currentUser?.id} onReply={()=>switchShowReply(comment)}>
+                  {commentContent(comment, "small")}
+                </CommentActions>
                 {comment.voiceUrl && <VoiceBubble src={comment.voiceUrl}/>}
                 <CommentImages images={comment.imageList} size="small" />
                 {comment.quote ? (
@@ -837,9 +840,9 @@ function CommentItem({
 
   return (
     <>
-      <div
+      <div data-comment-id={comment.id}
         className={cn(
-          "flex py-3",
+          "flex scroll-mt-20 py-3",
           isAccepted
             ? "mb-2 rounded-lg border border-primary/20 bg-primary/[0.06] p-3"
             : "border-b border-border last:border-b-0"
@@ -879,7 +882,9 @@ function CommentItem({
                 lesson && <span className={comment.reviewed ? "rounded-full bg-teal-100 px-2 py-1 text-teal-800" : "rounded-full bg-amber-50 px-2 py-1 text-amber-800"}>{comment.reviewed ? tr("已批改") : tr("待批改")}</span>}
               {lesson && teacher === currentUser?.id && teacher !== comment.user.id && <button type="button" disabled={savingReview} onClick={review}>{comment.reviewed ? tr("撤销批改") : tr("标为已批改")}</button>}
             </div>}
-            {commentContent(comment)}
+            <CommentActions owner={currentUser?.id} onReply={switchShowReply}>
+              {commentContent(comment)}
+            </CommentActions>
             {comment.voiceUrl && <VoiceBubble src={comment.voiceUrl}/>}
             <CommentImages images={comment.imageList} />
           </div>
@@ -1041,7 +1046,7 @@ export function CommentSection({
   const topicVoice = React.useContext(TopicVoiceContext)
   const [authorOnly,setAuthorOnly] = React.useState(false)
   const [filterError,setFilterError] = React.useState("")
-  const [pageData, setPageData] = React.useState<PageData<Comment>>(
+  const [pageData, setPageData] = React.useState<PageData<Comment> & {firstUnread?:number}>(
     initialData || { cursor: "", hasMore: true, results: [] }
   )
   const [loading, setLoading] = React.useState(false)
@@ -1054,6 +1059,16 @@ export function CommentSection({
       setPageData(initialData)
     }
   }, [initialData])
+
+  const unread = pageData.firstUnread
+  React.useEffect(()=>{
+    if(!unread) return
+    const row=document.querySelector<HTMLElement>('#JComment [data-comment-id="'+unread+'"]')
+    if(!row) return
+    row.classList.add("bg-teal-500/10")
+    const frame=requestAnimationFrame(()=>row.scrollIntoView({block:"center",behavior:"instant"}))
+    return ()=>{cancelAnimationFrame(frame);row.classList.remove("bg-teal-500/10")}
+  },[unread])
 
   const isNeedEmailVerify =
     Boolean(config?.createCommentEmailVerified) &&
@@ -1075,6 +1090,7 @@ export function CommentSection({
         },
       })
       setPageData((current) => ({
+        ...current,
         cursor: ret.cursor,
         hasMore: ret.hasMore,
         results: topicVoice ? chronological([...current.results, ...ret.results]) : [...current.results, ...ret.results],
@@ -1084,14 +1100,15 @@ export function CommentSection({
     }
   }
 
-  async function filterAuthor() {
+  async function filterAuthor(next:boolean) {
     setLoading(true)
     setFilterError("")
     try {
-      const ret = await apiFetch<PageData<Comment>>("/api/comment/comments", {params:{entityType,entityId,authorOnly:authorOnly ? 0 : 1}})
+      const ret = await apiFetch<PageData<Comment>>("/api/comment/comments", {params:{entityType,entityId,authorOnly:next ? 1 : 0}})
       setPageData({...ret,results:ret.results || []})
       setTarget(undefined)
-      setAuthorOnly(!authorOnly)
+      setAuthorOnly(next)
+      if (!next) document.getElementById("JComment")?.scrollIntoView({block:"start"})
     } catch {setFilterError(tr("加载失败，请重试"))} finally {setLoading(false)}
   }
 
@@ -1144,10 +1161,10 @@ export function CommentSection({
   }
 
   return (
-    <section id="JComment" className="flex flex-col rounded-lg bg-background p-3 md:p-4 max-md:rounded-none">
+    <section id="JComment" className="scroll-mt-16 flex flex-col rounded-lg bg-background p-3 md:p-4 max-md:rounded-none">
       <div className="flex text-base font-medium text-foreground">
         <span>{title || t("component.comment.title")}</span>
-        {teacher && <button type="button" disabled={loading} aria-pressed={authorOnly} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={filterAuthor}>{authorOnly ? tr("全部跟帖") : tr("只看楼主")}</button>}
+        {teacher && <button type="button" disabled={loading} aria-pressed={authorOnly} className="order-last ml-auto rounded-full bg-teal-50 px-3 py-1 text-xs text-teal-800" onClick={()=>void filterAuthor(!authorOnly)}>{authorOnly ? tr("全部跟帖") : tr("只看楼主")}</button>}
         {filterError && <span role="alert">{filterError}</span>}
         {commentCount && commentCount > 0 ? (
           <span>&nbsp;{commentCount}</span>
@@ -1193,13 +1210,17 @@ export function CommentSection({
         </Link>
       )}
 
+      {unread && <div className="my-2 flex items-center justify-between gap-2 rounded-xl bg-teal-500/10 px-3 py-2 text-sm">
+        <span>{tr("从第一条新回复开始")}</span>
+        <button type="button" disabled={loading} className="shrink-0 font-medium text-primary" onClick={()=>void filterAuthor(false)}>{tr("查看全部")}</button>
+      </div>}
       <AuthorOnly.Provider value={authorOnly}>
       <SelectReply.Provider value={topicVoice ? setTarget : null}>
       <div className="text-[15px]">
         {pageData.results?.length ? (
           pageData.results.map((comment) => (
             <CommentItem
-              key={comment.id}
+              key={String(comment.id)+":"+String(unread||0)}
               comment={comment}
               acceptedCommentId={currentAcceptedCommentId}
               allowAcceptAnswer={allowAcceptAnswer}

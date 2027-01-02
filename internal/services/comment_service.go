@@ -283,3 +283,27 @@ func (s *commentService) Scan(callback func(comments []models.Comment)) {
 func (s *commentService) IsCommented(userId int64, entityType string, entityId int64) bool {
 	return s.FindOne(sqls.NewCnd().Where("user_id = ? and entity_id = ? and entity_type = ? and status = ?", userId, entityId, entityType, constants.StatusOk)) != nil
 }
+
+// FirstUnread finds the first visible comment or nested reply after the last visit.
+// Return the root row as well so the client can load one page around the reply.
+func (s *commentService) FirstUnread(topicID, since int64) (rootID, replyID int64) {
+	if topicID <= 0 || since <= 0 {
+		return
+	}
+	db := sqls.DB()
+	parents := db.Model(&models.Comment{}).Select("id").
+		Where("entity_type = ? AND entity_id = ? AND status = ?", constants.EntityTopic, topicID, constants.StatusOk)
+	var first models.Comment
+	err := db.Select("id", "entity_type", "entity_id").
+		Where("status = ? AND create_time > ?", constants.StatusOk, since).
+		Where("((entity_type = ? AND entity_id = ?) OR (entity_type = ? AND entity_id IN (?)))",
+			constants.EntityTopic, topicID, constants.EntityComment, parents).
+		Order("create_time ASC, id ASC").Limit(1).Find(&first).Error
+	if err != nil || first.Id == 0 {
+		return
+	}
+	if first.EntityType == constants.EntityComment {
+		return first.EntityId, first.Id
+	}
+	return first.Id, first.Id
+}
