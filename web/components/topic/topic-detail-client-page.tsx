@@ -58,6 +58,8 @@ export function TopicDetailClientPage({
   const id = useRouteSegment(1)
   const { t } = useI18n()
   const currentUser = useCurrentUser()
+  const since = location.state?.owner===String(currentUser?.id||"guest") && !location.hash
+    ? location.state?.since : undefined
   const initialData = React.useMemo<TopicDetailData | null>(
     () =>
       initialTopic
@@ -72,7 +74,7 @@ export function TopicDetailClientPage({
   )
   const load = React.useCallback(async (): Promise<TopicDetailData> => {
     const comments = apiFetch<PageData<Comment>>("/api/comment/comments", {
-      params: { entityType: "topic", entityId: id },
+      params: { entityType: "topic", entityId: id, since },
     }).catch(() => emptyComments)
     const likeUsers = apiFetch<UserSummary[] | null>(
       `/api/topic/recentlikes/${id}`
@@ -109,14 +111,14 @@ export function TopicDetailClientPage({
       likeUsers: nextLikeUsers,
       hideContent: nextHideContent,
     }
-  }, [id, initialTopic])
+  }, [id, initialTopic, since])
   const { data, loading, error } = useRouteData(
     `topic:${id}`,
     load,
     initialData
   )
   useDocumentTitle(data?.topic.title)
-  React.useEffect(()=>{if(data?.topic.id)markTopicRead(String(currentUser?.id||'guest'),data.topic.id,data.topic.lastCommentTime||data.topic.createTime||0)},[currentUser?.id,data?.topic.id,data?.topic.lastCommentTime,data?.topic.createTime])
+  React.useEffect(()=>{if(data?.topic.id && data.comments!==emptyComments)markTopicRead(String(currentUser?.id||'guest'),data.topic.id,data.topic.lastCommentTime||data.topic.createTime||0)},[currentUser?.id,data?.topic.id,data?.topic.lastCommentTime,data?.topic.createTime,data?.comments])
 
   if (loading && !data)
     return (
@@ -203,7 +205,7 @@ export function TopicDetailClientPage({
           </TopicActionProvider>
         </article>
         <TopicVoiceContext.Provider value={true}><TeacherContext.Provider value={topic.user?.id || ""}><LessonContext.Provider value={topic.lessonAudioUrl ? topic.title || "互动课" : ""}>
-        <TopicComments
+        <TopicComments key={topic.id}
           entityId={topic.id}
           commentCount={topic.commentCount}
           title={topic.type === 2 ? t("pages.topic.detail.answers") : ""}

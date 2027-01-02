@@ -4,7 +4,9 @@ import { languages, preferredTarget, translateText } from "@/components/translat
 import { usePortalText } from "@/lib/i18n/provider"
 import type { Topic } from "@/lib/api/types"
 
-function visibleText(topic:Topic) {
+type Translatable = Pick<Topic,"title"|"content">
+
+function visibleText(topic:Translatable) {
   const template=document.createElement("template")
   template.innerHTML=topic.content||""
   template.content.querySelectorAll("script,style,template,[hidden]").forEach(el=>el.remove())
@@ -30,7 +32,7 @@ function chunks(text:string) {
   return result
 }
 
-export function TopicTranslation({topic,owner,close}:{topic:Topic;owner:string;close:()=>void}) {
+export function TopicTranslation({topic,owner,close,label}:{label?:string;topic:Translatable;owner:string;close:()=>void}) {
   const tr=usePortalText()
   const dialog=React.useRef<HTMLDialogElement>(null)
   const source=React.useMemo(()=>visibleText(topic),[topic.title,topic.content])
@@ -68,10 +70,10 @@ export function TopicTranslation({topic,owner,close}:{topic:Topic;owner:string;c
     const timer=setTimeout(run,150)
     return ()=>{cancelled=true;clearTimeout(timer)}
   },[source,target,owner,retry])
-  return <dialog ref={dialog} onCancel={close} aria-label={tr("翻译帖子")}
+  return <dialog ref={dialog} onCancel={close} aria-label={label||tr("翻译帖子")}
     className="fixed inset-0 m-auto w-[min(92vw,520px)] rounded-2xl bg-background p-0 text-foreground shadow-xl backdrop:bg-black/40">
     <div className="flex items-center gap-2 border-b px-4 py-3">
-      <strong className="flex-1 text-sm">{tr("翻译帖子")}</strong>
+      <strong className="flex-1 text-sm">{label||tr("翻译帖子")}</strong>
       <select value={target} aria-label={tr("目标语言")} onChange={e=>setTarget(e.target.value)}
         className="max-w-32 rounded-lg bg-muted p-2 text-sm">
         {languages.map(([code,label])=><option value={code} key={code}>{label}</option>)}

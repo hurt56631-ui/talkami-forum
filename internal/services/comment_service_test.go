@@ -191,3 +191,27 @@ func TestNestedReplyUpdatesActivityWithoutDoubleCounting(t *testing.T) {
 		t.Fatalf("unexpected activity: %+v", got)
 	}
 }
+
+func TestFirstUnreadAcrossThreads(t *testing.T) {
+	setupCommentServiceTestDB(t)
+	add := func(kind string, id, stamp int64) int64 {
+		return mustCreateComment(t, &models.Comment{EntityType: kind, EntityId: id, UserId: 3,
+			CreateTime: stamp, Content: "ok", ContentType: constants.ContentTypeText}).Id
+	}
+	for i := int64(1); i <= 25; i++ {
+		add(constants.EntityTopic, 51, i)
+	}
+	parent := add(constants.EntityTopic, 51, 26)
+	add(constants.EntityComment, add(constants.EntityTopic, 52, 27), 28)
+	for i := int64(30); i < 42; i++ {
+		add(constants.EntityComment, parent, i)
+	}
+	nested := add(constants.EntityComment, parent, 42)
+	last := add(constants.EntityTopic, 51, 43)
+	for _, test := range [][3]int64{{25,parent,parent},{41,parent,nested},{42,last,last},{43,0,0}} {
+		root, reply := CommentService.FirstUnread(51,test[0])
+		if root != test[1] || reply != test[2] {
+			t.Fatalf("since %d: got %d/%d",test[0],root,reply)
+		}
+	}
+}

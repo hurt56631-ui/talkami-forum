@@ -13,7 +13,7 @@ import { usePortal } from "@/components/layout/portal-nav"
 import { usePortalText } from "@/lib/i18n/provider"
 import Link from "@/components/common/link"
 
-import { useTopicRead } from "@/lib/topic-read"
+import { useTopicRead, lastTopicVisit } from "@/lib/topic-read"
 import { useAppConfig, useCurrentUser } from "@/components/app/app-provider"
 import { TeacherBadge } from "@/components/topic/teacher-badge"
 import { UserAvatar } from "@/components/common/avatar"
@@ -89,6 +89,9 @@ export const TopicListItem = memo(function TopicListItem({
   const tr=usePortalText()
   const currentUser=useCurrentUser()
   const read=useTopicRead(String(currentUser?.id||'guest'),topic.id,topic.lastCommentTime||topic.createTime||0)
+  const owner = String(currentUser?.id||"guest")
+  const since = read ? 0 : lastTopicVisit(owner,String(topic.id))
+  const destination = {fromForum:true, since, owner}
   const resolvedVariant: TopicListVariant =
     variant || (config?.topicListStyle === "compact" ? "compact" : "default")
   const row=useRef<HTMLLIElement>(null)
@@ -146,7 +149,7 @@ export const TopicListItem = memo(function TopicListItem({
                 ) : null}
                 <TopicContentMarks topic={topic} t={t} />
                 <Link
-                  href={topicHref} state={{fromForum:true}}
+                  href={topicHref} state={destination}
                   rel="noopener noreferrer"
                   className={`line-clamp-1 min-w-0 text-sm font-medium leading-[1.8] [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} hover:text-primary`}
                 >
@@ -224,7 +227,7 @@ export const TopicListItem = memo(function TopicListItem({
         {topic.type !== 1 ? (
           <>
             <Link
-              href={topicHref} state={{fromForum:true}}
+              href={topicHref} state={destination}
               rel="noopener noreferrer"
               className={`block text-[15px] leading-[1.8] font-semibold [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} sm:text-base`}
             >
@@ -258,7 +261,7 @@ export const TopicListItem = memo(function TopicListItem({
             </Link>
           </>
         ) : (
-          <Link href={topicHref} state={{fromForum:true}} className={read?"text-muted-foreground":"font-medium"}>{topic.title || tr("查看帖子")}</Link>
+          <Link href={topicHref} state={destination} className={read?"text-muted-foreground":"font-medium"}>{topic.title || tr("查看帖子")}</Link>
         )}
       </div>
 
@@ -288,7 +291,7 @@ export const TopicListItem = memo(function TopicListItem({
             initialLikeCount={topic.likeCount}
           />
           <Link
-            href={topicHref} state={{fromForum:true}}
+            href={topicHref} state={destination}
             className="inline-flex min-h-8 items-center gap-1.5 transition-colors hover:text-primary"
           >
             <MessageCircle className="h-4 w-4" />

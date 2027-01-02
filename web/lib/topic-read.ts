@@ -4,6 +4,7 @@ import { createTopicReadStore } from "./topic-read-store"
 const store = createTopicReadStore()
 const unread = () => false
 
+export const lastTopicVisit = store.stamp
 export const markTopicRead = store.mark
 
 export function useTopicRead(owner:string,id:string|number,lastReply=0) {
