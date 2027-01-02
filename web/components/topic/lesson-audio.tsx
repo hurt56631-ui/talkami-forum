@@ -204,43 +204,12 @@ export function LessonPanel({urls}:{urls:string[]}) {
 let playing: HTMLAudioElement | undefined
 
 function PostAudio({src,index}:{src:string;index:number}) {
-  const tr = usePortalText()
-  const ref = React.useRef<HTMLAudioElement>(null)
-  const [failed,setFailed] = React.useState(false)
-  React.useEffect(() => {
-    const node = ref.current
-    setFailed(false)
-    return () => {
-      node?.pause()
-      if (playing === node) playing = undefined
-    }
-  }, [src])
-
-  return <div className="min-w-0 w-full max-w-[300px]">
-    <audio ref={ref} src={src} controls preload={index===0?"metadata":"none"}
-      aria-label={tr("音频")+" "+(index+1)}
-      className="block h-[54px] w-full rounded-full bg-[#f1f3f4] [color-scheme:light]"
-      onPlay={event=>{
-        const node = event.currentTarget
-        if (playing !== node) playing?.pause()
-        playing = node
-        setFailed(false)
-      }}
-      onError={()=>setFailed(true)}
-      onLoadedMetadata={()=>setFailed(false)}
-    />
-    {failed && <button type="button" className="px-3 py-2 text-sm text-destructive"
-      onClick={()=>{
-        const node = ref.current
-        if (!node) return
-        setFailed(false)
-        node.load()
-        void node.play().catch(error=>{if(error.name!=="AbortError") setFailed(true)})
-      }}>{tr("加载失败，点此重试")}</button>}
-  </div>
+  // Native audio controls can be hidden by mobile WebViews. Use the same
+  // accessible controls as voice replies, but stream longer lessons directly.
+  return <VoiceBubble src={src} stream preload={index===0?"metadata":"none"}/>
 }
 
-export function VoiceBubble({src,resolveSrc,shape}: {src:string;resolveSrc?:()=>Promise<string>;shape?:VoiceShape}) {
+export function VoiceBubble({src,resolveSrc,shape,stream=false,preload="none"}: {src:string;resolveSrc?:()=>Promise<string>;shape?:VoiceShape;stream?:boolean;preload?:"none"|"metadata"}) {
   const tr=usePortalText()
   const audio = React.useRef<HTMLAudioElement>(null)
   const localUrl=React.useRef("")
@@ -254,7 +223,7 @@ export function VoiceBubble({src,resolveSrc,shape}: {src:string;resolveSrc?:()=>
   const [failed,setFailed] = React.useState(false)
   function updateDuration(node:HTMLAudioElement){
     const d=Number.isFinite(node.duration)?node.duration:node.seekable.length?node.seekable.end(node.seekable.length-1):0
-    setDuration(Number.isFinite(d)&&d>0?d:0)
+    if(Number.isFinite(d)&&d>0) setDuration(d)
   }
   const time=(s:number)=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")
   React.useEffect(() => {
@@ -262,17 +231,20 @@ export function VoiceBubble({src,resolveSrc,shape}: {src:string;resolveSrc?:()=>
     setAt(0);setDuration(shape?.seconds||0);setWave(shape);setActive(false);setFailed(false);setBuffering(false)
     return () => { loading.current?.abort();loading.current=null;URL.revokeObjectURL(localUrl.current);localUrl.current="";node?.pause(); if (playing === node) playing = undefined }
   }, [src,shape])
-  return <div className="my-1 flex w-[min(100%,300px)] min-w-0 flex-1 items-center gap-2 rounded-lg bg-muted/50 px-2 py-1">
-    <audio preload="none" ref={audio} src={resolveSrc?undefined:src}
-      onPlay={() => setActive(true)} onPause={() => setActive(false)}
-      onEnded={() => { setActive(false); setAt(duration) }}
+  return <div className={`my-1 flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-border bg-background px-2 py-2 ${stream?"w-full max-w-[480px]":"w-[min(100%,300px)]"}`}>
+    <audio preload={preload} ref={audio} src={resolveSrc?undefined:src}
+      onPlaying={() => {setActive(true);setBuffering(false);setFailed(false)}} onPlay={() => setActive(true)} onPause={() => {setActive(false);setBuffering(false)}}
+      onWaiting={()=>{if(!audio.current?.paused)setBuffering(true)}} onCanPlay={()=>setBuffering(false)}
+      onError={()=>{setActive(false);setFailed(true);setBuffering(false)}}
+      onEnded={e=>{setActive(false);setBuffering(false);setAt(e.currentTarget.currentTime)}}
       onTimeUpdate={e => {setAt(e.currentTarget.currentTime);updateDuration(e.currentTarget)}}
       onLoadedMetadata={e=>updateDuration(e.currentTarget)} onDurationChange={e=>updateDuration(e.currentTarget)} />
-    <button type="button" aria-label={active ? tr("暂停语音") : tr("播放语音")}
-      className="grid size-9 shrink-0 place-items-center rounded-full text-foreground hover:bg-background"
+    <button type="button" aria-label={failed ? tr("加载失败，点此重试") : active ? tr("暂停语音") : tr("播放语音")}
+      className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-700 text-white hover:bg-teal-800"
       onClick={async () => {
         const node = audio.current
-        if (!node||loading.current) return
+        if (!node) return
+        if (loading.current) {loading.current.abort();node.pause();setBuffering(false);return}
         if (!node.paused) return node.pause()
         if (playing !== node) playing?.pause()
         playing = node
@@ -281,10 +253,10 @@ export function VoiceBubble({src,resolveSrc,shape}: {src:string;resolveSrc?:()=>
         const ctrl=new AbortController()
         loading.current=ctrl
         setBuffering(true)
-        const timeout=window.setTimeout(()=>ctrl.abort(),25000)
+        const timeout=window.setTimeout(()=>{ctrl.abort();if(audio.current===node&&loading.current===ctrl){node.pause();setFailed(true);setBuffering(false)}},25000)
         try {
           if(resolveSrc){const local=await resolveSrc();if(ctrl.signal.aborted||playing!==node||audio.current!==node)return;if(node.src!==local)node.src=local}
-          else if(!localUrl.current&&!src.startsWith("blob:")){
+          else if(!stream&&!localUrl.current&&!src.startsWith("blob:")){
             // For forum voice replies use one downloaded blob for playback and waveform.
             // Cross-origin or streaming sources may still fall back to native playback.
             try{
@@ -302,6 +274,7 @@ export function VoiceBubble({src,resolveSrc,shape}: {src:string;resolveSrc?:()=>
             void fetch(source).then(r=>{if(!r.ok)throw Error("audio");return r.blob()}).then(decodeVoice).then(v=>{if(v&&audio.current===node&&node.src===source){setWave(v);setDuration(v.seconds)}}).catch(()=>{})
           }
           if(ctrl.signal.aborted||audio.current!==node||playing!==node)return
+          if(node.error){node.load();node.playbackRate=rate}
           if(node.ended)node.currentTime=0
           await node.play()
         } catch { if(audio.current===node&&loading.current===ctrl)setFailed(true) } finally {window.clearTimeout(timeout);if(loading.current===ctrl){loading.current=null;setBuffering(false)}}
@@ -312,14 +285,13 @@ export function VoiceBubble({src,resolveSrc,shape}: {src:string;resolveSrc?:()=>
       <div className="relative">
       {wave?.bars.length? <Wave bars={wave.bars} progress={at/(duration||wave.seconds||1)}/>:null}
       <input type="range" aria-label={tr("播放进度")} min={0} max={duration||1} step={0.1} value={Math.min(at,duration||0)} disabled={!duration}
-        className={"block w-full cursor-pointer accent-slate-500 disabled:opacity-40 "+(wave?.bars.length?"absolute inset-0 h-7 opacity-0 focus-visible:opacity-100":"h-4")}
+        className={"block w-full cursor-pointer accent-teal-700 disabled:opacity-40 "+(wave?.bars.length?"absolute inset-0 h-7 opacity-0 focus-visible:opacity-100":"h-4")}
         onChange={e=>{const node=audio.current;if(node&&duration){const v=Number(e.target.value);try{node.currentTime=v;setAt(v)}catch{}}}}/>
       </div>
-      <div className="flex justify-between gap-1 text-[10px] tabular-nums text-muted-foreground"><span>{failed?tr("播放失败"):time(at)}</span><span>{duration?time(duration):"--:--"}</span></div>
+      <div className="flex justify-between gap-1 text-[10px] tabular-nums text-muted-foreground"><span role="status">{failed?tr("播放失败"):time(at)}</span><span>{duration?time(duration):"--:--"}</span></div>
     </div>
     <select aria-label={tr("播放速度")} value={rate} className="max-w-[58px] shrink-0 rounded-md bg-transparent px-0.5 py-1 text-xs font-medium text-muted-foreground" onChange={e=>{const v=Number(e.target.value);setRate(v);if(audio.current)audio.current.playbackRate=v}}>
       {[0.5,0.75,1,1.25,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}
     </select>
   </div>
 }
-

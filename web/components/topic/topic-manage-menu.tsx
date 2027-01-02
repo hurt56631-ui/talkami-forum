@@ -70,7 +70,7 @@ export function TopicManageMenu({
   const canManage =
     canRecommend || canSticky || canForbidden || canForbiddenForever
 
-  if (!canEdit && !canDelete && !canManage && !canReport) {
+  if (!canEdit && !canDelete && !canManage && !canReport && !(currentUser && (topic.title || topic.content))) {
     return null
   }
 

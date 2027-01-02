@@ -69,6 +69,11 @@ function TopicContentMarks({ topic, t }: { topic: Topic; t: TFunction }) {
   )
 }
 
+function previewText(value:string) {
+  const entities:Record<string,string> = {"&amp;":"&","&lt;":"<","&gt;":">","&#39;":"'","&#34;":'"',"&quot;":'"',"&apos;":"'"}
+  return value.replace(/<br\s*\/?>(?:\n)?/gi,"\n").replace(/&(?:amp|lt|gt|quot|apos|#39|#34);/g,match=>entities[match]||match)
+}
+
 const topicLayout=createTopicLayout()
 
 export const TopicListItem = memo(function TopicListItem({
@@ -111,7 +116,7 @@ export const TopicListItem = memo(function TopicListItem({
         : ""
 
     return (
-      <li ref={row} data-topic-row={topic.id} data-read={read} className={`overflow-hidden rounded-xl px-3 py-3 shadow-sm sm:px-4 ${read?"bg-slate-200/80 text-slate-500 grayscale dark:bg-slate-800 [&_a]:!text-slate-500 dark:[&_a]:!text-slate-400":"bg-background"}`}>
+      <li ref={row} data-topic-row={topic.id} data-read={read} className={`overflow-hidden rounded-xl px-3 py-3 shadow-sm sm:px-4 ${read?"bg-[#f7faf9] dark:bg-[#202d2a]":"bg-background"}`}>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <UserAvatar
@@ -151,7 +156,7 @@ export const TopicListItem = memo(function TopicListItem({
                 <Link
                   href={topicHref} state={destination}
                   rel="noopener noreferrer"
-                  className={`line-clamp-1 min-w-0 text-sm font-medium leading-[1.8] [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} hover:text-primary`}
+                  className={`line-clamp-1 min-w-0 text-sm font-medium leading-[1.8] [overflow-wrap:anywhere] text-foreground hover:text-primary`}
                 >
                   {compactTitle}
                 </Link>
@@ -200,7 +205,7 @@ export const TopicListItem = memo(function TopicListItem({
   }
 
   return (
-    <li ref={row} data-topic-row={topic.id} data-read={read} className={`overflow-hidden rounded-xl px-3 py-3 shadow-sm sm:px-4 ${read?"bg-slate-200/80 text-slate-500 grayscale dark:bg-slate-800 [&_a]:!text-slate-500 dark:[&_a]:!text-slate-400":"bg-background"}`}>
+    <li ref={row} data-topic-row={topic.id} data-read={read} className={`overflow-hidden rounded-xl px-3 py-3 shadow-sm sm:px-4 ${read?"bg-[#f7faf9] dark:bg-[#202d2a]":"bg-background"}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <UserAvatar user={topic.user} size={42} lazy={!first} target={portal ? "_self" : undefined} className="shrink-0 rounded-full" />
@@ -229,7 +234,7 @@ export const TopicListItem = memo(function TopicListItem({
             <Link
               href={topicHref} state={destination}
               rel="noopener noreferrer"
-              className={`block text-[15px] leading-[1.8] font-semibold [overflow-wrap:anywhere] ${read?"text-muted-foreground":"text-foreground"} sm:text-base`}
+              className={`block text-[15px] leading-[1.8] font-semibold [overflow-wrap:anywhere] text-foreground sm:text-base`}
             >
               {topic.lessonAudioUrl && <span title={tr("含音频")} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"><Headphones size={13}/>{tr("音频")}</span>}
               {topic.type === 2 ? (
@@ -261,7 +266,16 @@ export const TopicListItem = memo(function TopicListItem({
             </Link>
           </>
         ) : (
-          <Link href={topicHref} state={destination} className={read?"text-muted-foreground":"font-medium"}>{topic.title || tr("查看帖子")}</Link>
+          <Link href={topicHref} state={destination} className="block font-medium text-foreground">
+            {topic.title || (!topic.content && tr("查看帖子"))}
+            {topic.content && topic.content !== topic.title && <span className="mt-1 block line-clamp-2 whitespace-pre-line break-words text-sm font-normal leading-relaxed">{previewText(topic.content)}</span>}
+            {Boolean(topic.imageList?.length) && <div className="mt-2 grid max-w-[420px] grid-cols-3 gap-1.5">
+              {topic.imageList!.slice(0,3).map((image,index)=><div className={`relative overflow-hidden rounded-lg bg-muted ${topic.imageList!.length===1?"col-span-2 aspect-[4/3]":"aspect-square"}`} key={index}>
+                <img src={image.preview || image.url} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async"/>
+                {index===2 && topic.imageList!.length>3 && <span className="absolute inset-0 grid place-items-center bg-black/40 text-sm font-semibold text-white">+{topic.imageList!.length-3}</span>}
+              </div>)}
+            </div>}
+          </Link>
         )}
       </div>
 

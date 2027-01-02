@@ -1,6 +1,7 @@
 "use client"
 
 import { CommentActions } from "./comment-actions"
+import { TopicTranslation } from "@/components/topic/topic-translation"
 import { MessageBar, ReplyStrip } from "@/components/message-bar"
 import { AudioInput, VoiceBubble, TeacherContext, LessonContext, TopicVoiceContext, type Clip } from "@/components/topic/lesson-audio"
 
@@ -9,7 +10,7 @@ import Link from "@/components/common/link"
 import { usePathname } from "@/lib/router/navigation"
 import {
   ChevronRight, ImagePlus, X,
-  Flag,
+  Flag, Languages,
   LogIn,
   MessageCircle, Plus,
   ThumbsUp,
@@ -73,6 +74,17 @@ function commentContent(comment: Comment, size: "normal" | "small" = "normal") {
   }
 
   return <HtmlImagePreview html={comment.content} className={className} />
+}
+
+function CommentTranslateButton({comment,owner,small=false}:{comment:Comment;owner?:string;small?:boolean}) {
+  const tr=usePortalText()
+  const [open,setOpen]=React.useState(false)
+  if(!owner || !comment.content?.trim() || (comment.voiceUrl && comment.content==="语音回复") || (comment.imageList?.length && comment.content==="图片回复")) return null
+  return <>
+    <button type="button" className={cn("flex min-h-8 items-center gap-1 text-muted-foreground hover:text-primary",small?"text-xs":"text-[13px]")}
+      onClick={()=>setOpen(true)}><Languages className={small?"size-3":"size-3.5"}/>{tr("翻译")}</button>
+    {open && <TopicTranslation topic={comment.contentType==="text"?{title:comment.content}:{content:comment.content}} owner={owner} label={tr("翻译评论")} close={()=>setOpen(false)}/>}
+  </>
 }
 
 function CommentImages({
@@ -608,6 +620,7 @@ function CommentSubList({
                     <span>{t("component.comment.subList.delete")}</span>
                   </button>
                 ) : null}
+                <CommentTranslateButton comment={comment} owner={currentUser?.id} small/>
                 {currentUser?.id !== comment.user.id ? (
                   <button
                     type="button"
@@ -939,6 +952,7 @@ function CommentItem({
                 <span>{t("component.comment.list.delete")}</span>
               </button>
             ) : null}
+            <CommentTranslateButton comment={comment} owner={currentUser?.id}/>
             {currentUser?.id !== comment.user.id ? (
               <button
                 type="button"
@@ -1240,4 +1254,3 @@ export function CommentSection({
     </section>
   )
 }
-
