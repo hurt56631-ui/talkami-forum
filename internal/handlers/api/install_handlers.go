@@ -73,6 +73,7 @@ func InstallInstall(ctx *gin.Context) {
 		return
 	}
 
+	StartDirectRetention()
 	ginx.WriteJSON(ctx, true)
 
 }
