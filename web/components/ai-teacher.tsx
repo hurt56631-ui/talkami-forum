@@ -1,3 +1,4 @@
+import { speechQueue } from "./teacher-speech"
 import { useEffect, useRef, useState, type RefObject } from "react"
 import {
   ArrowLeft,
@@ -77,6 +78,13 @@ export default function Teacher({
     [burmese, setLang] = useState(false)
   const [ready, loaded] = useState(!owner),
     [local, setLocal] = useState(false)
+  const [query, search] = useState("")
+  const [starred, filterStars] = useState(false)
+  const idle = useRef<Worker | null>(null)
+  function releaseVoice() {
+    idle.current?.terminate()
+    idle.current = null
+  }
   const run = useRef<AbortController | null>(null),
     stop = useRef(() => {}),
     scroll = useRef<HTMLDivElement>(null)
@@ -109,6 +117,7 @@ export default function Teacher({
     let dead = false
     const hide = () => {
       if (document.hidden) {
+        releaseVoice()
         calling(false)
         cancel()
       }
@@ -145,6 +154,7 @@ export default function Teacher({
       dead = true
       document.removeEventListener("visibilitychange", hide)
       run.current?.abort()
+      releaseVoice()
       database.current?.close()
     }
   }, [owner])
@@ -181,6 +191,7 @@ export default function Teacher({
     const signal = begin("load")
     try {
       const text = await microphone(
+        idle,
         signal,
         burmese,
         auto,
@@ -204,33 +215,15 @@ export default function Teacher({
       }
     }
   }
-  async function play(text: string, resume?: Line[]) {
+  const voiceError = t("朗读失败，请检查学习页语音设置", "အသံဆက်တင် စစ်ပါ")
+  async function play(text: string) {
     const signal = begin("speak")
-    try {
-      const engine = learning().TalkamiLibreTTS
-      engine.unlock()
-      const chinese =
-        text
-          .split(/\n/)
-          .filter((x) => /[\u3400-\u9fff]/.test(x))
-          .join("。") || text
-      for (const sentence of chinese
-        .replace(/[*#`]/g, "")
-        .match(/[^。！？!?]{1,160}[。！？!?]?/g) || []) {
-        const audio = engine.play(sentence)
-        signal.addEventListener("abort", audio.cancel, { once: true })
-        const ok = await audio.done
-        signal.removeEventListener("abort", audio.cancel)
-        if (signal.aborted) return
-        if (!ok) throw Error()
-      }
+    const engine = learning().TalkamiLibreTTS
+    engine.unlock()
+    const ok = await speechQueue(engine, signal, () => {}).finish(text)
+    if (!signal.aborted) {
       cancel()
-      if (resume) void listen(true, resume)
-    } catch {
-      if (!signal.aborted) {
-        cancel()
-        warn(t("朗读失败，请检查学习页语音设置", "အသံဆက်တင် စစ်ပါ"))
-      }
+      if (!ok) warn(voiceError)
     }
   }
   async function ask(input: string, history = lines, auto = false) {
@@ -267,12 +260,18 @@ export default function Teacher({
       const config = api.base
         ? api
         : { base: chat.gateway, model: chat.model, key: "" }
+      const voice = auto
+        ? speechQueue(learning().TalkamiLibreTTS, signal, () => status("speak"))
+        : null
       const result = await chat.request(
         { ...config, custom: !!api.base, stream: true },
         messages,
         signal,
         (v) => {
-          if (!signal.aborted) preview(v)
+          if (!signal.aborted) {
+            preview(v)
+            voice?.push(v)
+          }
         }
       )
       if (signal.aborted) return
@@ -281,9 +280,14 @@ export default function Teacher({
         { role: "assistant", content: result.text, provider: api.base },
       ]
       update(answer)
+      preview("")
+      clearTimeout(timeout)
+      const spoken = voice ? await voice.finish(result.text) : true
+      if (signal.aborted) return
       cancel()
       if (result.incomplete) warn(t("回答被截断，可继续提问", "အဖြေမပြီးသေးပါ"))
-      else if (auto) void play(result.text, answer)
+      else if (!spoken) warn(voiceError)
+      else if (auto) void listen(true, answer)
     } catch {
       if (!signal.aborted) {
         cancel()
@@ -318,6 +322,19 @@ export default function Teacher({
       <Sparkles size={call ? 52 : 28} />
     </span>
   )
+  const matches =
+    panel === "history"
+      ? threads
+          .map((thread) => ({
+            thread,
+            hit: thread.lines.find(
+              (m) =>
+                (!starred || m.star) &&
+                m.content.toLowerCase().includes(query.trim().toLowerCase())
+            ),
+          }))
+          .filter((x) => x.hit || (!starred && !query.trim()))
+      : []
   const notice = (
     <p className="text-xs leading-6 text-muted-foreground">
       {t(
@@ -382,6 +399,7 @@ export default function Teacher({
               className="rounded-full bg-rose-500 p-5 text-white"
               onClick={() => {
                 cancel()
+                releaseVoice()
                 calling(false)
                 warn("")
               }}
@@ -404,7 +422,11 @@ export default function Teacher({
                   className={icon}
                   disabled={!ready || !!phase}
                   aria-label={t("历史", "မှတ်တမ်း")}
-                  onClick={() => show("history")}
+                  onClick={() => {
+                    search("")
+                    filterStars(false)
+                    show("history")
+                  }}
                 >
                   <History size={19} />
                 </button>
@@ -647,7 +669,30 @@ export default function Teacher({
                       ? t("仅此设备", "ဒီစက်မှာသာ")
                       : t("仅本次会话", "ယခုအတွက်သာ")}
                   </h2>
-                  {threads.map((v) => (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="search"
+                      placeholder={t("搜索聊天内容", "စာရှာမယ်")}
+                      className="min-w-0 flex-1 rounded-2xl bg-muted px-4 py-3"
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                    <button
+                      className={icon}
+                      aria-label={t("只看收藏", "သိမ်းထားတာပဲကြည့်မယ်")}
+                      aria-pressed={starred}
+                      onClick={() => filterStars(!starred)}
+                    >
+                      <Bookmark
+                        size={19}
+                        fill={starred ? "currentColor" : "none"}
+                      />
+                    </button>
+                  </div>
+                  {matches.length === 0 && (
+                    <p>{t("暂无匹配记录", "မှတ်တမ်း မတွေ့ပါ")}</p>
+                  )}
+                  {matches.map(({ thread: v, hit }) => (
                     <div className="flex items-center gap-2" key={v.id}>
                       <button
                         className="flex-1 truncate text-left"
@@ -659,7 +704,7 @@ export default function Teacher({
                         }
                       >
                         {v.lines.some((m) => m.star) && "★ "}
-                        {v.lines[0]?.content || title}
+                        {hit?.content || title}
                       </button>
                       <button
                         className={icon}

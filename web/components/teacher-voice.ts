@@ -1,5 +1,6 @@
 // Use the translator's TinyASR worker and its shared model cache.
 export function microphone(
+  idle: { current: Worker | null },
   signal: AbortSignal,
   myanmar: boolean,
   handsFree: boolean,
@@ -9,18 +10,23 @@ export function microphone(
   return new Promise<string>((resolve, reject) => {
     const file = myanmar ? "my" : "zh",
       lang = myanmar ? "my" : "zh-Hans"
-    const worker = new Worker(
-      new URL("./tiny-asr.worker.js", import.meta.url),
-      { type: "module" }
-    )
+    const worker =
+      idle.current ??
+      new Worker(new URL("./tiny-asr.worker.js", import.meta.url), {
+        type: "module",
+      })
+    idle.current = null
     let stream: MediaStream | undefined,
       ctx: AudioContext | undefined,
       timer = 0,
       closed = false
-    function cleanup() {
+    function cleanup(reuse = false) {
       closed = true
       signal.removeEventListener("abort", fail)
-      worker.terminate()
+      worker.onmessage = null
+      worker.onerror = null
+      if (reuse && handsFree) idle.current = worker
+      else worker.terminate()
       clearInterval(timer)
       stream?.getTracks().forEach((t) => t.stop())
       void ctx?.close()
@@ -35,7 +41,7 @@ export function microphone(
       if (data.error) return fail()
       if (data.progress) return status(data.progress)
       if ("text" in data) {
-        cleanup()
+        cleanup(true)
         resolve(data.text.trim())
         return
       }
