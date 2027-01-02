@@ -1,5 +1,6 @@
 "use client"
 
+import { MessageBar, ReplyStrip } from "@/components/message-bar"
 import { AudioInput, VoiceBubble, TeacherContext, LessonContext, TopicVoiceContext, type Clip } from "@/components/topic/lesson-audio"
 
 import * as React from "react"
@@ -9,7 +10,7 @@ import {
   ChevronRight, ImagePlus, X,
   Flag,
   LogIn,
-  MessageCircle, Send,
+  MessageCircle, Plus,
   ThumbsUp,
   Trash2,
 } from "lucide-react"
@@ -130,7 +131,11 @@ function useCommentActions() {
 
 function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{value:ReplyValue;onText:(v:string)=>void;onVoice:(v?:Clip)=>void;onImages:(v:ImageInfo[])=>void;busy:boolean;onBusy:(v:boolean)=>void;onSubmit:()=>void}) {
   const tr=usePortalText()
-  const teacher=userCanTeach(useCurrentUser())
+  const user=useCurrentUser()
+  const teacher=userCanTeach(user)
+  const [more,setMore]=React.useState(false)
+  const [recording,setRecording]=React.useState(false)
+  const [audioUpload,setAudioUpload]=React.useState(false)
   const {catchError}=useToastActions()
   const imageInput=React.useRef<HTMLInputElement>(null)
   const [uploading,setUploading]=React.useState(false)
@@ -145,19 +150,33 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
       }
     } catch(error){catchError(error)} finally{setUploading(false)}
   }
-  return <div className="rounded-[26px] border border-border/60 chat-glass shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+  const locked=busy||uploading||audioUpload
+  return <>
     {!!value.imageList.length && <div className="flex flex-wrap gap-2 px-2 py-2">{value.imageList.map((image,i)=><div key={i} className="relative"><img src={imageSrc(image)} alt="" className="size-14 rounded-lg object-cover"/><button type="button" disabled={uploading||busy} aria-label={tr("移除图片")} onClick={()=>onImages(value.imageList.filter((_,index)=>index!==i))} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-background border"><X size={13}/></button></div>)}</div>}
-    <div className="flex flex-wrap items-end gap-1">
-      <AudioInput lesson={teacher} allowRecording recordOnly={!teacher} compact disabled={uploading} value={value.voice} onChange={onVoice} onBusy={onBusy}/>
-      {teacher && <><input hidden ref={imageInput} type="file" accept="image/*" multiple onChange={e=>{void addImages(e.target.files);e.target.value=""}}/><button type="button" disabled={busy||uploading||value.imageList.length>=9} aria-label={tr("添加图片")} title={tr("添加图片")} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted disabled:opacity-40" onClick={()=>imageInput.current?.click()}><ImagePlus size={20}/></button></>}
-      <textarea aria-label={tr("回复内容")} placeholder={tr("说点什么…")} rows={1} value={value.content} maxLength={5000}
-        className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
-        onChange={e=>{onText(e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(112,e.target.scrollHeight)+"px"}}/>
-      <button type="button" aria-label={tr("发送回复")} disabled={busy||uploading||(!value.content.trim()&&!value.voice&&!value.imageList.length)} onClick={onSubmit}
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>
-    </div>
+    {value.voice && <div className="mb-2 flex items-center gap-2 rounded-xl bg-background">
+      <VoiceBubble src={value.voice.url}/>
+      <button type="button" aria-label={tr("移除附件")} className="grid size-10 place-items-center" disabled={busy} onClick={()=>onVoice()}><X size={16}/></button>
+    </div>}
+    {teacher && more && <div className="mb-2 flex items-center gap-3 rounded-2xl bg-background px-3 py-1 shadow-sm">
+      <input hidden ref={imageInput} type="file" accept="image/*" multiple
+        onChange={e=>{void addImages(e.target.files);e.target.value=""}}/>
+      <button type="button" disabled={locked||value.imageList.length>=9} aria-label={tr("添加图片")}
+        className="grid size-10 place-items-center rounded-full hover:bg-muted disabled:opacity-40"
+        onClick={()=>imageInput.current?.click()}><ImagePlus size={20}/></button>
+      {!value.voice && <AudioInput lesson compact disabled={locked} onBusy={setAudioUpload}
+        onChange={voice=>{onVoice(voice);setMore(false)}}/>}
+    </div>}
     {uploading&&<p role="status" className="px-3 text-xs text-muted-foreground">{tr("正在上传图片…")}</p>}
-  </div>
+    <MessageBar owner={String(user?.id||"")} text={value.content} onText={onText} maxLength={5000}
+      disabled={busy&&!recording} pending={uploading||audioUpload} recording={recording}
+      onRecording={active=>{setRecording(active);onBusy(active);if(active)setMore(false)}}
+      onVoice={onVoice} hasAttachment={!!value.voice||!!value.imageList.length}
+      onSend={()=>{setMore(false);onSubmit()}}
+      extras={teacher && <button type="button" aria-label={tr("更多设置")} aria-expanded={more} disabled={locked}
+        className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted" onClick={()=>setMore(!more)}>
+        {more?<X size={19}/>:<Plus size={21}/>}
+      </button>}/>
+  </>
 }
 
 type ReplyTarget = { parentId: number; recipient: Comment; quoteId?: number }
@@ -199,7 +218,19 @@ function CommentInput({
       if (spacer.current) spacer.current.style.height = bar.offsetHeight + "px"
     })
     observer.observe(bar)
-    return () => observer.disconnect()
+    const view = window.visualViewport
+    const align = () => {
+      const inset = view && view.scale===1 ? Math.max(0,window.innerHeight-view.height-view.offsetTop) : 0
+      bar.style.bottom = inset+"px"
+    }
+    align()
+    view?.addEventListener("resize",align)
+    view?.addEventListener("scroll",align)
+    return () => {
+      observer.disconnect()
+      view?.removeEventListener("resize",align)
+      view?.removeEventListener("scroll",align)
+    }
   }, [])
   React.useEffect(() => {
     if (target) dock.current?.querySelector("textarea")?.focus({preventScroll:true})
@@ -249,11 +280,8 @@ function CommentInput({
   }
 
   if(topicVoice) return <div ref={spacer} className="order-last min-h-16">
-    <div ref={dock} className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl px-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-      {target && <div className="chat-glass mx-3 flex items-center gap-2 rounded-t-xl px-3 text-sm">
-        <span className="flex-1 truncate">{t("component.comment.subList.replyTo")} {target.recipient.user.nickname || target.recipient.user.username || target.recipient.user.id}</span>
-        <button type="button" className="p-2" disabled={sending} onClick={cancel} aria-label={t("component.comment.list.cancelReply")}><X size={18}/></button>
-      </div>}
+    <div ref={dock} className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
+      {target && <ReplyStrip label={String(target.recipient.user.nickname || target.recipient.user.username || target.recipient.user.id)} disabled={sending} cancel={cancel}/>}
       <fieldset disabled={sending} className="min-w-0"><TopicReplyBar value={{content,imageList,voice}} onText={setContent} onVoice={setVoice} onImages={setImageList} busy={busy||sending} onBusy={setBusy} onSubmit={()=>void create()}/></fieldset>
     </div>
   </div>
