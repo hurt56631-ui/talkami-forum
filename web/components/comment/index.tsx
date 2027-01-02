@@ -154,10 +154,6 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
   const locked=busy||uploading||audioUpload
   return <>
     {!!value.imageList.length && <div className="flex flex-wrap gap-2 px-2 py-2">{value.imageList.map((image,i)=><div key={i} className="relative"><img src={imageSrc(image)} alt="" className="size-14 rounded-lg object-cover"/><button type="button" disabled={uploading||busy} aria-label={tr("移除图片")} onClick={()=>onImages(value.imageList.filter((_,index)=>index!==i))} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-background border"><X size={13}/></button></div>)}</div>}
-    {value.voice && <div className="mb-2 flex items-center gap-2 rounded-xl bg-background">
-      <VoiceBubble src={value.voice.url}/>
-      <button type="button" aria-label={tr("移除附件")} className="grid size-10 place-items-center" disabled={busy} onClick={()=>onVoice()}><X size={16}/></button>
-    </div>}
     {teacher && more && <div className="mb-2 flex items-center gap-3 rounded-2xl bg-background px-3 py-1 shadow-sm">
       <input hidden ref={imageInput} type="file" accept="image/*" multiple
         onChange={e=>{void addImages(e.target.files);e.target.value=""}}/>
@@ -171,6 +167,10 @@ function TopicReplyBar({value,onText,onVoice,onImages,busy,onBusy,onSubmit}:{val
     <MessageBar owner={String(user?.id||"")} text={value.content} onText={onText} maxLength={5000}
       disabled={busy&&!recording} pending={uploading||audioUpload} recording={recording}
       onRecording={active=>{setRecording(active);onBusy(active);if(active)setMore(false)}}
+      attachmentPreview={value.voice && <div className="flex items-center gap-2">
+      <VoiceBubble src={value.voice.url}/>
+      <button type="button" aria-label={tr("移除附件")} className="grid size-10 place-items-center" disabled={busy} onClick={()=>onVoice()}><X size={16}/></button>
+    </div>}
       onVoice={onVoice} hasAttachment={!!value.voice||!!value.imageList.length}
       onSend={()=>{setMore(false);onSubmit()}}
       extras={teacher && <button type="button" aria-label={tr("更多设置")} aria-expanded={more} disabled={locked}

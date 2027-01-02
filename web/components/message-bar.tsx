@@ -45,11 +45,12 @@ type BarProps = {
   pending:boolean
   offline?:boolean
   extras?:React.ReactNode
+  attachmentPreview?:React.ReactNode
   maxLength?:number
 }
 
 export function MessageBar({owner,text,onText,onSend,onLocal,onVoice,recording,onRecording,
-  hasAttachment,disabled,pending,offline,extras,maxLength=2000}:BarProps) {
+  hasAttachment,disabled,pending,offline,extras,attachmentPreview,maxLength=2000}:BarProps) {
   const tr=usePortalText()
   const input=React.useRef<HTMLTextAreaElement>(null)
   const [settings,setSettings]=React.useState(false)
@@ -83,8 +84,9 @@ export function MessageBar({owner,text,onText,onSend,onLocal,onVoice,recording,o
   return <>
     {error && <p role="alert" className="mb-1 rounded-lg bg-background/90 p-1 text-sm text-rose-600">{error}</p>}
     <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 chat-glass shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
+      {attachmentPreview&&<div className="w-full px-1">{attachmentPreview}</div>}
       <textarea ref={input} rows={1} disabled={disabled} maxLength={maxLength} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
-        className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
+        className={"min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none "+(recording?"hidden":"")}
         onChange={e=>onText(e.target.value)}
         onKeyDown={e=>{
           if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){
@@ -92,9 +94,9 @@ export function MessageBar({owner,text,onText,onSend,onLocal,onVoice,recording,o
             if(ready&&!locked)onSend()
           }
         }}/>
-      {extras}
+      {!recording&&extras}
       {settings && <TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
-      <button {...hold} type="button" aria-label={tr("翻译草稿")} className={icon} disabled={disabled||translating||recording} onClick={translate}><Languages size={19}/></button>
+      <button {...hold} type="button" aria-label={tr("翻译草稿")} className={icon+(recording?" hidden":"")} disabled={disabled||translating||recording} onClick={translate}><Languages size={19}/></button>
       {(!ready||recording) ? <AudioInput compact recordOnly disabled={disabled||pending||translating}
         onChange={onVoice||(()=>{})} onBusy={onRecording} onLocal={onLocal}/> :
         <button type="button" aria-label={tr("发送")} onClick={onSend} disabled={locked||offline}

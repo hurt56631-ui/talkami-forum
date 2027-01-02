@@ -1,6 +1,7 @@
+import { shapeOf } from "@/components/topic/voice-wave"
 import { VoiceBubble } from "@/components/topic/lesson-audio"
 import { DirectMedia } from "@/components/direct-media"
-import { cached,cacheToken,clearDirectCache,forgetPeer,localDeadline,persist } from "@/lib/direct-cache"
+import { cached,cacheToken,clearDirectCache,forgetPeer,localDeadline,mediaAge,persist } from "@/lib/direct-cache"
 import { MessageBar, ReplyStrip, useHold } from "@/components/message-bar"
 import { TranslationSettings, translateText, preferredTarget, translationVersion } from "@/components/translation"
 import { ChatBackgroundSettings, useChatBackground } from "@/components/chat-background"
@@ -633,6 +634,7 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
   const [sending,setSending]=React.useState(false)
   const sendLock=React.useRef(false)
   const attemptRef=React.useRef<SendAttempt|undefined>(undefined)
+  const attemptTime=React.useRef(0)
   React.useEffect(()=>rememberDraft(owner,peer,text),[owner,peer,text])
   const [error,setError]=React.useState("")
   const restricted = rejected || remaining === 0
@@ -660,12 +662,17 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
     const original=text
     try {
       const attempt={...prepareSend(attemptRef.current?.replyId===reply?.id?attemptRef.current:undefined,original.trim(),file),replyId:reply?.id}
+      const retrying=attemptRef.current?.id===attempt.id
+      if(!retrying)attemptTime.current=Date.now()
       attemptRef.current=attempt
       const form=new FormData()
       form.append("text",attempt.text)
       if(attempt.replyId)form.append("replyId",String(attempt.replyId))
       if(attempt.file)form.append("file",attempt.file,"message")
-      await post(owner,"send",peer,form,ctrl.signal,attempt.id)
+      const token=cacheToken()
+      const sentAt=attemptTime.current
+      const result=await post<{id:number}>(owner,"send",peer,form,ctrl.signal,attempt.id)
+      if(attempt.file&&result.id>0)void persist(owner,peer,"media:"+result.id,attempt.file,sentAt+mediaAge,token)
       attemptRef.current=undefined
       if(cacheOwner===owner&&drafts.get(peer)===original)rememberDraft(owner,peer,"")
       clearReply();setText("");setFile(undefined)
@@ -680,12 +687,12 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
     {remaining !== undefined && remaining >= 0 && <p className="mx-auto mb-1 w-fit rounded-xl bg-background/90 px-3 text-center text-xs text-muted-foreground">{rejected ? tr("对方不接收陌生人消息") : remaining ? tr("还可发送{n}条，对方回复后可继续",{n:remaining}) : tr("请等待对方回复后继续聊天")}</p>}
     {!online && <p role="status" className="mb-1 rounded-lg bg-background/90 p-1 text-xs text-muted-foreground">{tr("网络未连接，草稿已保留")}</p>}
     {error && <p role="alert" className="mb-1 rounded-lg bg-background/90 p-1 text-sm text-rose-600">{error}</p>}
-    {file && preview && <div className="mb-2 flex items-center gap-2">
-      <VoiceBubble key={preview} src={preview}/>
-      <button aria-label={tr("移除附件")} className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
-    </div>}
     <MessageBar owner={owner} text={text} onText={value=>{setText(value);rememberDraft(owner,peer,value)}}
       disabled={sending||restricted} pending={textBusy} offline={!online} recording={busy} onRecording={setBusy}
+      attachmentPreview={file && preview && <div className="flex items-center gap-2">
+      <VoiceBubble key={preview} src={preview} shape={shapeOf(file)}/>
+      <button aria-label={tr("移除附件")} className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
+    </div>}
       onLocal={setFile} hasAttachment={!!file} onSend={send}/>
   </div>
 }
