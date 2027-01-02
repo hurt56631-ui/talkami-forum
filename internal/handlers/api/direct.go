@@ -246,7 +246,7 @@ func dmMedia(c *gin.Context) {
  me:=common.GetCurrentUser(c).Id
  id,_:=strconv.ParseInt(c.Param("id"),10,64)
  var n models.DirectNote
- if id<1 || sqls.DB().WithContext(c.Request.Context()).Table("t_direct_note n").Select("n.media,n.mime").Joins("JOIN t_direct_thread t ON t.owner=? AND t.peer=CASE WHEN n.sender=? THEN n.recipient ELSE n.sender END",me,me).Where("n.id=? AND n.id>t.cleared AND n.recalled=0 AND ((n.sender=? AND n.sender_hidden=0) OR (n.recipient=? AND n.recipient_hidden=0))",id,me,me).Take(&n).Error!=nil || n.Media=="" {
+ if id<1 || sqls.DB().WithContext(c.Request.Context()).Table("t_direct_note n").Select("n.media,n.mime").Joins("JOIN t_direct_thread t ON t.owner=? AND t.peer=CASE WHEN n.sender=? THEN n.recipient ELSE n.sender END",me,me).Where("n.id=? AND n.id>t.cleared AND n.recalled=0 AND ((n.sender=? AND n.sender_hidden=0) OR (n.recipient=? AND n.recipient_hidden=0))",id,me,me).Where("n.sent > ?",time.Now().Add(-dmMediaLife).UnixMilli()).Take(&n).Error!=nil || n.Media=="" {
   c.Status(404);return
  }
  c.Header("X-Content-Type-Options","nosniff")
@@ -317,19 +317,21 @@ func dmStrangerState(tx *gorm.DB, me, peer int64) (remaining int, rejected bool,
  pair:=dmPair(me,peer)
  var state struct {
   Remaining int
+  Replied bool
   Rejected bool
  }
  // Bound both probes even for very long threads. Keep the caller's
  // transaction so sends still check permissions under the thread locks.
  err=tx.Raw(`SELECT CASE WHEN EXISTS (
    SELECT 1 FROM t_direct_note WHERE pair=? AND sender=?
-  ) THEN -1 ELSE 3 - (SELECT COUNT(*) FROM (
+  ) OR EXISTS (SELECT 1 FROM t_direct_thread WHERE owner=? AND peer=? AND expired_sent>0) THEN 1 ELSE 0 END AS replied, 3 - COALESCE((SELECT expired_sent FROM t_direct_thread WHERE owner=? AND peer=?),0) - (SELECT COUNT(*) FROM (
    SELECT id FROM t_direct_note WHERE pair=? AND sender=? LIMIT 3
-  ) AS sent) END AS remaining,
+  ) AS sent) AS remaining,
   COALESCE((SELECT reject_strangers FROM t_partner_profile WHERE user_id=?),0) AS rejected`,
-  pair,peer,pair,me,peer).Scan(&state).Error
+  pair,peer,peer,me,me,peer,pair,me,peer).Scan(&state).Error
  if err!=nil {return 0,false,err}
- return state.Remaining,state.Remaining>=0 && state.Rejected,nil
+ if state.Replied {return -1,false,nil}
+ return max(0,state.Remaining),state.Rejected,nil
 }
 
 func dmCheckStranger(remaining int, rejected bool, text string, recent int64) error {

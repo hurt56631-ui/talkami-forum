@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bbs-go/internal/handlers/api"
 	"bbs-go/internal/install"
 	"bbs-go/internal/pkg/config"
 
@@ -19,6 +20,7 @@ func Init() {
 			panic(err)
 		}
 		install.InitOthers()
+		api.StartDirectRetention()
 	} else {
 		if _, err := install.EnsureSetupToken(); err != nil {
 			panic(err)

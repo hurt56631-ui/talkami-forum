@@ -15,11 +15,12 @@ type DirectNote struct {
 	Body string `gorm:"type:text"`
 	Media string `gorm:"size:80"`
 	Mime string `gorm:"size:64"`
-	Sent int64 `gorm:"index:idx_dm_sender,priority:2"`
+	Sent int64 `gorm:"index:idx_dm_sender,priority:2;index:idx_dm_expire"`
 }
 
 // One row per participant, including an independent block setting.
 type DirectThread struct {
+ ExpiredSent int `gorm:"not null;default:0" json:"-"` // Capped at three to preserve stranger limits without storing content.
  Remark string `gorm:"size:60;not null;default:''"`
  Pinned bool `gorm:"not null;default:false"`
  Muted bool `gorm:"not null;default:false"`
