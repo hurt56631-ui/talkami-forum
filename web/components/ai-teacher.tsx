@@ -1,3 +1,4 @@
+import { TeacherCall, CallReview } from "./teacher-call"
 import { TeacherAnswer } from "./teacher-answer"
 import * as chat from "./teacher-chat"
 import {
@@ -20,7 +21,6 @@ import {
   History,
   Mic,
   Phone,
-  PhoneOff,
   Plus,
   RefreshCw,
   Sparkles,
@@ -45,7 +45,12 @@ type Learning = Window & {
   teacherCourses?(): Course[]
   TalkamiLibreTTS: {
     unlock(): void
-    play(text: string): { done: Promise<boolean>; cancel: () => void }
+    play(
+      text: string,
+      recording?: undefined,
+      media?: undefined,
+      rate?: number
+    ): { done: Promise<boolean>; cancel: () => void }
   }
 }
 const pill =
@@ -165,6 +170,44 @@ export default function Teacher({
   }
   const [query, search] = useState("")
   const [starred, filterStars] = useState(false)
+  const [session, setSession] = useState({ start: 0, index: 0, end: 0 })
+  const [muted, mute] = useState(false)
+  const micOff = useRef(false)
+  const speed = useRef(-20)
+  const [, rerenderSpeed] = useState(-20)
+  const bars = useRef<HTMLDivElement | null>(null)
+  function meter(rms: number) {
+    const nodes = bars.current?.children
+    if (!nodes) return
+    for (let i = 0; i < nodes.length; i++) {
+      const bar = nodes[i] as HTMLElement
+      bar.style.height =
+        rms < 0
+          ? "3px"
+          : (nodes[i + 1] as HTMLElement | undefined)?.style.height ||
+            Math.round(3 + 27 * Math.min(1, rms * 8)) + "px"
+    }
+  }
+  function endCall() {
+    cancel()
+    releaseVoice()
+    calling(false)
+    warn("")
+    setSession((v) => ({ ...v, end: Date.now() }))
+    if (lines.length > session.index) show("review")
+  }
+  function toggleMic() {
+    micOff.current = !micOff.current
+    mute(micOff.current)
+    if (
+      ["listen", "recognize", "load"].includes(phase) ||
+      phase.endsWith("%") ||
+      phase.endsWith("MB")
+    )
+      cancel()
+    if (!micOff.current && !["think", "speak"].includes(phase))
+      void listen(true)
+  }
   const idle = useRef<Worker | null>(null)
   function releaseVoice() {
     idle.current?.terminate()
@@ -184,6 +227,7 @@ export default function Teacher({
   }
   const label = labels[phase] || phase
   function cancel() {
+    meter(-1)
     run.current?.abort()
     run.current = null
     status("")
@@ -269,6 +313,7 @@ export default function Teacher({
     save((old) => [{ ...old[0], lines: next }, ...old.slice(1)])
   }
   async function listen(auto: boolean, history = lines, repeat = false) {
+    if (auto && micOff.current) return
     if (!window.isSecureContext) {
       warn(t("麦克风需要 HTTPS", "မိုက်သုံးဖို့ HTTPS လိုပါတယ်"))
       return
@@ -287,7 +332,8 @@ export default function Teacher({
         repeat ? false : burmese,
         auto,
         status,
-        (f) => (stop.current = f)
+        (f) => (stop.current = f),
+        auto ? meter : undefined
       )
       if (signal.aborted) return
       if (!text) throw Error()
@@ -362,8 +408,18 @@ export default function Teacher({
         ? api
         : { base: chat.gateway, model: api.model || chat.model, key: "" }
       const voice = auto
-        ? speechQueue(learning()!.TalkamiLibreTTS, signal, () =>
-            status("speak")
+        ? speechQueue(
+            {
+              play: (sentence) =>
+                learning()!.TalkamiLibreTTS.play(
+                  sentence,
+                  undefined,
+                  undefined,
+                  speed.current
+                ),
+            },
+            signal,
+            () => status("speak")
           )
         : null
       const result = await chat.request(
@@ -479,11 +535,13 @@ export default function Teacher({
   const failure = (
     <div role="status" className="text-center text-sm text-orange-600">
       {error}
-      {!phase && lines.at(-1)?.role === "user" && (
-        <button className="p-2 text-indigo-500" onClick={() => void retry()}>
-          {t("重新回答", "ပြန်ဖြေပါ")}
-        </button>
-      )}
+      {!phase &&
+        (!call || lines.length > session.index) &&
+        lines.at(-1)?.role === "user" && (
+          <button className="p-2 text-indigo-500" onClick={() => void retry()}>
+            {t("重新回答", "ပြန်ဖြေပါ")}
+          </button>
+        )}
     </div>
   )
   return (
@@ -496,45 +554,29 @@ export default function Teacher({
     >
       <div className="mx-auto flex h-full max-w-3xl flex-col px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         {call ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-evenly gap-3 text-center">
-            <b>{title}</b>
-            <button
-              aria-label={t("打断并说话", "စကားပြောမယ်")}
-              onClick={() =>
-                phase === "listen" ? stop.current() : void listen(true)
-              }
-            >
-              {orb}
-            </button>
-            <p>{label || t("点击圆球说话", "စကားပြောဖို့ နှိပ်ပါ")}</p>
-            <div
-              ref={scroll}
-              className="max-h-[32%] overflow-y-auto text-lg leading-loose [overflow-wrap:anywhere] whitespace-pre-wrap"
-            >
-              {lines.slice(-2).map((m, i) => (
-                <p
-                  className={m.role === "user" ? "text-muted-foreground" : ""}
-                  key={i}
-                >
-                  {m.content}
-                </p>
-              ))}
-              {partial}
-            </div>
-            {failure}
-            <button
-              aria-label={t("挂断", "ဖုန်းချမယ်")}
-              className="rounded-full bg-rose-500 p-5 text-white"
-              onClick={() => {
-                cancel()
-                releaseVoice()
-                calling(false)
-                warn("")
-              }}
-            >
-              <PhoneOff />
-            </button>
-          </div>
+          <TeacherCall
+            title={title}
+            start={session.start}
+            lines={lines.slice(session.index)}
+            partial={partial}
+            muted={muted}
+            toggle={toggleMic}
+            caption={label}
+            rate={speed.current}
+            setRate={(n) => {
+              speed.current = n
+              rerenderSpeed(n)
+            }}
+            orb={orb}
+            interrupt={() =>
+              phase === "listen" ? stop.current() : void listen(true)
+            }
+            finish={endCall}
+            bars={bars}
+            scroll={scroll}
+            failure={failure}
+            listening={phase === "listen"}
+          />
         ) : (
           <>
             <header className="flex items-center justify-between gap-2">
@@ -878,7 +920,21 @@ export default function Teacher({
               >
                 <X />
               </button>
-              {panel === "actions" && selected !== null && lines[selected] ? (
+              {panel === "review" ? (
+                <CallReview
+                  start={session.start}
+                  end={session.end}
+                  lines={lines.slice(session.index)}
+                  practice={(x) => {
+                    write(
+                      (d) => d + (d ? "\n" : "") + "请陪我练习「" + x + "」"
+                    )
+                    dismiss()
+                  }}
+                />
+              ) : panel === "actions" &&
+                selected !== null &&
+                lines[selected] ? (
                 <div className="grid gap-2 text-left [&_button]:rounded-2xl [&_button]:bg-muted [&_button]:p-3">
                   <button
                     onClick={() => {
@@ -1150,7 +1206,7 @@ export default function Teacher({
                   {notice}
                   <p>
                     {t(
-                      "首次使用会下载语音包。停顿后自动发送，点圆球打断老师。",
+                      "首次使用会下载语音包。停顿后识别并发送，点圆球可打断老师。静音会丢弃当前录音，语速从下一句生效。",
                       "အသံဖိုင် ဒေါင်းပါမယ်။ ခဏရပ်ရင် စာပို့မယ်။ ဆရာကို ဖြတ်ပြောဖို့ စက်ဝိုင်းကိုနှိပ်ပါ။"
                     )}
                   </p>
@@ -1171,6 +1227,13 @@ export default function Teacher({
                         warn(loadingVoice)
                         return
                       }
+                      setSession({
+                        start: Date.now(),
+                        end: 0,
+                        index: lines.length,
+                      })
+                      micOff.current = false
+                      mute(false)
                       calling(true)
                       void listen(true)
                     }}
