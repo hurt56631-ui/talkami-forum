@@ -391,9 +391,9 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   },[page?.rows])
   React.useEffect(()=>{
     let token=cacheToken()
-    function commit(result:HistoryPage){
+    function commit(result:HistoryPage,unchanged=false){
       const old=pageRef.current
-      if(token===cacheToken()&&atLatest(result.rows,result.last)&&(result.reset||old?.rows!==result.rows)){
+      if(!unchanged&&token===cacheToken()&&atLatest(result.rows,result.last)&&old?.rows!==result.rows){
         let start=Math.max(0,result.rows.length-CHAT_WINDOW_LIMIT)
         for(let i=start;i<result.rows.length;i++)if(localDeadline(result.rows[i])<=Date.now())start=i+1
         const rows=result.rows.slice(start)
@@ -466,7 +466,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       }
       const window=delta&&!replaced?slideHistoryWindow(current?.rows||[],rows,stick?"newer":"older"):{rows,trimmed:false}
       const result={...next,rows:window.rows,more:delta&&!replaced?!!current?.more||(stick&&window.trimmed):next.more}
-      commit(result)
+      commit(result,delta&&!replaced&&!rows.length)
       if(force){jumpRef.current=false;setJumping(false)}
       const latest=atLatest(result.rows,result.last)
       if(stick&&latest)requestAnimationFrame(bottom)

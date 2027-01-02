@@ -24,7 +24,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { apiFetch } from "@/lib/api/client"
 import type { BindInfo, SiteConfig, UserSummary } from "@/lib/api/types"
 import type { TFunction } from "@/lib/i18n"
-import { clearDirectCache } from "@/lib/direct-cache"
+import { clearDirectCache, usedCacheBytes } from "@/lib/direct-cache"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { toast } from "@/lib/toast"
 
@@ -54,6 +54,14 @@ export function AccountSettings({
   bindInfo: { wx?: BindInfo; google?: BindInfo; github?: BindInfo }
 }) {
   const tr=usePortalText()
+  const [bytes,setBytes]=React.useState<number>()
+  React.useEffect(()=>{
+    let live=true
+    const update=()=>{void usedCacheBytes().then(n=>{if(live)setBytes(n)})}
+    update()
+    window.addEventListener("focus",update)
+    return ()=>{live=false;window.removeEventListener("focus",update)}
+  },[initialUser?.id])
   const { t } = useI18n()
   const requiredUser = useRequiredUser()
   const user = initialUser || requiredUser
@@ -149,9 +157,9 @@ export function AccountSettings({
     <>
       <div className="settings m-4">
         <button type="button" className="w-full py-4 text-left font-medium" onClick={async()=>{
-          try{await clearDirectCache();toast.success(tr("聊天缓存已清理"))}
+          try{await clearDirectCache();setBytes(0);toast.success(tr("聊天缓存已清理"))}
           catch{toast.error(tr("清理失败，请重试"))}
-        }}>{tr("清理聊天缓存")} · 100 MB</button>
+        }}>{tr("清理聊天缓存")} · {bytes!=null&&((bytes/1000000).toFixed(2)+" / ")}100 MB</button>
         <SettingsItem
           title={t("user.profile.account.username")}
           value={user.username || ""}

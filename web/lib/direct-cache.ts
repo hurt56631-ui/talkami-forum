@@ -16,7 +16,10 @@ function database() {
     connection = new Promise<IDBDatabase>((resolve, reject) => {
       const req = indexedDB.open("talkami-direct-v1", 1)
       req.onupgradeneeded = () => req.result.createObjectStore("cache")
-      req.onerror = () => reject(req.error)
+      req.onerror = () => {
+        connection = undefined
+        reject(req.error)
+      }
       req.onsuccess = () => {
         const db = req.result
         db.onversionchange = () => {
@@ -29,12 +32,13 @@ function database() {
   return connection
 }
 function transaction<T>(
-  fn: (store: IDBObjectStore, index: Index, done: (value: T) => void) => void
+  fn: (store: IDBObjectStore, index: Index, done: (value: T) => void) => void,
+  mode: IDBTransactionMode = "readwrite"
 ) {
   return database().then(
     (db) =>
       new Promise<T>((resolve, reject) => {
-        const tx = db.transaction("cache", "readwrite"),
+        const tx = db.transaction("cache", mode),
           store = tx.objectStore("cache")
         let result: T
         tx.oncomplete = () => resolve(result)
@@ -151,8 +155,23 @@ export async function cached<T>(
     r.onsuccess = () => {
       if (token === generation) done(r.result)
     }
-  }).catch(() => undefined)
+  }, "readonly").catch(() => undefined)
 }
+export function usedCacheBytes() {
+  const token = generation
+  return transaction<number>((_, m, done) => {
+    if (
+      token !== generation ||
+      !epoch ||
+      m.owner !== account ||
+      m.epoch !== epoch
+    )
+      return
+    const now = Date.now()
+    done(m.entries.reduce((n, e) => n + (e.expires > now ? e.size : 0), 0))
+  }, "readonly").catch(() => undefined)
+}
+
 export function persist(
   owner: string,
   peer: string,
