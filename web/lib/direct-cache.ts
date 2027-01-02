@@ -110,7 +110,7 @@ export function activateCache(owner: string) {
       s.clear()
       m.entries = []
       m.owner = owner
-      m.epoch = crypto.randomUUID()
+      m.epoch = newCacheEpoch()
       channel?.postMessage("changed")
     }
     epoch = m.epoch
@@ -126,7 +126,7 @@ export async function clearDirectCache(logout = false) {
     if (!logout && m.owner !== account) throw Error("account changed")
     s.clear()
     if (!logout) {
-      epoch = crypto.randomUUID()
+      epoch = newCacheEpoch()
       save(s, { owner: account, epoch, entries: [] })
     }
   })
@@ -211,4 +211,11 @@ export function forgetPeer(owner: string, peer: string) {
 type TimedNote = { time: number; mime: string; text: string }
 export function localDeadline(n: TimedNote) {
   return n.time + (n.mime ? mediaAge : textAge)
+}
+
+// Cache generations also run on HTTP test origins, where randomUUID is absent.
+function newCacheEpoch() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("")
 }
