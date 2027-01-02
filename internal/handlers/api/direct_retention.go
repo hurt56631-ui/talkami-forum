@@ -23,16 +23,29 @@ const (
 
 var retentionOnce sync.Once
 
+// Match the Asia/Shanghai deployment even on UTC-only container images.
+var retentionZone = time.FixedZone("UTC+8", 8*60*60)
+
+func nextDirectCleanup(now time.Time) time.Time {
+	local := now.In(retentionZone)
+	next := time.Date(local.Year(), local.Month(), local.Day(), 2, 30, 0, 0, retentionZone)
+	if !next.After(now) {
+		next = next.AddDate(0, 0, 1)
+	}
+	return next
+}
+
 // Start only after the database has been migrated. One worker per server.
 func StartDirectRetention() {
 	retentionOnce.Do(func() {
 		go func() {
 			for {
+				time.Sleep(time.Until(nextDirectCleanup(time.Now())))
 				now := time.Now()
 				if err := purgeDirect(sqls.DB(), dmDir, now, func(id int64) { dmNotify(id, "update") }); err != nil {
-					slog.Error("private message cleanup will retry", "error", err)
+					slog.Error("private message cleanup will retry next night", "error", err)
 				}
-				time.Sleep(5 * time.Minute)
+
 			}
 		}()
 	})

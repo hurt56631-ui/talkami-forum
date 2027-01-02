@@ -88,3 +88,17 @@ func TestDirectRetention(t *testing.T) {
 		t.Fatal(notes)
 	}
 }
+
+func TestNextDirectCleanup(t *testing.T) {
+	target := time.Date(2027, 1, 1, 18, 30, 0, 0, time.UTC)
+	for _, d := range []time.Duration{-23 * time.Hour, -time.Second, 0, time.Second, 23 * time.Hour} {
+		now := target.Add(d)
+		want := target
+		if d >= 0 {
+			want = want.AddDate(0, 0, 1)
+		}
+		if got := nextDirectCleanup(now); !got.Equal(want) {
+			t.Fatalf("after %v: got %v want %v", now, got, want)
+		}
+	}
+}
