@@ -75,7 +75,7 @@ test("one persistent portal nav and hidden child navigation", async()=>{
  assert.match(chrome,/learning-app.html/)
  assert.match(html,/portalSyncHash===current/)
  assert.match(html,/action:'ready'/)
- assert.match(chrome,/display:learning&&!translate\?"block":"none"/)
+ assert.match(chrome,/display:learning&&!teacher&&!translate\?"block":"none"/)
  assert.match(chrome,/event.source!==frame.current\?\.contentWindow/)
  assert.match(nav,/label: "社区"/)
  assert.match(nav,/MessageCircle/)
