@@ -309,7 +309,7 @@ test("learning home renders both collections and preserves resume and tool actio
 test("primary nav, local speech and compact online marks",async()=>{
  const {showPortalNav}=await import("../lib/portal-navigation.ts")
  for(const [path,hash,search] of [["/","#learn",""],["/","#me",""],["/topics","",""],["/partners","",""],["/direct","",""],["/user/messages","",""]])assert.equal(showPortalNav(path,hash,search),true)
- for(const [path,hash,search] of [["/","#practice",""],["/","#words",""],["/","#grammar",""],["/","#phrases",""],["/","#me/saved-words",""],["/","#learn","?view=translate"],["/direct","","?peer=123"],["/partners","","?edit=1"],["/topic/100","",""],["/user/profile","",""],["/reader/","",""]])assert.equal(showPortalNav(path,hash,search),false)
+ for(const [path,hash,search] of [["/","#practice",""],["/","#words",""],["/","#grammar",""],["/","#phrases",""],["/","#me/saved-words",""],["/","#learn","?view=teacher"],["/","#learn","?view=translate"],["/direct","","?peer=123"],["/partners","","?edit=1"],["/topic/100","",""],["/user/profile","",""],["/reader/","",""]])assert.equal(showPortalNav(path,hash,search),false)
  const {readFile}=await import("node:fs/promises")
  const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8")
  const [flag,direct,translator,practice,html,background]=await Promise.all(["components/common/flag-avatar.tsx","app/routes/direct.tsx","components/translator.tsx","learning-static/scene-practice.js","learning-static/index.html","components/chat-background.tsx"].map(read))

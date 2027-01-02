@@ -1,3 +1,4 @@
+import * as chat from "./teacher-chat"
 import {
   coaching,
   compareWords,
@@ -41,17 +42,6 @@ type Thread = { id: number; lines: Line[]; practice?: Practice }
 type Config = { base: string; model: string; key: string }
 type Learning = Window & {
   teacherCourses?(): Course[]
-  loadTeacherChat(): Promise<{
-    endpoint: (s: string) => string
-    gateway: string
-    model: string
-    request: (
-      config: Config & { custom: boolean; stream: boolean },
-      messages: unknown[],
-      signal: AbortSignal,
-      update: (s: string) => void
-    ) => Promise<{ text: string; incomplete: boolean }>
-  }>
   TalkamiLibreTTS: {
     unlock(): void
     play(text: string): { done: Promise<boolean>; cancel: () => void }
@@ -66,15 +56,21 @@ const defaults = { base: "", model: "", key: "" }
 export default function Teacher({
   owner,
   frame,
+  courseReady,
+  slow,
+  retryCourse,
   close,
 }: {
   owner: string
+  courseReady: boolean
+  slow: boolean
+  retryCourse: () => void
   frame: RefObject<HTMLIFrameElement | null>
   close: () => void
 }) {
   const my = useI18n().locale === "my-MM",
     t = (cn: string, mm: string) => (my ? mm : cn)
-  const learning = () => frame.current!.contentWindow as Learning
+  const learning = () => frame.current?.contentWindow as Learning | null
   const [threads, save] = useState<Thread[]>(() => [blank()])
   const [current] = threads,
     lines = current.lines
@@ -88,7 +84,11 @@ export default function Teacher({
     [burmese, setLang] = useState(false)
   const [ready, loaded] = useState(!owner),
     [local, setLocal] = useState(false)
-  const [courses] = useState(() => learning().teacherCourses?.() ?? [])
+  const [courses, setCourses] = useState<Course[]>([])
+  useEffect(() => {
+    if (courseReady) setCourses(learning()?.teacherCourses?.() ?? [])
+  }, [courseReady, frame])
+  const loadingVoice = t("语音还未就绪，请稍后重试", "အသံဝန်ဆောင်မှု မရသေးပါ")
   const [heard, setHeard] = useState("")
   const practice = current.practice ?? {}
   const course =
@@ -226,7 +226,12 @@ export default function Teacher({
       warn(t("麦克风需要 HTTPS", "မိုက်သုံးဖို့ HTTPS လိုပါတယ်"))
       return
     }
-    learning().TalkamiLibreTTS.unlock()
+    const engine = learning()?.TalkamiLibreTTS
+    if (auto && !engine) {
+      warn(loadingVoice)
+      return
+    }
+    engine?.unlock()
     const signal = begin("load")
     try {
       const text = await microphone(
@@ -258,7 +263,12 @@ export default function Teacher({
   const voiceError = t("朗读失败，请检查学习页语音设置", "အသံဆက်တင် စစ်ပါ")
   async function play(text: string) {
     const signal = begin("speak")
-    const engine = learning().TalkamiLibreTTS
+    const engine = learning()?.TalkamiLibreTTS
+    if (!engine) {
+      cancel()
+      warn(loadingVoice)
+      return
+    }
     engine.unlock()
     const ok = await speechQueue(engine, signal, () => {}).finish(text)
     if (!signal.aborted) {
@@ -282,7 +292,6 @@ export default function Teacher({
       }
     }, 90000)
     try {
-      const chat = await learning().loadTeacherChat()
       if (signal.aborted) return
       const system =
         coaching(practice) +
@@ -302,7 +311,9 @@ export default function Teacher({
         ? api
         : { base: chat.gateway, model: chat.model, key: "" }
       const voice = auto
-        ? speechQueue(learning().TalkamiLibreTTS, signal, () => status("speak"))
+        ? speechQueue(learning()!.TalkamiLibreTTS, signal, () =>
+            status("speak")
+          )
         : null
       const result = await chat.request(
         { ...config, custom: !!api.base, stream: true },
@@ -654,6 +665,17 @@ export default function Teacher({
               ))}
               <p className="leading-loose whitespace-pre-wrap">{partial}</p>
             </main>
+            {!courseReady && slow && (
+              <button
+                onClick={retryCourse}
+                className="p-2 text-xs text-indigo-500"
+              >
+                {t(
+                  "学习资源加载较慢，点此重试。文字聊天可用。",
+                  "သင်ခန်းစာ ပြန်ဖွင့်ဖို့ နှိပ်ပါ။ စာပို့လို့ရပါတယ်။"
+                )}
+              </button>
+            )}
             {failure}
             {phase && (
               <p className="text-center text-sm text-indigo-500">{label}</p>
@@ -972,6 +994,19 @@ export default function Teacher({
                     className="w-full rounded-full bg-indigo-500 p-3 text-white"
                     onClick={() => {
                       show("")
+                      if (!window.isSecureContext) {
+                        warn(
+                          t(
+                            "通话需要 HTTPS，文字聊天可用",
+                            "ဖုန်းခေါ်ဖို့ HTTPS လိုပါတယ်"
+                          )
+                        )
+                        return
+                      }
+                      if (!learning()?.TalkamiLibreTTS) {
+                        warn(loadingVoice)
+                        return
+                      }
                       calling(true)
                       void listen(true)
                     }}
@@ -996,7 +1031,6 @@ export default function Teacher({
                       e.preventDefault()
                       const data = new FormData(e.currentTarget)
                       try {
-                        const chat = await learning().loadTeacherChat()
                         const base = chat.endpoint(String(data.get("base"))),
                           model = String(data.get("model")).trim()
                         if (!base || !model) throw Error()
