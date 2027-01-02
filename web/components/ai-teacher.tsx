@@ -1,3 +1,12 @@
+import {
+  coaching,
+  compareWords,
+  levels,
+  roles,
+  scenes,
+  type Course,
+  type Practice,
+} from "./teacher-practice"
 import { speechQueue } from "./teacher-speech"
 import { useEffect, useRef, useState, type RefObject } from "react"
 import {
@@ -28,9 +37,10 @@ type Line = {
   star?: boolean
   provider: string
 }
-type Thread = { id: number; lines: Line[] }
+type Thread = { id: number; lines: Line[]; practice?: Practice }
 type Config = { base: string; model: string; key: string }
 type Learning = Window & {
+  teacherCourses?(): Course[]
   loadTeacherChat(): Promise<{
     endpoint: (s: string) => string
     gateway: string
@@ -78,6 +88,35 @@ export default function Teacher({
     [burmese, setLang] = useState(false)
   const [ready, loaded] = useState(!owner),
     [local, setLocal] = useState(false)
+  const [courses] = useState(() => learning().teacherCourses?.() ?? [])
+  const [heard, setHeard] = useState("")
+  const practice = current.practice ?? {}
+  const course =
+    courses.find((c) => c.items.some((v) => v.id === practice.sentence)) ??
+    courses[0]
+  const position = Math.max(
+    0,
+    course?.items.findIndex((v) => v.id === practice.sentence) ?? 0
+  )
+  const phrase = course?.items[position]
+  const diff = heard && phrase ? compareWords(phrase.cn, heard) : null
+  const scene = scenes[practice.scene ?? 0]
+  function configure(patch: Practice) {
+    setHeard("")
+    warn("")
+    save((old) => [
+      { ...old[0], practice: { ...old[0].practice, ...patch } },
+      ...old.slice(1),
+    ])
+  }
+  function dismiss() {
+    if (panel === "repeat") {
+      cancel()
+      warn("")
+      setHeard("")
+    }
+    show("")
+  }
   const [query, search] = useState("")
   const [starred, filterStars] = useState(false)
   const idle = useRef<Worker | null>(null)
@@ -182,7 +221,7 @@ export default function Teacher({
   function update(next: Line[]) {
     save((old) => [{ ...old[0], lines: next }, ...old.slice(1)])
   }
-  async function listen(auto: boolean, history = lines) {
+  async function listen(auto: boolean, history = lines, repeat = false) {
     if (!window.isSecureContext) {
       warn(t("麦克风需要 HTTPS", "မိုက်သုံးဖို့ HTTPS လိုပါတယ်"))
       return
@@ -193,7 +232,7 @@ export default function Teacher({
       const text = await microphone(
         idle,
         signal,
-        burmese,
+        repeat ? false : burmese,
         auto,
         status,
         (f) => (stop.current = f)
@@ -201,7 +240,8 @@ export default function Teacher({
       if (signal.aborted) return
       if (!text) throw Error()
       cancel()
-      if (auto) void ask(text, history, true)
+      if (repeat) setHeard(text)
+      else if (auto) void ask(text, history, true)
       else write((old) => old + text)
     } catch {
       if (!signal.aborted) {
@@ -245,6 +285,7 @@ export default function Teacher({
       const chat = await learning().loadTeacherChat()
       if (signal.aborted) return
       const system =
+        coaching(practice) +
         "你是 Talkami 中文口语老师，学生是缅甸初学者。用自然简短的中文，每轮一个问题，先温和纠错再继续场景。纯文本。" +
         (auto
           ? "正在语音通话，只说一两句中文，不要拼音或符号说明。"
@@ -448,7 +489,10 @@ export default function Teacher({
                   className={icon}
                   aria-label={t("新对话", "အသစ်")}
                   onClick={() =>
-                    reset([blank(), ...threads.filter((v) => v.lines.length)])
+                    reset([
+                      blank(),
+                      ...threads.filter((v) => v.lines.length || v.practice),
+                    ])
                   }
                 >
                   <Plus size={20} />
@@ -463,6 +507,32 @@ export default function Teacher({
                 </button>
               </div>
             </header>
+            <div className="mt-3 flex justify-center gap-2 text-xs">
+              <button
+                className="max-w-[64%] truncate rounded-full bg-violet-500/10 px-3 py-2 text-violet-700 dark:text-violet-300"
+                disabled={!ready || !!phase}
+                onClick={() => show("practice")}
+              >
+                {t(scene[0], scene[1])} ·{" "}
+                {t(
+                  levels[practice.level ?? 0][0],
+                  levels[practice.level ?? 0][1]
+                )}{" "}
+                ⌄
+              </button>
+              {phrase && (
+                <button
+                  disabled={!ready || !!phase}
+                  className={pill + " px-3 py-2"}
+                  onClick={() => {
+                    warn("")
+                    show("repeat")
+                  }}
+                >
+                  {t("逐句跟读", "လိုက်ဖတ်မယ်")}
+                </button>
+              )}
+            </div>
             <main
               ref={scroll}
               className="min-h-0 flex-1 overflow-y-auto px-2 py-5 [overflow-wrap:anywhere]"
@@ -471,14 +541,22 @@ export default function Teacher({
                 <div className="flex min-h-full flex-col items-center justify-center gap-5 text-center">
                   {orb}
                   <h1 className="text-xl font-semibold">
-                    {t("今天想练点什么？", "ဒီနေ့ ဘာလေ့ကျင့်မလဲ။")}
+                    {scene[3] || t("今天想练点什么？", "ဒီနေ့ ဘာလေ့ကျင့်မလဲ။")}
                   </h1>
                   <div className="flex max-w-sm flex-wrap justify-center gap-3">
-                    {prompts.map(([name, value]) => (
+                    {(scene[3]
+                      ? [[t("用这句开场", "ဒီစာနဲ့ စမယ်"), scene[3]]]
+                      : prompts
+                    ).map(([name, value]) => (
                       <button
                         className={pill + " px-4 py-2 text-sm"}
                         key={name}
-                        onClick={() => write(value)}
+                        onClick={() => {
+                          if (!scene[3] && value === prompts[3][1] && phrase) {
+                            warn("")
+                            show("repeat")
+                          } else write(value)
+                        }}
                       >
                         {name}
                       </button>
@@ -647,7 +725,7 @@ export default function Teacher({
         {panel && (
           <div
             className="absolute inset-0 flex items-end justify-center bg-black/25"
-            onClick={() => show("")}
+            onClick={dismiss}
           >
             <section
               role="dialog"
@@ -657,11 +735,164 @@ export default function Teacher({
               <button
                 className={icon + " ml-auto"}
                 aria-label={t("关闭", "ပိတ်မယ်")}
-                onClick={() => show("")}
+                onClick={dismiss}
               >
                 <X />
               </button>
-              {panel === "history" ? (
+              {panel === "practice" ? (
+                <>
+                  {(
+                    [
+                      ["level", t("口语等级", "အဆင့်"), levels],
+                      ["role", t("老师风格", "ဆရာပုံစံ"), roles],
+                      [
+                        "scene",
+                        t("情景陪练", "အခြေအနေနဲ့ လေ့ကျင့်မယ်"),
+                        scenes,
+                      ],
+                    ] as const
+                  ).map(([key, name, choices]) => (
+                    <div key={key}>
+                      <h3 className="mb-2 font-semibold">{name}</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {choices.map(([cn, mm], i) => (
+                          <button
+                            key={cn}
+                            aria-pressed={(practice[key] ?? 0) === i}
+                            className="rounded-2xl bg-muted px-3 py-2 text-sm aria-pressed:bg-indigo-500 aria-pressed:text-white"
+                            onClick={() => configure({ [key]: i })}
+                          >
+                            {t(cn, mm)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    className="w-full rounded-full bg-indigo-500 p-3 text-white"
+                    onClick={dismiss}
+                  >
+                    {t("返回对话", "စကားဝိုင်းသို့")}
+                  </button>
+                </>
+              ) : panel === "repeat" && phrase ? (
+                <>
+                  <select
+                    className="w-full rounded-xl bg-muted p-3"
+                    disabled={!!phase}
+                    aria-label={t("短句课程", "သင်ခန်းစာ")}
+                    value={course.id}
+                    onChange={(e) =>
+                      configure({
+                        sentence: courses.find((c) => c.id === e.target.value)!
+                          .items[0].id,
+                      })
+                    }
+                  >
+                    {courses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {t(c.zh, c.my)}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="space-y-2 rounded-3xl bg-indigo-400/10 p-4 text-center">
+                    <p className="text-sm text-indigo-500">
+                      {position + 1} / {course.items.length}
+                    </p>
+                    <p className="text-2xl font-semibold">{phrase.cn}</p>
+                    <p>{phrase.py}</p>
+                    <p lang="my" className="leading-loose">
+                      {phrase.tr}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+                    <button
+                      className={icon}
+                      disabled={!!phase || !position}
+                      aria-label={t("上句", "ရှေ့တစ်ကြောင်း")}
+                      onClick={() =>
+                        configure({ sentence: course.items[position - 1].id })
+                      }
+                    >
+                      <ArrowLeft size={18} />
+                    </button>
+                    <button
+                      className={pill + " px-4 py-3"}
+                      disabled={!!phase}
+                      onClick={() => void play(phrase.cn)}
+                    >
+                      {t("示范", "နားထောင်မယ်")}
+                    </button>
+                    <button
+                      className="rounded-full bg-indigo-500 px-4 py-3 text-white"
+                      onClick={() => {
+                        if (phase === "listen") stop.current()
+                        else if (phase) cancel()
+                        else {
+                          setHeard("")
+                          void listen(false, lines, true)
+                        }
+                      }}
+                    >
+                      {phase ? t("停止", "ရပ်မယ်") : t("跟读", "လိုက်ဖတ်မယ်")}
+                    </button>
+                    <button
+                      className={icon}
+                      disabled={!!phase || position === course.items.length - 1}
+                      aria-label={t("下句", "နောက်တစ်ကြောင်း")}
+                      onClick={() =>
+                        configure({ sentence: course.items[position + 1].id })
+                      }
+                    >
+                      <ArrowLeft className="rotate-180" size={18} />
+                    </button>
+                  </div>
+                  <p role="status" className="text-center text-sm">
+                    {error || label}
+                  </p>
+                  {diff && (
+                    <div className="rounded-2xl bg-muted p-3">
+                      <p>
+                        {t("识别结果", "ကြားရတာ")} · {heard}
+                      </p>
+                      <p>
+                        {diff.same
+                          ? t("文字一致", "စာသားတူပါတယ်")
+                          : t("文字有差异", "စာသားကွာပါတယ်")}
+                      </p>
+                      {!diff.same && (
+                        <p>
+                          {t("识别", "ကြားရတာ")}「{diff.actual || "—"}」 →{" "}
+                          {t("原句", "မူရင်း")}「{diff.expected || "—"}」
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  <p className="text-xs leading-6 text-muted-foreground">
+                    {t(
+                      "本地识别中文，只比对文字，不评声调。点下方按钮可将原句放入输入框。",
+                      "တရုတ်စာကို စက်ထဲမှာပဲ တိုက်စစ်မယ်။ အသံအနိမ့်အမြင့် မစစ်ပါ။"
+                    )}
+                  </p>
+                  <button
+                    disabled={!!phase}
+                    className="w-full rounded-2xl bg-muted p-3"
+                    onClick={() => {
+                      write(
+                        (d) =>
+                          d +
+                          (d ? "\n" : "") +
+                          "请解释「" +
+                          phrase.cn +
+                          "」的用法，给我一个生活例子。"
+                      )
+                      dismiss()
+                    }}
+                  >
+                    {t("放入输入框问老师", "ဆရာ့ကို မေးဖို့ စာထည့်မယ်")}
+                  </button>
+                </>
+              ) : panel === "history" ? (
                 <>
                   <h2>
                     {t("对话记录", "မှတ်တမ်း")} ·{" "}
@@ -699,12 +930,21 @@ export default function Teacher({
                         onClick={() =>
                           reset([
                             v,
-                            ...threads.filter((x) => x !== v && x.lines.length),
+                            ...threads.filter(
+                              (x) => x !== v && (x.lines.length || x.practice)
+                            ),
                           ])
                         }
                       >
                         {v.lines.some((m) => m.star) && "★ "}
-                        {hit?.content || title}
+                        {hit?.content ||
+                          (v.practice?.sentence
+                            ? courses
+                                .flatMap((c) => c.items)
+                                .find((it) => it.id === v.practice?.sentence)
+                                ?.cn
+                            : undefined) ||
+                          title}
                       </button>
                       <button
                         className={icon}
