@@ -24,7 +24,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { apiFetch } from "@/lib/api/client"
 import type { BindInfo, SiteConfig, UserSummary } from "@/lib/api/types"
 import type { TFunction } from "@/lib/i18n"
-import { useI18n } from "@/lib/i18n/provider"
+import { clearDirectCache } from "@/lib/direct-cache"
+import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { toast } from "@/lib/toast"
 
 const initialState: UserActionState = { ok: false }
@@ -52,6 +53,7 @@ export function AccountSettings({
   config: SiteConfig | null
   bindInfo: { wx?: BindInfo; google?: BindInfo; github?: BindInfo }
 }) {
+  const tr=usePortalText()
   const { t } = useI18n()
   const requiredUser = useRequiredUser()
   const user = initialUser || requiredUser
@@ -146,6 +148,10 @@ export function AccountSettings({
   return (
     <>
       <div className="settings m-4">
+        <button type="button" className="w-full py-4 text-left font-medium" onClick={async()=>{
+          try{await clearDirectCache();toast.success(tr("聊天缓存已清理"))}
+          catch{toast.error(tr("清理失败，请重试"))}
+        }}>{tr("清理聊天缓存")} · 100 MB</button>
         <SettingsItem
           title={t("user.profile.account.username")}
           value={user.username || ""}

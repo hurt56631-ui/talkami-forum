@@ -1,3 +1,6 @@
+import { VoiceBubble } from "@/components/topic/lesson-audio"
+import { DirectMedia } from "@/components/direct-media"
+import { cached,cacheToken,clearDirectCache,forgetPeer,localDeadline,persist } from "@/lib/direct-cache"
 import { MessageBar, ReplyStrip, useHold } from "@/components/message-bar"
 import { TranslationSettings, translateText, preferredTarget, translationVersion } from "@/components/translation"
 import { ChatBackgroundSettings, useChatBackground } from "@/components/chat-background"
@@ -14,7 +17,7 @@ import { createTextOutbox, prepareSend, type SendAttempt } from "@/components/di
 import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest, mergeInbox, patchInbox, groupHistory, sameHistoryGroup, type HistoryGroup } from "@/components/chat-history-window"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
-import { VoiceBubble } from "@/components/topic/lesson-audio"
+
 import { UserReportDialog } from "@/components/common/user-report-dialog"
 import { ApiError } from "@/lib/api/client"
 import { directRequest } from "@/components/direct-api"
@@ -47,7 +50,7 @@ type Thread = {pinned?:boolean;muted?:boolean;user:Person;note:Note;unread:numbe
 type HistoryPage = Omit<Thread,"note"> & {needsProfile?:boolean;revision?:number;rows:Note[];more:boolean;last:number;reset?:boolean;strangerRemaining?:number;strangerRejected?:boolean}
 type Inbox = {rows:Thread[];more:boolean}
 const icon = "grid size-10 shrink-0 place-items-center rounded-full hover:bg-teal-500/10 disabled:opacity-40"
-// Private cache is tab-memory only, bounded and cleared on account change. No plaintext on disk.
+// Keep a small in-memory tail alongside the account-bound IndexedDB cache.
 const cache = new Map<string,HistoryPage>()
 let cacheOwner = ""
 const drafts=new Map<string,string>()
@@ -95,6 +98,7 @@ async function manage(owner:string,user:Person,tr:Tr,action:string,value="",id=0
   form.set("action",action);form.set("value",value);form.set("id",String(id))
   try{
     await boundedRead(undefined,signal=>post(owner,"manage",user.id,form,signal))
+    if(question[action])await forgetPeer(owner,user.id)
     if(cacheOwner===owner){
       cache.delete(user.id);inboxSnapshot=undefined;translations.clear()
       refreshDirect()
@@ -284,6 +288,11 @@ export default function Direct() {
   const peer = params.get("peer") || ""
   const me = useCurrentUser()
   React.useEffect(()=>{if(cacheOwner!==me?.id){cache.clear();translations.clear();drafts.clear();cacheOwner=me?.id||"";outbox.reset(cacheOwner)}},[me?.id])
+  React.useEffect(()=>{
+    const reset=()=>{cache.clear();inboxSnapshot=undefined;translations.clear()}
+    window.addEventListener("direct-cache-clear",reset)
+    return ()=>window.removeEventListener("direct-cache-clear",reset)
+  },[])
   const [viewport,setViewport]=React.useState<{height:number;top:number}>()
   React.useEffect(()=>{const v=window.visualViewport; if(!v)return; const update=()=>setViewport({height:v.height,top:v.offsetTop});update();v.addEventListener("resize",update);v.addEventListener("scroll",update);return()=>{v.removeEventListener("resize",update);v.removeEventListener("scroll",update)}},[])
   return <main style={viewport ? {height:"var(--mini-height,"+viewport.height+"px)",top:"calc("+viewport.top+"px + var(--mini-top,0px))",bottom:"auto"} : undefined} key={me?.id} className="fixed inset-0 z-40 flex h-dvh bg-slate-100 text-foreground dark:bg-slate-950 md:p-0">
@@ -307,7 +316,10 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
   const presenceTick=usePresenceTick()
   const [presence,setPresence]=React.useState<Presence>()
   const online=useDirectOnline()
-  const [page,setPage] = React.useState<HistoryPage|undefined>(()=>cacheOwner===owner&&owner ? cache.get(peer) : undefined)
+  const [page,setPage] = React.useState<HistoryPage|undefined>(()=>{
+    const entry=owner&&cacheOwner===owner?cache.get(peer):undefined
+    return entry?.rows.every(n=>localDeadline(n)>Date.now())?entry:undefined
+  })
   React.useEffect(()=>{
     if(!online || page?.blocked){setPresence(undefined);return}
     const ctrl=new AbortController()
@@ -355,7 +367,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     observer.observe(panel)
     return ()=>{observer.disconnect();window.clearTimeout(hideJump.current)}
   },[])
-  const history = (before=0,signal?:AbortSignal,after=0,meta=false,catchup=false)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,revision:pageRef.current?.revision||0,catchup:catchup?"1":"",meta:meta?"1":""},signal})
+  const history = (before=0,signal?:AbortSignal,after=0,meta=false,catchup=false,revision=pageRef.current?.revision||0)=>directRequest<HistoryPage>(owner,"/api/direct/history",{params:{peer,before,after,revision,catchup:catchup?"1":"",meta:meta?"1":""},signal})
   const bottom = () => {
     const el=box.current
     if(el) { el.scrollTop=el.scrollHeight; setPending(false) }
@@ -378,7 +390,17 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
     if(node)el.scrollTop+=node.getBoundingClientRect().top-el.getBoundingClientRect().top-saved.offset
   },[page?.rows])
   React.useEffect(()=>{
+    let token=cacheToken()
     function commit(result:HistoryPage){
+      const old=pageRef.current
+      if(token===cacheToken()&&atLatest(result.rows,result.last)&&(result.reset||old?.rows!==result.rows)){
+        let start=Math.max(0,result.rows.length-CHAT_WINDOW_LIMIT)
+        for(let i=start;i<result.rows.length;i++)if(localDeadline(result.rows[i])<=Date.now())start=i+1
+        const rows=result.rows.slice(start)
+        const expires=Math.min(...rows.map(localDeadline))
+        const value=rows.length?JSON.stringify({...result,rows,more:result.more||rows.length<result.rows.length}):""
+        void persist(owner,peer,"page:"+peer,value,expires,token,!!result.reset)
+      }
       pageRef.current=result;setPage(result)
       if(cacheOwner===owner&&owner)remember(peer,result)
       setError("")
@@ -391,7 +413,21 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       setPending(!atLatest(result.rows,result.last)||result.unread>0)
     }
     async function sync(signal:AbortSignal) {
-      const previous=pageRef.current
+      token=cacheToken()
+      let restored:HistoryPage|undefined
+      if(!pageRef.current&&!jumpRef.current){
+        const raw=await Promise.race([cached<string>(owner,"page:"+peer),new Promise<undefined>(resolve=>setTimeout(resolve,250))])
+        if(signal.aborted)return
+        if(raw&&token===cacheToken()){
+          try{
+            const saved:HistoryPage=JSON.parse(raw)
+            if(saved.user.id===peer&&saved.rows.length&&saved.rows.every(n=>localDeadline(n)>Date.now())&&atLatest(saved.rows,saved.last)){
+              restored=saved
+            }
+          }catch{}
+        }
+      }
+      const previous=pageRef.current||restored
       const force=jumpRef.current
       if(!force&&previous&&!atLatest(previous.rows,previous.last)){
         const meta=await history(0,signal,0,true)
@@ -401,7 +437,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
       let cursor=force?0:previous?.rows.at(-1)?.id||0
       const delta=cursor>0
       const nearBottom=()=>{const el=box.current;return first.current||!el||el.scrollHeight-el.scrollTop-el.clientHeight<100}
-      let next=await history(0,signal,cursor,false,delta&&nearBottom())
+      let next=await history(0,signal,cursor,false,delta&&nearBottom(),previous?.revision||0)
       let rows=next.rows
       let replaced=next.reset===true
       let batches=1
@@ -410,7 +446,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         const end=next.rows.at(-1)?.id
         if(!end||end<=cursor)throw Error("cursor")
         cursor=end
-        next=await history(0,signal,cursor)
+        next=await history(0,signal,cursor,false,false,previous?.revision||0)
         if(next.reset){rows=next.rows;replaced=true;break}
         rows=mergeNotes(rows,next.rows).slice(-CHAT_WINDOW_LIMIT)
       }
@@ -418,13 +454,14 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         next=await history(0,signal);rows=next.rows;replaced=true
       }
       if(signal.aborted||(!force&&jumpRef.current))return
-      const current=pageRef.current
+      if(restored&&token!==cacheToken()){void runner.current?.request();return}
+      const current=pageRef.current||restored
       const stick=force||nearBottom()
       first.current=false
       // Pagination may have moved to an older window while a live request ran.
       // Never splice a disconnected range into the reader's visible history.
       if(current && (next.revision||0)<(current.revision||0))return
-      if(!force&&current&&next.revision===current.revision&&(!atLatest(current.rows,current.last)||(replaced&&!stick))){
+      if(!restored&&!force&&current&&next.revision===current.revision&&(!atLatest(current.rows,current.last)||(replaced&&!stick))){
         preserve(next);return
       }
       const window=delta&&!replaced?slideHistoryWindow(current?.rows||[],rows,stick?"newer":"older"):{rows,trimmed:false}
@@ -543,6 +580,7 @@ function Conversation({peer,owner}:{peer:string;owner:string}) {
         {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
         {backgroundOpen&&<ChatBackgroundSettings value={background.value} onChange={background.save} close={()=>setBackgroundOpen(false)}/>}
         {menu && <div className="absolute right-3 top-16 z-10 grid rounded-xl border bg-background p-2 text-sm">
+          <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={async()=>{setMenu(false);try{await clearDirectCache();window.alert(tr("聊天缓存已清理"))}catch{window.alert(tr("清理失败，请重试"))}}}>{tr("清理聊天缓存")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setSettings(true)}}>{tr("翻译设置")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);setBackgroundOpen(true)}}>{tr("聊天背景")}</button>
           <button className="rounded-xl px-5 py-3 hover:bg-muted" onClick={()=>{setMenu(false);void manage(owner,page.user,tr,"remark")}}>{tr("备注")}</button>
@@ -741,7 +779,7 @@ const VirtualGroup=React.memo(function VirtualGroup({quotes,group,self,peer,obse
     onPlayCapture={()=>setPlaying(true)} onPauseCapture={()=>setPlaying(false)} onEndedCapture={()=>setPlaying(false)}
     onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
     {visible && group.notes.map((n,i)=>{
-        const url="/api/direct/media/"+n.id+"?account="+encodeURIComponent(owner)
+
         const previous=group.notes[i-1]||group.previous
         const next=group.notes[i+1]||group.next
         const lastInRun=!next || next.mine!==n.mine || next.time-n.time>300000
@@ -751,7 +789,7 @@ const VirtualGroup=React.memo(function VirtualGroup({quotes,group,self,peer,obse
           <div className={"flex items-end gap-2 "+(lastInRun?"mb-2":"mb-0.5")+" "+(n.mine?"justify-end":"justify-start")}>
             {!n.mine && <span className="size-10 shrink-0">{lastInRun && <Avatar user={sender} small/>}</span>}
             <MessageText key={n.id+":"+!!n.recalled} quote={quotes.get(n.replyId||0)} note={n} owner={owner} quick={n.id===group.quick} lastInRun={lastInRun}>
-              {n.mime.startsWith("audio/") ? <VoiceBubble src={url}/> : n.mime && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={tr("私信图片")} loading="lazy" className="h-44 w-52 max-w-full rounded-xl object-contain"/></a>}
+              {n.mime&&!n.recalled&&<DirectMedia owner={owner} peer={peer.id} id={n.id} time={n.time} mime={n.mime}/>}
             </MessageText>
 
           </div>
