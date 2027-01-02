@@ -1,3 +1,4 @@
+import { TeacherAnswer } from "./teacher-answer"
 import * as chat from "./teacher-chat"
 import {
   coaching,
@@ -117,6 +118,51 @@ export default function Teacher({
     }
     show("")
   }
+  const [choices, setChoices] = useState<string[]>([])
+  const [catalog, setCatalog] = useState("")
+  const lookup = useRef<AbortController | null>(null)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const [selected, select] = useState<number | null>(null)
+  const [fragment, keep] = useState("")
+  function historyPanel() {
+    search("")
+    filterStars(false)
+    show("history")
+  }
+  useEffect(
+    () => () => {
+      lookup.current?.abort()
+    },
+    []
+  )
+  async function refreshModels() {
+    lookup.current?.abort()
+    const c = new AbortController()
+    lookup.current = c
+    const timer = setTimeout(() => c.abort(), 10000)
+    setCatalog("…")
+    try {
+      const list = await chat.freeModels(c.signal)
+      setChoices(list)
+      setCatalog(
+        list.length ? "" : t("暂无其他免费模型", "တခြား အခမဲ့မော်ဒယ် မရှိသေးပါ")
+      )
+    } catch {
+      setCatalog(
+        t(
+          "列表加载失败，可继续使用自动选择",
+          "စာရင်း မရသေးပါ။ အလိုအလျောက် ရွေးနိုင်ပါတယ်"
+        )
+      )
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  function choose(id: string) {
+    setApi({ ...defaults, model: id })
+    show("")
+    warn("")
+  }
   const [query, search] = useState("")
   const [starred, filterStars] = useState(false)
   const idle = useRef<Worker | null>(null)
@@ -212,6 +258,7 @@ export default function Teacher({
     if (el) el.scrollTop = el.scrollHeight
   }, [lines.length, current.id, partial, call])
   function reset(next: Thread[]) {
+    keep("")
     cancel()
     show("")
     warn("")
@@ -284,21 +331,25 @@ export default function Teacher({
     ]
     update(next)
     if (!auto) write("")
+    keep("")
+    let received = ""
     const signal = begin("think")
     const timeout = window.setTimeout(() => {
       if (!signal.aborted) {
         cancel()
+        keep(received)
         warn(t("请求超时，请重试", "အချိန်ကုန်သွားပါတယ်"))
       }
     }, 90000)
     try {
       if (signal.aborted) return
+      if (!navigator.onLine) throw Error("offline")
       const system =
         coaching(practice) +
-        "你是 Talkami 中文口语老师，学生是缅甸初学者。用自然简短的中文，每轮一个问题，先温和纠错再继续场景。纯文本。" +
+        "你是 Talkami 中文口语老师，学生是缅甸初学者。用自然简短的中文，每轮一个问题，先温和纠错再继续场景。" +
         (auto
-          ? "正在语音通话，只说一两句中文，不要拼音或符号说明。"
-          : "例句另起一行写带声调拼音。" +
+          ? "语音通话禁止Markdown，只说一两句中文，不要拼音或符号说明。"
+          : "中文例句用粗体，另起一行写带声调拼音。" +
             (my ? "用口语缅语简短解释。" : "用简单中文解释。"))
       const messages = [
         { role: "system", content: system },
@@ -309,7 +360,7 @@ export default function Teacher({
       ]
       const config = api.base
         ? api
-        : { base: chat.gateway, model: chat.model, key: "" }
+        : { base: chat.gateway, model: api.model || chat.model, key: "" }
       const voice = auto
         ? speechQueue(learning()!.TalkamiLibreTTS, signal, () =>
             status("speak")
@@ -321,6 +372,7 @@ export default function Teacher({
         signal,
         (v) => {
           if (!signal.aborted) {
+            received = v
             preview(v)
             voice?.push(v)
           }
@@ -340,14 +392,38 @@ export default function Teacher({
       if (result.incomplete) warn(t("回答被截断，可继续提问", "အဖြေမပြီးသေးပါ"))
       else if (!spoken) warn(voiceError)
       else if (auto) void listen(true, answer)
-    } catch {
+    } catch (err) {
       if (!signal.aborted) {
         cancel()
+        keep(received)
+        const code = err instanceof chat.ChatError ? err.status : 0
         warn(
-          t(
-            "请求失败，可能限流或网络不可用。请重试或切换模型。",
-            "မရသေးပါ။ ထပ်စမ်းပါ သို့မဟုတ် မော်ဒယ်ပြောင်းပါ။"
-          )
+          !navigator.onLine
+            ? t("网络已断开，联网后可重试", "အင်တာနက် ပြန်ချိတ်ပြီး ထပ်စမ်းပါ")
+            : code === 429
+              ? t(
+                  "请求过多，请稍后再试。免费额度可能按 IP 共享。",
+                  "တောင်းဆိုမှု များနေပါတယ်။ ခဏနေမှ ထပ်စမ်းပါ။"
+                )
+              : code === 401 || code === 403
+                ? t(
+                    "服务拒绝访问，请检查密钥或换模型",
+                    "Key စစ်ပါ သို့မဟုတ် မော်ဒယ်ပြောင်းပါ"
+                  )
+                : code === 404 || code === 400
+                  ? t(
+                      "请检查接口地址和模型名称",
+                      "API လိပ်စာနဲ့ မော်ဒယ်အမည်ကို စစ်ပါ"
+                    )
+                  : received
+                    ? t(
+                        "连接中断，已保留部分回答",
+                        "ချိတ်ဆက်မှု ပြတ်သွားလို့ အဖြေတစ်ပိုင်းပဲ ရပါတယ်"
+                      )
+                    : t(
+                        "服务暂不可用，请重试或切换模型",
+                        "ထပ်စမ်းပါ သို့မဟုတ် မော်ဒယ်ပြောင်းပါ"
+                      )
         )
       }
     } finally {
@@ -474,11 +550,7 @@ export default function Teacher({
                   className={icon}
                   disabled={!ready || !!phase}
                   aria-label={t("历史", "မှတ်တမ်း")}
-                  onClick={() => {
-                    search("")
-                    filterStars(false)
-                    show("history")
-                  }}
+                  onClick={historyPanel}
                 >
                   <History size={19} />
                 </button>
@@ -545,6 +617,26 @@ export default function Teacher({
               )}
             </div>
             <main
+              onTouchStart={(e) => {
+                const p = e.touches[0]
+                swipe.current =
+                  e.touches.length === 1 && p.clientX < 85
+                    ? { x: p.clientX, y: p.clientY }
+                    : null
+              }}
+              onTouchEnd={(e) => {
+                const p = e.changedTouches[0],
+                  start = swipe.current
+                swipe.current = null
+                if (
+                  start &&
+                  ready &&
+                  !phase &&
+                  p.clientX - start.x > 75 &&
+                  Math.abs(p.clientY - start.y) < 40
+                )
+                  historyPanel()
+              }}
               ref={scroll}
               className="min-h-0 flex-1 overflow-y-auto px-2 py-5 [overflow-wrap:anywhere]"
             >
@@ -578,16 +670,23 @@ export default function Teacher({
               )}
               {lines.map((m, i) => (
                 <article key={i} className="mb-4">
-                  <p
-                    className={
-                      "leading-[1.9] whitespace-pre-wrap " +
-                      (m.role === "user"
-                        ? "ml-auto w-fit max-w-[88%] rounded-3xl rounded-br-md bg-indigo-100 px-4 py-2 dark:bg-indigo-950"
-                        : "")
-                    }
-                  >
-                    {m.content}
-                  </p>
+                  {m.role === "assistant" ? (
+                    <div
+                      onContextMenu={(e) => {
+                        if (!phase && !window.getSelection()?.toString()) {
+                          e.preventDefault()
+                          select(i)
+                          show("actions")
+                        }
+                      }}
+                    >
+                      <TeacherAnswer text={m.content} />
+                    </div>
+                  ) : (
+                    <p className="ml-auto w-fit max-w-[88%] rounded-3xl rounded-br-md bg-indigo-100 px-4 py-2 leading-[1.9] whitespace-pre-wrap dark:bg-indigo-950">
+                      {m.content}
+                    </p>
+                  )}
                   {!phase && (
                     <div
                       className={
@@ -663,7 +762,15 @@ export default function Teacher({
                   )}
                 </article>
               ))}
-              <p className="leading-loose whitespace-pre-wrap">{partial}</p>
+              {partial && (
+                <p className="leading-loose whitespace-pre-wrap">{partial}</p>
+              )}
+              {fragment && (
+                <aside className="rounded-2xl bg-muted p-3">
+                  <small>{t("未完成的回答", "မပြီးသေးတဲ့ အဖြေ")}</small>
+                  <TeacherAnswer text={fragment} />
+                </aside>
+              )}
             </main>
             {!courseReady && slow && (
               <button
@@ -746,12 +853,22 @@ export default function Teacher({
         )}
         {panel && (
           <div
-            className="absolute inset-0 flex items-end justify-center bg-black/25"
+            className={
+              "absolute inset-0 flex bg-black/25 " +
+              (panel === "history"
+                ? "items-stretch"
+                : "items-end justify-center")
+            }
             onClick={dismiss}
           >
             <section
               role="dialog"
-              className="max-h-[85%] w-full max-w-xl space-y-4 overflow-y-auto rounded-t-3xl bg-background p-5 pb-10"
+              className={
+                "space-y-4 overflow-y-auto bg-background p-5 pb-10 " +
+                (panel === "history"
+                  ? "w-[88%] max-w-sm rounded-r-3xl"
+                  : "max-h-[85%] w-full max-w-xl rounded-t-3xl")
+              }
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -761,7 +878,54 @@ export default function Teacher({
               >
                 <X />
               </button>
-              {panel === "practice" ? (
+              {panel === "actions" && selected !== null && lines[selected] ? (
+                <div className="grid gap-2 text-left [&_button]:rounded-2xl [&_button]:bg-muted [&_button]:p-3">
+                  <button
+                    onClick={() => {
+                      dismiss()
+                      void play(lines[selected].content)
+                    }}
+                  >
+                    {t("朗读", "ဖတ်ပြမယ်")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      update(
+                        lines.map((v, i) =>
+                          i === selected ? { ...v, star: !v.star } : v
+                        )
+                      )
+                      dismiss()
+                    }}
+                  >
+                    {lines[selected].star
+                      ? t("取消收藏", "သိမ်းထားတာ ဖယ်မယ်")
+                      : t("收藏", "သိမ်းမယ်")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      write(
+                        (d) =>
+                          d +
+                          (d ? "\n" : "") +
+                          "请解释这句话：「" +
+                          lines[selected].content.slice(0, 300) +
+                          "」"
+                      )
+                      dismiss()
+                    }}
+                  >
+                    {t("引用追问", "ဆက်မေးမယ်")}
+                  </button>
+                  <textarea
+                    readOnly
+                    className="max-h-40 rounded-xl border p-2"
+                    onFocus={(e) => e.target.select()}
+                    aria-label={t("选择文字", "စာရွေးမယ်")}
+                    value={lines[selected].content}
+                  />
+                </div>
+              ) : panel === "practice" ? (
                 <>
                   {(
                     [
@@ -1016,15 +1180,34 @@ export default function Teacher({
                 </>
               ) : (
                 <>
-                  <button
-                    onClick={() => {
-                      setApi(defaults)
-                      show("")
-                      warn("")
-                    }}
-                  >
-                    Kilo Free · {t("免密钥", "Key မလိုပါ")}
-                  </button>
+                  <div className="grid gap-2 text-sm">
+                    <button
+                      aria-pressed={!api.base && !api.model}
+                      className="rounded-xl bg-muted p-3 aria-pressed:text-indigo-500"
+                      onClick={() => choose("")}
+                    >
+                      Kilo Free ·{" "}
+                      {t("自动选择（免密钥）", "အလိုအလျောက် (Key မလိုပါ)")}
+                    </button>
+                    <button
+                      disabled={catalog === "…"}
+                      className="p-2 text-indigo-500"
+                      onClick={refreshModels}
+                    >
+                      {t("刷新免费模型列表", "အခမဲ့ မော်ဒယ်စာရင်း ပြန်ယူမယ်")}
+                    </button>
+                    <p role="status">{catalog}</p>
+                    {choices.map((id) => (
+                      <button
+                        key={id}
+                        className="rounded-xl bg-muted p-2 break-all aria-pressed:text-indigo-500"
+                        aria-pressed={!api.base && api.model === id}
+                        onClick={() => choose(id)}
+                      >
+                        {id}
+                      </button>
+                    ))}
+                  </div>
                   <form
                     className="grid gap-3 [&_input]:rounded-xl [&_input]:bg-muted [&_input]:p-3"
                     onSubmit={async (e) => {
@@ -1069,7 +1252,7 @@ export default function Teacher({
                       name="model"
                       required
                       placeholder="Model"
-                      defaultValue={api.model}
+                      defaultValue={api.base ? api.model : ""}
                     />
                     <input
                       name="key"

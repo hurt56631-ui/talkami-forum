@@ -17,3 +17,19 @@ test("custom URL is HTTPS only, normalized and credential-free",()=>{
  assert.equal(endpoint("https://a:b@example.com"),"")
  assert.equal(endpoint("https://example.com/v1/chat/completions/"),"https://example.com/v1")
 })
+
+test("catalog never passes API credentials and filters paid or non-text models",async t=>{
+ const {freeModels}=await import("../components/teacher-chat.ts")
+ t.mock.method(globalThis,"fetch",(url,opts)=>{
+ assert.equal(url,gateway+"/models")
+ assert.equal(opts.credentials,"omit")
+ assert.equal(opts.headers,undefined)
+ return Response.json({data:[{id:"base"},{id:"foo/a:free"},{id:"foo/a:free"},{id:"foo/b:free",pricing:{prompt:"0.02"}},{id:"images:free",architecture:{output_modalities:["image"]}}]})
+ })
+ assert.deepEqual(await freeModels(new AbortController().signal),["foo/a:free"])
+})
+test("rate limit is surfaced without an automatic second request",async t=>{
+ const fn=t.mock.method(globalThis,"fetch",()=>new Response("",{status:429}))
+ await assert.rejects(request({base:gateway,model,key:"",custom:false,stream:true},[],new AbortController().signal,()=>{}),{status:429})
+ assert.equal(fn.mock.callCount(),1)
+})

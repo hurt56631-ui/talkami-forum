@@ -50,7 +50,7 @@ export async function request(
           }),
     }),
   })
-  if (!response.ok || !response.body) throw Error("Teacher request failed")
+  if (!response.ok || !response.body) throw new ChatError(response.status)
   let raw = "",
     text = "",
     done = false,
@@ -63,7 +63,7 @@ export async function request(
       return
     }
     const event = JSON.parse(data)
-    if (event.error) throw Error("Provider error")
+    if (event.error) throw new ChatError(Number(event.error.code))
     const choice = event.choices?.[0]
     if (!choice) return
     if (choice.finish_reason) {
@@ -137,4 +137,44 @@ export async function request(
   } else read(await response.text())
   if (!text.trim()) throw Error("Empty response")
   return { text, incomplete }
+}
+
+export class ChatError extends Error {
+  status: number
+  constructor(status: number) {
+    super("Teacher request failed")
+    this.status = status
+  }
+}
+
+export async function freeModels(signal: AbortSignal) {
+  const res = await fetch(gateway + "/models", {
+    signal,
+    credentials: "omit",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    cache: "no-store",
+  })
+  if (!res.ok) throw new ChatError(res.status)
+  const { data } = await res.json()
+  if (!Array.isArray(data)) throw Error("Invalid catalog")
+  const ids = new Set<string>()
+  for (const item of data) {
+    const id = item?.id
+    if (typeof id !== "string" || !/^[-a-z0-9_./]{1,140}:free$/i.test(id))
+      continue
+    if (
+      item.architecture?.output_modalities &&
+      !item.architecture.output_modalities.includes("text")
+    )
+      continue
+    if (
+      ["prompt", "completion"].some(
+        (k) => item.pricing?.[k] != null && Number(item.pricing[k]) !== 0
+      )
+    )
+      continue
+    ids.add(id)
+  }
+  return [...ids].sort()
 }
