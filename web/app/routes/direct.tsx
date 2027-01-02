@@ -1,9 +1,10 @@
+import { MessageBar, ReplyStrip, useHold } from "@/components/message-bar"
 import { TranslationSettings, translateText, preferredTarget, translationVersion } from "@/components/translation"
 import { ChatBackgroundSettings, useChatBackground } from "@/components/chat-background"
 import { FlagAvatar } from "@/components/common/flag-avatar"
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { Phone, ArrowLeft, MoreHorizontal, Send, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell } from "lucide-react"
+import { Phone, ArrowLeft, MoreHorizontal, X, MessagesSquare, Languages, ChevronLeft, ChevronDown, ChevronUp, Bell } from "lucide-react"
 import { usePortalText, useI18n } from "@/lib/i18n/provider"
 import { subscribeInbox, useDirectUpdates, refreshPeer, refreshDirect, useDirectOnline, usePresenceTick } from "@/components/direct-badge"
 import { useCurrentUser, useUnreadMessageCount } from "@/components/app/app-provider"
@@ -13,7 +14,7 @@ import { createTextOutbox, prepareSend, type SendAttempt } from "@/components/di
 import { CHAT_WINDOW_LIMIT, mergeHistoryRows as mergeNotes, slideHistoryWindow, atLatest, mergeInbox, patchInbox, groupHistory, sameHistoryGroup, type HistoryGroup } from "@/components/chat-history-window"
 import { presenceLabel, type Presence } from "@/components/partner-presence"
 import { usePortal } from "@/components/layout/portal-nav"
-import { AudioInput, VoiceBubble } from "@/components/topic/lesson-audio"
+import { VoiceBubble } from "@/components/topic/lesson-audio"
 import { UserReportDialog } from "@/components/common/user-report-dialog"
 import { ApiError } from "@/lib/api/client"
 import { directRequest } from "@/components/direct-api"
@@ -100,22 +101,6 @@ async function manage(owner:string,user:Person,tr:Tr,action:string,value="",id=0
     }
     return true
   }catch{window.alert(tr("操作失败，请重试"))}
-}
-function useHold(open:()=>void){
-  const timer=React.useRef<number|undefined>(undefined)
-  const start=React.useRef([0,0])
-  const held=React.useRef(false)
-  const cancel=()=>window.clearTimeout(timer.current)
-  React.useEffect(()=>()=>window.clearTimeout(timer.current),[])
-  function show(){cancel();held.current=true;open()}
-  return {
-    onPointerDown:(e:React.PointerEvent)=>{held.current=false;cancel();if(e.button!==0)return;start.current=[e.clientX,e.clientY];timer.current=window.setTimeout(show,450)},
-    onPointerMove:(e:React.PointerEvent)=>{if(Math.hypot(e.clientX-start.current[0],e.clientY-start.current[1])>10)cancel()},
-    onPointerUp:cancel,onPointerCancel:cancel,onPointerLeave:cancel,
-    onContextMenu:(e:React.MouseEvent)=>{e.preventDefault();show()},
-    onClickCapture:(e:React.MouseEvent)=>{if(held.current){held.current=false;e.preventDefault();e.stopPropagation()}},
-    onKeyDown:(e:React.KeyboardEvent)=>{if((e.key==="Enter" && e.currentTarget.tagName==="DIV" && e.target===e.currentTarget)||e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){e.preventDefault();show()}}
-  }
 }
 function Sheet({close,children}:{close:()=>void;children:React.ReactNode}){
   const ref=React.useRef<HTMLDialogElement>(null)
@@ -608,11 +593,9 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
   const [preview,setPreview]=React.useState("")
   const [busy,setBusy]=React.useState(false)
   const [sending,setSending]=React.useState(false)
-  const input=React.useRef<HTMLTextAreaElement>(null)
   const sendLock=React.useRef(false)
   const attemptRef=React.useRef<SendAttempt|undefined>(undefined)
   React.useEffect(()=>rememberDraft(owner,peer,text),[owner,peer,text])
-  const [translating,setTranslating]=React.useState(false)
   const [error,setError]=React.useState("")
   const restricted = rejected || remaining === 0
   React.useEffect(()=>{
@@ -621,15 +604,8 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
     setPreview(url)
     return ()=>URL.revokeObjectURL(url)
   },[file])
-  const [settings,setSettings]=React.useState(false)
-  const draftHold=useHold(()=>setSettings(true))
-  async function translateDraft(){
-    const original=text.trim();if(!original||translating||sending)return
-    setTranslating(true);setError("")
-    try{const data=await translateText(owner,original,preferredTarget(original));setText(current=>current.trim()===original?data.text:current)}catch{setError(tr("翻译暂不可用，请稍后重试"))}finally{setTranslating(false)}
-  }
   async function send() {
-    if(restricted||textBusy||busy||sendLock.current||translating||(!text.trim()&&!file))return
+    if(restricted||textBusy||busy||sendLock.current||(!text.trim()&&!file))return
     if(navigator.onLine===false){setError(tr("网络未连接，草稿已保留"));return}
     if(!file){
       if(!startText({...prepareSend(undefined,text.trim()),replyId:reply?.id})){
@@ -638,7 +614,6 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
       }
       clearReply();rememberDraft(owner,peer,"")
       setText("");setError("")
-      if(input.current)input.current.style.height="auto"
       return
     }
     sendLock.current=true;setSending(true);setUploading(true);setError("")
@@ -663,7 +638,7 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
     } finally {window.clearTimeout(timer);sendLock.current=false;setSending(false);setUploading(false)}
   }
   return <div className="bg-transparent px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
-    {reply&&<div className="mb-1 flex items-center gap-2 rounded-xl border-l-4 border-indigo-500 bg-background px-3 text-sm"><span className="flex-1 truncate">{tr("回复：")}{reply.text||tr("语音消息")}</span><button aria-label={tr("取消回复")} className={icon} onClick={clearReply}><X size={16}/></button></div>}
+    {reply&&<ReplyStrip label={reply.text||tr("语音消息")} cancel={clearReply}/>}
     {remaining !== undefined && remaining >= 0 && <p className="mx-auto mb-1 w-fit rounded-xl bg-background/90 px-3 text-center text-xs text-muted-foreground">{rejected ? tr("对方不接收陌生人消息") : remaining ? tr("还可发送{n}条，对方回复后可继续",{n:remaining}) : tr("请等待对方回复后继续聊天")}</p>}
     {!online && <p role="status" className="mb-1 rounded-lg bg-background/90 p-1 text-xs text-muted-foreground">{tr("网络未连接，草稿已保留")}</p>}
     {error && <p role="alert" className="mb-1 rounded-lg bg-background/90 p-1 text-sm text-rose-600">{error}</p>}
@@ -671,15 +646,9 @@ function Composer({reply,clearReply,peer,owner,remaining,rejected,onSent,startTe
       <VoiceBubble key={preview} src={preview}/>
       <button aria-label={tr("移除附件")} className={icon} disabled={sending} onClick={()=>setFile(undefined)}><X size={16}/></button>
     </div>}
-    <div className="flex flex-wrap items-end gap-1 rounded-[26px] border border-border/60 chat-glass shadow-md p-1 text-indigo-700 dark:border-indigo-900 dark:text-indigo-300">
-      <textarea ref={input} rows={1} disabled={sending || restricted} maxLength={2000} placeholder={tr("写消息…")} aria-label={tr("消息内容")} value={text}
-        className="min-h-10 min-w-[72px] flex-1 resize-none rounded-2xl bg-transparent px-2 py-2 text-base text-foreground outline-none"
-        onChange={e=>{setText(e.target.value);rememberDraft(owner,peer,e.target.value);e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,112)+"px"}}
-        onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia("(pointer:fine)").matches){e.preventDefault();void send()}}}/>
-      {settings&&<TranslationSettings owner={owner} close={()=>setSettings(false)}/>}
-      <button {...draftHold} type="button" aria-label={tr("翻译草稿")} className={icon} disabled={sending||translating} onClick={()=>void translateDraft()}><Languages size={19}/></button>
-      {(!file&&(!text.trim()||busy))?<AudioInput compact recordOnly disabled={sending || textBusy || restricted} onChange={()=>{}} onBusy={setBusy} onLocal={setFile}/>:<button aria-label={tr("发送")} onClick={send} disabled={!online||restricted||busy||textBusy||sending||translating||(!text.trim()&&!file)} className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-indigo-600 text-white disabled:opacity-40"><Send size={18}/></button>}
-    </div>
+    <MessageBar owner={owner} text={text} onText={value=>{setText(value);rememberDraft(owner,peer,value)}}
+      disabled={sending||restricted} pending={textBusy} offline={!online} recording={busy} onRecording={setBusy}
+      onLocal={setFile} hasAttachment={!!file} onSend={send}/>
   </div>
 }
 
