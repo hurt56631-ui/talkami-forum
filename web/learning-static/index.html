@@ -44,6 +44,7 @@ html,body{height:100%;overflow:hidden}body{background:#e9eeea}button{color:inher
 .home-cta svg{width:16px;height:16px}
 .study-home h2{margin:0 0 10px 2px;font-size:18px;line-height:1.8}
 .home-tools button{min-height:105px;position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px 16px;gap:9px;background:linear-gradient(125deg,white 30%,color-mix(in srgb,var(--wash) 60%,white));box-shadow:inset 0 0 0 1px #19245409,0 4px 12px #29365d05;font-size:16px;font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.home-tools button[data-portal-learn="teacher"]{grid-column:1/-1;min-height:68px;flex-direction:row;align-items:center;justify-content:flex-start;background:linear-gradient(110deg,#f6f5ff,#eeeaff);color:#5142a5}
 .home-tools button:after{content:"";position:absolute;right:17px;top:23px;width:7px;height:7px;border:solid var(--ink);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);opacity:.55}
 .home-tools button:has(small):after{display:none}
 .home-tools button i{background:var(--ink);color:white;box-shadow:0 4px 9px color-mix(in srgb,var(--ink) 16%,transparent)}
@@ -126,12 +127,12 @@ function pinyinPage(){const modes=[['initials','声母','ဗျည်းသံ']
 function profilePage(){const name=profile?([profile.firstName,profile.lastName].filter(Boolean).join(' ')||T('Telegram 用户','Telegram အသုံးပြုသူ')):T('学习者','တရုတ်စာလေ့လာသူ');viewport.innerHTML=`<div class="page profile-flat"><div class="profile-card"><span class="avatar">${svg('me')}</span><span class="profile-copy"><strong>${escapeHTML(name)}</strong><span class="small-muted">${profile?T('Telegram 已验证身份','Telegram အကောင့် အတည်ပြုပြီး'):T('本地学习记录','စက်တွင်း အသုံးပြုမှု')}</span></span></div>${profileStudy()}<div class="section-heading"><h2>${T('设置','ဆက်တင်များ')}</h2></div><div class="setting-list"><label class="setting-row"><span class="tiny-icon">${svg('globe')}</span><span class="setting-label">${T('界面语言','ဘာသာစကား')}</span><select id="lang-setting" aria-label="${T('界面语言','ဘာသာစကား')}"><option value="my" ${pref.lang==='my'?'selected':''}>မြန်မာ</option><option value="zh" ${pref.lang==='zh'?'selected':''}>中文</option></select></label><label class="setting-row"><span class="tiny-icon">${svg('speaker')}</span><span class="setting-label">${T('朗读语速','အသံအမြန်နှုန်း')}</span><select id="rate-setting" aria-label="${T('朗读语速','အသံအမြန်နှုန်း')}">${libreRateOptions()}</select></label><label class="setting-row"><span class="tiny-icon">${svg('speaker')}</span><span class="setting-label">${T('中文发音人','တရုတ်အသံရွေးရန်')}</span><select id="libretts-voice" aria-label="${T('中文发音人','တရုတ်အသံရွေးရန်')}">${libreVoiceOptions()}</select></label><label class="setting-row"><span class="tiny-icon">${svg('pinyin')}</span><span class="setting-label">${T('默认显示拼音','ပင်ယင် ပြရန်')}</span><input type="checkbox" id="pinyin-setting" role="switch" aria-label="Pinyin" ${pref.pinyin?'checked':''}></label>${phraseTutor.settingsRow()}</div><div class="notice">${T('录音优先。无录音时默认 ShuoTTS，首次点击朗读下载约31 MB，后续离线合成；失败且联网时回退微软晓悠。最低本地语速0.5倍。','အသံဖိုင်ရှိရင် အရင်ဖွင့်ပေးမယ်။ မရှိရင် ShuoTTS နဲ့ ဖတ်ပေးမယ်။ ပထမဆုံး အသံဖတ်တဲ့အခါ 31 MB လောက် ဒေါင်းလုဒ်လုပ်ရမယ်။ ပြီးရင် အင်တာနက်မရှိလည်း ဖတ်လို့ရပါတယ်။')}</div><div class="notice">${T('收藏、进度和设置保存在这台设备上。','သိမ်းထားတဲ့စာ၊ သင်ယူမှုမှတ်တမ်းနဲ့ ဆက်တင်တွေကို ဒီစက်မှာပဲ သိမ်းထားပါတယ်။')}</div>${profileState==='failed'?`<div class="profile-sync"><button type="button" data-refresh-profile>${T('重试 Telegram 身份连接','Telegram အကောင့် ပြန်ချိတ်ရန်')}</button></div>`:''}${previewNote()}</div>`}
 function portalLearningHome(){
  const cards=[
+  ['teacher','AI 中文老师','AI ဆရာ','teacher','#7159d8','#eeeaff'],
   ['words','生词','ဝေါဟာရ','words','#5042c9','#eeebff'],
   ['phrases','日常高频短句','နေ့စဉ်သုံး ဝါကျတို','phrases','#087c63','#dbf7ed'],
   ['grammar','语法与句型','သဒ္ဒါနဲ့ ဝါကျပုံစံ','grammar','#bd5819','#fff0db'],
   ['pinyin','拼音学习','ပင်ယင်','pinyin','#2367b2','#e3f1ff'],
   ['practice','练习题','လေ့ကျင့်ခန်း','check','#a73c70','#ffe7f2'],
-  ['teacher','AI 中文老师','AI ဆရာ','teacher','#7159d8','#eeeaff'],
   ['translate','翻译','ဘာသာပြန်','translate','#126d88','#dff5fb']
  ];
  const recent=Object.entries(history).filter(([k,v])=>['phrases','words','grammar'].includes(k)&&v&&v.group&&groupBy(k,v.group)).sort((a,b)=>(b[1].at||0)-(a[1].at||0))[0];
